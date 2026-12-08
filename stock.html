@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PROSmile Stock</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111111">
+<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/lock.js"></script>
+<script>// Belum login / tiada akses Stock / app terkunci → ke skrin utama dulu.
+const _s = Sess.get();
+if (!_s || !_s.sids.stock || !Lock.isOpen()) { sessionStorage.setItem('psReturn', 'stock.html'); location.replace('./'); }
+function onRelock() { sessionStorage.setItem('psReturn', 'stock.html'); location.replace('./'); }</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="stock/style.css">
+<style>.homebtn{color:#0F766E;text-decoration:none;font-weight:700;font-size:13px;padding:6px 10px 6px 0}</style>
+</head>
+<body>
+<div class="top">
+  <a class="homebtn" href="./">← Menu</a>
+  <b>PROSmile <span class="muted-w">· Owner Portal</span></b>
+  <span id="locPills"></span>
+  <span class="sep"></span>
+  <span class="muted-w">Accounting</span><span class="pill-soft">Operation</span><span class="muted-w">Marketing</span>
+  <span class="crumb" id="who"></span>
+</div>
+<div class="wrap">
+  <div class="head">
+    <div><h1>Stock</h1><div class="muted" id="subtitle">Memuatkan…</div></div>
+    <div class="tabs" id="tabs"></div>
+  </div>
+  <div id="summary"></div>
+  <div id="view"></div>
+</div>
+<datalist id="units"><option>pcs</option><option>kotak</option><option>pek</option><option>botol</option><option>tiub</option><option>set</option><option>roll</option><option>helai</option><option>pasang</option></datalist>
+<div id="busy" class="busy hide">Sekejap…</div>
+<div id="toast" class="toast hide"></div>
+<script src="stock/app.js"></script>
+<script src="js/stock-bridge.js"></script>
+<script src="stock/inventory.js"></script>
+<script src="stock/buying.js"></script>
+<script src="stock/setting.js"></script>
+<script src="stock/boot.js"></script>
+</body></html>

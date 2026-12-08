@@ -1,13 +1,16 @@
 // PROSmile Staf: sambungan ke server (Apps Script) + sesi login.
-// Sesi disimpan di phone ini (localStorage). Server tamatkan sesi selepas 6 jam tak guna.
+// Satu login Google = satu sesi untuk setiap modul (cs, stock). Disimpan di phone ini.
 const Sess = {
-  get() { try { return JSON.parse(localStorage.getItem('psSess') || 'null'); } catch (e) { return null; } },
+  get() {
+    try { const s = JSON.parse(localStorage.getItem('psSess') || 'null'); return s && s.sids ? s : null; }
+    catch (e) { return null; }
+  },
   set(s) { localStorage.setItem('psSess', JSON.stringify(s)); },
   clear() { localStorage.removeItem('psSess'); }
 };
 
-async function apiPost(body) {
-  const r = await fetch(APP_CONFIG.CS_API, {
+async function apiPost(mod, body) {
+  const r = await fetch(APP_CONFIG.API[mod], {
     method: 'POST',
     headers: {'Content-Type': 'text/plain;charset=utf-8'}, // teks biasa: elak semakan CORS
     body: JSON.stringify(body)
@@ -17,11 +20,12 @@ async function apiPost(body) {
   return d.data;
 }
 
-// Panggil fungsi CS. Sesi tamat → balik ke skrin login.
-async function api(action, args) {
+// Panggil fungsi modul. Sesi tamat → balik ke skrin login.
+async function psApi(mod, action, args) {
   const s = Sess.get();
-  if (!s) { location.href = './'; throw new Error('Sila login'); }
-  try { return await apiPost({action: action, args: args || [], sid: s.sid}); }
+  const sid = s && s.sids[mod];
+  if (!sid) { location.href = './'; throw new Error('Sila login'); }
+  try { return await apiPost(mod, {action: action, args: args || [], sid: sid}); }
   catch (e) {
     if (String(e.message).indexOf('SESSION_EXPIRED') >= 0) { Sess.clear(); location.href = './'; }
     throw e;
