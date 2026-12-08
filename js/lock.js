@@ -1,0 +1,46 @@
+// PROSmile Staf: kunci app dengan Face ID / cap jari (WebAuthn, dalam phone sahaja).
+// Buka semula app atau tinggal lebih 1 minit → kena buka kunci lagi.
+const RELOCK_MS = 60 * 1000;
+const Lock = {
+  b64u: b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''),
+  unb64u: s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)),
+  rnd: n => crypto.getRandomValues(new Uint8Array(n)),
+  has() { return !!localStorage.getItem('psCred'); },
+  async supported() {
+    try { return !!(window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); }
+    catch (e) { return false; }
+  },
+  // Sudah dibuka dalam sesi app ini & belum tinggal lama?
+  isOpen() {
+    if (!this.has()) return true;
+    const t = Number(sessionStorage.getItem('psOpenAt') || 0);
+    return t && Date.now() - t < RELOCK_MS;
+  },
+  touch() { if (sessionStorage.getItem('psOpenAt')) sessionStorage.setItem('psOpenAt', Date.now()); },
+  async setup(email) {
+    const c = await navigator.credentials.create({publicKey: {
+      challenge: this.rnd(32), rp: {name: 'PROSmile Staf'},
+      user: {id: this.rnd(16), name: email || 'staf', displayName: 'PROSmile Staf'},
+      pubKeyCredParams: [{type: 'public-key', alg: -7}, {type: 'public-key', alg: -257}],
+      authenticatorSelection: {authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged'},
+      timeout: 60000
+    }});
+    localStorage.setItem('psCred', this.b64u(c.rawId));
+    sessionStorage.setItem('psOpenAt', Date.now());
+  },
+  async unlock() {
+    const a = await navigator.credentials.get({publicKey: {
+      challenge: this.rnd(32),
+      allowCredentials: [{type: 'public-key', id: this.unb64u(localStorage.getItem('psCred')), transports: ['internal']}],
+      userVerification: 'required', timeout: 60000
+    }});
+    if (!(new Uint8Array(a.response.authenticatorData)[32] & 0x04)) throw new Error('Tidak disahkan');
+    sessionStorage.setItem('psOpenAt', Date.now());
+  },
+  remove() { localStorage.removeItem('psCred'); sessionStorage.removeItem('psOpenAt'); }
+};
+// Kira masa: selagi app dibuka dan digunakan, kunci tak datang.
+setInterval(() => { if (document.visibilityState === 'visible') Lock.touch(); }, 15000);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && !Lock.isOpen() && typeof onRelock === 'function') onRelock();
+});

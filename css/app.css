@@ -1,0 +1,23 @@
+/* PROSmile Staf: skrin login, kunci dan menu utama. Hitam / kelabu / putih / emas. */
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f4f5;color:#111}
+.wrap{max-width:460px;margin:0 auto;padding:26px 18px 40px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.top img{width:52px;height:52px;border-radius:12px;background:#fff}
+.brand{font-size:24px;font-weight:900;letter-spacing:-.5px}.brand span{color:#c9a227}
+.sub{color:#666;font-size:13px;margin:4px 0 22px}
+.scr{display:none}.scr.on{display:block}
+.box{background:#fff;border-radius:16px;padding:22px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.box h2{margin:0 0 8px;font-size:19px}.box p{color:#555;font-size:14px;line-height:1.5;margin:0 0 16px}
+.gbtn{display:flex;justify-content:center;min-height:44px}
+.btn{display:block;width:100%;padding:14px;border:0;border-radius:14px;background:#111;color:#fff;font-weight:800;font-size:15px;margin-top:10px;cursor:pointer}
+.btn.gold{background:#c9a227;color:#111}.btn.ghost{background:transparent;color:#666;font-weight:600}
+.msg{font-size:13px;color:#b42318;margin-top:12px;min-height:16px}
+.tile{display:block;background:#111;color:#fff;text-decoration:none;border-radius:16px;padding:20px;margin-bottom:12px}
+.tile b{display:block;font-size:19px}.tile small{color:#c9a227;font-size:13px}
+.tile.ext{background:#3f3f46}
+.soon{background:#fff;border:1px dashed #ccc;border-radius:14px;padding:14px 18px;margin-bottom:8px;color:#888;font-size:14px}
+.who{background:#fff;border-radius:14px;padding:12px 16px;margin-bottom:16px;font-size:14px}
+.who small{color:#777}
+.foot{display:flex;gap:8px;margin-top:22px}.foot button{flex:1;padding:11px;border:1px solid #ddd;background:#fff;border-radius:12px;font-size:13px;color:#555}
+.fp{font-size:44px;margin-bottom:6px}
+#install{display:none}
