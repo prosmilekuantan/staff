@@ -3,6 +3,7 @@ const APP_CONFIG = {
   CLIENT_ID: '940976996217-cjhpu453k0ra7ncj371o4lf57ja1f1lm.apps.googleusercontent.com',
   // Server (Apps Script, deployment "API app staf") bagi setiap modul
   API: {
+    staf: 'https://script.google.com/macros/s/AKfycby5EKgLhU4g4H5I4kWxkEH3xZ8_rZW3DM79YTGA7puKJ0EDW69cn09wsuGYSUczbMDv/exec',
     cs: 'https://script.google.com/macros/s/AKfycbzHrjInz3OeLPeAoy4Xh0EYv6F-J4GnNLzuoXJ16NV2XtDHfSlkzy7RUU0EZJoYQ1J4bQ/exec',
     stock: 'https://script.google.com/macros/s/AKfycbzO8umz-tonK2exmx9o08dvoNGhjpmsB963iwFZh2LK1LWymJl70mz_OHOJz41yC-gs/exec'
   }

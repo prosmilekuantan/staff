@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PROSmile Staf</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111111">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/lock.js"></script>
+<script>// Belum login / app terkunci → ke skrin login dulu, kemudian balik ke sini.
+if (Sess.get() && !Sess.get().sids.staf) Sess.clear(); // sesi lama (sebelum v6): login semula sekali
+if (!Sess.get() || !Lock.isOpen()) { sessionStorage.setItem('psReturn', 'staf.html' + location.hash); location.replace('./'); }
+function onRelock() { sessionStorage.setItem('psReturn', 'staf.html' + location.hash); location.replace('./'); }</script>
+<link rel="stylesheet" href="css/staf.css">
+</head>
+<body><div class="app"><div id="root"></div></div>
+<nav class="nav" id="nav"></nav>
+<div class="toast" id="toast"></div><div class="busy" id="busy"></div>
+<script src="js/staf/core.js"></script>
+<script src="js/staf/utama.js"></script>
+<script src="js/staf/scan.js"></script>
+<script src="js/staf/lewat.js"></script>
+<script src="js/staf/susun.js"></script>
+<script src="js/staf/todo.js"></script>
+<script src="js/staf/updates.js"></script>
+<script src="js/staf/rosak.js"></script>
+<script src="js/staf/serah.js"></script>
+<script src="js/staf/saya.js"></script>
+<script>start();</script>
+</body></html>
