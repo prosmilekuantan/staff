@@ -5,7 +5,7 @@ V.utama = {tab: 'utama', async render() {
   const ava = s.picture ? '<img class="ava" src="' + esc(s.picture) + '" alt="" referrerpolicy="no-referrer">'
     : '<div class="ava">' + esc((me.nama || '?')[0]) + '</div>';
   const duty = me.peranan === 'Dr' ? 'Doktor' : h.duty && h.duty.status === 'Kerja' && h.duty.duty ? 'Duty hari ni: ' + h.duty.duty
-    : h.duty && h.duty.status === 'RD' ? 'Hari ni: off (RD)' : '';
+    : h.duty && h.duty.status === 'RD' ? 'Hari ni: off (' + h.duty.label + ')' : '';
   page('<div class="hd"><div class="brand"><img src="icon-192.png" alt=""><span>PRO<span class="gold">Smile</span> Staf</span></div>' +
     '<div class="hello">' + ava + '<div class="t"><div class="d">' + esc(tarikh(h.date, h.hari)) + '</div><div class="n">Hai, ' + esc(me.nama) + '</div>' +
     '<div class="u">' + esc(duty) + '</div></div>' +
@@ -33,7 +33,7 @@ function taskCard(h) {
   if (h.me.peranan === 'Dr') return '';
   const t = h.tasks, done = t.filter(x => x.siap).length, all = t.length && done === t.length, inn = !!h.hadir;
   let body;
-  if (!t.length) body = '<div class="muted">' + (h.duty && h.duty.status === 'RD' ? 'Hari ni off. Tiada tugas.' : 'Tiada tugas untuk anda hari ni.') + '</div>';
+  if (!t.length) body = '<div class="muted">' + (h.duty && h.duty.status === 'RD' ? 'Hari ni ' + h.duty.label + '. Tiada tugas.' : 'Tiada tugas untuk anda hari ni.') + '</div>';
   else body = (inn ? '' : '<div class="muted">Clock in dulu untuk mula tick tugas.</div>') + t.map(x =>
     '<button class="tick' + (x.siap ? ' done' : '') + (inn ? '' : ' dis') + '" ' + (inn ? 'onclick="tick(\'' + x.jenis + '\')"' : '') + '><span class="bx">' + (x.siap ? '✓' : '') + '</span>' +
     '<span><span class="k">' + esc(x.jenis) + '</span><br><span class="v">' + esc(x.tugasan) + '</span>' + (x.siap ? '<br><span class="s">Siap ' + esc(jam(x.siap)) + '</span>' : '') + '</span></button>').join('');
