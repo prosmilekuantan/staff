@@ -47,7 +47,7 @@ function editRow(it) {
   h += '</div><div class="row-wrap"><label class="f" style="flex:1 1 200px">Tambah seller<input id="esName" placeholder="Nama kedai Shopee"></label>' +
     '<label class="f" style="flex:1 1 200px">Link Shopee<input id="esLink" placeholder="https://shopee.com.my/..."></label>' +
     '<button class="btn out" onclick="act(\'addSeller\',\'' + it.ID + '\',val(\'esName\'),val(\'esLink\'))">+ Seller</button></div>' +
-    '<div class="bar" style="border-top:1px solid #99F6E4;padding-top:12px"><button class="btn" onclick="act(\'saveItem\',{ID:\'' + it.ID + '\',Nama:val(\'eName\'),Kategori:val(\'eCat\'),Unit:val(\'eUnit\'),Min:val(\'eMin\'),Lokasi:val(\'eLok\')}).then(()=>{S.editId=null;render()})">Simpan</button>' +
+    '<div class="bar" style="border-top:1px solid #ead98b;padding-top:12px"><button class="btn" onclick="act(\'saveItem\',{ID:\'' + it.ID + '\',Nama:val(\'eName\'),Kategori:val(\'eCat\'),Unit:val(\'eUnit\'),Min:val(\'eMin\'),Lokasi:val(\'eLok\')}).then(()=>{S.editId=null;render()})">Simpan</button>' +
     '<button class="btn ghost" onclick="S.editId=null;render()">Tutup</button>' +
     '<button class="btn danger" style="margin-left:auto" onclick="if(confirm(\'Padam item ni?\'))act(\'deleteItem\',\'' + it.ID + '\')">Padam item</button></div></div>';
   return h;

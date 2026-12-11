@@ -28,7 +28,7 @@ function renderInventory() {
     else if (b && b.Status === 'Diterima' && !low) status = '<span class="badge b-b">✓ Diterima bulan ni</span>';
     else if (low) status = '<span class="badge b-r">⚠️ Perlu restock</span>';
     else status = '<span class="small muted">—</span>';
-    h += '<div class="rw ' + (S.isel[it.ID] ? 'sel' : '') + '" style="' + cols + (low ? ';background:' + (S.isel[it.ID] ? '#ECFDF5' : '#FFFBFA') : '') + '">' +
+    h += '<div class="rw ' + (S.isel[it.ID] ? 'sel' : '') + '" style="' + cols + (low ? ';background:' + (S.isel[it.ID] ? '#fff9df' : '#FFFBFA') : '') + '">' +
       '<input type="checkbox" aria-label="Pilih" ' + (S.isel[it.ID] ? 'checked' : '') + ' onchange="S.isel[\'' + it.ID + '\']=this.checked;render()" style="width:20px;height:20px">' +
       '<b>' + (low ? '<span title="Perlu restock">⚠️ </span>' : '') + esc(it.Nama) + (it.Unit ? ' <span class="small muted">(' + esc(it.Unit) + ')</span>' : '') + '</b>' + catChip(it.Kategori) +
       '<div class="qty">' + (can('use') ? '<button class="sq minus" onclick="act(\'stockMove\',\'' + it.ID + '\',-1)" aria-label="Guna">−</button>' : '') +
@@ -51,7 +51,7 @@ function renderInventory() {
 }
 
 function selPanel(ids) {
-  let h = '<div class="card pad" style="border:2px solid #0F766E;display:flex;flex-direction:column;gap:10px"><div class="bar"><b>' + ids.length + ' item dipilih</b>' +
+  let h = '<div class="card pad" style="border:2px solid #111111;display:flex;flex-direction:column;gap:10px"><div class="bar"><b>' + ids.length + ' item dipilih</b>' +
     '<button class="link muted" style="margin-left:auto" onclick="S.isel={};render()">Batal pilih</button></div>';
   if (can('request')) {
     h += '<div class="small muted"><b>Masukkan ke Buying List — semak quantity</b></div>';
@@ -84,8 +84,8 @@ function invEditRow(it) {
 function minHint(id, inputId) {
   const m = S.data.usage[id], s = sugMin(id);
   if (!m) return '<span class="small muted" style="flex-basis:100%">Cadangan Min keluar selepas 2 minggu rekod − Guna.</span>';
-  return '<span class="small" style="flex-basis:100%;color:#0F766E">Purata guna ~' + m + '/bulan → cadang Min <b>' + s + '</b> ' +
-    '<button class="link" style="color:#0F766E;text-decoration:underline" onclick="document.getElementById(\'' + inputId + '\').value=' + s + '">Guna cadangan</button></span>';
+  return '<span class="small" style="flex-basis:100%;color:#111111">Purata guna ~' + m + '/bulan → cadang Min <b>' + s + '</b> ' +
+    '<button class="link" style="color:#111111;text-decoration:underline" onclick="document.getElementById(\'' + inputId + '\').value=' + s + '">Guna cadangan</button></span>';
 }
 
 function invSearch(el) {

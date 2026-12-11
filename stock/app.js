@@ -62,7 +62,7 @@ function renderSummary() {
   const noSel = pend.filter(b => !favOf(b.ItemID)).length;
   const card = (n, label, js, col) => '<button class="card pad" style="flex:1 1 180px;text-align:left;border-left:0;' + (n ? '' : 'opacity:.6') + '" onclick="' + js + '">' +
     '<div style="font-size:24px;font-weight:700;color:' + col + '">' + n + '</div><div class="small muted"><b>' + label + '</b></div></button>';
-  return '<div class="bar" style="gap:12px">' + card(fresh, 'Request baru hari ni', "go('buy','list')", '#0F766E') +
+  return '<div class="bar" style="gap:12px">' + card(fresh, 'Request baru hari ni', "go('buy','list')", '#111111') +
     card(low, '⚠️ Perlu restock (belum request)', "go('inv',null,true)", '#B91C1C') +
     card(wait, '🚚 Dah bayar, menunggu barang', "go('buy','rcv')", '#92400E') +
     card(noSel, 'Belum ada seller', "go('set')", '#991B1B') + '</div>';

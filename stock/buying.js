@@ -23,7 +23,7 @@ function buyList(pend) {
   Object.keys(S.bsel).forEach(k => { if (!pend.some(b => b.ID === k)) delete S.bsel[k]; });
   const nSel = Object.keys(S.bsel).filter(k => S.bsel[k]).length, all = pend.length && nSel === pend.length;
   let h = '<div class="cols"><div class="main card tbl scroll">' +
-    (nSel ? '<div class="pad bar" style="border:2px solid #0F766E;border-radius:12px 12px 0 0;background:#F0FDFA"><b>' + nSel + ' item dipilih</b>' +
+    (nSel ? '<div class="pad bar" style="border:2px solid #111111;border-radius:12px 12px 0 0;background:#fff9df"><b>' + nSel + ' item dipilih</b>' +
       '<button class="link muted" onclick="S.bsel={};render()">Batal pilih</button>' +
       '<button class="btn danger" style="margin-left:auto" onclick="dropSelected()">Keluarkan ' + nSel + ' item</button></div>' : '') +
     '<div class="hd" style="' + cols + '"><input type="checkbox" aria-label="Pilih semua" ' + (all ? 'checked' : '') + ' onchange="selAll(this.checked)" style="width:20px;height:20px"><div>ITEM</div><div>KATEGORI</div><div>QUANTITY BELI</div><div>SELLER DIPILIH</div><div></div></div>';
@@ -52,7 +52,7 @@ function buyList(pend) {
         '<span class="star">' + (s.Fav === true ? '★' : '☆') + '</span><span style="flex:1"><b>' + esc(s.Nama) + '</b><br><span class="small muted">' + (s.Fav === true ? 'Favourite' : 'Tekan untuk jadikan favourite') +
         (priceTag(s) ? ' · ' + priceTag(s) : '') + (s.Link ? ' · <a href="' + esc(s.Link) + '" target="_blank" onclick="event.stopPropagation()">Link</a>' : '') + '</span></span></button>';
     });
-    if (can('editItem')) h += '<button class="link" style="color:#0F766E" onclick="S.tab=\'set\';S.editId=\'' + S.sel + '\';render()">Urus seller di Setting →</button>';
+    if (can('editItem')) h += '<button class="link" style="color:#111111" onclick="S.tab=\'set\';S.editId=\'' + S.sel + '\';render()">Urus seller di Setting →</button>';
   }
   return h + '</div></div>';
 }
@@ -97,7 +97,7 @@ function togglePick(i) { const k = S._order[i]; S.picked[k] = !S.picked[k]; rend
 function payPanel(picked) {
   const p = S.pay, ready = picked.length && p.file && Number(p.amount) > 0 && ((p.cara === 'Expenses' && p.akaun) || (p.cara === 'Claim' && p.sumber));
   const pill = (on, js, label) => '<button class="chip ' + (on ? 'on' : '') + '" onclick="' + js + ';render()">' + label + '</button>';
-  let h = '<div class="card pad" style="border:2px solid #0F766E;display:flex;flex-direction:column;gap:12px"><div class="small muted"><b>REKOD BAYARAN</b></div>' +
+  let h = '<div class="card pad" style="border:2px solid #111111;display:flex;flex-direction:column;gap:12px"><div class="small muted"><b>REKOD BAYARAN</b></div>' +
     '<div style="font-weight:700;font-size:16px">' + picked.length + ' kedai dipilih</div><div class="small muted">' + (picked.length ? picked.map(esc).join(' · ') : 'Tick kedai di sebelah.') + '</div>' +
     '<label class="f">1. Screenshot Shopee "You have paid"<input type="file" accept="image/*" onchange="pickFile(this)"></label>' +
     (p.file ? '<span class="small green"><b>✓ ' + esc(p.file.name) + '</b></span>' : '') +
@@ -143,7 +143,7 @@ function receiveView() {
   const nSel = Object.keys(S.rsel).filter(k => S.rsel[k]).length;
   const cols = 'grid-template-columns:36px minmax(200px,2fr) 120px 170px 130px';
   let h = '<div class="info">Bila barang sampai: semak quantity yang betul-betul sampai, tekan <b>Diterima</b>. Stok dalam Inventory naik sendiri.</div>';
-  h += '<div class="card tbl scroll">' + (nSel ? '<div class="pad bar" style="border:2px solid #0F766E;border-radius:12px 12px 0 0;background:#F0FDFA"><b>' + nSel + ' item dipilih</b>' +
+  h += '<div class="card tbl scroll">' + (nSel ? '<div class="pad bar" style="border:2px solid #111111;border-radius:12px 12px 0 0;background:#fff9df"><b>' + nSel + ' item dipilih</b>' +
     '<button class="link muted" onclick="S.rsel={};render()">Batal pilih</button><button class="btn" style="margin-left:auto" onclick="receiveSelected()">Terima ' + nSel + ' item</button></div>' : '') +
     '<div class="hd" style="' + cols + '"><input type="checkbox" aria-label="Pilih semua" onchange="rcvAll(this.checked)" style="width:20px;height:20px"><div>ITEM</div><div>DIPESAN</div><div>SAMPAI (BOLEH TUKAR)</div><div></div></div>';
   S._wait = wait;
