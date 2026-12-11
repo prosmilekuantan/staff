@@ -31,6 +31,7 @@ function editRow(it) {
   let h = '<div class="edit"><div class="row-wrap"><label class="f" style="flex:2 1 220px">Nama item<input id="eName" value="' + esc(it.Nama) + '"></label>' +
     '<label class="f" style="flex:1 1 160px">Kategori' + catSelect('eCat', it.Kategori) + '</label>' +
     '<label class="f" style="width:110px">Unit<input id="eUnit" list="units" value="' + esc(it.Unit || '') + '"></label>' +
+    '<label class="f" style="width:120px">Seksyen' + locSelect('eLok', locOf(it)) + '</label>' +
     '<label class="f" style="width:90px">Min stok<input id="eMin" inputmode="numeric" value="' + esc(it.Min) + '"></label>' + minHint(it.ID, 'eMin') + '</div>' +
     '<div class="small muted"><b>SELLER — tekan "☆ Jadikan favourite" untuk pilih kedai utama</b></div><div class="bar">';
   const sl = sellersOf(it.ID);
@@ -46,7 +47,7 @@ function editRow(it) {
   h += '</div><div class="row-wrap"><label class="f" style="flex:1 1 200px">Tambah seller<input id="esName" placeholder="Nama kedai Shopee"></label>' +
     '<label class="f" style="flex:1 1 200px">Link Shopee<input id="esLink" placeholder="https://shopee.com.my/..."></label>' +
     '<button class="btn out" onclick="act(\'addSeller\',\'' + it.ID + '\',val(\'esName\'),val(\'esLink\'))">+ Seller</button></div>' +
-    '<div class="bar" style="border-top:1px solid #99F6E4;padding-top:12px"><button class="btn" onclick="act(\'saveItem\',{ID:\'' + it.ID + '\',Nama:val(\'eName\'),Kategori:val(\'eCat\'),Unit:val(\'eUnit\'),Min:val(\'eMin\')}).then(()=>{S.editId=null;render()})">Simpan</button>' +
+    '<div class="bar" style="border-top:1px solid #99F6E4;padding-top:12px"><button class="btn" onclick="act(\'saveItem\',{ID:\'' + it.ID + '\',Nama:val(\'eName\'),Kategori:val(\'eCat\'),Unit:val(\'eUnit\'),Min:val(\'eMin\'),Lokasi:val(\'eLok\')}).then(()=>{S.editId=null;render()})">Simpan</button>' +
     '<button class="btn ghost" onclick="S.editId=null;render()">Tutup</button>' +
     '<button class="btn danger" style="margin-left:auto" onclick="if(confirm(\'Padam item ni?\'))act(\'deleteItem\',\'' + it.ID + '\')">Padam item</button></div></div>';
   return h;

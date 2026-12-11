@@ -1,5 +1,5 @@
 // ===== App — state, panggil server, navigasi =====
-const S = { me: null, perms: {}, data: null, loc: 'Clinic', tab: 'inv', sub: 'list', sort: 'cat', sel: null,
+const S = { me: null, perms: {}, data: null, loc: 'Surgery', tab: 'inv', sub: 'list', sort: 'cat', sel: null,
   picked: {}, pay: {}, prices: {}, isel: {}, bsel: {}, rsel: {}, q: '', lowOnly: false, editId: null, ieditId: null };
 
 function api(fn) {
@@ -23,8 +23,10 @@ function can(k) { return S.me.role === 'Owner' || S.perms[k] === true; }
 const CAT = { 'Disposable': '#E0F2FE;#075985', 'Bur': '#F3E8FF;#6B21A8', 'Endo': '#FEF3C7;#92400E', 'Ortho': '#DCFCE7;#166534', 'Ortho wire': '#DCFCE7;#166534', 'Restorative': '#FCE7F3;#9D174D', 'Polishing': '#FCE7F3;#9D174D', 'Instrument': '#E5E7EB;#1F2937', 'Produk jualan': '#FFEDD5;#9A3412' };
 function catChip(c) { const p = (CAT[c] || '#F3F4F6;#374151').split(';'); return '<span class="cat" style="background:' + p[0] + ';color:' + p[1] + '">' + esc(c) + '</span>'; }
 
-// ---- helper data (ikut lokasi Clinic / Lab) ----
-function locOf(it) { return it.Lokasi || 'Clinic'; }
+// ---- helper data (ikut seksyen Surgery / Kaunter / Lab) ----
+function locOf(it) { return it.Lokasi || 'Surgery'; }
+function myLocs() { return (S.me.lokasi && S.me.lokasi.length) ? S.me.lokasi : ['Surgery']; }
+function locSelect(id, cur) { return '<select id="' + id + '">' + myLocs().map(l => '<option ' + (l === cur ? 'selected' : '') + '>' + l + '</option>').join('') + '</select>'; }
 function itemsLoc() { return S.data.items.filter(i => locOf(i) === S.loc); }
 function item(id) { return S.data.items.find(i => i.ID === id) || { Nama: '(item dipadam)', Kategori: '', Unit: '', Lokasi: S.loc }; }
 function buyLoc() { return S.data.buy.filter(b => locOf(item(b.ItemID)) === S.loc); }
@@ -67,8 +69,8 @@ function renderSummary() {
 }
 
 function render() {
-  const both = S.me.lokasi === 'Both';
-  document.getElementById('locPills').innerHTML = ['Clinic', 'Lab'].filter(l => both || S.me.lokasi === l)
+  if (myLocs().indexOf(S.loc) < 0) S.loc = myLocs()[0];
+  document.getElementById('locPills').innerHTML = myLocs()
     .map(l => '<button class="' + (S.loc === l ? 'pill-on' : 'muted-w') + '" style="border:0;' + (S.loc === l ? '' : 'background:transparent') + '" onclick="S.loc=\'' + l + '\';S.isel={};S.bsel={};S.rsel={};S.picked={};render()">' + l + '</button>').join('');
   const t = [];
   if (can('view')) t.push(['inv', 'Inventory']);
@@ -77,7 +79,7 @@ function render() {
   if (!t.some(x => x[0] === S.tab)) S.tab = t[0] ? t[0][0] : 'inv';
   document.getElementById('tabs').innerHTML = t.map(x => '<button class="' + (S.tab === x[0] ? 'on' : '') + '" onclick="S.tab=\'' + x[0] + '\';render()">' + x[1] + '</button>').join('');
   document.getElementById('summary').innerHTML = renderSummary();
-  document.getElementById('who').textContent = S.loc + ' › Operation › Stock · ' + S.me.nama;
+  document.getElementById('who').textContent = 'Stock ' + S.loc + ' · ' + S.me.nama;
   const v = document.getElementById('view'), sub = document.getElementById('subtitle');
   if (S.tab === 'inv') { sub.textContent = itemsLoc().length + ' item dalam inventory ' + S.loc; v.innerHTML = renderInventory(); }
   if (S.tab === 'buy') { sub.textContent = 'Buying List ' + S.loc + ' · ' + S.data.month; v.innerHTML = renderBuying(); }

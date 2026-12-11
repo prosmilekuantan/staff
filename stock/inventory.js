@@ -73,9 +73,10 @@ function invEditRow(it) {
   return '<div class="edit"><div class="row-wrap"><label class="f" style="flex:2 1 220px">Nama item<input id="ieName" value="' + esc(it.Nama) + '"></label>' +
     '<label class="f" style="flex:1 1 160px">Kategori' + catSelect('ieCat', it.Kategori) + '</label>' +
     '<label class="f" style="width:110px">Unit<input id="ieUnit" list="units" value="' + esc(it.Unit || '') + '"></label>' +
+    (myLocs().length > 1 ? '<label class="f" style="width:120px">Seksyen' + locSelect('ieLok', locOf(it)) + '</label>' : '') +
     '<label class="f" style="width:100px">Min stok<input id="ieMin" inputmode="numeric" value="' + esc(it.Min) + '"></label>' +
     minHint(it.ID, 'ieMin') +
-    '<button class="btn" onclick="act(\'saveItem\',{ID:\'' + it.ID + '\',Nama:val(\'ieName\'),Kategori:val(\'ieCat\'),Unit:val(\'ieUnit\'),Min:val(\'ieMin\')}).then(()=>{S.ieditId=null;S.isel={};render();toast(\'Disimpan ✓\')})">Simpan</button>' +
+    '<button class="btn" onclick="act(\'saveItem\',{ID:\'' + it.ID + '\',Nama:val(\'ieName\'),Kategori:val(\'ieCat\'),Unit:val(\'ieUnit\'),Min:val(\'ieMin\'),Lokasi:val(\'ieLok\')||S.loc}).then(()=>{S.ieditId=null;S.isel={};render();toast(\'Disimpan ✓\')})">Simpan</button>' +
     '<button class="btn ghost" onclick="S.ieditId=null;render()">Batal</button></div></div>';
 }
 
