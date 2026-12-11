@@ -5,6 +5,7 @@ const APP_CONFIG = {
   API: {
     staf: 'https://script.google.com/macros/s/AKfycby5EKgLhU4g4H5I4kWxkEH3xZ8_rZW3DM79YTGA7puKJ0EDW69cn09wsuGYSUczbMDv/exec',
     cs: 'https://script.google.com/macros/s/AKfycbzHrjInz3OeLPeAoy4Xh0EYv6F-J4GnNLzuoXJ16NV2XtDHfSlkzy7RUU0EZJoYQ1J4bQ/exec',
-    stock: 'https://script.google.com/macros/s/AKfycbzO8umz-tonK2exmx9o08dvoNGhjpmsB963iwFZh2LK1LWymJl70mz_OHOJz41yC-gs/exec'
+    stock: 'https://script.google.com/macros/s/AKfycbzO8umz-tonK2exmx9o08dvoNGhjpmsB963iwFZh2LK1LWymJl70mz_OHOJz41yC-gs/exec',
+    bayaran: 'https://script.google.com/macros/s/AKfycbzO7-WP-5FPgg3rcog4R9HCWZQo6oGB7Gr0Nw6ryUOHx0Uhuj-ixMrJopH0-loOc1dC/exec'
   }
 };

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PROSmile Bayaran Dr</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111111">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/lock.js"></script>
+<script>// Belum login / tiada akses Bayaran Dr / app terkunci → ke skrin utama dulu.
+const _s = Sess.get();
+if (!_s || !_s.sids.bayaran || !Lock.isOpen()) { sessionStorage.setItem('psReturn', 'bayaran.html'); location.replace('./'); }
+function onRelock() { sessionStorage.setItem('psReturn', 'bayaran.html' + location.hash); location.replace('./'); }</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="bayaran/style.css">
+</head>
+<body><div class="app" id="root"><div class="pad muted">Memuatkan…</div></div>
+<div class="toast" id="toast"></div><div class="busy" id="busy"></div>
+<script src="bayaran/core.js"></script>
+<script src="bayaran/kaunter.js"></script>
+<script src="bayaran/doktor.js"></script>
+<script>start();</script>
+</body></html>

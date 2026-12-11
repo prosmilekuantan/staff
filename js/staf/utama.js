@@ -60,6 +60,6 @@ function miniCards(h) {
 function tiles(h, s) {
   const t = (on, href, b, sp, cls) => '<a class="tile ' + (cls || '') + (on ? '' : ' off') + '" ' + (on ? 'href="' + href + '"' : '') + '><b>' + b + '</b><span>' + sp + '</span></a>';
   return '<div class="g3">' + t(!!s.sids.cs, 'cs.html', 'CS Portal', 'Leads · FTA') + t(!!s.sids.stock, 'stock.html', 'Stock', 'Inventori') +
-    t(false, '#', 'SOP', 'Akan datang', 'w') + '</div>' +
+    t(!!s.sids.bayaran, 'bayaran.html', 'Bayaran Dr', 'CSV · semakan') + t(false, '#', 'SOP', 'Akan datang', 'w') + '</div>' +
     (h.me.pcqr ? '<a class="lnk" href="qr.html" style="text-align:center">Papar QR clock in (untuk PC kaunter) ›</a>' : '');
 }
