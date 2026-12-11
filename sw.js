@@ -1,5 +1,5 @@
 // PROSmile Staf: simpan fail app supaya buka laju. Tukar versi setiap kali fail app dikemas kini.
-const V = 'staf-v9';
+const V = 'staf-v10';
 const FILES = ['./', 'index.html', 'cs.html', 'manifest.json', 'icon-192.png', 'css/app.css',
   'js/config.js', 'js/api.js', 'js/lock.js', 'js/home.js', 'js/cs-bridge.js', 'cs/style.css', 'cs/core.js',
   'cs/dashboard.js', 'cs/leads.js', 'cs/fta.js', 'cs/reminder.js', 'cs/queue.js', 'cs/settings.js', 'cs/start.js',
@@ -7,7 +7,7 @@ const FILES = ['./', 'index.html', 'cs.html', 'manifest.json', 'icon-192.png', '
   'staf.html', 'qr.html', 'css/staf.css', 'js/qrgen.js', 'js/staf/core.js', 'js/staf/utama.js', 'js/staf/scan.js', 'js/staf/lewat.js',
   'js/staf/susun.js', 'js/staf/todo.js', 'js/staf/updates.js', 'js/staf/rosak.js', 'js/staf/serah.js', 'js/staf/saya.js',
   'js/staf/roster.js', 'js/staf/cuti.js', 'js/staf/kalendar.js',
-  'bayaran.html', 'bayaran/style.css', 'bayaran/core.js', 'bayaran/kaunter.js', 'bayaran/doktor.js'];
+  'bayaran.html', 'bayaran/style.css', 'bayaran/core.js', 'bayaran/kaunter.js', 'bayaran/doktor.js', 'bayaran/owner.js'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(FILES))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x))))));
 // Sentiasa cuba internet dulu (dapat versi terbaru); tiada line → guna simpanan.

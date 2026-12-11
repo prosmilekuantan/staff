@@ -21,7 +21,8 @@ async function drBulan() {
     }).join('') : '<div class="empty">Tiada hari kerja direkod bulan ni.</div>') + '</div>' +
     '<button class="btn ' + (pilih.length ? 'gold' : 'off') + '" id="ap">' +
     (pilih.length ? (D_SAH ? 'Tekan sekali lagi: approve ' + pilih.length + ' hari (muktamad)' : 'Approve ' + pilih.length + ' hari yang ditanda') : n('MENUNGGU') ? 'Tanda hari untuk approve' : 'Semua dah disemak') + '</button>' +
-    '<div class="small" style="text-align:center">Lepas approve, kiraan muktamad. Tak boleh dispute lagi.</div></div>');
+    '<div class="small" style="text-align:center">Lepas approve, kiraan muktamad. Tak boleh dispute lagi.</div>' +
+    '<button class="btn redo" onclick="go(\'slip\')" style="color:#111;border-color:#D4D4D8">Statement & payslip ›</button></div>');
 
   document.querySelectorAll('[data-t]').forEach(x => x.onclick = () => { D_TICK[x.dataset.t] = !D_TICK[x.dataset.t]; D_SAH = false; drBulan(); });
   document.querySelectorAll('[data-h]').forEach(x => x.onclick = () => go('hari', x.dataset.h));

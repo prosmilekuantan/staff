@@ -17,7 +17,7 @@ function toast(msg, err) {
 function page(html) { $('root').innerHTML = html; window.scrollTo(0, 0); }
 
 // ---------- Format ----------
-const rm = v => 'RM ' + Number(v || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+const rm = v => (Number(v) < 0 ? '− ' : '') + 'RM ' + Math.abs(Number(v || 0)).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 const HARI = ['Ahd', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab'];
 const NAMA_BULAN = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
 function hariLabel(t) { const p = t.split('/'); return HARI[new Date(p[2], p[1] - 1, p[0]).getDay()] + ' ' + Number(p[0]) + '/' + Number(p[1]); }
@@ -69,6 +69,8 @@ async function route() {
   const dr = BOOT.me.peranan === 'DOKTOR';
   try {
     if (p[0] === 'hari') return dr ? drHari(p[1]) : kHari(p[1], p[2]);
+    if (p[0] === 'slip') return slipList();
+    if (p[0] === 'owner' && BOOT.me.peranan === 'OWNER') return oUtama();
     return dr ? drBulan() : kUtama();
   } catch (e) { console.error(e); }
 }

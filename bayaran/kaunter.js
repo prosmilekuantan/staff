@@ -12,6 +12,7 @@ async function kUtama() {
     '<button class="btn gold off" id="up">Upload</button><div id="hasil"></div></div>' +
     (dis.length ? '<div class="card red"><b class="red">' + dis.length + ' hari dispute' + (mgr ? ', perlu manager semak' : '') + '</b>' +
       dis.map(h => '<div class="small">' + hariLabel(h.tarikh) + ' · ' + esc(h.doktor) + ' · "' + esc(h.sebab) + '"</div>').join('') + '</div>' : '') +
+    (BOOT.me.peranan === 'OWNER' ? '<button class="btn" onclick="go(\'owner\')">Tutup bulan & payslip ›</button>' : '') +
     monNav() +
     '<div class="pills"><button class="' + (K_DR ? '' : 'on') + '" data-dr="">Semua</button>' +
     BOOT.doktor.map(d => '<button class="' + (K_DR === d ? 'on' : '') + '" data-dr="' + esc(d) + '">' + esc(d) + '</button>').join('') + '</div>' +
