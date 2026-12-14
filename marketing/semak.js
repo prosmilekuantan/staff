@@ -1,5 +1,6 @@
 // PROSmile Marketing: Manager / Owner semak live & review. Hanya yang disahkan dikira untuk komisen.
 V.semak = function () {
+  const back = B.me.role === 'Owner' ? '<button class="lnk" onclick="tab(\'prestasi\')">‹ Kembali ke Prestasi</button>' : '';
   const s = B.semak, L = s.live, R = s.review;
   const lv = L.map(r => '<div class="card"><h3>' + esc(r.Host) + (r.DrJoin !== 'Tiada' ? ' + ' + esc(r.DrJoin) : '') +
     '<span class="chip">' + bila(r.Mula) + '</span></h3>' +
@@ -14,9 +15,9 @@ V.semak = function () {
     '<div class="acts"><button class="btn" onclick="okRv(\'' + r.ID + '\',1)">✓ Padan</button><button class="btn ghost" onclick="okRv(\'' + r.ID + '\',0)">Tak jumpa</button></div></div>').join('');
   const q = (B.soalan || []).slice(0, 10).map(x => '<div class="kv"><span class="ocr" style="flex:1">' + esc(x.Teks || '(teks tak dapat dibaca)') + '</span>' +
     '<a href="' + esc(x.Gambar) + '" target="_blank" class="lnk2">🖼</a></div>').join('');
-  return '<div class="lb">Live tunggu semak (' + L.length + ')</div>' + (lv || '<div class="empty">Tiada.</div>') +
+  return back + '<div class="lb">Live tunggu semak (' + L.length + ')</div>' + (lv || '<div class="empty">Tiada.</div>') +
     '<div class="lb">Review tunggu semak (' + R.length + ')</div>' + (rv || '<div class="empty">Tiada.</div>') +
-    '<div class="card"><h3>Bank soalan terkini<span class="chip">' + (B.soalan || []).length + '</span></h3>' + (q || '<div class="small">Belum ada.</div>') + '</div>';
+''; // bank soalan dipindah ke Archive
 };
 
 async function okLive(id, ok) {

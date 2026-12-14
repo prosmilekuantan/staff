@@ -2,7 +2,7 @@
 const LS = {host: '', dr: 'Tiada', topik: ''};   // borang mula live
 const FIN = {};                                 // FIN[id] = {shot, vals, text}
 
-V.live = function () {
+V['lapor.live'] = function () {
   if (!LS.host) LS.host = B.hosts.indexOf(B.me.nama) >= 0 ? B.me.nama : '';
   const run = B.berjalan.map(liveRun).join('');
   const pill = (k, v, on) => '<button class="pill dk' + (on ? ' on' : '') + '" onclick="LS.' + k + '=\'' + esc(v) + '\';draw()">' + esc(v) + '</button>';

@@ -1,5 +1,5 @@
 // PROSmile Marketing: ringkasan bulan ni — siapa live berapa kali, mata, komisen. Untuk motivasi.
-V.ringkasan = function () {
+V.prestasi = V.ringkasan = function () {
   const all = B.me.role === 'Owner' || B.me.role === 'Manager';
   const S = B.sum.slice().sort((a, b) => b.mata - a.mata);
   const me = S.find(s => s.nama === B.me.nama);
@@ -19,4 +19,3 @@ V.ringkasan = function () {
     '<br>Review: ' + esc(tier(B.tiers.Review, 'review')) + '</div></div>';
 };
 
-function bulanNama(m) { const B2 = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember']; const p = m.split('-'); return B2[Number(p[1]) - 1] + ' ' + p[0]; }

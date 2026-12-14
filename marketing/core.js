@@ -1,9 +1,28 @@
-// PROSmile Marketing: asas — panggil server, tab, toast, gambar.
+// PROSmile Marketing: asas — panggil server, pill utama + sub-pill, toast, gambar.
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-let B = null;            // data dari server (getBoot)
-let T = 'live';          // tab semasa
-const V = {};            // V.nama = fungsi lukis tab
+let B = null;            // data asas (getBoot)
+let PT = null, PM = '';  // data portal (getPortal) & bulan dipilih
+let T = '';              // pill utama
+const SUB = {};          // sub-pill dipilih bagi setiap pill utama
+const V = {};            // V['utama.sub'] atau V['utama'] = fungsi lukis
+
+// Pill utama ikut peranan
+const MAIN = {
+  Owner: ['prestasi', 'planner', 'archive', 'setting'],
+  Marketing: ['lapor', 'prestasi', 'planner', 'archive'],
+  Manager: ['lapor', 'semak', 'prestasi'],
+  Kaunter: ['lapor', 'prestasi']
+};
+const NAMA = {lapor: 'Lapor', semak: 'Semak', prestasi: 'Prestasi', planner: 'Planner', archive: 'Archive', setting: 'Setting'};
+function subs(t) {
+  if (t === 'lapor') return [['live', 'Live'], ['review', 'Review'], ['soalan', 'Soalan']];
+  if (t === 'prestasi' && B.me.portal) return [['live', 'Live'], ['review', 'Review'], ['followers', 'Followers'], ['leads', 'Leads/Organik'], ['top', 'Top content'], ['kpi', 'KPI']];
+  if (t === 'planner') return [['post', 'Posting'], ['shoot', 'Shooting'], ['meeting', 'Meeting']];
+  if (t === 'archive') return [['soalan', 'Bank soalan'], ['footage', 'Footage'], ['video', 'Video']];
+  return null;
+}
+const needPT = t => B.me.portal && ['prestasi', 'planner', 'archive'].indexOf(t) >= 0;
 
 async function api(action, ...args) {
   $('busy').classList.add('on');
@@ -11,38 +30,37 @@ async function api(action, ...args) {
   catch (e) { toast(e.message, true); throw e; }
   finally { $('busy').classList.remove('on'); }
 }
-async function act(action, ...args) { B = await api(action, ...args); draw(); return B; }
+async function act(action, ...args) { B = await api(action, ...args); if (PT && B.me.portal) PT = await api('getPortal', PM); draw(); return B; }
+async function pact(action, ...args) { PT = await api(action, ...args); PM = PT.bulan; draw(); return PT; }
 function toast(msg, err) {
   const t = $('toast'); t.textContent = msg; t.className = 'toast on' + (err ? ' err' : '');
   clearTimeout(toast.h); toast.h = setTimeout(() => t.className = 'toast', 3200);
 }
 
-function tabs() {
-  const r = B.me.role, n = B.semak ? B.semak.live.length + B.semak.review.length : 0;
-  const L = [['live', 'Live'], ['review', 'Review & soalan'], ['ringkasan', 'Bulan ni']];
-  if (B.me.portal) L.push(['prestasi', 'Prestasi'], ['planner', 'Planner'], ['video', 'Video']);
-  if (r === 'Owner' || r === 'Manager') L.push(['semak', 'Semak', n]);
-  if (r === 'Owner') L.push(['setting', 'Setting']);
-  return L;
-}
 function draw() {
-  const L = tabs();
-  if (!L.some(x => x[0] === T)) T = L[0][0];
+  const L = MAIN[B.me.role] || MAIN.Kaunter;
+  if (!T || (L.indexOf(T) < 0 && T !== 'semak')) T = L[0];
+  const S = subs(T);
+  if (S && !S.some(x => x[0] === SUB[T])) SUB[T] = S[0][0];
+  const n = B.semak ? B.semak.live.length + B.semak.review.length : 0;
+  const key = S ? T + '.' + SUB[T] : T;
   $('root').innerHTML = '<div class="bar"><a class="back" href="staf.html" aria-label="Menu">‹</a><div><b>Marketing</b><small>' +
     esc(B.me.nama) + ' · ' + esc(B.me.role) + '</small></div></div>' +
-    '<div class="tabs2">' + L.map(x => '<button class="' + (x[0] === T ? 'on' : '') + '" onclick="tab(\'' + x[0] + '\')">' + x[1] +
-      (x[2] ? '<span class="n">' + x[2] + '</span>' : '') + '</button>').join('') + '</div>' +
-    '<div class="view">' + V[T]() + '</div>';
-  if (V[T].after) V[T].after();
+    '<div class="tabs2">' + L.map(x => '<button class="' + (x === T ? 'on' : '') + '" onclick="tab(\'' + x + '\')">' + NAMA[x] +
+      (x === 'semak' && n ? '<span class="n">' + n + '</span>' : '') + '</button>').join('') + '</div>' +
+    (S ? '<div class="sub2">' + S.map(x => '<button class="' + (x[0] === SUB[T] ? 'on' : '') + '" onclick="sub(\'' + x[0] + '\')">' + x[1] + '</button>').join('') + '</div>' : '') +
+    '<div class="view">' + (V[key] ? V[key]() : '<div class="empty">—</div>') + '</div>';
 }
 async function tab(t) {
   T = t;
-  if (['prestasi', 'planner', 'video'].indexOf(t) >= 0 && !PT) { try { PT = await api('getPortal', PM); } catch (e) { return; } }
+  if (needPT(t) && !PT) { try { PT = await api('getPortal', PM); PM = PT.bulan; } catch (e) { return; } }
   draw(); window.scrollTo(0, 0);
 }
-// Data portal (Prestasi & Planner): dimuat bila tab dibuka.
-let PT = null, PM = '';
-async function pact(action, ...args) { PT = await api(action, ...args); PM = PT.bulan; draw(); return PT; }
+function sub(s) { SUB[T] = s; draw(); window.scrollTo(0, 0); }
+
+// Bulan
+const BULAN2 = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
+function bulanNama(m) { const p = m.split('-'); return BULAN2[Number(p[1]) - 1] + ' ' + p[0]; }
 function bulanStep(n) {
   const p = (PM || PT.bulan).split('-'), d = new Date(Number(p[0]), Number(p[1]) - 1 + n, 1);
   PM = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
@@ -87,6 +105,10 @@ function readPhoto(file) {
 const strip = f => f ? {data: f.data, mime: f.mime, name: f.name} : null;
 
 async function start() {
-  try { B = await psApi('marketing', 'getBoot', []); draw(); }
-  catch (e) { $('root').innerHTML = '<div class="view"><div class="empty">' + esc(e.message) + '<br><br><a class="lnk2" href="staf.html">← Menu</a></div></div>'; }
+  try {
+    B = await psApi('marketing', 'getBoot', []);
+    T = (MAIN[B.me.role] || MAIN.Kaunter)[0];
+    if (needPT(T)) { PT = await psApi('marketing', 'getPortal', []); PM = PT.bulan; }
+    draw();
+  } catch (e) { $('root').innerHTML = '<div class="view"><div class="empty">' + esc(e.message) + '<br><br><a class="lnk2" href="staf.html">← Menu</a></div></div>'; }
 }

@@ -1,13 +1,10 @@
 // PROSmile Marketing: Planner — 📤 posting (IG/FB ikut pola, tick platform) & 🎥 shooting (hari rakam).
-const PL = {sub: 'post', edit: ''};
+const PL = {edit: ''};
 const HARI = ['', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab', 'Ahd'];
 const PCOL = {ig: '#E1306C', fb: '#1877F2', tt: '#111'};
 
-V.planner = function () {
-  const sub = '<div class="pills" style="display:grid;grid-template-columns:1fr 1fr">' +
-    [['post', '📤 Posting planner'], ['shoot', '🎥 Shooting planner']].map(x => '<button class="pill dk' + (PL.sub === x[0] ? ' on' : '') + '" onclick="PL.sub=\'' + x[0] + '\';draw()">' + x[1] + '</button>').join('') + '</div>';
-  return bulanBar() + sub + (PL.sub === 'post' ? postView() : shootView());
-};
+V['planner.post'] = () => bulanBar() + postView();
+V['planner.shoot'] = () => bulanBar() + shootView();
 
 function postView() {
   const P = PT.planner, owner = B.me.role === 'Owner', canTick = owner || B.me.role === 'Marketing';
