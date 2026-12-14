@@ -13,6 +13,7 @@ async function next() {
   if (back.indexOf('stock.html') === 0 && !s.sids.stock) back = 'staf.html';
   if (back.indexOf('cs.html') === 0 && !s.sids.cs) back = 'staf.html';
   if (back.indexOf('bayaran.html') === 0 && !s.sids.bayaran) back = 'staf.html';
+  if (back.indexOf('marketing.html') === 0 && !s.sids.marketing) back = 'staf.html';
   location.replace(back);
 }
 
