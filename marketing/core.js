@@ -20,7 +20,7 @@ function toast(msg, err) {
 function tabs() {
   const r = B.me.role, n = B.semak ? B.semak.live.length + B.semak.review.length : 0;
   const L = [['live', 'Live'], ['review', 'Review & soalan'], ['ringkasan', 'Bulan ni']];
-  if (B.me.portal) L.push(['prestasi', 'Prestasi'], ['planner', 'Planner']);
+  if (B.me.portal) L.push(['prestasi', 'Prestasi'], ['planner', 'Planner'], ['video', 'Video']);
   if (r === 'Owner' || r === 'Manager') L.push(['semak', 'Semak', n]);
   if (r === 'Owner') L.push(['setting', 'Setting']);
   return L;
@@ -37,7 +37,7 @@ function draw() {
 }
 async function tab(t) {
   T = t;
-  if ((t === 'prestasi' || t === 'planner') && !PT) { try { PT = await api('getPortal', PM); } catch (e) { return; } }
+  if (['prestasi', 'planner', 'video'].indexOf(t) >= 0 && !PT) { try { PT = await api('getPortal', PM); } catch (e) { return; } }
   draw(); window.scrollTo(0, 0);
 }
 // Data portal (Prestasi & Planner): dimuat bila tab dibuka.
