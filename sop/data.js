@@ -6,7 +6,7 @@
 // 1) PANDUAN PENGGUNA BARU — cara guna app PROSmile Staf
 const PANDUAN = [
   { tajuk: 'Stock untuk Staf', ringkas: 'Kira stok, request barang dan terima barang dalam app.', masa: '1 minit', video: 'stock.html', pdf: 'SOP-Stock-Staf.pdf' },
-  { tajuk: 'Mula guna app PROSmile Staf', ringkas: 'Login dengan Gmail, kunci cap jari dan menu utama.', masa: '', video: '', pdf: '' },
+  { tajuk: 'Mula guna app PROSmile Staf', ringkas: 'Install app (Android / iPhone), login dengan Gmail, kunci cap jari dan menu utama.', masa: '1 minit', video: 'mula.html', pdf: 'SOP-Mula-Guna-App.pdf' },
 ];
 
 // 2) SOP KLINIK — ikut topik. Setiap topik ada beberapa SOP.

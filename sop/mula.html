@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mula guna app PROSmile Staf — PROSmile</title><meta name="theme-color" content="#111111">
+<style>
+body{margin:0;background:#111;color:#fff;font-family:Arial,Helvetica,sans-serif}
+.w{max-width:480px;margin:0 auto;padding:14px 14px 30px}
+.hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}.hd img{width:38px;height:38px;border-radius:10px;background:#fff}
+.hd b{font-size:18px}.hd small{display:block;color:#c9a227;font-size:12px;letter-spacing:1px}
+video{width:100%;border-radius:14px;background:#000;display:block}
+.ch{margin-top:14px;display:flex;flex-direction:column;gap:6px}
+.ch button{display:flex;gap:12px;align-items:center;text-align:left;background:#222;color:#fff;border:0;border-radius:10px;padding:12px;font-size:15px;cursor:pointer}
+.ch button span{color:#c9a227;font-weight:800;width:18px}.ch button.on{background:#c9a227;color:#111}.ch button.on span{color:#111}
+.f{color:#888;font-size:12px;text-align:center;margin-top:16px}a{color:#c9a227}
+</style></head><body><div class="w">
+<div class="hd"><img src="../icon-192.png" alt=""><div><small>PROSmile · SOP</small><b>Mula guna app PROSmile Staf</b></div></div>
+<video id="v" src="mula.mp4" controls autoplay muted playsinline preload="auto" poster="mula.jpg"></video>
+<div class="ch" id="ch"><button onclick="go(3.5)" data-t="3.5"><span>1</span>Install (Android)</button><button onclick="go(11.5)" data-t="11.5"><span>2</span>Install (iPhone)</button><button onclick="go(23.5)" data-t="23.5"><span>3</span>Log masuk</button><button onclick="go(28.4)" data-t="28.4"><span>4</span>Kalau "belum didaftar"</button><button onclick="go(32.9)" data-t="32.9"><span>5</span>Kunci cap jari</button><button onclick="go(37.8)" data-t="37.8"><span>6</span>Menu Utama</button><button onclick="go(45.1)" data-t="45.1"><span>7</span>App dikunci</button><button onclick="go(49.6)" data-t="49.6"><span>8</span>Menu Saya</button></div>
+<div class="f">Tekan langkah untuk lompat ke bahagian tu · <a href="./">← Kembali ke SOP</a></div>
+</div><script>
+const v=document.getElementById('v'), bs=[...document.querySelectorAll('#ch button')];
+function go(t){v.currentTime=t; v.play();}
+v.addEventListener('timeupdate',()=>{let on=null; bs.forEach(b=>{if(v.currentTime>=+b.dataset.t-0.05) on=b;}); bs.forEach(b=>b.classList.toggle('on',b===on));});
+const m=location.hash.match(/t=([\d.]+)/); if(m) v.addEventListener('loadedmetadata',()=>{v.currentTime=+m[1];},{once:true});
+</script></body></html>
