@@ -47,7 +47,7 @@ V['prestasi.live'] = function () {
   const L = PT.lives, hari = [...new Set(L.map(r => String(r.Tarikh).slice(0, 10)))].length, det = PS2.det === 'live';
   const host = {};
   L.forEach(r => { const h = host[r.Host] = host[r.Host] || {n: 0, v: 0, m: 0, f: 0}; h.n++; h.v += Number(r.Viewers) || 0; h.m += Number(r.Mata) || 0; h.f += Number(r.Follow) || 0; });
-  return head() + '<div class="card" style="cursor:pointer" onclick="PS2.det=PS2.det===\'live\'?\'\':\'live\';draw()"><h3>Hari ada live<span class="chip">' + (det ? 'Tutup' : 'Butiran ›') + '</span></h3>' +
+  return liveForm() + head() + '<div class="card" style="cursor:pointer" onclick="PS2.det=PS2.det===\'live\'?\'\':\'live\';draw()"><h3>Hari ada live<span class="chip">' + (det ? 'Tutup' : 'Butiran ›') + '</span></h3>' +
     '<div class="big">' + hari + ' <small>/ ' + hariBulan() + ' hari · ' + L.length + ' sesi</small></div></div>' +
     (det ? '<div class="card">' + (L.length ? L.slice().reverse().map(r => '<div class="kv" style="border-bottom:1px solid #f0f0f0;padding:6px 0"><span>' + bila(r.Mula) + ' · <b>' + esc(r.Host) + '</b>' + (r.DrJoin !== 'Tiada' ? ' + ' + esc(r.DrJoin) : '') +
       '<br><span class="small">' + r.Viewers + ' viewers · ' + r.Komen + ' komen · ' + r.Follow + ' follow</span></span><b>' + r.Mata + '</b></div>').join('') : '<div class="small">Tiada live disahkan.</div>') + '</div>' : '') +
@@ -60,7 +60,7 @@ V['prestasi.live'] = function () {
 V['prestasi.review'] = function () {
   const R = PT.reviews, det = PS2.det === 'review', by = {};
   R.forEach(r => { by[r.Staf] = (by[r.Staf] || 0) + 1; });
-  return head() + '<div class="card" style="cursor:pointer" onclick="PS2.det=PS2.det===\'review\'?\'\':\'review\';draw()"><h3>Google review dicapai<span class="chip">' + (det ? 'Tutup' : 'Butiran ›') + '</span></h3>' +
+  return reviewForm() + head() + '<div class="card" style="cursor:pointer" onclick="PS2.det=PS2.det===\'review\'?\'\':\'review\';draw()"><h3>Google review dicapai<span class="chip">' + (det ? 'Tutup' : 'Butiran ›') + '</span></h3>' +
     '<div class="big">' + R.length + ' <small>review disahkan</small></div></div>' +
     (det ? '<div class="card">' + (R.length ? R.slice().reverse().map(r => '<div class="kv"><span>' + esc(r.NamaReview) + ' <span class="small">· ' + esc(r.Staf) + '</span></span><span class="small">' + bila(r.Tarikh) + '</span></div>').join('') : '<div class="small">Tiada.</div>') + '</div>' : '') +
     '<div class="card"><h3>Ikut staf</h3>' + (Object.keys(by).sort((a, b) => by[b] - by[a]).map(k => '<div class="kv"><span>' + esc(k) + '</span><b>' + by[k] + '</b></div>').join('') || '<div class="small">Tiada.</div>') + '</div>' +

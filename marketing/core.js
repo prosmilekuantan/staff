@@ -48,7 +48,7 @@ function draw() {
     esc(B.me.nama) + ' · ' + esc(B.me.role) + '</small></div></div>' +
     '<div class="tabs2">' + L.map(x => '<button class="' + (x === T ? 'on' : '') + '" onclick="tab(\'' + x + '\')">' + NAMA[x] +
       (x === 'semak' && n ? '<span class="n">' + n + '</span>' : '') + '</button>').join('') + '</div>' +
-    (S ? '<div class="sub2">' + S.map(x => '<button class="' + (x[0] === SUB[T] ? 'on' : '') + '" onclick="sub(\'' + x[0] + '\')">' + x[1] + '</button>').join('') + '</div>' : '') +
+    (S ? '<div class="sub2' + (S.length <= 3 ? ' c' : '') + '">' + S.map(x => '<button class="' + (x[0] === SUB[T] ? 'on' : '') + '" onclick="sub(\'' + x[0] + '\')">' + x[1] + '</button>').join('') + '</div>' : '') +
     '<div class="view">' + (V[key] ? V[key]() : '<div class="empty">—</div>') + '</div>';
 }
 async function tab(t) {

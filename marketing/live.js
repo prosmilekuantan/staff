@@ -2,7 +2,8 @@
 const LS = {host: '', dr: 'Tiada', topik: ''};   // borang mula live
 const FIN = {};                                 // FIN[id] = {shot, vals, text}
 
-V['lapor.live'] = function () {
+// Bahagian upload (mula / tamat live). Dipakai dalam Lapor → Live dan Prestasi → Live.
+function liveForm() {
   if (!LS.host) LS.host = B.hosts.indexOf(B.me.nama) >= 0 ? B.me.nama : '';
   const run = B.berjalan.map(liveRun).join('');
   const pill = (k, v, on) => '<button class="pill dk' + (on ? ' on' : '') + '" onclick="LS.' + k + '=\'' + esc(v) + '\';draw()">' + esc(v) + '</button>';
@@ -12,12 +13,15 @@ V['lapor.live'] = function () {
     '<input class="in" id="lvTopik" placeholder="Topik (tak wajib)" value="' + esc(LS.topik) + '" oninput="LS.topik=this.value">' +
     '<button class="btn gold" onclick="startLive()">▶ Mula live</button>' +
     '<div class="small">Tarikh & masa direkod sendiri.</div></div>';
+  return run + startCard;
+}
+V['lapor.live'] = function () {
   const mine = B.mine.live.filter(r => r.Status !== 'Berjalan');
   const hist = mine.length ? '<div class="card"><h3>Live saya bulan ni</h3>' + mine.map(r =>
     '<div class="kv"><span>' + bila(r.Mula) + ' · ' + esc(r.Host) + (r.DrJoin !== 'Tiada' ? ' + ' + esc(r.DrJoin) : '') + '</span><span>' +
     (r.Mata !== '' ? '<b>' + r.Mata + ' mata</b> ' : '') + stat(r.Status) + '</span></div>' +
     (r.Status === 'Ditolak' && r.Nota ? '<div class="small" style="color:#b42318">Sebab: ' + esc(r.Nota) + '</div>' : '')).join('') + '</div>' : '';
-  return run + startCard + hist;
+  return liveForm() + hist;
 };
 
 function liveRun(r) {

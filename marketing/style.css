@@ -28,3 +28,4 @@ table.t tr.me td{background:#fff8e1;font-weight:700}
 .sub2 button.on{background:#111;color:#d4af37;border-color:#111}
 .big{font-size:34px;font-weight:900;line-height:1}.big small{font-size:15px;color:#888;font-weight:700}
 .vtick{position:absolute;top:12px;right:12px}
+.sub2.c{justify-content:center}

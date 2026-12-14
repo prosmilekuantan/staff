@@ -4,8 +4,8 @@ const isMkt = () => B.me.role === 'Owner' || B.me.role === 'Marketing';
 
 V['archive.soalan'] = function () {
   const Q = PT.soalan;
-  return '<div class="card"><h3>Bank soalan<span class="chip">' + Q.length + '</span></h3>' +
-    (Q.length ? Q.slice(0, 60).map(q => '<div class="kv"><span class="ocr" style="flex:1">' + esc(q.Teks || '(teks tak dapat dibaca)') + '</span><a class="lnk2" target="_blank" href="' + esc(q.Gambar) + '">🖼</a></div>').join('') : '<div class="small">Belum ada. Staf upload dalam Lapor → Soalan.</div>') +
+  return soalanForm() + '<div class="card"><h3>Bank soalan<span class="chip">' + Q.length + '</span></h3>' +
+    (Q.length ? Q.slice(0, 60).map(q => '<div class="kv"><span class="ocr" style="flex:1">' + esc(q.Teks || '(teks tak dapat dibaca)') + '</span><a class="lnk2" target="_blank" href="' + esc(q.Gambar) + '">🖼</a></div>').join('') : '<div class="small">Belum ada.</div>') +
     (B.me.role === 'Owner' && Q.length ? '<button class="btn ghost" onclick="copySoalan()">📋 Salin untuk Claude susun</button><div class="small">Tampal dalam chat Claude: buang yang sama & susun jadi senarai "Dr jawab".</div>' : '') + '</div>';
 };
 function copySoalan() {
