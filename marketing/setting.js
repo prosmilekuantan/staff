@@ -19,9 +19,9 @@ V.setting = function () {
     '<input class="in" type="date" id="tD" value="' + first() + '"><button class="btn ghost" onclick="saveTier()">+ Simpan set tier</button></div>';
   const st = '<div class="card"><h3>Staf & peranan</h3>' + B.staff.map(s => '<div class="kv"><span>' + esc(s.Nama) + ' <span class="small">' + esc(s.Email) + '</span></span><span class="st ' + (s.Aktif === false ? 'no' : 'ok') + '">' + esc(s.Role) + '</span></div>').join('') +
     '<div class="lb">Tambah / ubah</div><input class="in" id="sfE" placeholder="Email Gmail"><input class="in" id="sfN" placeholder="Nama panggilan">' +
-    '<select class="in" id="sfR"><option>Kaunter</option><option>Manager</option><option>Owner</option></select>' +
+    '<select class="in" id="sfR"><option>Kaunter</option><option>Marketing</option><option>Manager</option><option>Owner</option></select>' +
     '<label class="small"><input type="checkbox" id="sfA" checked> Aktif</label><button class="btn ghost" onclick="saveStaff()">Simpan staf</button>' +
-    '<div class="small">Kaunter: lapor live/review/soalan · Manager: + semak · Owner: + Setting</div></div>';
+    '<div class="small">Kaunter: lapor live/review/soalan · Marketing: + Prestasi & Planner · Manager: + semak · Owner: + Setting</div></div>';
   return rate + tier + st;
 };
 

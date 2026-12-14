@@ -20,6 +20,7 @@ function toast(msg, err) {
 function tabs() {
   const r = B.me.role, n = B.semak ? B.semak.live.length + B.semak.review.length : 0;
   const L = [['live', 'Live'], ['review', 'Review & soalan'], ['ringkasan', 'Bulan ni']];
+  if (B.me.portal) L.push(['prestasi', 'Prestasi'], ['planner', 'Planner']);
   if (r === 'Owner' || r === 'Manager') L.push(['semak', 'Semak', n]);
   if (r === 'Owner') L.push(['setting', 'Setting']);
   return L;
@@ -34,7 +35,23 @@ function draw() {
     '<div class="view">' + V[T]() + '</div>';
   if (V[T].after) V[T].after();
 }
-function tab(t) { T = t; draw(); window.scrollTo(0, 0); }
+async function tab(t) {
+  T = t;
+  if ((t === 'prestasi' || t === 'planner') && !PT) { try { PT = await api('getPortal', PM); } catch (e) { return; } }
+  draw(); window.scrollTo(0, 0);
+}
+// Data portal (Prestasi & Planner): dimuat bila tab dibuka.
+let PT = null, PM = '';
+async function pact(action, ...args) { PT = await api(action, ...args); PM = PT.bulan; draw(); return PT; }
+function bulanStep(n) {
+  const p = (PM || PT.bulan).split('-'), d = new Date(Number(p[0]), Number(p[1]) - 1 + n, 1);
+  PM = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  pact('getPortal', PM);
+}
+function bulanBar() {
+  return '<div class="row" style="gap:8px"><button class="pill" onclick="bulanStep(-1)">‹</button><b style="flex:1;text-align:center">' +
+    bulanNama(PT.bulan) + '</b><button class="pill" onclick="bulanStep(1)">›</button></div>';
+}
 
 // Tarikh "2026-12-14 20:12" → "14/12 8:12 mlm"
 function bila(s) {
