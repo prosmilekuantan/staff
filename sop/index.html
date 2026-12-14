@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SOP · PROSmile Staf</title><meta name="theme-color" content="#111111">
+<style>
+body{margin:0;background:#f4f4f5;color:#111;font-family:Arial,Helvetica,sans-serif}
+.hd{background:#111;color:#fff;padding:16px 16px 20px}
+.top{display:flex;align-items:center;gap:10px}.top a{color:#d4af37;text-decoration:none;font-weight:700;font-size:14px}
+.br{display:flex;align-items:center;gap:10px;margin-top:12px}.br img{width:40px;height:40px;border-radius:10px;background:#fff}
+.br b{font-size:22px}.br small{display:block;color:#d4af37;font-size:12px;letter-spacing:1px}
+.w{max-width:520px;margin:0 auto;padding:14px}
+.sw{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:-26px 0 14px}
+.sw button{border:2px solid #111;background:#fff;color:#111;border-radius:14px;padding:14px;text-align:left;font-size:15px;font-weight:800;cursor:pointer}
+.sw button span{display:block;font-size:11px;font-weight:400;color:#7a5f00;margin-top:3px}
+.sw button.on{background:#111;color:#fff}.sw button.on span{color:#d4af37}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.card h3{margin:0 0 4px;font-size:16px}.card p{margin:0;color:#555;font-size:13px;line-height:1.45}
+.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.acts a{flex:1;min-width:120px;text-align:center;text-decoration:none;border-radius:10px;padding:11px;font-weight:700;font-size:14px}
+.v{background:#111;color:#fff}.v::before{content:'▶ '; color:#d4af37}.d{border:1.5px solid #111;color:#111}
+.soon{display:inline-block;margin-top:8px;font-size:12px;color:#777;background:#eee;border-radius:20px;padding:4px 10px}
+.tp{background:#fff;border-radius:14px;margin-bottom:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.tp summary{list-style:none;padding:14px;cursor:pointer;display:flex;gap:10px;align-items:center}
+.tp summary::-webkit-details-marker{display:none}
+.tp summary .t{flex:1}.tp summary b{display:block;font-size:16px}.tp summary small{color:#666;font-size:12px}
+.cnt{background:#111;color:#d4af37;border-radius:20px;font-size:12px;font-weight:700;padding:3px 9px}
+.tp[open] summary{border-bottom:1px solid #eee}
+.it{padding:12px 14px;border-bottom:1px solid #f1f1f3}.it:last-child{border:0}
+.it b{font-size:14px}.it p{margin:3px 0 0;font-size:13px;color:#555}
+.it .acts a{padding:8px;font-size:13px}
+.em{padding:12px 14px;color:#888;font-size:13px}
+.mt{color:#888;font-size:12px}
+</style></head><body>
+<div class="hd"><div class="top"><a href="../staf.html">← Menu</a></div>
+<div class="br"><img src="../icon-192.png" alt=""><div><small>PROSmile · Staf</small><b>SOP & Panduan</b></div></div></div>
+<div class="w">
+<div class="sw"><button id="bP" onclick="tab('p')">Panduan Pengguna Baru<span>Cara guna app · video</span></button>
+<button id="bS" onclick="tab('s')">SOP Klinik<span>Ikut topik</span></button></div>
+<div id="out"></div>
+</div>
+<script src="data.js"></script>
+<script>
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function acts(x){
+  if(!x.video&&!x.pdf) return '<span class="soon">Akan datang</span>';
+  return '<div class="acts">'+(x.video?'<a class="v" href="'+esc(x.video)+'">Tonton video</a>':'')+(x.pdf?'<a class="d" href="'+esc(x.pdf)+'" target="_blank">Buka PDF</a>':'')+'</div>';
+}
+function tab(t){
+  location.hash=t; document.getElementById('bP').classList.toggle('on',t==='p'); document.getElementById('bS').classList.toggle('on',t==='s');
+  let h='';
+  if(t==='p') h=PANDUAN.map(x=>'<div class="card"><h3>'+esc(x.tajuk)+(x.masa?' <span class="mt">· '+esc(x.masa)+'</span>':'')+'</h3><p>'+esc(x.ringkas)+'</p>'+acts(x)+'</div>').join('');
+  else h=SOP.map(g=>'<details class="tp"'+(g.senarai.length?'':'')+'><summary><span class="t"><b>'+esc(g.topik)+'</b><small>'+esc(g.ringkas)+'</small></span><span class="cnt">'+g.senarai.length+'</span></summary>'+
+    (g.senarai.length?g.senarai.map(x=>'<div class="it"><b>'+esc(x.tajuk)+'</b><p>'+esc(x.ringkas)+'</p>'+acts(x)+'</div>').join(''):'<div class="em">Belum ada SOP untuk topik ni.</div>')+'</details>').join('');
+  document.getElementById('out').innerHTML=h;
+}
+tab(location.hash==='#s'?'s':'p');
+</script></body></html>
