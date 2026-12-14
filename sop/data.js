@@ -7,6 +7,7 @@
 const PANDUAN = [
   { tajuk: 'Stock untuk Staf', ringkas: 'Kira stok, request barang dan terima barang dalam app.', masa: '1 minit', video: 'stock.html', pdf: 'SOP-Stock-Staf.pdf' },
   { tajuk: 'Mula guna app PROSmile Staf', ringkas: 'Install app (Android / iPhone), login dengan Gmail, kunci cap jari dan menu utama.', masa: '1 minit', video: 'mula.html', pdf: 'SOP-Mula-Guna-App.pdf' },
+  { tajuk: 'COGS Calculator (owner & manager)', ringkas: 'Kos rawatan, margin, harga, promo. Manager: cara hantar harga bahan untuk kelulusan.', masa: '5 minit baca', video: '', pdf: 'SOP-COGS.pdf' },
   { tajuk: 'Lapor live TikTok & Google review', ringkas: 'Mula live, screenshot skrin detail, tuntut review dan upload soalan komen.', masa: '1 minit', video: 'live.html', pdf: 'SOP-Live-Review.pdf' },
 ];
 

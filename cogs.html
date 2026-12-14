@@ -92,7 +92,7 @@ function onRelock() { sessionStorage.setItem('psReturn', 'cogs.html'); location.
     <h2 style="margin-top:22px">Guna stok: teori vs sebenar (bulan ni)</h2>
     <p class="sub">Teori = resipi × kes sebulan. Sebenar = stok keluar (−) dalam modul Stock. Beza lebih <span id="gapL"></span> ditanda.</p>
     <table class="tbl stack"><thead><tr><th>Bahan</th><th class="num">Teori</th><th class="num">Sebenar</th><th class="num">Beza</th><th class="num">Nilai beza</th></tr></thead><tbody id="useT"></tbody></table>
-    <p class="sub" style="margin-top:8px">Angka "sebenar" nanti auto dari Stock (sekarang dummy). Tepat hanya kalau staf rekod stok keluar dengan konsisten.</p>
+    <p class="sub" style="margin-top:8px">Angka "sebenar" auto dari rekod Guna (−) dalam Stock, untuk bahan yang dipadankan di Tetapan. Tepat hanya kalau staf rekod stok keluar dengan konsisten.</p>
     <div class="tip">Manager key in harga → masuk senarai kelulusan (juga muncul dalam To-do owner). Selagi belum lulus, kalkulator guna harga lama. Nanti senarai ni boleh tarik terus dari modul <b>Stock</b> (Inventory) — harga pek ikut harga beli Shopee terakhir, jadi tak payah isi dua kali.</div>
   </div>
 </section>
@@ -101,7 +101,7 @@ function onRelock() { sessionStorage.setItem('psReturn', 'cogs.html'); location.
   <div class="card"><h2>Semua rawatan sekali pandang</h2>
     <p class="sub">Tekan nama rawatan untuk tengok semua item kos di bawahnya.</p>
     <h4 style="margin:4px 0 6px;font-size:14px">Siapa bawa untung paling banyak sebulan</h4><div id="mBars"></div>
-    <p class="sub" style="margin-top:6px">Kes / bulan nanti auto dari CSV Kumodent yang counter upload (sekarang dummy).</p>
+    <p class="sub" style="margin-top:6px">Kes / bulan auto dari CSV Kumodent (Bayaran Dr) untuk rawatan yang dipadankan di Tetapan. Yang lain isi manual.</p>
     <div class="scroll"><table class="tbl stack"><thead><tr><th>Rawatan</th><th class="num">Harga</th><th class="num">Kos penuh</th><th class="num">Untung</th><th>Margin</th><th class="num">Pulang modal</th><th class="num">Komisen Dr maks*</th><th class="num">Kes / bulan</th><th class="num">Untung / bulan</th></tr></thead><tbody id="sumT"></tbody></table></div>
     <p class="sub" style="margin-top:10px">*Komisen doktor paling tinggi yang masih kekalkan margin sasaran <span id="tgtL"></span>. Hijau ≥ sasaran, kuning bawah sasaran tapi masih untung, merah rugi.</p>
     <div class="f" style="max-width:340px"><label>Margin sasaran <span id="tgtL2"></span></label><div class="sl"><input id="tgtR" type="range" min="5" max="60" step="1" aria-label="Slider margin"><input id="tgt" type="number" inputmode="numeric" class="num"></div></div>
@@ -167,6 +167,7 @@ function onRelock() { sessionStorage.setItem('psReturn', 'cogs.html'); location.
 <section class="pane" id="p-pro">
   <div class="card"><div class="pl" id="proL"></div>
     <div class="two"><div class="f"><label>Nama promo</label><input id="pN"></div><div class="f"><label>Tempoh</label><input id="pPer"></div></div>
+    <div class="f" style="max-width:340px"><label>Bulan Kumodent <span>kes sebenar auto</span></label><select id="pBln"></select></div>
     <div class="scroll"><table class="tbl stack"><thead><tr><th>Rawatan</th><th class="num">Diskaun %</th><th class="num">Harga promo</th><th class="num">Untung / kes</th><th class="num">Kes perlu</th><th class="num">Kes sebenar</th><th>Capai</th><th></th></tr></thead><tbody id="pT"></tbody></table></div>
     <div class="add" id="pAdd"><select id="pSel"></select><button class="btn" id="pAddB">Tambah rawatan</button></div>
   </div>
@@ -195,5 +196,6 @@ function onRelock() { sessionStorage.setItem('psReturn', 'cogs.html'); location.
 <script src="cogs/kira.js"></script>
 <script src="cogs/events.js"></script>
 <script src="cogs/sync.js"></script>
+<script src="cogs/sambung.js"></script>
 <script>start();</script>
 </body></html>

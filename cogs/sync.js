@@ -100,7 +100,7 @@ async function start() {
   $('roleN').textContent = role === 'owner' ? 'Owner: boleh edit semua. Simpan automatik.' : 'Manager: view sahaja. Harga bahan boleh key in, tapi perlu kelulusan owner. Gaji staf tersembunyi.';
   document.querySelector('[data-t=wif]').style.display = role === 'owner' ? '' : 'none';
   document.querySelectorAll('.own-only').forEach(el => el.style.display = role === 'owner' ? '' : 'none');
-  isiPilihan(); bindAll(); bindTambah(); all();
+  isiPilihan(); bindAll(); bindTambah(); bindSambung(); all(); muatSambung();
   ['input', 'change', 'click'].forEach(ev => document.addEventListener(ev, () => role === 'owner' ? autoSave() : null));
   $('matT').addEventListener('input', () => { if (role !== 'owner') hantarPend(); });
 }
