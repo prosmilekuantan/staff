@@ -70,6 +70,7 @@ async function route() {
   try {
     if (p[0] === 'hari') return dr ? drHari(p[1]) : kHari(p[1], p[2]);
     if (p[0] === 'slip') return slipList();
+    if (p[0] === 'setting' && BOOT.me.peranan === 'OWNER') return sUtama(p[1]);
     if (p[0] === 'owner' && BOOT.me.peranan === 'OWNER') return oUtama();
     return dr ? drBulan() : kUtama();
   } catch (e) { console.error(e); }
