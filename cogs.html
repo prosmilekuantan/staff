@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PROSmile COGS</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111111">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/lock.js"></script>
+<script>// Belum login / tiada akses COGS / app terkunci → ke skrin utama dulu.
+const _s = Sess.get();
+if (!_s || !_s.sids.cogs || !Lock.isOpen()) { sessionStorage.setItem('psReturn', 'cogs.html'); location.replace('./'); }
+function onRelock() { sessionStorage.setItem('psReturn', 'cogs.html'); location.replace('./'); }</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cogs/style.css">
+</head>
+<body>
+<header class="top"><div class="tw">
+  <div class="crumb"><a href="staf.html" style="color:var(--gold);text-decoration:none;font-weight:700">← Menu</a> · Clinic › <b>Accounting</b></div>
+  <div class="hrow"><h1>COGS Calculator</h1>
+    <div class="role"><button class="on" id="roleTag" tabindex="-1"></button></div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button data-t="calc" class="on">Kalkulator</button><button data-t="oh">Kos Tetap</button><button data-t="mat">Bahan</button><button data-t="pak">Pakej</button><button data-t="sum">Ringkasan</button><button data-t="pro">Promo</button><button data-t="wif" class="own">What-if</button><button data-t="quo">Quotation</button><button data-t="set">Tetapan</button>
+  </nav>
+</div></header>
+<p class="note"><span id="roleN"></span> <b id="saveN"></b></p>
+
+<main>
+<section class="pane on" id="p-calc">
+  <div class="grid">
+    <div class="card">
+      <h2>Pilih rawatan</h2>
+      <div class="f"><select id="tSel"></select></div>
+      <div class="own-only">
+        <div class="f"><label>Nama rawatan</label><input id="tName"></div>
+        <div class="add" style="margin:-4px 0 14px"><input id="tNew" placeholder="Nama rawatan baru"><button class="btn" id="tNewB">+ Rawatan</button></div>
+        <button class="x" id="tDel" style="width:auto;font-size:13px;color:var(--bad);margin:-8px 0 10px">× Padam rawatan ini</button>
+      </div>
+      <div class="f"><label>Harga jualan <span id="pL"></span></label>
+        <div class="sl"><input id="priceR" type="range" min="50" max="3000" step="10" aria-label="Slider harga"><input id="price" type="number" inputmode="decimal" class="num"></div></div>
+      <div class="two">
+        <div class="f"><label>Masa kerusi <span>minit</span></label><input id="mins" type="number" inputmode="numeric" class="num"></div>
+        <div class="f"><label>Lab fee <span>RM</span></label><input id="lab" type="number" inputmode="decimal" class="num"></div>
+      </div>
+      <div class="f" id="bdlF"><label>Kos sebenar BDL buat <span>RM</span></label><input id="bdl" type="number" inputmode="decimal" class="num"></div>
+      <div class="f"><label>Komisen doktor <span id="dcL"></span></label><div class="sl"><input id="dcR" type="range" min="0" max="60" step="1" aria-label="Slider komisen"><input id="dc" type="number" inputmode="decimal" class="num"></div></div>
+      <div class="two">
+        <div class="f"><label>Insentif staf <span>% harga</span></label><input id="sc" type="number" inputmode="decimal" class="num"></div>
+        <div class="f"><label>Caj bayaran <span>% kad/QR</span></label><input id="fee" type="number" inputmode="decimal" class="num"></div>
+      </div>
+      <h2 style="margin-top:6px">Resipi bahan</h2>
+      <table class="rec"><tbody id="rec"></tbody></table>
+      <div class="add"><select id="addSel"></select><button class="btn" id="addB">Tambah</button></div>
+    </div>
+
+    <div class="card res" aria-live="polite">
+      <div class="sub" id="rName" style="margin:0 0 4px;font-weight:600;color:var(--ink)"></div>
+      <div class="big"><span class="v num" id="rProfit"></span><span class="m num" id="rMargin"></span></div>
+      <div class="sub">Untung bersih setiap rawatan, selepas semua kos</div>
+      <div class="bar" id="bar"></div>
+      <table class="leg"><tbody id="leg"></tbody></table>
+      <div class="ladder" id="ladder"></div>
+      <div class="chips" id="chips"></div>
+      <div class="tip" id="tip"></div>
+    </div>
+  </div>
+</section>
+
+<section class="pane" id="p-oh">
+  <div class="grid">
+    <div class="card"><h2>Kos tetap bulanan</h2>
+      <table class="tbl stack"><thead><tr><th>Perkara</th><th class="num">RM / bulan</th></tr></thead><tbody id="ohT"></tbody></table>
+      <div class="add"><input id="ohN" placeholder="Perkara baru"><button class="btn" id="ohB">Tambah</button></div>
+    </div>
+    <div class="card"><h2>Kapasiti klinik</h2>
+      <div class="two">
+        <div class="f"><label>Bilangan surgeri</label><input id="cS" type="number" class="num"></div>
+        <div class="f"><label>Jam buka / minggu</label><input id="cH" type="number" class="num"></div>
+      </div>
+      <div class="f"><label>Kerusi benar-benar digunakan <span id="cUL"></span></label><div class="sl"><input id="cUR" type="range" min="20" max="100" step="1" aria-label="Slider guna kerusi"><input id="cU" type="number" inputmode="numeric" class="num"></div></div>
+      <div class="f"><label>Gaji asas doktor <span>RM / jam</span></label><input id="drR" type="number" class="num"></div>
+      <div class="kpi" id="ohK"></div>
+      <div class="tip">Kos tetap dibahagi ikut <b>minit kerusi</b>. Rawatan yang lama (RCT) tanggung overhead lebih banyak daripada rawatan cepat (cabutan).</div>
+    </div>
+  </div>
+</section>
+
+<section class="pane" id="p-mat">
+  <div class="card"><h2>Senarai bahan & kos seunit</h2>
+    <div id="pend"></div>
+    <table class="tbl stack"><thead><tr><th>Bahan</th><th class="num">Harga pek (RM)</th><th class="num">Isi pek</th><th>Unit</th><th class="num">Kos seunit</th></tr></thead><tbody id="matT"></tbody></table>
+    <div class="add own-only" style="flex-wrap:wrap"><input id="mN" placeholder="Bahan baru" style="flex:2 1 160px"><input id="mP" type="number" inputmode="decimal" placeholder="Harga pek RM" style="flex:1 1 110px"><input id="mQ" type="number" inputmode="decimal" placeholder="Isi pek" style="flex:1 1 90px"><input id="mU" placeholder="Unit (helai, g…)" style="flex:1 1 110px"><button class="btn" id="mB">+ Bahan</button></div>
+    <h2 style="margin-top:22px">Guna stok: teori vs sebenar (bulan ni)</h2>
+    <p class="sub">Teori = resipi × kes sebulan. Sebenar = stok keluar (−) dalam modul Stock. Beza lebih <span id="gapL"></span> ditanda.</p>
+    <table class="tbl stack"><thead><tr><th>Bahan</th><th class="num">Teori</th><th class="num">Sebenar</th><th class="num">Beza</th><th class="num">Nilai beza</th></tr></thead><tbody id="useT"></tbody></table>
+    <p class="sub" style="margin-top:8px">Angka "sebenar" nanti auto dari Stock (sekarang dummy). Tepat hanya kalau staf rekod stok keluar dengan konsisten.</p>
+    <div class="tip">Manager key in harga → masuk senarai kelulusan (juga muncul dalam To-do owner). Selagi belum lulus, kalkulator guna harga lama. Nanti senarai ni boleh tarik terus dari modul <b>Stock</b> (Inventory) — harga pek ikut harga beli Shopee terakhir, jadi tak payah isi dua kali.</div>
+  </div>
+</section>
+
+<section class="pane" id="p-sum">
+  <div class="card"><h2>Semua rawatan sekali pandang</h2>
+    <p class="sub">Tekan nama rawatan untuk tengok semua item kos di bawahnya.</p>
+    <h4 style="margin:4px 0 6px;font-size:14px">Siapa bawa untung paling banyak sebulan</h4><div id="mBars"></div>
+    <p class="sub" style="margin-top:6px">Kes / bulan nanti auto dari CSV Kumodent yang counter upload (sekarang dummy).</p>
+    <div class="scroll"><table class="tbl stack"><thead><tr><th>Rawatan</th><th class="num">Harga</th><th class="num">Kos penuh</th><th class="num">Untung</th><th>Margin</th><th class="num">Pulang modal</th><th class="num">Komisen Dr maks*</th><th class="num">Kes / bulan</th><th class="num">Untung / bulan</th></tr></thead><tbody id="sumT"></tbody></table></div>
+    <p class="sub" style="margin-top:10px">*Komisen doktor paling tinggi yang masih kekalkan margin sasaran <span id="tgtL"></span>. Hijau ≥ sasaran, kuning bawah sasaran tapi masih untung, merah rugi.</p>
+    <div class="f" style="max-width:340px"><label>Margin sasaran <span id="tgtL2"></span></label><div class="sl"><input id="tgtR" type="range" min="5" max="60" step="1" aria-label="Slider margin"><input id="tgt" type="number" inputmode="numeric" class="num"></div></div>
+  </div>
+</section>
+<section class="pane" id="p-pak">
+  <div class="pk">
+    <div class="card"><h2>One-Day Dentistry (pakej)</h2>
+      <p class="sub">Tick rawatan dalam pakej. Masa kerusi dan kos dicampur, harga pakej abang tetapkan.</p>
+      <div id="odC"></div>
+      <div class="f" style="margin-top:12px"><label>Harga pakej <span>RM</span></label><div class="sl"><input id="odR" type="range" min="500" max="4000" step="10" aria-label="Slider harga pakej"><input id="odP" type="number" class="num"></div></div>
+      <div id="odO"></div>
+    </div>
+    <div class="card"><h2>Braces (pakej lawatan)</h2>
+      <div class="two">
+        <div class="f"><label>Harga pakej penuh <span>RM</span></label><input id="bP" type="number" class="num"></div>
+        <div class="f"><label>Bayaran se-lawatan <span>RM</span></label><input id="bV" type="number" class="num"></div>
+        <div class="f"><label>Kos bonding <span>bracket + bahan</span></label><input id="bB" type="number" class="num"></div>
+        <div class="f"><label>Minit se-lawatan</label><input id="bM" type="number" class="num"></div>
+      </div>
+      <div class="f"><label>Lawatan pesakit betul-betul datang <span id="bAL"></span></label><input id="bA" type="range" min="0" max="30" step="1"></div>
+      <div id="bO"></div>
+    </div>
+  </div>
+</section>
+
+<section class="pane" id="p-wif">
+  <div class="pk">
+    <div class="card"><h2>Kalau saya…</h2>
+      <h4 class="wh">Tambah staf baru</h4>
+      <div class="two"><div class="f"><label>Bilangan <span>orang</span></label><input id="w_s" type="number" class="num"></div><div class="f"><label>Gaji asas se-staf <span>RM</span></label><input id="w_g" type="number" class="num"></div></div>
+      <h4 class="wh">Naikkan gaji staf sedia ada</h4>
+      <div class="f"><label>Bilangan staf terlibat <span>orang</span></label><input id="w_rn" type="number" class="num"></div>
+      <div class="two"><div class="f"><label>Naik basic se-staf <span>RM/bulan</span></label><input id="w_rb" type="number" class="num"></div><div class="f"><label>Naik elaun tetap se-staf <span>RM/bulan</span></label><input id="w_re" type="number" class="num"></div></div>
+      <div class="f"><label>Bonus setahun (jumlah semua staf) <span>RM</span></label><input id="w_bo" type="number" class="num"></div>
+      <h4 class="wh">Beli aset / ambil loan</h4>
+      <div class="two"><div class="f"><label>Harga aset <span>RM</span></label><input id="w_ap" type="number" class="num"></div><div class="f"><label>Deposit / bayar tunai <span>RM</span></label><input id="w_dp" type="number" class="num"></div>
+      <div class="f"><label>Tempoh loan <span>bulan</span></label><input id="w_lt" type="number" class="num"></div><div class="f"><label>Faedah flat <span>% setahun</span></label><input id="w_li" type="number" step="0.1" class="num"></div></div>
+      <div class="f"><label>Aset ni tambah surgeri? <span>bilangan</span></label><input id="w_sg" type="number" class="num"></div>
+      <h4 class="wh">Lain-lain & kesan pada kes</h4>
+      <div class="two"><div class="f"><label>Kos lain bertambah <span>RM/bulan</span></label><input id="w_o" type="number" class="num"></div><div class="f"><label>Kes bertambah <span>%</span></label><input id="w_k" type="number" class="num"></div></div>
+      <div class="f"><label>Kerusi digunakan selepas perubahan <span>%</span></label><div class="sl"><input id="wUR" type="range" min="20" max="100" aria-label="Slider guna kerusi"><input id="w_u" type="number" class="num"></div></div>
+      <p class="sub">Kosongkan (0) bahagian yang tak berkaitan. Boleh campur — contoh beli kerusi baru + tambah 1 DSA sekali.</p>
+    </div>
+    <div class="card" aria-live="polite"><div id="wO2"></div></div>
+  </div>
+</section>
+
+<section class="pane" id="p-quo">
+  <div class="pk">
+    <div class="card"><h2>Apa doktor nampak dalam Quotation Builder</h2>
+      <p class="sub">Doktor tak nampak kos atau margin — cuma had harga dari COGS.</p>
+      <div class="f"><label>Rawatan</label><select id="qT"></select></div>
+      <div class="f"><label>Harga yang Dr nak quote <span>RM</span></label><div class="sl"><input id="qR" type="range" min="0" max="2000" step="10" aria-label="Slider harga quote"><input id="qP" type="number" class="num"></div></div>
+      <div id="qO"></div>
+    </div>
+    <div class="card"><h2>Peraturan had harga</h2>
+      <div class="vs" id="qL"></div>
+      <div class="tip">Bawah promo min tak di-block terus — ia jadi permintaan <b>kelulusan owner</b> dalam To-do (sama macam pending item quotation builder). Harga promo min auto berubah bila kos bahan / overhead berubah.</div>
+    </div>
+  </div>
+</section>
+<section class="pane" id="p-pro">
+  <div class="card"><div class="pl" id="proL"></div>
+    <div class="two"><div class="f"><label>Nama promo</label><input id="pN"></div><div class="f"><label>Tempoh</label><input id="pPer"></div></div>
+    <div class="scroll"><table class="tbl stack"><thead><tr><th>Rawatan</th><th class="num">Diskaun %</th><th class="num">Harga promo</th><th class="num">Untung / kes</th><th class="num">Kes perlu</th><th class="num">Kes sebenar</th><th>Capai</th><th></th></tr></thead><tbody id="pT"></tbody></table></div>
+    <div class="add" id="pAdd"><select id="pSel"></select><button class="btn" id="pAddB">Tambah rawatan</button></div>
+  </div>
+  <div class="pk" style="margin-top:16px">
+    <div class="card" aria-live="polite"><h2>Prestasi promo</h2><div id="pSum"></div>
+      <div class="f" style="margin-top:12px"><label>Nota / sebab <span>contoh: banjir, cuti sekolah</span></label><textarea id="pNote"></textarea></div></div>
+    <div class="card"><h2>Sejarah promo</h2><p class="sub">Tekan "Ulang tahun ni" untuk lancar semula promo lama. Keputusan tahun lepas akan tunjuk sebagai rujukan.</p><div id="pHist"></div></div>
+  </div>
+</section>
+
+<section class="pane" id="p-set">
+  <div class="pk">
+    <div class="card"><h2>Harga & margin</h2><div id="setA"></div></div>
+    <div class="card"><h2>Pakej</h2><div id="setB"></div></div>
+    <div class="card"><h2>Kiraan kapasiti</h2><div id="setC"></div>
+      <div class="tip">Semua angka dalam app datang dari tetapan, bukan tersorok dalam code. Tukar sekali di sini → semua tab ikut berubah. Gaji, sewa, bahan dan resipi rawatan ada di tab masing-masing.</div></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h2>Sambungan app</h2>
+    <p class="sub">Sambung sekali saja. Lepas tu padankan item sekali, dan data masuk sendiri.</p>
+    <div class="pk" id="conn"></div>
+  </div>
+</section>
+</main>
+
+<div class="toast" id="toast"></div>
+<script src="cogs/kira.js"></script>
+<script src="cogs/events.js"></script>
+<script src="cogs/sync.js"></script>
+<script>start();</script>
+</body></html>
