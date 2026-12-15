@@ -101,7 +101,7 @@ function onRelock() { sessionStorage.setItem('psReturn', 'cogs.html'); location.
   <div class="card"><h2>Semua rawatan sekali pandang</h2>
     <p class="sub">Tekan nama rawatan untuk tengok semua item kos di bawahnya.</p>
     <h4 style="margin:4px 0 6px;font-size:14px">Siapa bawa untung paling banyak sebulan</h4><div id="mBars"></div>
-    <p class="sub" style="margin-top:6px">Kes / bulan auto dari CSV Kumodent (Bayaran Dr) untuk rawatan yang dipadankan di Tetapan. Yang lain isi manual.</p>
+    <p class="sub" style="margin-top:6px">Graf: 10 rawatan paling untung. Kes / bulan auto dari CSV Kumodent (Bayaran Dr) untuk rawatan yang dipadankan di Tetapan. Yang lain isi manual.</p>
     <div class="scroll"><table class="tbl stack"><thead><tr><th>Rawatan</th><th class="num">Harga</th><th class="num">Kos penuh</th><th class="num">Untung</th><th>Margin</th><th class="num">Pulang modal</th><th class="num">Komisen Dr maks*</th><th class="num">Kes / bulan</th><th class="num">Untung / bulan</th></tr></thead><tbody id="sumT"></tbody></table></div>
     <p class="sub" style="margin-top:10px">*Komisen doktor paling tinggi yang masih kekalkan margin sasaran <span id="tgtL"></span>. Hijau ≥ sasaran, kuning bawah sasaran tapi masih untung, merah rugi.</p>
     <div class="f" style="max-width:340px"><label>Margin sasaran <span id="tgtL2"></span></label><div class="sl"><input id="tgtR" type="range" min="5" max="60" step="1" aria-label="Slider margin"><input id="tgt" type="number" inputmode="numeric" class="num"></div></div>

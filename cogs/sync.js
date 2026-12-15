@@ -1,7 +1,7 @@
 // COGS: muat data dari server, simpan automatik (owner), hantar harga untuk kelulusan (manager),
 // tambah / padam rawatan, bahan dan kos tetap.
 const KUNCI = ['S', 'OH', 'M', 'T', 'PK', 'PR'];
-let SAVED = {}, ME = {};
+let SAVED = {}, ME = {}, KS = [];
 
 async function api(fn, ...args) {
   try { return await psApi('cogs', fn, args); }
@@ -46,7 +46,9 @@ function hantarPend() {
 hantarPend.lepas = {};
 
 function isiPilihan() {
-  const o = T.map((t, i) => `<option value="${i}">${esc(t.n)}</option>`).join('');
+  const g = {};   // ikut kategori Kumodent
+  T.forEach((t, i) => (g[t.kat || 'Lain-lain'] = g[t.kat || 'Lain-lain'] || []).push(`<option value="${i}">${esc(t.n)}</option>`));
+  const o = Object.keys(g).sort().map(k => `<optgroup label="${esc(k)}">${g[k].join('')}</optgroup>`).join('');
   $('tSel').innerHTML = o; $('qT').innerHTML = o;
   $('tSel').value = cur; $('tName').value = T[cur] ? T[cur].n : '';
 }
@@ -59,11 +61,11 @@ function padamRawatan(i) {
 }
 
 function bindTambah() {
-  $('tName').oninput = e => { T[cur].n = e.target.value; const o = $('tSel').options[cur]; if (o) o.textContent = e.target.value; $('qT').options[cur].textContent = e.target.value; renderCalc(); renderSum(); };
+  $('tName').oninput = e => { T[cur].n = e.target.value; const o = $('tSel').querySelector(`option[value="${cur}"]`), q = $('qT').querySelector(`option[value="${cur}"]`); if (o) o.textContent = e.target.value; if (q) q.textContent = e.target.value; renderCalc(); renderSum(); };
   $('tSel').addEventListener('change', () => { $('tName').value = T[cur].n; });
   $('tNewB').onclick = () => {
     const n = $('tNew').value.trim(); if (!n) return toast('Taip nama rawatan', true);
-    T.push({n, k: 0, p: 100, min: 30, lab: 0, dc: 30, sc: 0, r: []}); cur = T.length - 1; $('tNew').value = '';
+    T.push({n, kat: 'Lain-lain', k: 0, p: 100, min: 30, lab: 0, dc: 30, sc: 0, r: []}); cur = T.length - 1; $('tNew').value = '';
     isiPilihan(); all(); toast('Rawatan ditambah. Isi harga, masa & resipi.');
   };
   let sah = false;
@@ -90,7 +92,7 @@ async function start() {
   try { d = await api('getCogs'); } catch (e) {
     document.querySelector('main').innerHTML = '<div class="card">Tak dapat buka COGS. ' + esc(e.message) + '</div>'; return;
   }
-  ME = d.me; ({S, OH, M, T, PK, PR} = d.data);
+  ME = d.me; ({S, OH, M, T, PK, PR} = d.data); KS = d.data.KS || [];
   Object.entries(d.pend || {}).forEach(([k, p]) => { if (M[k]) M[k].pend = {pk: p.pk, q: p.q}; });
   role = ME.peranan === 'OWNER' ? 'owner' : 'mgr';
   buildSET(); snapshot();
