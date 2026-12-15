@@ -5,14 +5,14 @@ function renderInventory() {
   S.isel = S.isel || {}; S.q = S.q || '';
   const q = S.q.trim().toLowerCase();
   const lowN = itemsLoc().filter(isLow).length;
-  let list = itemsLoc().filter(it => !q || String(it.Nama).toLowerCase().indexOf(q) >= 0 || String(it.Kategori).toLowerCase().indexOf(q) >= 0);
+  let list = itemsLoc().filter(it => !q || String(it.Nama).toLowerCase().indexOf(q) >= 0 || String(it.Kategori).toLowerCase().indexOf(q) >= 0 || String(it.Rak || '').toLowerCase() === q);
   if (S.lowOnly) list = list.filter(isLow);
   Object.keys(S.isel).forEach(k => { if (!S.data.items.some(i => i.ID === k)) delete S.isel[k]; });
   const selIds = Object.keys(S.isel).filter(k => S.isel[k]);
 
-  let h = '<div class="bar"><input id="invQ" value="' + esc(S.q) + '" oninput="invSearch(this)" placeholder="🔍 Cari nama item atau kategori…" style="flex:1 1 260px;padding:10px 12px;border:1px solid #D1D5DB;border-radius:8px">' +
+  let h = '<div class="bar"><input id="invQ" value="' + esc(S.q) + '" oninput="invSearch(this)" placeholder="🔍 Cari nama item, kategori atau kod rak…" style="flex:1 1 260px;padding:10px 12px;border:1px solid #D1D5DB;border-radius:8px">' +
     '<button class="chip ' + (S.lowOnly ? 'on' : '') + '" style="' + (S.lowOnly ? '' : 'border-color:#FCA5A5;color:#991B1B') + '" onclick="S.lowOnly=!S.lowOnly;render()">⚠️ Perlu restock (' + lowN + ')</button></div>';
-  h += '<div class="bar">' + sortBar() + '<span class="small muted" style="margin-left:auto">Tekan nombor stok untuk taip jumlah sebenar · ⚠️ = stok sama atau bawah Min</span></div>';
+  h += '<div class="bar">' + sortBar(true) + '<span class="small muted" style="margin-left:auto">Tekan nombor stok untuk taip jumlah sebenar · ⚠️ = stok sama atau bawah Min</span></div>';
   if (selIds.length) h += selPanel(selIds);
 
   const cols = 'grid-template-columns:36px minmax(200px,2fr) 130px 170px 60px 200px';
@@ -30,7 +30,7 @@ function renderInventory() {
     else status = '<span class="small muted">—</span>';
     h += '<div class="rw ' + (S.isel[it.ID] ? 'sel' : '') + '" style="' + cols + (low ? ';background:' + (S.isel[it.ID] ? '#fff9df' : '#FFFBFA') : '') + '">' +
       '<input type="checkbox" aria-label="Pilih" ' + (S.isel[it.ID] ? 'checked' : '') + ' onchange="S.isel[\'' + it.ID + '\']=this.checked;render()" style="width:20px;height:20px">' +
-      '<b>' + (low ? '<span title="Perlu restock">⚠️ </span>' : '') + esc(it.Nama) + (it.Unit ? ' <span class="small muted">(' + esc(it.Unit) + ')</span>' : '') + '</b>' + catChip(it.Kategori) +
+      '<span class="nm">' + thumb(it) + '<b>' + rakChip(it) + (low ? '<span title="Perlu restock">⚠️ </span>' : '') + esc(it.Nama) + (it.Unit ? ' <span class="small muted">(' + esc(it.Unit) + ')</span>' : '') + '</b></span>' + catChip(it.Kategori) +
       '<div class="qty">' + (can('use') ? '<button class="sq minus" onclick="act(\'stockMove\',\'' + it.ID + '\',-1)" aria-label="Guna">−</button>' : '') +
       (can('restock') ? '<button class="link ' + (low ? 'red' : '') + '" style="min-width:34px;text-align:center;font-size:15px;text-decoration:underline dotted" onclick="askStock(\'' + it.ID + '\')">' + esc(it.Stok) + '</button>' : '<b class="' + (low ? 'red' : '') + '">' + esc(it.Stok) + '</b>') +
       (can('restock') ? '<button class="sq plus" onclick="act(\'stockMove\',\'' + it.ID + '\',1)" aria-label="Restock">+</button>' : '') + '</div>' +
@@ -45,7 +45,8 @@ function renderInventory() {
       '<label class="f" style="width:110px">Unit<input id="saUnit" list="units" placeholder="kotak"></label>' +
       '<label class="f" style="width:100px">Stok sekarang<input id="saStok" inputmode="numeric" placeholder="0"></label>' +
       '<label class="f" style="width:90px">Min stok<input id="saMin" inputmode="numeric" placeholder="cth. 5"></label>' +
-      '<button class="btn" onclick="act(\'addItemStaff\',{Nama:val(\'saName\'),Kategori:val(\'saCat\'),Unit:val(\'saUnit\'),Stok:val(\'saStok\'),Min:val(\'saMin\'),Lokasi:S.loc}).then(()=>toast(\'Item ditambah ✓\'))">+ Tambah</button></div>';
+      '<label class="f" style="width:110px">Rak' + rakSelect('saRak', S.loc, '') + '</label>' + photoField('sa') +
+      '<button class="btn" onclick="act(\'addItemStaff\',{Nama:val(\'saName\'),Kategori:val(\'saCat\'),Unit:val(\'saUnit\'),Stok:val(\'saStok\'),Min:val(\'saMin\'),Lokasi:S.loc,Rak:val(\'saRak\'),Foto:S.photo.sa}).then(()=>{delete S.photo.sa;render();toast(\'Item ditambah ✓\')})">+ Tambah</button></div>';
   }
   return h;
 }
@@ -75,9 +76,10 @@ function invEditRow(it) {
     '<label class="f" style="width:110px">Unit<input id="ieUnit" list="units" value="' + esc(it.Unit || '') + '"></label>' +
     (myLocs().length > 1 ? '<label class="f" style="width:120px">Seksyen' + locSelect('ieLok', locOf(it)) + '</label>' : '') +
     '<label class="f" style="width:100px">Min stok<input id="ieMin" inputmode="numeric" value="' + esc(it.Min) + '"></label>' +
+    '<label class="f" style="width:110px">Rak' + rakSelect('ieRak', locOf(it), it.Rak || '') + '</label>' + photoField('ie', it) +
     minHint(it.ID, 'ieMin') +
-    '<button class="btn" onclick="act(\'saveItem\',{ID:\'' + it.ID + '\',Nama:val(\'ieName\'),Kategori:val(\'ieCat\'),Unit:val(\'ieUnit\'),Min:val(\'ieMin\'),Lokasi:val(\'ieLok\')||S.loc}).then(()=>{S.ieditId=null;S.isel={};render();toast(\'Disimpan ✓\')})">Simpan</button>' +
-    '<button class="btn ghost" onclick="S.ieditId=null;render()">Batal</button></div></div>';
+    '<button class="btn" onclick="act(\'saveItem\',{ID:\'' + it.ID + '\',Nama:val(\'ieName\'),Kategori:val(\'ieCat\'),Unit:val(\'ieUnit\'),Min:val(\'ieMin\'),Lokasi:val(\'ieLok\')||S.loc,Rak:val(\'ieRak\'),Foto:S.photo.ie}).then(()=>{S.ieditId=null;S.isel={};delete S.photo.ie;render();toast(\'Disimpan ✓\')})">Simpan</button>' +
+    '<button class="btn ghost" onclick="S.ieditId=null;delete S.photo.ie;render()">Batal</button></div></div>';
 }
 
 // cadangan Min dari purata guna sebulan

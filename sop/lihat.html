@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SOP · PROSmile Staf</title><meta name="theme-color" content="#111111">
+<style>
+body{margin:0;background:#111;color:#fff;font-family:Arial,Helvetica,sans-serif}
+.hd{position:sticky;top:0;z-index:2;background:#111;display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #2a2a2a}
+.hd a{color:#d4af37;text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap}
+.hd b{flex:1;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.w{max-width:760px;margin:0 auto;padding:12px}
+video{width:100%;max-height:82vh;border-radius:14px;background:#000;display:block}
+#pg canvas{display:block;width:100%;height:auto;margin:0 0 10px;border-radius:6px;background:#fff}
+.msg{color:#bbb;text-align:center;padding:40px 10px;font-size:14px;line-height:1.6}.msg a{color:#d4af37;font-weight:700}
+</style></head><body>
+<div class="hd"><a href="./">← SOP</a><b id="tt">SOP</b><a id="ext" href="#" target="_blank" rel="noopener">Buka luar ↗</a></div>
+<div class="w" id="out"><div class="msg">Memuatkan…</div></div>
+<script type="module">
+// lihat.html?f=<nama fail dalam sop/ atau link>&t=<tajuk>
+const q = new URLSearchParams(location.search), f = q.get('f') || '', out = document.getElementById('out');
+document.getElementById('tt').textContent = q.get('t') || 'SOP';
+document.getElementById('ext').href = f;
+const ext = f.split('?')[0].split('.').pop().toLowerCase();
+if (!f) out.innerHTML = '<div class="msg">Fail tak dijumpai.</div>';
+else if (['mp4', 'webm', 'mov', 'm4v'].includes(ext)) {
+  out.innerHTML = '<video controls autoplay playsinline preload="auto"></video>';
+  out.querySelector('video').src = f;
+} else if (ext === 'pdf') {
+  try {
+    const pdfjs = await import('./pdfjs/pdf.min.mjs');
+    pdfjs.GlobalWorkerOptions.workerSrc = './pdfjs/pdf.worker.min.mjs';
+    const doc = await pdfjs.getDocument({ url: new URL(f, location.href).href }).promise;
+    out.innerHTML = '<div id="pg"></div>';
+    const pg = document.getElementById('pg'), wd = Math.min(out.clientWidth, 760) * Math.min(2, devicePixelRatio || 1);
+    for (let i = 1; i <= doc.numPages; i++) {
+      const p = await doc.getPage(i), v = p.getViewport({ scale: 1 }), vp = p.getViewport({ scale: wd / v.width });
+      const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; pg.appendChild(c);
+      await p.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+    }
+  } catch (e) {
+    out.innerHTML = '<div class="msg">PDF tak dapat dibuka dalam app.<br><a href="' + f.replace(/"/g, '&quot;') + '" target="_blank">Buka PDF di luar ↗</a></div>';
+  }
+} else location.replace(f); // link lain (cth YouTube / Drive) → buka terus
+</script></body></html>

@@ -37,12 +37,28 @@ body{margin:0;background:#f4f4f5;color:#111;font-family:Arial,Helvetica,sans-ser
 <button id="bS" onclick="tab('s')">SOP Klinik<span>Ikut topik</span></button></div>
 <div id="out"></div>
 </div>
+<script src="../js/config.js"></script><script src="../js/api.js"></script>
 <script src="data.js"></script>
 <script>
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Video & PDF dibuka dalam app (lihat.html). Page video lama (.html) dibuka terus.
+const lihat=(f,t)=>/\.html$/i.test(f)?f:'lihat.html?f='+encodeURIComponent(f)+'&t='+encodeURIComponent(t||'');
 function acts(x){
   if(!x.video&&!x.pdf) return '<span class="soon">Akan datang</span>';
-  return '<div class="acts">'+(x.video?'<a class="v" href="'+esc(x.video)+'">Tonton video</a>':'')+(x.pdf?'<a class="d" href="'+esc(x.pdf)+'" target="_blank">Buka PDF</a>':'')+'</div>';
+  return '<div class="acts">'+(x.pdf?'<a class="d" href="'+esc(lihat(x.pdf,x.tajuk))+'">Baca PDF</a>':'')+(x.video?'<a class="v" href="'+esc(lihat(x.video,x.tajuk))+'">Tonton Video</a>':'')+'</div>';
+}
+// SOP tambahan yang owner masukkan dari Stock › Setting (tab Sop dalam Sheet Stock)
+async function tambahan(){
+  try{
+    const s=Sess.get(), sid=s&&s.sids.stock; if(!sid) return;
+    const l=await apiPost('stock',{action:'getSop',args:[],sid:sid});
+    l.forEach(x=>{
+      const e={tajuk:x.tajuk,ringkas:x.ringkas||'',masa:'',video:x.video||'',pdf:x.pdf||''};
+      if(x.bahagian==='SOP'){ let g=SOP.find(g=>g.topik.toLowerCase()===String(x.topik).toLowerCase()); if(!g){g={topik:x.topik,ringkas:'',senarai:[]};SOP.push(g);} g.senarai.push(e); }
+      else PANDUAN.push(e);
+    });
+    tab(location.hash==='#s'?'s':'p');
+  }catch(e){}
 }
 function tab(t){
   location.hash=t; document.getElementById('bP').classList.toggle('on',t==='p'); document.getElementById('bS').classList.toggle('on',t==='s');
@@ -53,4 +69,5 @@ function tab(t){
   document.getElementById('out').innerHTML=h;
 }
 tab(location.hash==='#s'?'s':'p');
+tambahan();
 </script></body></html>

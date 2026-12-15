@@ -68,6 +68,24 @@ label.f input,label.f select{padding:10px;border:1px solid #D1D5DB;border-radius
 .hide{display:none}
 input[type=checkbox]{accent-color:#c9a227}
 .scroll{overflow-x:auto}
+.nm{display:flex;align-items:center;gap:10px;min-width:0}
+.th{width:40px;height:40px;border-radius:8px;object-fit:cover;flex:none;border:1px solid #E5E7EB;cursor:zoom-in;background:#F3F4F6}
+.rak{display:inline-block;background:#111;color:#c9a227;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;margin-right:6px;vertical-align:1px}
+.tag{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:2px 8px;margin:3px 0 0 6px}
+.tag.r{background:#FEE2E2;color:#991B1B}.tag.y{background:#FEF3C7;color:#92400E}
+.opt{font-size:12px;color:#8a6f10;background:#fff9df;border-radius:6px;padding:2px 6px;display:inline-block;margin-top:2px}
+.optin{margin-top:6px;width:100%;max-width:280px;padding:7px 9px;border:1px solid #ead98b;border-radius:6px;font-size:13px;background:#fff}
+.btn.sm{height:34px;padding:0 10px;font-size:12px}
+.refund{margin-top:6px;background:#FEF2F2;border-radius:8px;padding:8px;font-size:12px;color:#991B1B;display:flex;flex-direction:column;gap:6px}
+label.photo{width:96px}
+.pbox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:72px;border:1px dashed #c9a227;border-radius:8px;background:#fff;cursor:pointer;color:#8a6f10;overflow:hidden}
+.pbox img{width:100%;height:50px;object-fit:cover}.pbox > span:first-child{font-size:22px}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:11;padding:16px}
+.dlg.hide{display:none}
+.dbox{background:#fff;border-radius:14px;padding:18px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:12px;max-height:90vh;overflow:auto}
+.dbox .btn{height:auto;min-height:44px;padding:8px 16px}
+.dbox img.big{width:100%;border-radius:10px;cursor:zoom-out}
+.sopl{color:#8a6f10;font-weight:700;text-decoration:none;padding:6px 10px;border:1px solid #c9a227;border-radius:8px;font-size:13px}
 @media (max-width:720px){
   .tbl .hd{display:none}
   .tbl .rw{grid-template-columns:1fr 1fr !important;padding:12px}

@@ -1,6 +1,7 @@
 // ===== App — state, panggil server, navigasi =====
 const S = { me: null, perms: {}, data: null, loc: 'Surgery', tab: 'inv', sub: 'list', sort: 'cat', sel: null,
-  picked: {}, pay: {}, prices: {}, isel: {}, bsel: {}, rsel: {}, q: '', lowOnly: false, editId: null, ieditId: null };
+  picked: {}, pay: {}, prices: {}, isel: {}, bsel: {}, rsel: {}, q: '', lowOnly: false, editId: null, ieditId: null,
+  photo: {}, rakEdit: null };
 
 function api(fn) {
   const args = [].slice.call(arguments, 1);
@@ -41,15 +42,82 @@ function isLow(it) { return it.Min !== '' && Number(it.Stok) <= Number(it.Min); 
 function priceTag(s) { return s && Number(s.LastPrice) > 0 ? 'RM ' + Number(s.LastPrice).toFixed(2) + '/unit (' + esc(String(s.LastPriceDate).slice(5, 10).split('-').reverse().join('/')) + ')' : ''; }
 function sugMin(id) { const m = S.data.usage[id]; return m ? Math.max(1, Math.ceil(m / 2)) : null; }
 function sorted(list, getItem) {
+  const pad = r => String(r).toUpperCase().replace(/\d+/g, n => n.padStart(4, '0'));
   const key = { item: x => item(getItem(x)).Nama.toLowerCase(),
+    rak: x => { const it = item(getItem(x)); return (it.Rak ? '0' + pad(it.Rak) : '1') + '|' + it.Nama.toLowerCase(); },
     cat: x => item(getItem(x)).Kategori + '|' + item(getItem(x)).Nama.toLowerCase(),
     seller: x => { const f = favOf(getItem(x)); return (f ? f.Nama : '~') + '|' + item(getItem(x)).Nama.toLowerCase(); } }[S.sort];
   return list.slice().sort((a, b) => key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0);
 }
-function sortBar() {
-  return '<span class="small muted"><b>Sort:</b></span>' + [['item', 'Item A–Z'], ['cat', 'Kategori'], ['seller', 'Seller']]
+function sortBar(withRak) {
+  if (!withRak && S.sort === 'rak') S.sort = 'cat';
+  const opt = [['item', 'Item A–Z'], ['cat', 'Kategori']];
+  if (withRak) opt.push(['rak', 'Rak']);
+  opt.push(['seller', 'Seller']);
+  return '<span class="small muted"><b>Sort:</b></span>' + opt
     .map(o => '<button class="chip ' + (S.sort === o[0] ? 'on' : '') + '" onclick="S.sort=\'' + o[0] + '\';render()">' + o[1] + '</button>').join('');
 }
+// ---- gambar item (Drive, view-only) ----
+function img(id, w) { return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + w; }
+function thumb(it) {
+  return it && it.Gambar ? '<img class="th" src="' + img(it.Gambar, 160) + '" alt="" loading="lazy" onclick="event.stopPropagation();zoom(\'' + esc(it.Gambar) + '\')">' : '';
+}
+function zoom(id) { dlg('<img class="big" src="' + img(id, 1000) + '" alt="" onclick="closeDlg()"><button class="btn ghost" onclick="closeDlg()">Tutup</button>'); }
+// Pilih gambar → kecilkan dalam browser (sisi panjang 800px, JPEG ~0.7, sasaran ≤150KB)
+function pickPhoto(inp, key) {
+  const f = inp.files[0]; if (!f) return;
+  const url = URL.createObjectURL(f), im = new Image();
+  im.onload = () => {
+    const r = Math.min(1, 800 / Math.max(im.naturalWidth, im.naturalHeight));
+    const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * r); c.height = Math.round(im.naturalHeight * r);
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+    let q = 0.7, d = c.toDataURL('image/jpeg', q);
+    while (d.length * 0.75 > 150 * 1024 && q > 0.35) { q -= 0.1; d = c.toDataURL('image/jpeg', q); }
+    URL.revokeObjectURL(url);
+    S.photo[key] = { name: 'item.jpg', mime: 'image/jpeg', data: d.split(',')[1], preview: d };
+    rerender();
+  };
+  im.onerror = () => { URL.revokeObjectURL(url); toast('Gambar tak dapat dibaca. Cuba gambar lain.', true); };
+  im.src = url;
+}
+function photoField(key, it) {
+  const p = S.photo[key], cur = p ? '<img src="' + p.preview + '" alt="">' : it && it.Gambar ? '<img src="' + img(it.Gambar, 160) + '" alt="">' : '<span>📷</span>';
+  return '<label class="f photo">Gambar<span class="pbox">' + cur + '<span class="small">' + (p || (it && it.Gambar) ? 'Tukar' : 'Ambil / pilih') + '</span></span>' +
+    '<input type="file" accept="image/*" onchange="pickPhoto(this,\'' + key + '\')" style="display:none"></label>';
+}
+// render semula tanpa hilang apa yang sedang ditaip dalam borang
+function rerender() {
+  const keep = {};
+  document.querySelectorAll('#view input[id], #view select[id], #view textarea[id]').forEach(e => { if (e.type !== 'file') keep[e.id] = e.value; });
+  render();
+  Object.keys(keep).forEach(id => { const e = document.getElementById(id); if (e) e.value = keep[id]; });
+}
+
+// ---- rak ----
+function raksOf(lok) { return (S.data.raks || []).filter(r => r.Lokasi === lok).sort((a, b) => sorted0(a.Kod, b.Kod)); }
+function sorted0(a, b) { return String(a).localeCompare(String(b), undefined, { numeric: true }); }
+function rakSelect(id, lok, cur) {
+  const l = raksOf(lok);
+  return '<select id="' + id + '"><option value="">—</option>' + l.map(r => '<option value="' + esc(r.Kod) + '" ' + (r.Kod === cur ? 'selected' : '') + '>' + esc(r.Kod) + (r.Nama ? ' · ' + esc(r.Nama) : '') + '</option>').join('') +
+    (cur && !l.some(r => r.Kod === cur) ? '<option selected>' + esc(cur) + '</option>' : '') + '</select>';
+}
+function rakChip(it) { return it && it.Rak ? '<span class="rak">' + esc(it.Rak) + '</span>' : ''; }
+
+// ---- tag Buying List (seller cancel / baki) ----
+function tagOf(b) {
+  if (b.Tag === 'Cancel') return '<span class="tag r">Pernah cancel' + (b.TagKedai ? ' · ' + esc(b.TagKedai) : '') + '</span>';
+  if (b.Tag === 'Baki') return '<span class="tag y">Baki dari order sebelum</span>';
+  return '';
+}
+
+// ---- dialog kecil ----
+function dlg(html) {
+  let d = document.getElementById('dlg');
+  if (!d) { d = document.createElement('div'); d.id = 'dlg'; d.className = 'dlg'; d.onclick = e => { if (e.target === d) closeDlg(); }; document.body.appendChild(d); }
+  d.innerHTML = '<div class="dbox">' + html + '</div>'; d.classList.remove('hide');
+}
+function closeDlg() { const d = document.getElementById('dlg'); if (d) d.classList.add('hide'); }
+
 function go(tab, sub, low) { S.tab = tab; if (sub) S.sub = sub; if (low !== undefined) S.lowOnly = low; render(); }
 
 // ---- ringkasan untuk owner ----

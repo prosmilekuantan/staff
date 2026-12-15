@@ -32,7 +32,7 @@ function buyList(pend) {
     const it = item(b.ItemID), f = favOf(b.ItemID), q = b.Qty === '' ? null : Number(b.Qty);
     h += '<div class="rw ' + (S.sel === b.ItemID || S.bsel[b.ID] ? 'sel' : '') + '" style="' + cols + '">' +
       '<input type="checkbox" aria-label="Pilih" ' + (S.bsel[b.ID] ? 'checked' : '') + ' onchange="S.bsel[\'' + b.ID + '\']=this.checked;render()" style="width:20px;height:20px">' +
-      '<button class="link" onclick="S.sel=\'' + b.ItemID + '\';render()">' + esc(it.Nama) + (b.Nota ? '<span class="note">' + esc(b.Nota) + '</span>' : '') + '</button>' +
+      '<span class="nm">' + thumb(it) + '<button class="link" onclick="S.sel=\'' + b.ItemID + '\';render()">' + esc(it.Nama) + (b.Nota ? '<span class="note">' + esc(b.Nota) + '</span>' : '') + tagOf(b) + '</button></span>' +
       catChip(it.Kategori) +
       '<div class="qty"><button class="sq" onclick="act(\'setBuyQty\',\'' + b.ID + '\',' + Math.max(0, (q || 1) - 1) + ')">−</button>' +
       '<b style="color:' + (q == null ? '#B45309' : '#111827') + '">' + (q == null ? '?' : q) + '</b>' +
@@ -50,7 +50,7 @@ function buyList(pend) {
     l.forEach(s => {
       h += '<button class="seller ' + (s.Fav === true ? 'fav' : '') + '" onclick="act(\'setFavSeller\',\'' + S.sel + '\',\'' + s.ID + '\')">' +
         '<span class="star">' + (s.Fav === true ? '★' : '☆') + '</span><span style="flex:1"><b>' + esc(s.Nama) + '</b><br><span class="small muted">' + (s.Fav === true ? 'Favourite' : 'Tekan untuk jadikan favourite') +
-        (priceTag(s) ? ' · ' + priceTag(s) : '') + (s.Link ? ' · <a href="' + esc(s.Link) + '" target="_blank" onclick="event.stopPropagation()">Link</a>' : '') + '</span></span></button>';
+        (priceTag(s) ? ' · ' + priceTag(s) : '') + (s.Option ? ' · <b>Option: ' + esc(s.Option) + '</b>' : '') + (s.Link ? ' · <a href="' + esc(s.Link) + '" target="_blank" onclick="event.stopPropagation()">Link</a>' : '') + '</span></span></button>';
     });
     if (can('editItem')) h += '<button class="link" style="color:#111111" onclick="S.tab=\'set\';S.editId=\'' + S.sel + '\';render()">Urus seller di Setting →</button>';
   }
@@ -80,7 +80,8 @@ function buyCheckout(pend) {
       '<b style="flex:1;font-size:16px">' + (none ? 'Belum ada seller' : esc(k)) + '</b><span class="badge" style="background:#F3F4F6">' + groups[k].length + ' item</span></div>';
     groups[k].forEach(b => {
       const it = item(b.ItemID), f = favOf(b.ItemID);
-      h += '<div class="line" style="align-items:center"><span style="flex:1">' + esc(it.Nama) + ' <b>× ' + (b.Qty === '' ? '?' : esc(b.Qty)) + u(it) + '</b>' +
+      h += '<div class="line" style="align-items:center"><span style="flex:1">' + esc(it.Nama) + ' <b>× ' + (b.Qty === '' ? '?' : esc(b.Qty)) + u(it) + '</b>' + tagOf(b) +
+        (f && (f.Option || f.Link) ? '<br><span class="opt">' + (f.Option ? 'Option: <b>' + esc(f.Option) + '</b>' : '') + (f.Link ? (f.Option ? ' · ' : '') + '<a target="_blank" href="' + esc(f.Link) + '">Link item</a>' : '') + '</span>' : '') +
         (f && priceTag(f) ? '<br><span class="small muted">Lepas: ' + priceTag(f) + '</span>' : '') + '</span>' +
         (none ? '' : '<input inputmode="decimal" placeholder="RM/unit" aria-label="Harga seunit" value="' + esc(S.prices[b.ID] || '') + '" oninput="S.prices[\'' + b.ID + '\']=this.value" style="width:84px;padding:6px;border:1px solid #D1D5DB;border-radius:6px">') + '</div>';
     });
@@ -130,10 +131,25 @@ function paidList() {
   S.data.checkouts.slice().reverse().forEach(c => {
     h += '<div style="border-top:1px solid #F3F4F6;padding-top:8px"><b class="small">' + esc(String(c.Tarikh).slice(0, 10)) + ' · ' + esc(c.BilKedai) + ' kedai · RM ' + Number(c.Jumlah).toFixed(2) + '</b><br>' +
       '<span class="small muted">' + (c.Cara === 'Expenses' ? 'Akaun ' + esc(c.Akaun) : 'Claim · ' + esc(c.Sumber)) + ' · ' + esc(c.Kedai) + '</span><br>' +
-      '<span class="small" style="color:#92400E"><b>⏳ ' + esc(c.Statement) + '</b></span> · <a class="small" target="_blank" href="' + esc(c.Screenshot) + '">Bukti</a></div>';
+      '<span class="small" style="color:#92400E"><b>⏳ ' + esc(c.Statement) + '</b></span> · <a class="small" target="_blank" href="' + esc(c.Screenshot) + '">Bukti</a>' + refundLine(c) + '</div>';
   });
   return h + '</div>';
 }
+
+// Seller cancel → refund. Owner boleh betulkan RM dan tanda dah masuk.
+function refundLine(c) {
+  if (!c.RefundStatus) return '';
+  const rm = c.RefundRM === '' ? 'RM ? (tiada harga)' : 'RM ' + Number(c.RefundRM).toFixed(2);
+  if (c.RefundStatus === 'Dah masuk') return '<br><span class="small green"><b>↩ Refund dah masuk · ' + rm + '</b></span>';
+  return '<div class="refund"><b>↩ Refund belum masuk · ' + rm + '</b>' + (S.me.role === 'Owner' ?
+    '<span class="bar"><button class="link" onclick="editRefund(\'' + c.ID + '\')">Edit RM</button><button class="btn out sm" onclick="refundIn(\'' + c.ID + '\')">Tanda refund dah masuk</button></span>' : '') + '</div>';
+}
+function editRefund(id) {
+  const c = S.data.checkouts.find(x => x.ID === id), n = prompt('Nilai refund (RM)?', c.RefundRM);
+  if (n === null || (n !== '' && isNaN(Number(n)))) return;
+  act('setRefund', id, { rm: n });
+}
+function refundIn(id) { if (confirm('Tanda refund dah masuk akaun?')) act('setRefund', id, { status: 'Dah masuk' }).then(() => toast('Refund ditanda dah masuk ✓')); }
 
 // ---------- 3. Terima Barang ----------
 function receiveView() {
@@ -141,7 +157,7 @@ function receiveView() {
   const done = buyLoc().filter(b => b.Status === 'Diterima');
   Object.keys(S.rsel).forEach(k => { if (!wait.some(b => b.ID === k)) delete S.rsel[k]; });
   const nSel = Object.keys(S.rsel).filter(k => S.rsel[k]).length;
-  const cols = 'grid-template-columns:36px minmax(200px,2fr) 120px 170px 130px';
+  const cols = 'grid-template-columns:36px minmax(200px,2fr) 120px 170px 200px';
   let h = '<div class="info">Bila barang sampai: semak quantity yang betul-betul sampai, tekan <b>Diterima</b>. Stok dalam Inventory naik sendiri.</div>';
   h += '<div class="card tbl scroll">' + (nSel ? '<div class="pad bar" style="border:2px solid #111111;border-radius:12px 12px 0 0;background:#fff9df"><b>' + nSel + ' item dipilih</b>' +
     '<button class="link muted" onclick="S.rsel={};render()">Batal pilih</button><button class="btn" style="margin-left:auto" onclick="receiveSelected()">Terima ' + nSel + ' item</button></div>' : '') +
@@ -151,10 +167,11 @@ function receiveView() {
     const it = item(b.ItemID), co = S.data.checkouts.find(c => c.ID === b.CheckoutID);
     h += '<div class="rw ' + (S.rsel[b.ID] ? 'sel' : '') + '" style="' + cols + '">' +
       '<input type="checkbox" aria-label="Pilih" ' + (S.rsel[b.ID] ? 'checked' : '') + ' onchange="S.rsel[\'' + b.ID + '\']=this.checked;render()" style="width:20px;height:20px">' +
-      '<span><b>' + esc(it.Nama) + '</b>' + (co ? '<span class="note" style="color:#4B5563">Dibayar ' + esc(String(co.Tarikh).slice(0, 10)) + ' · ' + esc(co.Kedai) + '</span>' : '') + '</span>' +
+      '<span class="nm">' + thumb(it) + '<span><b>' + esc(it.Nama) + '</b>' + (co ? '<span class="note" style="color:#4B5563">Dibayar ' + esc(String(co.Tarikh).slice(0, 10)) + ' · ' + esc(b.Kedai || co.Kedai) + '</span>' : '') + tagOf(b) + '</span></span>' +
       '<span>' + esc(b.Qty) + u(it) + '</span>' +
       '<label class="f" style="flex-direction:row;align-items:center;gap:6px"><input id="rc_' + b.ID + '" inputmode="numeric" value="' + esc(b.Qty) + '" style="width:80px">' + u(it) + '</label>' +
-      '<button class="btn out" onclick="receiveOne(\'' + b.ID + '\')">Diterima</button></div>';
+      '<span class="bar" style="flex-wrap:nowrap"><button class="btn out" onclick="receiveOne(\'' + b.ID + '\')">Diterima</button>' +
+      (can('receive') ? '<button class="btn danger sm" onclick="cancelDlg(\'' + b.ID + '\')">Seller cancel</button>' : '') + '</span></div>';
   });
   if (!wait.length) h += '<div class="pad muted">Tiada barang yang sedang ditunggu.</div>';
   h += '</div>';
@@ -163,7 +180,7 @@ function receiveView() {
     done.forEach(b => {
       const it = item(b.ItemID), short = Number(b.Qty) - Number(b.DiterimaQty);
       h += '<div class="line"><span>' + esc(it.Nama) + ' · ' + esc(b.DiterimaQty) + u(it) + ' <span class="small muted">(' + esc(String(b.DiterimaTarikh).slice(0, 10)) + ', ' + esc(b.DiterimaOleh) + ')</span></span>' +
-        (short > 0 ? '<span class="badge b-r">Kurang ' + short + u(it) + '</span>' : '<span class="small green"><b>✓ Cukup</b></span>') + '</div>';
+        (short > 0 ? '<span class="badge b-r">Kurang ' + short + u(it) + (b.BakiTindakan === 'Buying List' ? ' · baki masuk Buying List' : b.BakiTindakan === 'Selesai' ? ' · selesai' : '') + '</span>' : '<span class="small green"><b>✓ Cukup</b></span>') + '</div>';
     });
     h += '</div>';
   }
@@ -172,10 +189,32 @@ function receiveView() {
 
 function rcvQty(id) { const e = document.getElementById('rc_' + id); return e ? Number(e.value) : 0; }
 function rcvAll(on) { S.rsel = {}; if (on) S._wait.forEach(b => { S.rsel[b.ID] = true; }); render(); }
-function receiveOne(id) { act('receiveMany', [{ id: id, qty: rcvQty(id) }]).then(() => toast('Diterima ✓ — stok dikemas kini')); }
+function receiveOne(id) { receiveList([{ id: id, qty: rcvQty(id) }], 'Diterima ✓ — stok dikemas kini'); }
 function receiveSelected() {
   const list = Object.keys(S.rsel).filter(k => S.rsel[k]).map(id => ({ id: id, qty: rcvQty(id) }));
-  act('receiveMany', list).then(() => { S.rsel = {}; render(); toast(list.length + ' item diterima ✓'); });
+  receiveList(list, list.length + ' item diterima ✓');
+}
+// Sampai kurang dari quantity beli → tanya dulu: baki masuk Buying List atau anggap selesai
+function receiveList(list, msg) {
+  const short = list.filter(x => { const b = S.data.buy.find(r => r.ID === x.id); return b && x.qty < Number(b.Qty); });
+  const go = baki => { closeDlg(); list.forEach(x => { if (short.indexOf(x) >= 0) x.baki = baki; }); act('receiveMany', list).then(() => { S.rsel = {}; render(); toast(msg); }); };
+  if (!short.length) return go('');
+  S._recv = go;
+  dlg('<b style="font-size:16px">Barang sampai kurang</b><div class="small muted">' + short.map(x => { const b = S.data.buy.find(r => r.ID === x.id), it = item(b.ItemID);
+    return esc(it.Nama) + ': sampai <b>' + x.qty + '</b> dari ' + esc(b.Qty) + u(it) + ' (kurang ' + (Number(b.Qty) - x.qty) + ')'; }).join('<br>') + '</div>' +
+    '<button class="btn" onclick="S._recv(\'buy\')">Masuk Buying List<br><span class="small" style="font-weight:400">Baki dibeli semula</span></button>' +
+    '<button class="btn out" onclick="S._recv(\'selesai\')">Anggap selesai<br><span class="small" style="font-weight:400">Tutup, tiada tindakan</span></button>' +
+    '<button class="link muted" style="text-align:center" onclick="closeDlg()">Batal</button>');
+}
+// Seller cancel: item masuk semula 1. Senarai, checkout ditanda refund belum masuk
+function cancelDlg(id) {
+  const b = S.data.buy.find(r => r.ID === id), it = item(b.ItemID), co = S.data.checkouts.find(c => c.ID === b.CheckoutID);
+  const kedai = b.Kedai || (co && Number(co.BilKedai) === 1 ? co.Kedai : (favOf(b.ItemID) || {}).Nama || '');
+  dlg('<b style="font-size:16px">Seller cancel?</b><div class="small muted">' + esc(it.Nama) + ' × ' + esc(b.Qty) + u(it) + (kedai ? ' dari <b>' + esc(kedai) + '</b>' : '') +
+    '.<br>Item akan masuk semula ke Buying List dengan quantity sama.</div>' +
+    '<label class="f">Order ID Shopee (jika ada)<input id="cxOrder" placeholder="cth. 2412150ABCDE"></label>' +
+    '<button class="btn danger" onclick="closeDlg();act(\'sellerCancel\',\'' + id + '\',val(\'cxOrder\')).then(()=>toast(\'Seller cancel direkod ✓ — item masuk semula Buying List\'))">Ya, seller cancel</button>' +
+    '<button class="link muted" style="text-align:center" onclick="closeDlg()">Batal</button>');
 }
 
 // ---------- Staff: senarai view sahaja ----------
@@ -185,7 +224,7 @@ function renderBuyStaff() {
   sorted(buyLoc(), x => x.ItemID).forEach(b => {
     const it = item(b.ItemID);
     const st = b.Status === 'Diterima' ? ['b-b', '✓ Dah sampai'] : b.Status === 'Dibayar' ? ['b-y', '🚚 Dah beli, menunggu'] : ['b-g', 'Menunggu dibeli'];
-    h += '<div class="rw" style="' + cols + '"><b>' + esc(it.Nama) + '</b>' + catChip(it.Kategori) + '<span>' + (b.Qty === '' ? '?' : esc(b.Qty)) + u(it) + '</span><span class="badge ' + st[0] + '">' + st[1] + '</span></div>';
+    h += '<div class="rw" style="' + cols + '"><span class="nm">' + thumb(it) + '<b>' + esc(it.Nama) + tagOf(b) + '</b></span>' + catChip(it.Kategori) + '<span>' + (b.Qty === '' ? '?' : esc(b.Qty)) + u(it) + '</span><span class="badge ' + st[0] + '">' + st[1] + '</span></div>';
   });
   return h + '</div>';
 }
