@@ -15,6 +15,7 @@ async function next() {
   if (back.indexOf('bayaran.html') === 0 && !s.sids.bayaran) back = 'staf.html';
   if (back.indexOf('marketing.html') === 0 && !s.sids.marketing) back = 'staf.html';
   if (back.indexOf('cogs.html') === 0 && !s.sids.cogs) back = 'staf.html';
+  if (/^(arahan|employee)\.html/.test(back) && !s.sids.pusat) back = 'staf.html';
   location.replace(back);
 }
 
@@ -32,7 +33,7 @@ function showLogin() {
 async function onGoogle(resp) {
   $('loginMsg').style.color = '#555'; $('loginMsg').textContent = 'Menyemak…';
   // Login ke setiap modul serentak. Staf (HR) wajib; CS / Stock ikut akses dalam tab Staff modul itu.
-  const mods = Object.keys(APP_CONFIG.API);
+  const mods = Object.keys(APP_CONFIG.API).filter(m => APP_CONFIG.API[m]);
   const res = await Promise.all(mods.map(m => apiPost(m, {action: 'login', idToken: resp.credential}).then(u => ({m, u}), e => ({m, e}))));
   const cs = res.find(r => r.m === 'staf');
   if (cs.e) {
@@ -44,9 +45,10 @@ async function onGoogle(resp) {
     google.accounts.id.disableAutoSelect();
     return;
   }
-  const sids = {};
-  res.forEach(r => { if (r.u) sids[r.m] = r.u.sid; });
-  Sess.set({sids: sids, email: cs.u.email, name: cs.u.name, role: cs.u.role, picture: cs.u.picture || ''});
+  const sids = {}, roles = {};
+  res.forEach(r => { if (r.u) { sids[r.m] = r.u.sid; if (r.u.role) roles[r.m] = r.u.role; } });
+  localStorage.removeItem('psInfo'); localStorage.removeItem('psWin'); // sidebar ikut akses terbaru
+  Sess.set({sids: sids, roles: roles, email: cs.u.email, name: cs.u.name, role: cs.u.role, picture: cs.u.picture || '', pusat: APP_CONFIG.API.pusat});
   localStorage.removeItem('psLoggedOut');
   sessionStorage.setItem('psOpenAt', Date.now()); // baru login: tak perlu kunci lagi
   $('loginMsg').textContent = '';

@@ -1,11 +1,11 @@
 // Bayaran Dr: Settings owner — edit Tetapan / Potongan / Doktor / Akses tanpa buka sheet.
 let S_DATA = null;
-const S_TAB = [['TETAPAN', 'Tetapan'], ['POTONGAN', 'Potongan'], ['DOKTOR', 'Doktor'], ['AKSES', 'Akses']];
+const S_TAB = [['TETAPAN', 'Tetapan'], ['POTONGAN', 'Potongan'], ['DOKTOR', 'Doktor'], ['AKSES', 'Akses']].filter(x => x[0] !== 'AKSES' || !APP_CONFIG.API.pusat);
 const S_NOTA = {
   TETAPAN: 'BASIC = RM sejam. JAM = jam tetap setiap sesi. TIER = min net sales (RM) → komisen %. Ubah di sini, hari yang belum approved dikira semula.',
   POTONGAN: 'RM ditolak dari sales setiap unit SKU (contoh kos bahan / lab tetap). Lab fee BDL ikut kes, kaunter isi di skrin hari.',
   DOKTOR: 'Nama penuh mesti sama sebiji dengan "Sales Person" dalam Kumodent (huruf besar). Nama paparan dipakai dalam app.',
-  AKSES: 'Siapa boleh buka Bayaran Dr. Email huruf kecil. DOKTOR mesti pilih nama doktor.'
+  AKSES: 'Siapa boleh buka Gaji Dr. Email huruf kecil. DOKTOR mesti pilih nama doktor.'
 };
 function sCols(j) {
   const ses = S_DATA.sesi, dr = S_DATA.DOKTOR.map(r => r[1]).filter(Boolean);
@@ -31,7 +31,7 @@ async function sUtama(j) {
     const t = c[1] === 'num' ? 'type="number" inputmode="decimal" step="0.01"' : c[1] === 'sku' ? 'list="skuL"' : '';
     return '<label>' + lb + '<input class="in" ' + t + ' ' + id + ' value="' + esc(v) + '"></label>';
   };
-  page('<div class="top"><div class="row"><button class="bk" onclick="go(\'\')">← Bayaran Dr</button></div><h1>Settings</h1><small>Owner sahaja</small></div><div class="pad">' +
+  page('<div class="top"><div class="row"><button class="bk" onclick="go(\'\')">← Gaji Dr</button></div><h1>Settings</h1><small>Owner sahaja</small></div><div class="pad">' +
     '<div class="pills">' + S_TAB.map(t => '<button class="' + (t[0] === j ? 'on' : '') + '" onclick="go(\'setting\',\'' + t[0] + '\')">' + t[1] + '</button>').join('') + '</div>' +
     '<div class="small">' + S_NOTA[j] + '</div>' +
     '<datalist id="skuL">' + S_DATA.sku.map(s => '<option value="' + esc(s[0]) + '">' + esc(s[1]) + '</option>').join('') + '</datalist>' +
@@ -66,7 +66,7 @@ function sTetapan() {
   const T = S_DATA.TETAPAN, basic = (T.find(r => r[0] === 'BASIC') || [])[2] || '';
   const ses = T.filter(r => r[0] === 'JAM').map(r => ({s: r[1], jam: r[2], tier: T.filter(x => x[0] === 'TIER' && x[1] === r[1]).map(x => [x[2], x[3]])}));
   const draw = () => {
-    page('<div class="top"><div class="row"><button class="bk" onclick="go(\'\')">← Bayaran Dr</button></div><h1>Settings</h1><small>Owner sahaja</small></div><div class="pad">' +
+    page('<div class="top"><div class="row"><button class="bk" onclick="go(\'\')">← Gaji Dr</button></div><h1>Settings</h1><small>Owner sahaja</small></div><div class="pad">' +
       '<div class="pills">' + S_TAB.map(t => '<button class="' + (t[0] === 'TETAPAN' ? 'on' : '') + '" onclick="go(\'setting\',\'' + t[0] + '\')">' + t[1] + '</button>').join('') + '</div>' +
       '<div class="small">' + S_NOTA.TETAPAN + '</div>' +
       '<div class="card sg"><label><span class="small">Kadar basic (RM sejam)</span><input class="in" type="number" inputmode="decimal" step="0.01" id="tb" value="' + esc(basic) + '"></label></div>' +

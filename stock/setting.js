@@ -19,7 +19,8 @@ function renderSetting() {
   h += '<div class="side"><div class="card pad" style="display:flex;flex-direction:column;gap:12px"><b style="font-size:16px">Kategori</b><div class="bar">' +
     S.data.categories.map(catChip).join('') + '</div><div class="row-wrap"><label class="f" style="flex:1">Kategori baru<input id="ncName" placeholder="cth. Infection control"></label>' +
     '<button class="btn" onclick="act(\'addCategory\',val(\'ncName\'))">Tambah</button></div></div>';
-  if (S.me.role === 'Owner') {
+  if (S.me.role === 'Owner' && APP_CONFIG.API.pusat) h += '<div class="card pad"><b style="font-size:16px">Akses staf</b><div class="small muted" style="margin:6px 0 10px">Siapa boleh buka modul ni dan boleh buat apa: semua di satu tempat.</div><a class="btn" style="text-decoration:none;display:inline-block" href="employee.html">Buka Employee</a></div>' + rakCard() + sopCard();
+  else if (S.me.role === 'Owner') {
     h += '<div class="card pad" style="display:flex;flex-direction:column;gap:10px"><b style="font-size:16px">Akses Staff</b><span class="small muted">Owner ada akses penuh. Abang tentukan apa staff boleh buat.</span>';
     [['view', 'Lihat Inventory'], ['use', '− Guna (tolak stok)'], ['restock', '+ Restock (tambah stok)'], ['request', 'Request item'], ['addItem', 'Tambah & edit item (tanpa seller/link)'], ['receive', 'Terima barang (stok naik automatik)'], ['viewBuy', 'Lihat Buying List (tanpa harga)'], ['editItem', 'Edit item, kategori & seller'], ['checkout', 'Checkout & bayaran']]
       .forEach(p => { const on = S.perms[p[0]] === true; h += '<div class="bar" style="border-top:1px solid #F3F4F6;padding-top:10px"><span style="flex:1">' + p[1] + '</span><button class="toggle ' + (on ? 'on' : '') + '" onclick="togglePerm(\'' + p[0] + '\',' + !on + ')">' + (on ? 'ON' : 'OFF') + '</button></div>'; });
@@ -80,8 +81,8 @@ function rakCard() {
     '<label class="f" style="flex:1 1 110px">Keterangan<input id="rkNewN" placeholder="cth. Kabinet atas"></label>' +
     '<label class="f" style="width:110px">Seksyen<select id="rkNewL">' + LOKASI_.map(l => '<option ' + (l === S.loc ? 'selected' : '') + '>' + l + '</option>').join('') + '</select></label>' +
     '<button class="btn" onclick="act(\'saveRak\',{Kod:val(\'rkNewK\'),Nama:val(\'rkNewN\'),Lokasi:val(\'rkNewL\')})">+ Rak</button></div>' +
-    '<div style="border-top:1px solid #E5E7EB;padding-top:10px"><b class="small">Staf yang boleh tambah rak</b><div class="small muted">Dia tambah kod baru dari dropdown Rak (pilihan "+ Rak baru…"), dalam seksyen dia sahaja.</div>' +
-    (S.data.staff || []).map(st => '<div class="bar" style="margin-top:6px"><span style="flex:1">' + esc(st.Nama) + '</span><button class="toggle ' + (st.TambahRak ? 'on' : '') + '" onclick="act(\'setRakStaff\',\'' + esc(st.Email) + '\',' + !st.TambahRak + ')">' + (st.TambahRak ? 'ON' : 'OFF') + '</button></div>').join('') + '</div></div>';
+    (APP_CONFIG.API.pusat ? '</div>' : '<div style="border-top:1px solid #E5E7EB;padding-top:10px"><b class="small">Staf yang boleh tambah rak</b><div class="small muted">Dia tambah kod baru dari dropdown Rak (pilihan "+ Rak baru…"), dalam seksyen dia sahaja.</div>' +
+    (S.data.staff || []).map(st => '<div class="bar" style="margin-top:6px"><span style="flex:1">' + esc(st.Nama) + '</span><button class="toggle ' + (st.TambahRak ? 'on' : '') + '" onclick="act(\'setRakStaff\',\'' + esc(st.Email) + '\',' + !st.TambahRak + ')">' + (st.TambahRak ? 'ON' : 'OFF') + '</button></div>').join('') + '</div></div>');
 }
 const LOKASI_ = ['Surgery', 'Kaunter', 'Lab'];
 

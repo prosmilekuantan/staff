@@ -5,16 +5,19 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="js/config.js"></script><script src="js/api.js"></script><script src="js/lock.js"></script>
 <script>// Belum login / app terkunci → ke skrin login dulu, kemudian balik ke sini.
-if (Sess.get() && !Sess.get().sids.staf) Sess.clear(); // sesi lama (sebelum v6): login semula sekali
+// Sesi lama (sebelum ada Pusat): login semula sekali supaya Arahan Dr / Employee keluar
+if (Sess.get() && (!Sess.get().sids.staf || (APP_CONFIG.API.pusat && Sess.get().pusat !== APP_CONFIG.API.pusat))) Sess.clear();
 if (!Sess.get() || !Lock.isOpen()) { sessionStorage.setItem('psReturn', 'staf.html' + location.hash); location.replace('./'); }
 function onRelock() { sessionStorage.setItem('psReturn', 'staf.html' + location.hash); location.replace('./'); }</script>
 <link rel="stylesheet" href="css/staf.css">
+<link rel="stylesheet" href="css/shell.css">
+<script src="js/shell/menu.js"></script><script src="js/shell/user.js"></script><script src="js/shell/draw.js"></script><script src="js/shell/noti.js"></script>
 </head>
 <body><div class="app"><div id="root"></div></div>
-<nav class="nav" id="nav"></nav>
 <div class="toast" id="toast"></div><div class="busy" id="busy"></div>
 <script src="js/staf/core.js"></script>
 <script src="js/staf/utama.js"></script>
+<script src="js/staf/utama-mgr.js"></script>
 <script src="js/staf/scan.js"></script>
 <script src="js/staf/lewat.js"></script>
 <script src="js/staf/susun.js"></script>
@@ -25,6 +28,7 @@ function onRelock() { sessionStorage.setItem('psReturn', 'staf.html' + location.
 <script src="js/staf/roster.js"></script>
 <script src="js/staf/cuti.js"></script>
 <script src="js/staf/kalendar.js"></script>
+<script src="js/staf/hadir.js"></script>
 <script src="js/staf/saya.js"></script>
-<script>start();</script>
+<script>PS.start('staf', navAt); start();</script>
 </body></html>

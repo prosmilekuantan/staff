@@ -1,24 +1,21 @@
-// PROSmile Staf: skrin Utama — clock in, tugas hari ni, to-do, serah tugas, CS / Stock / SOP.
+// PROSmile Staf: skrin Utama — clock in, tugas hari ni, to-do, serah tugas. Modul lain semua dalam sidebar.
+// Owner / Manager / Dr: kad tambahan dalam js/staf/utama-mgr.js
 V.utama = {tab: 'utama', async render() {
-  const h = HOME || await loadHome(), s = Sess.get(), me = h.me;
+  const h = HOME || await loadHome(), s = Sess.get(), me = h.me, w = PS.win();
   if (me.peranan === 'PC') { location.replace('qr.html'); return; }   // PC kaunter terus ke skrin QR
-  const ava = s.picture ? '<img class="ava" src="' + esc(s.picture) + '" alt="" referrerpolicy="no-referrer">'
-    : '<div class="ava">' + esc((me.nama || '?')[0]) + '</div>';
-  const duty = me.peranan === 'Dr' ? 'Doktor' : h.duty && h.duty.status === 'Kerja' && h.duty.duty ? 'Duty hari ni: ' + h.duty.duty
+  const ava = s.picture ? '<img class="ava" src="' + esc(s.picture) + '" alt="" referrerpolicy="no-referrer">' : '<div class="ava">' + esc((me.nama || '?').replace(/^Dr /, '')[0]) + '</div>';
+  const duty = w === 'owner' ? 'Window Owner' : w === 'dr' || me.peranan === 'Dr' ? 'Doktor' : h.duty && h.duty.status === 'Kerja' && h.duty.duty ? 'Duty hari ni: ' + h.duty.duty
     : h.duty && h.duty.status === 'RD' ? 'Hari ni: off (' + h.duty.label + ')' : '';
-  page('<div class="hd"><div class="brand"><img src="icon-192.png" alt=""><span>PRO<span class="gold">Smile</span> Staf</span></div>' +
-    '<div class="hello">' + ava + '<div class="t"><div class="d">' + esc(tarikh(h.date, h.hari)) + '</div><div class="n">Hai, ' + esc(me.nama) + '</div>' +
-    '<div class="u">' + esc(duty) + '</div></div>' +
-    (me.lab ? '<div class="cl"><button class="on">Clinic</button><button onclick="openLab()">Lab</button></div>' : '') +
-    '</div></div><div class="view">' + clockCard(h) + taskCard(h) + miniCards(h) + tiles(h, s) + '</div>');
+  const kiri = (w === 'owner' ? '' : clockCard(h)) + (w === 'dr' ? drCard() : '') + (w === 'owner' || w === 'manager' ? actCard() : '') + (w === 'staf' || w === 'manager' ? taskCard(h) : '');
+  const kanan = todoCard(h) + (w === 'dr' ? bayarCard() : serahCard(h)) + (me.pcqr ? '<a class="lnk" href="qr.html">Papar QR clock in (untuk PC kaunter) ›</a>' : '');
+  page('<div class="view u"><div class="hello">' + ava + '<div class="t"><div class="d">' + esc(tarikh(h.date, h.hari)) + '</div><h1 class="n">Hai, ' + esc(me.nama) + '</h1><div class="u2">' + esc(duty) + '</div></div></div>' +
+    '<div class="ug"><div>' + kiri + '</div><div>' + kanan + '</div></div></div>');
+  tdLoad(); if (w === 'owner' || w === 'manager') actLoad(); if (w === 'dr') drLoad();
 }};
-
-// Butang Lab buka portal BDL (link dalam Config LAB_URL).
-function openLab() { if (HOME.labUrl) location.href = HOME.labUrl; else toast('Window Lab akan datang'); }
 
 function clockCard(h) {
   const x = h.hadir;
-  if (!x) return '<button class="clock" onclick="go(\'scan\')"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v7M14 20h3"/></svg></span>' +
+  if (!x) return '<button class="clock" onclick="go(\'scan\')"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3M21 14v7h-7"/></svg></span>' +
     '<span><b>Belum clock in</b><span class="small">Tekan untuk scan QR di PC kaunter</span></span></button>';
   const late = x.lewat > 0;
   let sub = late ? 'Lewat ' + x.lewat + ' minit' : 'Tepat masa';
@@ -42,25 +39,27 @@ function taskCard(h) {
     '<div class="row"><span class="small" style="flex:1">' + (h.duty && h.duty.rehat ? 'Rest ' + esc(h.duty.rehat) + ' · ' : '') + 'Seksyen ' + esc(h.duty && h.duty.seksyen || '—') + '</span>' +
     '<button class="lnk" onclick="go(\'rosak\')">+ Lapor rosak / catatan</button></div></div>';
 }
+async function tick(jenis) { HOME.tasks = await api('tickTask', jenis); V.utama.render(); }
 
-async function tick(jenis) {
-  HOME.tasks = await api('tickTask', jenis);
-  V.utama.render();
+// ---------- To-do: tick & tambah terus di Utama ----------
+let TDU = null;
+function todoCard(h) {
+  return '<div class="card"><h3>To-do list' + (h.todo.open ? '<span class="chip">' + h.todo.open + ' belum siap</span>' : '') + '</h3><div id="tdBox">' + tdRows() + '</div>' +
+    '<form class="row" onsubmit="tduAdd();return false"><input class="in" id="tduN" maxlength="200" placeholder="Tambah to-do" aria-label="Tambah to-do" style="flex:1"><button class="btn" style="width:48px;padding:0;color:#d4af37;font-size:22px" aria-label="Tambah">+</button></form>' +
+    '<button class="lnk" style="text-align:left" onclick="go(\'todo\')">Lihat semua to-do ›</button></div>';
 }
-
-function miniCards(h) {
-  const td = '<button class="mini" onclick="go(\'todo\')"><span><b>To-do</b><span class="small">' + (h.todo.dr ? h.todo.dr + ' dari Dr' : 'Senarai saya') + '</span></span>' +
-    '<span class="badge' + (h.todo.open ? '' : ' z') + '">' + h.todo.open + '</span></button>';
-  const sr = h.me.bahagian ? '<button class="mini" onclick="go(\'serah\')"><span><b>Serah tugas</b><span class="small">' + esc(h.me.bahagian) + '</span></span>' +
-    '<span class="badge ' + (h.serah ? 'g' : 'z') + '">' + h.serah + '</span></button>' : '';
-  const pic = h.me.pic ? '<button class="mini" onclick="go(\'susun\')"><span><b>Susun tugas</b><span class="small">PIC · esok</span></span><span class="badge g">›</span></button>' : '';
-  return '<div class="g2">' + td + sr + pic + '</div>';
+function tdRows() {
+  if (!TDU) return '<div class="muted">Memuatkan…</div>';
+  const l = TDU.filter(x => !x.siap).concat(TDU.filter(x => x.siap)).slice(0, 5);
+  return l.length ? l.map(x => '<button class="tick' + (x.siap ? ' done' : '') + '" style="background:none;padding:6px 0" onclick="tduTog(\'' + esc(x.id) + '\')"><span class="bx">' + (x.siap ? '✓' : '') + '</span><span style="flex:1"><span class="v"' + (x.siap ? ' style="text-decoration:line-through;opacity:.6"' : '') + '>' + esc(x.t) + '</span><br><span class="small">' +
+    (x.dari === 'Dr' ? 'Dari Dr' : x.dari === 'Auto' ? 'Auto' : 'Saya') + (x.due ? ' · ' + esc(x.due) : '') + '</span></span></button>').join('') : '<div class="muted">Tiada to-do.</div>';
 }
+function tdShow(r) { TDU = r; HOME.todo.open = r.filter(x => !x.siap).length; if ($('tdBox')) $('tdBox').innerHTML = tdRows(); }
+async function tdLoad() { try { tdShow(await psApi('staf', 'listTodo', [])); } catch (e) { if ($('tdBox')) $('tdBox').innerHTML = '<div class="muted">To-do tak dapat dimuatkan.</div>'; } }
+async function tduAdd() { const v = $('tduN').value.trim(); if (!v) return; const r = await api('addTodo', v, ''); $('tduN').value = ''; tdShow(r); }
+async function tduTog(id) { tdShow(await api('toggleTodo', id)); }
 
-function tiles(h, s) {
-  const t = (on, href, b, sp, cls) => '<a class="tile ' + (cls || '') + (on ? '' : ' off') + '" ' + (on ? 'href="' + href + '"' : '') + '><b>' + b + '</b><span>' + sp + '</span></a>';
-  return '<div class="g3">' + t(!!s.sids.cs, 'cs.html', 'CS Portal', 'Leads · FTA') + t(!!s.sids.stock, 'stock.html', 'Stock', 'Inventori') +
-    t(!!s.sids.bayaran, 'bayaran.html', 'Bayaran Dr', 'CSV · semakan') + t(!!s.sids.marketing, 'marketing.html', 'Marketing', 'Live · review') +
-    (s.sids.cogs ? t(true, 'cogs.html', 'COGS', 'Kos · margin') : '') + t(true, 'sop/', 'SOP', 'Panduan · video', 'w') + '</div>' +
-    (h.me.pcqr ? '<a class="lnk" href="qr.html" style="text-align:center">Papar QR clock in (untuk PC kaunter) ›</a>' : '');
+function serahCard(h) {
+  return h.me.bahagian ? '<div class="card"><h3>Serah tugas ' + esc(h.me.bahagian) + '</h3><div class="muted" style="font-size:14px">' + (h.serah ? h.serah + ' nota belum selesai' : 'Tiada nota daripada shift sebelum ni.') + '</div>' +
+    '<button class="btn ghost" onclick="go(\'serah\')">' + (h.serah ? 'Buka nota' : '+ Tulis nota serah tugas') + '</button></div>' : '';
 }

@@ -20,7 +20,7 @@ const SOP = [
   ]},
   { topik: 'Kaunter', ringkas: 'Kerja harian staf kaunter.', senarai: [
     { tajuk: 'Rutin CS harian', ringkas: 'Pagi: hantar mesej & reminder. Petang: rekod respon. Termasuk apa nak tekan dalam Kumodent.', video: 'cs.html', pdf: 'SOP-CS-Portal.pdf' },
-    { tajuk: 'Upload CSV Kumodent harian', ringkas: 'Untuk Bayaran Dr.', video: '', pdf: '' },
+    { tajuk: 'Upload CSV Kumodent harian', ringkas: 'Untuk Gaji Dr.', video: '', pdf: '' },
   ]},
   { topik: 'Surgery', ringkas: 'Kerja harian DSA di surgery.', senarai: [] },
   { topik: 'Lab', ringkas: 'Kerja harian staf lab BDL.', senarai: [] },

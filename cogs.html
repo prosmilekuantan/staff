@@ -6,15 +6,17 @@
 <script src="js/config.js"></script><script src="js/api.js"></script><script src="js/lock.js"></script>
 <script>// Belum login / tiada akses COGS / app terkunci → ke skrin utama dulu.
 const _s = Sess.get();
-if (!_s || !_s.sids.cogs || !Lock.isOpen()) { sessionStorage.setItem('psReturn', 'cogs.html'); location.replace('./'); }
-function onRelock() { sessionStorage.setItem('psReturn', 'cogs.html'); location.replace('./'); }</script>
+if (!_s || !_s.sids.cogs || !Lock.isOpen()) { sessionStorage.setItem('psReturn', 'cogs.html' + location.hash); location.replace('./'); }
+function onRelock() { sessionStorage.setItem('psReturn', 'cogs.html' + location.hash); location.replace('./'); }</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="cogs/style.css">
+<link rel="stylesheet" href="css/shell.css">
+<script src="js/shell/menu.js"></script><script src="js/shell/user.js"></script><script src="js/shell/draw.js"></script><script src="js/shell/noti.js"></script><script src="js/shell/modul.js"></script>
 </head>
 <body>
 <header class="top"><div class="tw">
-  <div class="crumb"><a href="staf.html" style="color:var(--gold);text-decoration:none;font-weight:700">← Menu</a> · Clinic › <b>Accounting</b></div>
+  <div class="crumb">Clinic › <b>Accounting</b></div>
   <div class="hrow"><h1>COGS Calculator</h1>
     <div class="role"><button class="on" id="roleTag" tabindex="-1"></button></div>
   </div>
@@ -198,4 +200,5 @@ function onRelock() { sessionStorage.setItem('psReturn', 'cogs.html'); location.
 <script src="cogs/sync.js"></script>
 <script src="cogs/sambung.js"></script>
 <script>start();</script>
+<script>PS.modul('cogs');</script>
 </body></html>

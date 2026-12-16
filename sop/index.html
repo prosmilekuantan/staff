@@ -29,7 +29,10 @@ body{margin:0;background:#f4f4f5;color:#111;font-family:Arial,Helvetica,sans-ser
 .it .acts a{padding:8px;font-size:13px}
 .em{padding:12px 14px;color:#888;font-size:13px}
 .mt{color:#888;font-size:12px}
-</style></head><body>
+</style><script src="../js/config.js"></script><script src="../js/api.js"></script>
+<link rel="stylesheet" href="../css/shell.css">
+<script src="../js/shell/menu.js"></script><script src="../js/shell/user.js"></script><script src="../js/shell/draw.js"></script><script src="../js/shell/noti.js"></script><script src="../js/shell/modul.js"></script>
+</head><body>
 <div class="hd"><div class="top"><a href="../staf.html">← Menu</a></div>
 <div class="br"><img src="../icon-192.png" alt=""><div><small>PROSmile · Staf</small><b>SOP & Panduan</b></div></div></div>
 <div class="w">
@@ -37,7 +40,6 @@ body{margin:0;background:#f4f4f5;color:#111;font-family:Arial,Helvetica,sans-ser
 <button id="bS" onclick="tab('s')">SOP Klinik<span>Ikut topik</span></button></div>
 <div id="out"></div>
 </div>
-<script src="../js/config.js"></script><script src="../js/api.js"></script>
 <script src="data.js"></script>
 <script>
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -60,14 +62,17 @@ async function tambahan(){
     tab(location.hash==='#s'?'s':'p');
   }catch(e){}
 }
+// Nota menu baru: buang baris ni bila semua SOP lama dah dikemas kini.
+const NOTA='<div class="card" style="background:#fff6db;border:1px solid #d4af37;box-shadow:none"><h3>Menu dah pindah ke sebelah kiri</h3><p style="color:#4a3a00;font-size:14px"><b>Phone:</b> tekan arrow di atas untuk buka menu. <b>PC:</b> menu sentiasa terbuka. Dalam SOP Stock, Mula guna app dan Live, gambar langkah pertama masih menu lama. Langkah lain sama.</p></div>';
 function tab(t){
   location.hash=t; document.getElementById('bP').classList.toggle('on',t==='p'); document.getElementById('bS').classList.toggle('on',t==='s');
   let h='';
-  if(t==='p') h=PANDUAN.map(x=>'<div class="card"><h3>'+esc(x.tajuk)+(x.masa?' <span class="mt">· '+esc(x.masa)+'</span>':'')+'</h3><p>'+esc(x.ringkas)+'</p>'+acts(x)+'</div>').join('');
+  if(t==='p') h=NOTA+PANDUAN.map(x=>'<div class="card"><h3>'+esc(x.tajuk)+(x.masa?' <span class="mt">· '+esc(x.masa)+'</span>':'')+'</h3><p>'+esc(x.ringkas)+'</p>'+acts(x)+'</div>').join('');
   else h=SOP.map(g=>'<details class="tp"'+(g.senarai.length?'':'')+'><summary><span class="t"><b>'+esc(g.topik)+'</b><small>'+esc(g.ringkas)+'</small></span><span class="cnt">'+g.senarai.length+'</span></summary>'+
     (g.senarai.length?g.senarai.map(x=>'<div class="it"><b>'+esc(x.tajuk)+'</b><p>'+esc(x.ringkas)+'</p>'+acts(x)+'</div>').join(''):'<div class="em">Belum ada SOP untuk topik ni.</div>')+'</details>').join('');
   document.getElementById('out').innerHTML=h;
 }
 tab(location.hash==='#s'?'s':'p');
 tambahan();
+if (Sess.get()) PS.modul('sop');
 </script></body></html>

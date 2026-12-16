@@ -1,0 +1,27 @@
+// PROSmile: noti arahan Dr. Semak server setiap 30 saat selagi app dibuka.
+// CS: banner merah berkelip sampai ada orang ambil. Dr: nombor bila CS balas / kemas kini.
+try { PS.noti = JSON.parse(sessionStorage.getItem('psNoti') || 'null'); } catch (e) {}
+PS.semak = () => {};   // semak sekarang juga (diisi oleh PS.poll)
+PS.poll = function () {
+  const tick = PS.semak = async () => {
+    const s = Sess.get();
+    if (!s || !s.sids.pusat || !APP_CONFIG.API.pusat || document.visibilityState !== 'visible' || PS.polling) return;
+    PS.polling = true;
+    try { PS.gotNoti(await apiPost('pusat', {action: 'ping', args: [], sid: s.sids.pusat})); } catch (e) {} finally { PS.polling = false; }
+  };
+  clearInterval(PS.polT); PS.polT = setInterval(tick, 30000);
+  document.addEventListener('visibilitychange', tick);
+  PS.banner(); tick();
+};
+PS.gotNoti = function (n) {
+  const lama = JSON.stringify(PS.noti); PS.noti = n; sessionStorage.setItem('psNoti', JSON.stringify(n));
+  if (n.win && n.win !== PS.info().win) PS.save(i => { i.win = n.win; });
+  if (JSON.stringify(n) !== lama) { PS.draw(); PS.banner(); if (PS.onNoti) PS.onNoti(n); }
+};
+PS.banner = function () {
+  const b = document.getElementById('psBan'); if (!b) return;
+  const n = PS.noti || {}, f = n.first, w = PS.win();
+  if (!n.baru || !f || w === 'dr' || w === 'owner' || PS.page === 'arahan' && location.hash.indexOf('#masuk') === 0) { b.innerHTML = ''; return; }
+  b.innerHTML = '<a class="ps-ban" href="' + PS.base + 'arahan.html#masuk/' + PS.esc(f.id) + '"><span><b>' + PS.esc(n.baru > 1 ? n.baru + ' arahan baru dari Dr' : '1 arahan baru dari ' + f.dr) + '</b>' + PS.esc(f.nama + ' · ' + f.jenis) + '</span><u>Buka</u></a>';
+};
+window.addEventListener('hashchange', () => setTimeout(PS.banner, 0));

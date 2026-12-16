@@ -5,7 +5,7 @@ async function kUtama() {
   const b = await api('getBulan', BULAN, K_DR);
   const dis = b.hari.filter(h => h.status === 'DISPUTE');
   const mgr = BOOT.me.peranan !== 'KAUNTER';
-  page('<div class="top"><div class="row"><a href="staf.html">← Menu</a></div><h1>Bayaran Dr</h1><small>' +
+  page('<div class="top"><div class="row"><a href="staf.html">← Menu</a></div><h1>Gaji Dr</h1><small>' +
     esc(BOOT.me.peranan.toLowerCase()) + ' · ' + esc(BOOT.me.email) + '</small></div><div class="pad">' +
     '<div class="card"><b>Upload CSV Kumodent</b><div class="small">Report "Service Sales (full report)" sahaja. Fail sama terupload dua kali tak apa, row ulang diabaikan.</div>' +
     '<label class="file"><input type="file" id="f" accept=".csv,text/csv"><span id="fn">Pilih fail CSV</span></label>' +

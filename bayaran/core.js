@@ -78,7 +78,7 @@ async function route() {
 window.addEventListener('hashchange', route);
 async function start() {
   try { Object.assign(BOOT, await api('getBoot')); } catch (e) {
-    page('<div class="pad"><div class="card">Tak dapat buka Bayaran Dr. ' + esc(e.message) + '<a href="staf.html">← Menu</a></div></div>'); return;
+    page('<div class="pad"><div class="card">Tak dapat buka Gaji Dr. ' + esc(e.message) + '<a href="staf.html">← Menu</a></div></div>'); return;
   }
   BULAN = BOOT.bulanIni; route();
 }

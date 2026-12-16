@@ -6,7 +6,7 @@ async function drBulan() {
   const sum = s => b.hari.filter(h => h.status === s).reduce((a, h) => a + Number(h.dibayar || 0), 0);
   const n = s => b.hari.filter(h => h.status === s).length;
   const pilih = b.hari.filter(h => h.status === 'MENUNGGU' && D_TICK[h.tarikh]).map(h => h.tarikh);
-  page('<div class="top"><div class="row"><a href="staf.html">← Menu</a></div><div class="row"><h1 style="flex-grow:1">Bayaran</h1></div>' +
+  page('<div class="top"><div class="row"><a href="staf.html">← Menu</a></div><div class="row"><h1 style="flex-grow:1">Gaji saya</h1></div>' +
     '<small>' + esc(BOOT.me.doktor) + '</small>' +
     (b.potensi.n ? '<div class="gold">Potensi tambahan +' + rm(b.potensi.rm) + ' jika ' + b.potensi.n + ' hari basic capai tier minimum</div>' : '') +
     '</div><div class="pad">' + monNav() +

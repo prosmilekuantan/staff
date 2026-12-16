@@ -1,0 +1,70 @@
+// PROSmile: lukis sidebar (laptop: sentiasa buka · phone: jalur ikon + arrow) dan kepala page. Corak ikut BDL app.
+PS.page = '';                  // modul page ini: staf / cs / stock …
+PS.at = () => [PS.page, ''];   // [kunci menu, nama sub] yang sedang dibuka. Setiap page ganti fungsi ini.
+PS.exp = null;                 // drop down yang dibuka
+PS.esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+PS.svg = (d, z) => '<svg width="' + z + '" height="' + z + '" viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>';
+
+PS.url = u => /^http/.test(u) ? u : PS.base + u;
+PS.state = function () {
+  const s = Sess.get() || {sids: {}}, i = PS.info(), n = PS.noti || {};
+  return {sid: s.sids, role: i.role, me: i.me, stock: i.stock, baru: n.baru || 0, balas: n.balas || 0, contoh: PS.real() === 'owner' && PS.win() !== 'owner'};
+};
+PS.draw = function () {
+  if (!document.body || !Sess.get()) return;
+  let side = document.getElementById('psSide');
+  if (!side) {
+    document.body.classList.add('ps', 'pg-' + PS.page);
+    document.body.insertAdjacentHTML('afterbegin', '<nav id="psSide" class="ps-side" aria-label="Menu"></nav><button id="psTog" class="ps-tog" aria-label="Buka menu"><i>' + PS.svg('M9 5l7 7-7 7', 16) + '</i></button>' +
+      '<div id="psDim" class="ps-dim"></div><header class="ps-top"><b id="psCrumb"></b></header><div id="psBan"></div>');
+    side = document.getElementById('psSide');
+    side.onclick = PS.click;
+    document.getElementById('psTog').onclick = () => PS.open(!document.body.classList.contains('ps-open'));
+    document.getElementById('psDim').onclick = () => PS.open(false);
+  }
+  const s = Sess.get(), x = PS.state(), w = PS.win(), real = PS.real(), at = PS.at(), E = PS.esc, G = PS.menu(w, x);
+  if (PS.exp === null) PS.exp = at[0];
+  const nama = x.me.nama || s.name || '', tajuk = {owner: 'Owner', manager: 'Manager', dr: 'Doktor', staf: 'Staf' + (x.me.bahagian && !x.contoh ? ' · ' + x.me.bahagian : '')}[w];
+  const bdg = (n, red) => n > 0 ? '<span class="ps-b' + (red ? ' red' : '') + '">' + n + '</span>' : '';
+  const soon = '<small>akan datang</small>', chev = '<em>' + PS.svg('M6 9l6 6 6-6', 16) + '</em>';
+  let nm = '', sn = '';
+  const item = i => {
+    const o = i[5] || {}, cur = at[0] === i[0], has = i[4].length > 0, op = has && PS.exp === i[0];
+    if (cur) { nm = i[1]; sn = at[1] || ''; }
+    return '<div class="ps-i' + (cur ? ' on' : '') + (op ? ' op' : '') + '"><a href="' + E(PS.url(i[3])) + '"' + (/^http/.test(i[3]) ? ' target="_blank" rel="noopener"' : '') + ' data-k="' + i[0] + '"' + (has ? ' data-sub="1"' : '') + (cur ? ' aria-current="page"' : '') + '>' +
+      PS.svg(PS.ICON[i[0]] || PS.ICON.utama, 19) + '<span class="ps-l">' + E(i[1]) + '</span><span class="ps-r">' + E(i[2]) + '</span>' + bdg(o.b, o.red) + (o.soon ? soon : '') + (has ? chev : '') + '</a>' +
+      (has ? '<div class="ps-s">' + i[4].map(z => '<a href="' + E(PS.base + z[1]) + '" data-z="1" class="' + (cur && at[1] === z[0] ? 'on' : '') + '"><span>' + E(z[0]) + '</span>' + (o.sub === z[0] ? bdg(o.b, o.red) : '') + (z[2] ? soon : '') + '</a>').join('') + '</div>' : '') + '</div>';
+  };
+  const W = [['owner', 'Window Owner'], ['manager', 'Window Manager'], ['dr', 'Window Dr'], ['staf', 'Window Staf']].filter(z => real === 'owner' && z[0] !== w), lab = real === 'owner' || x.me.lab;
+  const y = side.scrollTop;
+  side.innerHTML = '<div class="ps-logo"><img src="' + PS.base + 'icon-192.png" alt=""><b>PRO<i>Smile</i></b></div>' +
+    '<div class="ps-me"><span>' + E((nama.replace(/^Dr /, '') || '?')[0]) + '</span><div><b>' + E(nama) + '</b><small>' + E(tajuk) + '</small></div></div>' +
+    G.filter(g => g[1].length).map(g => '<div class="ps-g">' + (g[0] ? '<h6>' + g[0] + '</h6>' : '') + g[1].map(item).join('') + '</div>').join('') +
+    '<div class="ps-w">' + (W.length || lab ? '<h6>TUKAR WINDOW</h6>' : '') + W.map(z => '<button data-w="' + z[0] + '">' + z[1] + '</button>').join('') + (lab ? '<button data-lab="1">Portal Lab (BDL)</button>' : '') +
+    '<button data-out="1" class="out">Log keluar</button></div>';
+  side.scrollTop = y;
+  document.getElementById('psCrumb').textContent = ('Window ' + {owner: 'Owner', manager: 'Manager', dr: 'Dr', staf: 'Staf'}[w] + (nm ? ' / ' + nm : '') + (sn ? ' / ' + sn : '')).toUpperCase();
+};
+PS.open = function (b) {
+  document.body.classList.toggle('ps-open', b);
+  document.getElementById('psTog').setAttribute('aria-label', b ? 'Tutup menu' : 'Buka menu');
+  if (b) { PS.exp = PS.at()[0]; PS.draw(); }
+};
+PS.click = function (e) {
+  const a = e.target.closest('a,button'); if (!a) return;
+  if (a.dataset.out) return PS.logout();
+  if (a.dataset.w) return PS.setWin(a.dataset.w);
+  if (a.dataset.lab) { const u = PS.info().labUrl; if (u) location.href = u; else alert('Link portal lab belum diisi (Sheet Staf HR › Config › LAB_URL).'); return; }
+  const full = document.body.classList.contains('ps-open') || window.innerWidth > 820, k = a.dataset.k;
+  // Menu ada drop down: dalam phone, buka senarai dulu. Dalam laptop, menu yang sedang aktif buka / tutup.
+  if (k && a.dataset.sub && full && (window.innerWidth <= 820 || PS.at()[0] === k || PS.exp === k)) { e.preventDefault(); PS.exp = PS.exp === k ? '' : k; PS.draw(); return; }
+  if (k) PS.exp = k;
+  if (document.body.classList.contains('ps-open')) PS.open(false);
+};
+/** Panggil dalam setiap page: PS.start('cs', () => ['cs', 'Leads']) */
+PS.start = function (page, at) {
+  PS.page = page; if (at) PS.at = at;
+  const go = () => { PS.draw(); PS.learn(); if (PS.poll) PS.poll(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+  window.addEventListener('hashchange', () => setTimeout(() => { PS.exp = PS.at()[0]; PS.draw(); window.scrollTo(0, 0); }, 0));
+};

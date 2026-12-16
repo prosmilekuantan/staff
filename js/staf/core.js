@@ -36,19 +36,21 @@ function bar(title, sub) {
 }
 function page(html) { $('root').innerHTML = html; }
 
-// ---------- Nav bawah ----------
-const NAV = [
-  ['utama', 'Utama', '<path d="M3 11l9-7 9 7v9H3z"/>'],
-  ['roster', 'Roster', '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
-  ['updates', 'Updates', '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/>'],
-  ['saya', 'Saya', '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>']
-];
-function navDraw(tab) {
-  const n = $('nav');
-  n.style.display = tab ? 'grid' : 'none';
-  n.innerHTML = NAV.map(x => '<button class="' + (x[0] === tab ? 'on' : '') + '" onclick="go(\'' + x[0] + '\')"><svg viewBox="0 0 24 24">' + x[2] + '</svg>' + x[1] +
-    (x[0] === 'updates' && HOME && HOME.unread ? '<span class="dot">' + HOME.unread + '</span>' : '') + '</button>').join('');
+// ---------- Sidebar: skrin mana = menu mana (isi menu dalam js/shell/menu.js) ----------
+const MENU_OF = {hadir: ['roster', 'Kehadiran'], roster: ['roster', 'Jadual minggu'], kalendar: ['roster', 'Kalendar klinik'], susun: ['roster', 'Susun tugas harian'], tukar: ['roster', 'Tukar off day'],
+  cuti: ['roster', 'Mohon cuti / MC'], rl: ['roster', 'Claim RL'], updates: ['updates', ''], saya: ['saya', 'Profil'], soon: ['', '']};
+function navAt() {
+  const p = (location.hash || '#utama').slice(1).split('/'), at = MENU_OF[p[0]] || ['utama', ''];
+  if (p[0] === 'soon') { const n = decodeURIComponent(p[1] || ''); const k = SOON_OF[n] || ''; return [k, ['cs', 'roster', 'employee', 'bayaran'].indexOf(k) >= 0 ? n : '']; }
+  return at[0] === 'saya' ? ['saya', ''] : at;
 }
+const SOON_OF = {'Fokus 1 jam': 'fokus', 'Surat & T&C': 'employee', 'Braces': 'cs', 'Meeting & poll': 'meeting', 'Kerosakan': 'rosak', 'Gaji Staf': 'gaji', 'Director fee': 'bayaran', 'Laporan': 'laporan', 'Mode latihan': 'latih', 'Lesen & APC': 'lesen', 'Ledger': 'ledger', 'Setting': 'setting', 'Employee': 'employee', 'Kelulusan cuti': 'roster', 'Mohon cuti': 'roster', 'Cari pengganti': 'roster',
+  'APC & CPD': 'saya', 'Bincang kes': 'kes', 'Quotation': 'quotation', 'Arahan ke CS': 'arahan', 'Arahan Dr': 'cs', 'Log patient': 'cs'};
+function navDraw() { PS.draw(); }
+V.soon = {render() {
+  const n = decodeURIComponent((location.hash.split('/')[1]) || '');
+  page('<div class="view"><div class="card" style="padding:18px"><h1 class="h1">' + esc(n) + '</h1><div class="muted" style="font-size:15px;line-height:1.5">Bahagian ni belum siap. Bila dah siap, ia keluar di sini sendiri, tak perlu install semula.</div></div></div>');
+}};
 
 // ---------- Tarikh ----------
 const BULAN = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
@@ -76,5 +78,5 @@ function pickPhoto(inputId, boxId, cb) {
   };
 }
 
-async function loadHome() { HOME = await api('getHome'); return HOME; }
+async function loadHome() { HOME = await api('getHome'); PS.setHome(HOME); return HOME; }
 async function start() { try { await loadHome(); } catch (e) {} show(); }

@@ -35,9 +35,4 @@ async function lockToggle() {
   if (Lock.has()) { if (confirm('Buang kunci cap jari di phone ini?')) { Lock.remove(); sessionStorage.setItem('psOpenAt', Date.now()); show(); } }
   else { localStorage.removeItem('psLockAsked'); sessionStorage.setItem('psReturn', 'staf.html#saya'); location.href = './'; }
 }
-async function logout() {
-  if (!confirm('Log keluar dari app?')) return;
-  const s = Sess.get();
-  if (s) await Promise.all(Object.keys(s.sids).map(m => apiPost(m, {action: 'logout', sid: s.sids[m]}).catch(() => {})));
-  Sess.clear(); localStorage.setItem('psLoggedOut', '1'); location.replace('./');
-}
+function logout() { PS.logout(); }

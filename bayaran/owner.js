@@ -4,7 +4,7 @@ let O_SAH = false;
 async function oUtama() {
   const r = await api('getRingkasanBulan', BULAN);
   const boleh = r.dr.filter(o => !o.ditutup && o.bayar), jum = boleh.reduce((a, o) => a + o.bayar, 0);
-  page('<div class="top"><div class="row"><button class="bk" onclick="go(\'\')">← Bayaran Dr</button></div><h1>Tutup bulan & payslip</h1>' +
+  page('<div class="top"><div class="row"><button class="bk" onclick="go(\'\')">← Gaji Dr</button></div><h1>Tutup bulan & payslip</h1>' +
     '<small>Hanya hari yang Dr dah approve dibayar. Hari dispute / menunggu dibayar bulan depan lepas settle.</small></div><div class="pad">' + monNav() +
     '<div class="list">' + r.dr.map(o =>
       '<div class="it"><span class="main" style="cursor:default"><span><b>' + esc(o.doktor) + '</b><span class="sub">' + o.hari + ' hari kerja · approved ' + rm(o.approved) +

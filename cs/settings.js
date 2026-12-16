@@ -3,7 +3,7 @@
 function renderSettings(){
  let c=S.cfg;
  $('main').innerHTML=`${header('Settings','Manager & Owner sahaja. Semua perubahan terus digunakan oleh staf.')}
- ${tabs(setTab,[['source','Source'],['interest','Rawatan'],['resp','Respon & jarak'],['tpl','Template WhatsApp'],['cal','Kalendar cuti'],['staff','Staf']],'st')}<div id="sc"></div>`;
+ ${tabs(setTab,[['source','Source'],['interest','Rawatan'],['resp','Respon & jarak'],['tpl','Template WhatsApp'],['cal','Kalendar cuti']].concat(APP_CONFIG.API.pusat?[]:[['staff','Staf']]),'st')}<div id="sc"></div>`;
  bindTabs('st',k=>{setTab=k;render()});let el=$('sc');
  const save=(k,v,msg)=>act('saveConfig',k,v).then(()=>toast(msg||'Disimpan')).catch(()=>{});
  if(setTab==='source'){el.innerHTML=`<section class="card"><div class="tablewrap"><table style="min-width:0"><thead><tr><th>Kategori</th><th>Source</th><th>Keterangan</th><th></th></tr></thead><tbody>${c.sources.map((s,i)=>`<tr><td>${s.category}</td><td>${esc(s.name)}</td><td><input data-sd="${i}" value="${esc(s.desc)}" class="numin" style="width:100%"></td><td><button data-stog="${i}">${s.active?'Nyahaktif':'Aktifkan'}</button></td></tr>`).join('')}</tbody></table></div>
