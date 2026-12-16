@@ -45,6 +45,7 @@ PS.menu = function (w, x) {
   const UT = ['utama', 'Utama', 'Utama', 'staf.html#utama', []], UP = ['updates', 'Updates', 'Updates', 'staf.html#updates', [], {b: x.me.unread || 0}], SY = ['saya', 'Saya', 'Saya', 'staf.html#saya', []];
   const RS = l => ['roster', 'Roster', 'Roster', mgr && pusat ? 'staf.html#hadir' : 'staf.html#roster', keep([mgr && pusat && ['Kehadiran', 'staf.html#hadir'], ['Jadual minggu', 'staf.html#roster'], ['Kalendar klinik', 'staf.html#kalendar'], (own || x.me.pic) && ['Susun tugas harian', 'staf.html#susun']].concat(l))];
 
+  if (w === 'pc') return [g('', [UT]), g('BANTUAN', [SOP])];   // akaun klinik: daftar QR sahaja. Modul guna akaun sendiri.
   if (own) return [
     g('', [UT, item('fokus', 'Fokus 1 jam', 'Fokus'), pusat ? ['employee', 'Employee', 'Employee', 'employee.html', [['Senarai & akses', 'employee.html'], nanti('Surat & T&C')]] : item('employee', 'Employee'), UP]),
     g('OPERATION', [CS, ST, QU, RS([nanti('Kelulusan cuti')]), item('meeting', 'Meeting & poll', 'Meeting'), item('rosak', 'Kerosakan', 'Rosak'), item('lesen', 'Lesen & APC', 'Lesen')]),

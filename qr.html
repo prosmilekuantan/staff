@@ -3,8 +3,8 @@
 <title>QR Clock in · PROSmile</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111111">
 <script src="js/config.js"></script><script src="js/api.js"></script>
-<script>// PC kaunter: tak perlu kunci cap jari, tapi mesti login (akaun Dr / PC QR = Ya).
-if (!Sess.get() || !Sess.get().sids.staf) { sessionStorage.setItem('psReturn', 'qr.html'); location.replace('./'); }</script>
+<script>// QR hanya keluar di PC klinik yang didaftar (akaun klinik → Daftar PC ni). Sesi QR berasingan daripada sesi app.
+let QR = null; try { QR = JSON.parse(localStorage.getItem('psQr') || 'null'); } catch (e) {}</script>
 <style>
 body{margin:0;background:#111;color:#fff;font-family:Inter,system-ui,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
 .brand{font-size:28px;font-weight:800}.brand span{color:#d4af37}
@@ -13,7 +13,7 @@ canvas{display:block;width:min(62vh,80vw);height:min(62vh,80vw);image-rendering:
 .code{font-size:34px;letter-spacing:10px;font-weight:800;color:#d4af37}
 .t{color:#bdbdbd;font-size:15px}.bar{width:min(62vh,80vw);height:6px;background:#333;border-radius:9px;overflow:hidden}
 .bar i{display:block;height:100%;background:#d4af37;transition:width 1s linear}
-.err{color:#ff8a80}
+.err{color:#ff8a80}.t a,.lk{color:#d4af37}.lk{font-size:15px;font-weight:700}.no .box,.no .code,.no .bar{display:none}
 </style></head>
 <body>
 <div class="brand">PRO<span>Smile</span> · Clock in</div>
@@ -21,6 +21,7 @@ canvas{display:block;width:min(62vh,80vw);height:min(62vh,80vw);image-rendering:
 <div class="code" id="code">······</div>
 <div class="bar"><i id="bar"></i></div>
 <div class="t" id="msg">Buka app PROSmile Staf → Belum clock in → scan QR ini</div>
+<a class="lk" href="staf.html" target="_blank" rel="noopener">Buka app (login akaun sendiri)</a>
 <script src="js/qrgen.js"></script>
 <script>
 // Minta kod dari server setiap 30 saat, lukis QR. Kod lama tamat selepas 60 saat.
@@ -33,13 +34,14 @@ function draw(text) {
 let left = 0;
 async function tick() {
   try {
-    const r = await psApi('staf', 'qrNow', []);
+    const r = await apiPost('staf', {action: 'qrNow', args: [], sid: QR.sid});
     draw('PROSMILE-HADIR:' + r.code);
     document.getElementById('code').textContent = r.code;
     document.getElementById('msg').className = 't';
     document.getElementById('msg').textContent = 'Buka app PROSmile Staf → Belum clock in → scan QR ini';
     left = r.left; setTimeout(tick, r.left * 1000 + 300);
   } catch (e) {
+    if (String(e.message).indexOf('SESSION_EXPIRED') >= 0) { localStorage.removeItem('psQr'); return tiada('Pendaftaran PC ni dah tamat. Login guna akaun klinik dan daftar semula.'); }
     document.getElementById('msg').className = 't err';
     document.getElementById('msg').textContent = 'Tiada sambungan: ' + e.message + '. Cuba semula…';
     setTimeout(tick, 5000);
@@ -47,6 +49,7 @@ async function tick() {
 }
 setInterval(() => { left = Math.max(0, left - 1); document.getElementById('bar').style.width = (left / 30 * 100) + '%'; }, 1000);
 if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {});
-tick();
+function tiada(m) { document.body.classList.add('no'); document.getElementById('msg').className = 't'; document.getElementById('msg').textContent = m; document.querySelector('.lk').textContent = 'Buka app'; }
+if (QR && QR.sid) tick(); else tiada('QR clock in hanya keluar di PC klinik yang didaftar.');
 </script>
 </body></html>

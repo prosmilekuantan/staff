@@ -21,7 +21,7 @@ PS.gotNoti = function (n) {
 PS.banner = function () {
   const b = document.getElementById('psBan'); if (!b) return;
   const n = PS.noti || {}, f = n.first, w = PS.win();
-  if (!n.baru || !f || w === 'dr' || w === 'owner' || PS.page === 'arahan' && location.hash.indexOf('#masuk') === 0) { b.innerHTML = ''; return; }
+  if (!n.baru || !f || w === 'dr' || w === 'owner' || w === 'pc' || PS.page === 'arahan' && location.hash.indexOf('#masuk') === 0) { b.innerHTML = ''; return; }
   b.innerHTML = '<a class="ps-ban" href="' + PS.base + 'arahan.html#masuk/' + PS.esc(f.id) + '"><span><b>' + PS.esc(n.baru > 1 ? n.baru + ' arahan baru dari Dr' : '1 arahan baru dari ' + f.dr) + '</b>' + PS.esc(f.nama + ' · ' + f.jenis) + '</span><u>Buka</u></a>';
 };
 window.addEventListener('hashchange', () => setTimeout(PS.banner, 0));

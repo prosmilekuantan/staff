@@ -2,16 +2,36 @@
 // Owner / Manager / Dr: kad tambahan dalam js/staf/utama-mgr.js
 V.utama = {tab: 'utama', async render() {
   const h = HOME || await loadHome(), s = Sess.get(), me = h.me, w = PS.win();
-  if (me.peranan === 'PC') { location.replace('qr.html'); return; }   // PC kaunter terus ke skrin QR
+  if (me.peranan === 'PC') return pcSkrin();   // akaun klinik: daftar PC ni untuk QR
   const ava = s.picture ? '<img class="ava" src="' + esc(s.picture) + '" alt="" referrerpolicy="no-referrer">' : '<div class="ava">' + esc((me.nama || '?').replace(/^Dr /, '')[0]) + '</div>';
   const duty = w === 'owner' ? 'Window Owner' : w === 'dr' || me.peranan === 'Dr' ? 'Doktor' : h.duty && h.duty.status === 'Kerja' && h.duty.duty ? 'Duty hari ni: ' + h.duty.duty
     : h.duty && h.duty.status === 'RD' ? 'Hari ni: off (' + h.duty.label + ')' : '';
   const kiri = (w === 'owner' ? '' : clockCard(h)) + (w === 'dr' ? drCard() : '') + (w === 'owner' || w === 'manager' ? actCard() : '') + (w === 'staf' || w === 'manager' ? taskCard(h) : '');
-  const kanan = todoCard(h) + (w === 'dr' ? bayarCard() : serahCard(h)) + (me.pcqr ? '<a class="lnk" href="qr.html">Papar QR clock in (untuk PC kaunter) ›</a>' : '');
+  const kanan = todoCard(h) + (w === 'dr' ? bayarCard() : serahCard(h));
   page('<div class="view u"><div class="hello">' + ava + '<div class="t"><div class="d">' + esc(tarikh(h.date, h.hari)) + '</div><h1 class="n">Hai, ' + esc(me.nama) + '</h1><div class="u2">' + esc(duty) + '</div></div></div>' +
     '<div class="ug"><div>' + kiri + '</div><div>' + kanan + '</div></div></div>');
   tdLoad(); if (w === 'owner' || w === 'manager') actLoad(); if (w === 'dr') drLoad();
 }};
+
+// ---------- Akaun klinik (PC) ----------
+function pcSkrin() {
+  const ada = PS.qr();
+  page('<div class="view"><div><h1 class="h1">PC klinik</h1><div class="muted" style="font-size:14.5px;margin-top:3px">Akaun ni hanya untuk papar QR clock in.</div></div>' +
+    '<div class="card"><h3>QR clock in</h3><div class="muted" style="font-size:14.5px;line-height:1.5">' + (ada ? 'PC ni dah didaftar. Butang QR ada dalam sidebar, tak kira siapa yang login.' : 'Tekan sekali sahaja di PC kaunter. Lepas tu sesiapa yang login di PC ni nampak butang QR dalam sidebar. Jangan tekan di laptop sendiri.') + '</div>' +
+    (ada ? '<a class="btn" style="text-align:center" href="qr.html">Papar QR clock in</a><button class="btn ghost" onclick="pcBuang()">Buang QR dari PC ni</button>' : '<button class="btn gold" onclick="pcDaftar()">Daftar PC ni sebagai PC klinik</button>') + '</div>' +
+    '<div class="card"><h3>Nak guna app?</h3><div class="muted" style="font-size:14.5px;line-height:1.5">Log keluar, kemudian login guna Gmail sendiri. Owner, Manager, Dr dan Staf masuk window masing-masing.</div><button class="btn ghost" onclick="PS.logout()">Log keluar</button></div></div>');
+}
+/** Sesi QR disimpan berasingan daripada sesi app, jadi QR kekal walaupun orang lain login / log keluar di PC ni. */
+async function pcDaftar() {
+  if (!confirm('Ini PC di kaunter klinik? QR clock in hanya patut keluar di satu PC ni.')) return;
+  const s = Sess.get();
+  localStorage.setItem('psQr', JSON.stringify({sid: s.sids.staf, sejak: Date.now()}));
+  $('busy').classList.add('on');
+  await Promise.all(Object.keys(s.sids).filter(m => m !== 'staf').map(m => apiPost(m, {action: 'logout', sid: s.sids[m]}).catch(() => {})));
+  Sess.clear(); ['psInfo', 'psWin'].forEach(k => localStorage.removeItem(k)); localStorage.setItem('psLoggedOut', '1');
+  location.replace('qr.html');
+}
+function pcBuang() { if (confirm('Buang QR dari PC ni?')) { localStorage.removeItem('psQr'); HOME = null; V.utama.render(); } }
 
 function clockCard(h) {
   const x = h.hadir;

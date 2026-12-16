@@ -20,8 +20,10 @@ PS.real = function () {
 /** Window yang sedang dilihat. Owner boleh tukar; orang lain tetap. */
 PS.win = function () {
   const r = PS.real(), v = localStorage.getItem('psWin');
-  return r === 'owner' && ['manager', 'dr', 'staf'].indexOf(v) >= 0 ? v : r === 'pc' ? 'staf' : r;
+  return r === 'owner' && ['manager', 'dr', 'staf'].indexOf(v) >= 0 ? v : r;
 };
+/** PC klinik yang didaftar untuk papar QR clock in (sekali sahaja, guna akaun klinik). */
+PS.qr = () => !!localStorage.getItem('psQr');
 PS.setWin = function (w) { localStorage.setItem('psWin', w); location.href = PS.base + 'staf.html#utama'; if (PS.page === 'staf') location.reload(); };
 
 /** Simpan data Utama (HR) untuk sidebar. */

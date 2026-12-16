@@ -24,7 +24,7 @@ PS.draw = function () {
   }
   const s = Sess.get(), x = PS.state(), w = PS.win(), real = PS.real(), at = PS.at(), E = PS.esc, G = PS.menu(w, x);
   if (PS.exp === null) PS.exp = at[0];
-  const nama = x.me.nama || s.name || '', tajuk = {owner: 'Owner', manager: 'Manager', dr: 'Doktor', staf: 'Staf' + (x.me.bahagian && !x.contoh ? ' · ' + x.me.bahagian : '')}[w];
+  const nama = x.me.nama || s.name || '', tajuk = {owner: 'Owner', manager: 'Manager', dr: 'Doktor', staf: 'Staf' + (x.me.bahagian && !x.contoh ? ' · ' + x.me.bahagian : ''), pc: 'Akaun klinik'}[w];
   const bdg = (n, red) => n > 0 ? '<span class="ps-b' + (red ? ' red' : '') + '">' + n + '</span>' : '';
   const soon = '<small>akan datang</small>', chev = '<em>' + PS.svg('M6 9l6 6 6-6', 16) + '</em>';
   let nm = '', sn = '';
@@ -40,10 +40,10 @@ PS.draw = function () {
   side.innerHTML = '<div class="ps-logo"><img src="' + PS.base + 'icon-192.png" alt=""><b>PRO<i>Smile</i></b></div>' +
     '<div class="ps-me"><span>' + E((nama.replace(/^Dr /, '') || '?')[0]) + '</span><div><b>' + E(nama) + '</b><small>' + E(tajuk) + '</small></div></div>' +
     G.filter(g => g[1].length).map(g => '<div class="ps-g">' + (g[0] ? '<h6>' + g[0] + '</h6>' : '') + g[1].map(item).join('') + '</div>').join('') +
-    '<div class="ps-w">' + (W.length || lab ? '<h6>TUKAR WINDOW</h6>' : '') + W.map(z => '<button data-w="' + z[0] + '">' + z[1] + '</button>').join('') + (lab ? '<button data-lab="1">Portal Lab (BDL)</button>' : '') +
+    '<div class="ps-w">' + (PS.qr() ? '<button data-qr="1" class="qr">Papar QR clock in</button>' : '') + (W.length || lab ? '<h6>TUKAR WINDOW</h6>' : '') + W.map(z => '<button data-w="' + z[0] + '">' + z[1] + '</button>').join('') + (lab ? '<button data-lab="1">Portal Lab (BDL)</button>' : '') +
     '<button data-out="1" class="out">Log keluar</button></div>';
   side.scrollTop = y;
-  document.getElementById('psCrumb').textContent = ('Window ' + {owner: 'Owner', manager: 'Manager', dr: 'Dr', staf: 'Staf'}[w] + (nm ? ' / ' + nm : '') + (sn ? ' / ' + sn : '')).toUpperCase();
+  document.getElementById('psCrumb').textContent = ('Window ' + {owner: 'Owner', manager: 'Manager', dr: 'Dr', staf: 'Staf', pc: 'PC klinik'}[w] + (nm ? ' / ' + nm : '') + (sn ? ' / ' + sn : '')).toUpperCase();
 };
 PS.open = function (b) {
   document.body.classList.toggle('ps-open', b);
@@ -53,6 +53,7 @@ PS.open = function (b) {
 PS.click = function (e) {
   const a = e.target.closest('a,button'); if (!a) return;
   if (a.dataset.out) return PS.logout();
+  if (a.dataset.qr) { window.open(PS.base + 'qr.html', 'psQrTab'); return; }
   if (a.dataset.w) return PS.setWin(a.dataset.w);
   if (a.dataset.lab) { const u = PS.info().labUrl; if (u) location.href = u; else alert('Link portal lab belum diisi (Sheet Staf HR › Config › LAB_URL).'); return; }
   const full = document.body.classList.contains('ps-open') || window.innerWidth > 820, k = a.dataset.k;
