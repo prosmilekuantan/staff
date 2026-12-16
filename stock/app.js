@@ -98,8 +98,21 @@ function raksOf(lok) { return (S.data.raks || []).filter(r => r.Lokasi === lok).
 function sorted0(a, b) { return String(a).localeCompare(String(b), undefined, { numeric: true }); }
 function rakSelect(id, lok, cur) {
   const l = raksOf(lok);
-  return '<select id="' + id + '"><option value="">—</option>' + l.map(r => '<option value="' + esc(r.Kod) + '" ' + (r.Kod === cur ? 'selected' : '') + '>' + esc(r.Kod) + (r.Nama ? ' · ' + esc(r.Nama) : '') + '</option>').join('') +
-    (cur && !l.some(r => r.Kod === cur) ? '<option selected>' + esc(cur) + '</option>' : '') + '</select>';
+  return '<select id="' + id + '" onchange="newRak(this,\'' + lok + '\')"><option value="">—</option>' + l.map(r => '<option value="' + esc(r.Kod) + '" ' + (r.Kod === cur ? 'selected' : '') + '>' + esc(r.Kod) + (r.Nama ? ' · ' + esc(r.Nama) : '') + '</option>').join('') +
+    (cur && !l.some(r => r.Kod === cur) ? '<option selected>' + esc(cur) + '</option>' : '') +
+    (canRak() ? '<option value="__new">+ Rak baru…</option>' : '') + '</select>';
+}
+// Owner + staf yang dibenarkan (cth Wana) boleh tambah kod rak terus dari dropdown
+function canRak() { return S.me.role === 'Owner' || S.me.rak === true; }
+function newRak(sel, lok) {
+  if (sel.value !== '__new') return;
+  const k = (prompt('Kod rak baru untuk ' + lok + ' (cth. S3):') || '').trim().toUpperCase();
+  if (!k) { sel.value = ''; return; }
+  api('saveRak', { Kod: k, Nama: '', Lokasi: lok }).then(d => {
+    S.data = d; rerender();
+    const e = document.getElementById(sel.id); if (e) e.value = k;
+    toast('Rak ' + k + ' ditambah ✓ — tekan Simpan untuk item ni');
+  }).catch(() => { sel.value = ''; });
 }
 function rakChip(it) { return it && it.Rak ? '<span class="rak">' + esc(it.Rak) + '</span>' : ''; }
 

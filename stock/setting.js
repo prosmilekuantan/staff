@@ -79,7 +79,9 @@ function rakCard() {
   return h + '<div class="row-wrap" style="border-top:1px solid #E5E7EB;padding-top:10px"><label class="f" style="width:80px">Kod<input id="rkNewK" placeholder="S3"></label>' +
     '<label class="f" style="flex:1 1 110px">Keterangan<input id="rkNewN" placeholder="cth. Kabinet atas"></label>' +
     '<label class="f" style="width:110px">Seksyen<select id="rkNewL">' + LOKASI_.map(l => '<option ' + (l === S.loc ? 'selected' : '') + '>' + l + '</option>').join('') + '</select></label>' +
-    '<button class="btn" onclick="act(\'saveRak\',{Kod:val(\'rkNewK\'),Nama:val(\'rkNewN\'),Lokasi:val(\'rkNewL\')})">+ Rak</button></div></div>';
+    '<button class="btn" onclick="act(\'saveRak\',{Kod:val(\'rkNewK\'),Nama:val(\'rkNewN\'),Lokasi:val(\'rkNewL\')})">+ Rak</button></div>' +
+    '<div style="border-top:1px solid #E5E7EB;padding-top:10px"><b class="small">Staf yang boleh tambah rak</b><div class="small muted">Dia tambah kod baru dari dropdown Rak (pilihan "+ Rak baru…"), dalam seksyen dia sahaja.</div>' +
+    (S.data.staff || []).map(st => '<div class="bar" style="margin-top:6px"><span style="flex:1">' + esc(st.Nama) + '</span><button class="toggle ' + (st.TambahRak ? 'on' : '') + '" onclick="act(\'setRakStaff\',\'' + esc(st.Email) + '\',' + !st.TambahRak + ')">' + (st.TambahRak ? 'ON' : 'OFF') + '</button></div>').join('') + '</div></div>';
 }
 const LOKASI_ = ['Surgery', 'Kaunter', 'Lab'];
 
