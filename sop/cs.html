@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS Portal — PROSmile</title><meta name="theme-color" content="#111111">
+<style>
+body{margin:0;background:#111;color:#fff;font-family:Arial,Helvetica,sans-serif}
+.w{max-width:480px;margin:0 auto;padding:14px 14px 30px}
+.hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}.hd img{width:38px;height:38px;border-radius:10px;background:#fff}
+.hd b{font-size:18px}.hd small{display:block;color:#c9a227;font-size:12px;letter-spacing:1px}
+video{width:100%;border-radius:14px;background:#000;display:block}
+.ch{margin-top:14px;display:flex;flex-direction:column;gap:6px}
+.ch button{display:flex;gap:12px;align-items:center;text-align:left;background:#222;color:#fff;border:0;border-radius:10px;padding:12px;font-size:15px;cursor:pointer}
+.ch button span{color:#c9a227;font-weight:800;width:22px}.ch button.on{background:#c9a227;color:#111}.ch button.on span{color:#111}
+.f{color:#888;font-size:12px;text-align:center;margin-top:16px}a{color:#c9a227}
+</style></head><body><div class="w">
+<div class="hd"><img src="../icon-192.png" alt=""><div><small>PROSmile · SOP</small><b>CS Portal</b></div></div>
+<video id="v" src="cs.mp4" controls autoplay muted playsinline preload="auto" poster="cs.jpg"></video>
+<div class="ch" id="ch"><button onclick="go(3.8)" data-t="3.8"><span>1</span>Buka CS Portal</button><button onclick="go(11.0)" data-t="11.0"><span>2</span>Upload report Kumodent</button><button onclick="go(23.5)" data-t="23.5"><span>3</span>Semak No Show</button><button onclick="go(37.3)" data-t="37.3"><span>4</span>Sesi Pagi: hantar mesej</button><button onclick="go(51.4)" data-t="51.4"><span>5</span>Reminder esok</button><button onclick="go(65.0)" data-t="65.0"><span>6</span>Quick Add: daftar lead baru</button><button onclick="go(82.0)" data-t="82.0"><span>7</span>Sesi Petang: rekod respon</button><button onclick="go(92.8)" data-t="92.8"><span>8</span>Responsive: pilih kumpulan</button><button onclick="go(103.6)" data-t="103.6"><span>9</span>No response kali ke-3</button><button onclick="go(109.3)" data-t="109.3"><span>10</span>Checklist tutup hari</button><button onclick="go(115.6)" data-t="115.6"><span>11</span>Cari lead &amp; betulkan silap</button><button onclick="go(131.0)" data-t="131.0"><span>12</span>Manager: Queue</button></div>
+<div class="f">Tekan langkah untuk lompat ke bahagian tu · <a href="./">← Kembali ke SOP</a></div>
+</div><script>
+const v=document.getElementById('v'), bs=[...document.querySelectorAll('#ch button')];
+function go(t){v.currentTime=t; v.play();}
+v.addEventListener('timeupdate',()=>{let on=null; bs.forEach(b=>{if(v.currentTime>=+b.dataset.t-0.05) on=b;}); bs.forEach(b=>b.classList.toggle('on',b===on));});
+const m=location.hash.match(/t=([\d.]+)/); if(m) v.addEventListener('loadedmetadata',()=>{v.currentTime=+m[1];},{once:true});
+</script></body></html>

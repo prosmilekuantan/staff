@@ -8,6 +8,7 @@
 const PANDUAN = [
   { tajuk: 'Stock', ringkas: 'Kira stok, request barang, terima barang, seller cancel, gambar item dan rak.', masa: '1 minit', video: 'SOP-Stock-Staf.mp4', pdf: 'SOP-Stock-Staf.pdf' },
   { tajuk: 'Mula guna app PROSmile Staf', ringkas: 'Install app (Android / iPhone), login dengan Gmail, kunci cap jari dan menu utama.', masa: '1 minit', video: 'mula.html', pdf: 'SOP-Mula-Guna-App.pdf' },
+  { tajuk: 'CS Portal (Leads, No Show, reminder)', ringkas: 'Upload report Kumodent, Sesi Pagi, Reminder esok, Quick Add lead, Sesi Petang dan checklist tutup hari.', masa: '2 minit', video: 'cs.html', pdf: 'SOP-CS-Portal.pdf' },
   { tajuk: 'COGS Calculator (owner & manager)', ringkas: 'Kos rawatan, margin, harga, promo. Manager: cara hantar harga bahan untuk kelulusan.', masa: '5 minit baca', video: '', pdf: 'SOP-COGS.pdf' },
   { tajuk: 'Lapor live TikTok & Google review', ringkas: 'Mula live, screenshot skrin detail, tuntut review dan upload soalan komen.', masa: '1 minit', video: 'live.html', pdf: 'SOP-Live-Review.pdf' },
 ];
@@ -18,6 +19,7 @@ const SOP = [
     { tajuk: 'Rekod stok & request barang', ringkas: 'Semua stok direkod dalam app. Request barang melalui Buying List, bukan WhatsApp.', video: 'SOP-Stock-Staf.mp4', pdf: 'SOP-Stock-Staf.pdf' },
   ]},
   { topik: 'Kaunter', ringkas: 'Kerja harian staf kaunter.', senarai: [
+    { tajuk: 'Rutin CS harian', ringkas: 'Pagi: hantar mesej & reminder. Petang: rekod respon. Termasuk apa nak tekan dalam Kumodent.', video: 'cs.html', pdf: 'SOP-CS-Portal.pdf' },
     { tajuk: 'Upload CSV Kumodent harian', ringkas: 'Untuk Bayaran Dr.', video: '', pdf: '' },
   ]},
   { topik: 'Surgery', ringkas: 'Kerja harian DSA di surgery.', senarai: [] },
