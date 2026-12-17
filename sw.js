@@ -1,5 +1,5 @@
 // PROSmile Staf: simpan fail app supaya buka laju. Tukar versi setiap kali fail app dikemas kini.
-const V = 'staf-v26';
+const V = 'staf-v27';
 const FILES = ['./', 'index.html', 'cs.html', 'manifest.json', 'icon-192.png', 'css/app.css',
   'js/config.js', 'js/api.js', 'js/laju.js', 'js/lock.js', 'js/home.js', 'js/cs-bridge.js', 'cs/style.css', 'cs/core.js',
   'cs/dashboard.js', 'cs/leads.js', 'cs/fta.js', 'cs/reminder.js', 'cs/queue.js', 'cs/settings.js', 'cs/start.js',
@@ -10,6 +10,7 @@ const FILES = ['./', 'index.html', 'cs.html', 'manifest.json', 'icon-192.png', '
   'css/shell.css', 'js/shell/menu.js', 'js/shell/user.js', 'js/shell/draw.js', 'js/shell/noti.js', 'js/shell/modul.js',
   'css/pusat.css', 'js/pusat.js', 'arahan.html', 'js/arahan/senarai.js', 'js/arahan/butir.js', 'js/arahan/baru.js', 'js/arahan/log.js',
   'employee.html', 'js/employee/asas.js', 'js/employee/senarai.js', 'js/employee/panel.js',
+  'js/giliran.js', 'js/shell/phone.js', 'js/cs-simpan.js', 'js/cs-phone.js', 'css/cs-phone.css', 'js/staf/pending-data.js', 'js/staf/pending.js', 'css/pending.css',
   'gaji.html', 'css/gaji.css', 'js/gaji/rm.js', 'js/gaji/asas.js', 'js/gaji/bulan.js', 'js/gaji/mohon.js', 'js/gaji/transfer.js', 'js/gaji/setting.js', 'js/staf/gaji.js',
   'bayaran.html', 'bayaran/style.css', 'bayaran/core.js', 'bayaran/kaunter.js', 'bayaran/doktor.js', 'bayaran/owner.js', 'bayaran/setting.js',
   'cogs.html', 'cogs/style.css', 'cogs/kira.js', 'cogs/events.js', 'cogs/sync.js', 'cogs/sambung.js',

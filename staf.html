@@ -3,7 +3,7 @@
 <title>PROSmile Staf</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111111">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/laju.js"></script><script src="js/lock.js"></script>
+<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/laju.js"></script><script src="js/giliran.js"></script><script src="js/lock.js"></script>
 <script>// Belum login / app terkunci → ke skrin login dulu, kemudian balik ke sini.
 // Sesi lama (sebelum ada Pusat): login semula sekali supaya Arahan Dr / Employee keluar
 if (Sess.get() && (!Sess.get().sids.staf || (APP_CONFIG.API.pusat && Sess.get().pusat !== APP_CONFIG.API.pusat))) Sess.clear();
@@ -12,7 +12,8 @@ function onRelock() { sessionStorage.setItem('psReturn', 'staf.html' + location.
 <link rel="stylesheet" href="css/staf.css">
 <link rel="stylesheet" href="css/shell.css">
 <link rel="stylesheet" href="css/gaji.css">
-<script src="js/shell/menu.js"></script><script src="js/shell/user.js"></script><script src="js/shell/draw.js"></script><script src="js/shell/noti.js"></script>
+<link rel="stylesheet" href="css/pending.css">
+<script src="js/shell/menu.js"></script><script src="js/shell/user.js"></script><script src="js/shell/draw.js"></script><script src="js/shell/phone.js"></script><script src="js/shell/noti.js"></script>
 </head>
 <body><div class="app"><div id="root"></div></div>
 <div class="toast" id="toast"></div><div class="busy" id="busy"></div>
@@ -33,5 +34,7 @@ function onRelock() { sessionStorage.setItem('psReturn', 'staf.html' + location.
 <script src="js/staf/saya.js"></script>
 <script src="js/gaji/rm.js"></script>
 <script src="js/staf/gaji.js"></script>
+<script src="js/staf/pending-data.js"></script>
+<script src="js/staf/pending.js"></script>
 <script>PS.start('staf', navAt); start();</script>
 </body></html>

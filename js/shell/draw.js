@@ -1,4 +1,4 @@
-// PROSmile: lukis sidebar (laptop: sentiasa buka · phone: jalur ikon + arrow) dan kepala page. Corak ikut BDL app.
+// PROSmile: lukis sidebar dan kepala page. Laptop: sidebar sentiasa buka. Phone: jalur ikon sahaja, submenu jadi pills di atas (js/shell/phone.js).
 PS.page = '';                  // modul page ini: staf / cs / stock …
 PS.at = () => [PS.page, ''];   // [kunci menu, nama sub] yang sedang dibuka. Setiap page ganti fungsi ini.
 PS.exp = null;                 // drop down yang dibuka
@@ -8,26 +8,24 @@ PS.svg = (d, z) => '<svg width="' + z + '" height="' + z + '" viewBox="0 0 24 24
 PS.url = u => /^http/.test(u) ? u : PS.base + u;
 PS.state = function () {
   const s = Sess.get() || {sids: {}}, i = PS.info(), n = PS.noti || {};
-  return {sid: s.sids, role: i.role, me: i.me, stock: i.stock, baru: n.baru || 0, balas: n.balas || 0, mohon: n.mohon || 0, trf: n.trf || 0, trfOn: !!n.trfOn, slip: n.slip && n.slip > (localStorage.getItem('psSlip') || '') ? 1 : 0, contoh: PS.real() === 'owner' && PS.win() !== 'owner'};
+  return {sid: s.sids, role: i.role, me: i.me, stock: i.stock, baru: n.baru || 0, balas: n.balas || 0, mohon: n.mohon || 0, trf: n.trf || 0, trfOn: !!n.trfOn, pend: Number(localStorage.getItem('psPend') || 0), slip: n.slip && n.slip > (localStorage.getItem('psSlip') || '') ? 1 : 0, contoh: PS.real() === 'owner' && PS.win() !== 'owner'};
 };
 PS.draw = function () {
   if (!document.body || !Sess.get()) return;
   let side = document.getElementById('psSide');
   if (!side) {
     document.body.classList.add('ps', 'pg-' + PS.page);
-    document.body.insertAdjacentHTML('afterbegin', '<nav id="psSide" class="ps-side" aria-label="Menu"></nav><button id="psTog" class="ps-tog" aria-label="Buka menu"><i>' + PS.svg('M9 5l7 7-7 7', 16) + '</i></button>' +
-      '<div id="psDim" class="ps-dim"></div><header class="ps-top"><b id="psCrumb"></b></header><div id="psBan"></div>');
+    document.body.insertAdjacentHTML('afterbegin', '<nav id="psSide" class="ps-side" aria-label="Menu"></nav><header class="ps-top"><b id="psCrumb"></b><div id="psHd" class="ps-hd"></div></header><div id="psPl" class="ps-pl"></div><div id="psBan"></div><div id="psAk"></div>');
     side = document.getElementById('psSide');
     side.onclick = PS.click;
-    document.getElementById('psTog').onclick = () => PS.open(!document.body.classList.contains('ps-open'));
-    document.getElementById('psDim').onclick = () => PS.open(false);
+    document.getElementById('psAk').onclick = PS.click;
   }
   const s = Sess.get(), x = PS.state(), w = PS.win(), real = PS.real(), at = PS.at(), E = PS.esc, G = PS.menu(w, x);
   if (PS.exp === null) PS.exp = at[0];
   const nama = x.me.nama || s.name || '', tajuk = {owner: 'Owner', manager: 'Manager', dr: 'Doktor', staf: 'Staf' + (x.me.bahagian && !x.contoh ? ' · ' + x.me.bahagian : ''), pc: 'Akaun klinik'}[w];
   const bdg = (n, red) => n > 0 ? '<span class="ps-b' + (red ? ' red' : '') + '">' + n + '</span>' : '';
   const soon = '<small>akan datang</small>', chev = '<em>' + PS.svg('M6 9l6 6 6-6', 16) + '</em>';
-  let nm = '', sn = '';
+  let nm = '', sn = '', W2 = '';
   const item = i => {
     const o = i[5] || {}, cur = at[0] === i[0], has = i[4].length > 0, op = has && PS.exp === i[0];
     if (cur) { nm = i[1]; sn = at[1] || ''; }
@@ -40,15 +38,11 @@ PS.draw = function () {
   side.innerHTML = '<div class="ps-logo"><img src="' + PS.base + 'icon-192.png" alt=""><b>PRO<i>Smile</i></b></div>' +
     '<div class="ps-me"><span>' + E((nama.replace(/^Dr /, '') || '?')[0]) + '</span><div><b>' + E(nama) + '</b><small>' + E(tajuk) + '</small></div></div>' +
     G.filter(g => g[1].length).map(g => '<div class="ps-g">' + (g[0] ? '<h6>' + g[0] + '</h6>' : '') + g[1].map(item).join('') + '</div>').join('') +
-    '<div class="ps-w">' + (PS.qr() ? '<button data-qr="1" class="qr">Papar QR clock in</button>' : '') + (W.length || lab ? '<h6>TUKAR WINDOW</h6>' : '') + W.map(z => '<button data-w="' + z[0] + '">' + z[1] + '</button>').join('') + (lab ? '<button data-lab="1">Portal Lab (BDL)</button>' : '') +
-    '<button data-out="1" class="out">Log keluar</button></div>';
+    '<div class="ps-w">' + (W2 = (PS.qr() ? '<button data-qr="1" class="qr">Papar QR clock in</button>' : '') + (W.length || lab ? '<h6>TUKAR WINDOW</h6>' : '') + W.map(z => '<button data-w="' + z[0] + '">' + z[1] + '</button>').join('') + (lab ? '<button data-lab="1">Portal Lab (BDL)</button>' : '') +
+    '<button data-out="1" class="out">Log keluar</button>') + '</div>';
   side.scrollTop = y;
+  PS.phone(G.reduce((a, g) => a.concat(g[1]), []).find(i => i[0] === at[0]), at[1], {nama: nama, tajuk: tajuk, win: 'Window ' + {owner: 'Owner', manager: 'Manager', dr: 'Dr', staf: 'Staf', pc: 'PC klinik'}[w], gambar: s.picture, aksi: W2});
   document.getElementById('psCrumb').textContent = ('Window ' + {owner: 'Owner', manager: 'Manager', dr: 'Dr', staf: 'Staf', pc: 'PC klinik'}[w] + (nm ? ' / ' + nm : '') + (sn ? ' / ' + sn : '')).toUpperCase();
-};
-PS.open = function (b) {
-  document.body.classList.toggle('ps-open', b);
-  document.getElementById('psTog').setAttribute('aria-label', b ? 'Tutup menu' : 'Buka menu');
-  if (b) { PS.exp = PS.at()[0]; PS.draw(); }
 };
 PS.click = function (e) {
   const a = e.target.closest('a,button'); if (!a) return;
@@ -56,16 +50,15 @@ PS.click = function (e) {
   if (a.dataset.qr) { window.open(PS.base + 'qr.html', 'psQrTab'); return; }
   if (a.dataset.w) return PS.setWin(a.dataset.w);
   if (a.dataset.lab) { const u = PS.info().labUrl; if (u) location.href = u; else alert('Link portal lab belum diisi (Sheet Staf HR › Config › LAB_URL).'); return; }
-  const full = document.body.classList.contains('ps-open') || window.innerWidth > 820, k = a.dataset.k;
-  // Menu ada drop down: dalam phone, buka senarai dulu. Dalam laptop, menu yang sedang aktif buka / tutup.
-  if (k && a.dataset.sub && full && (window.innerWidth <= 820 || PS.at()[0] === k || PS.exp === k)) { e.preventDefault(); PS.exp = PS.exp === k ? '' : k; PS.draw(); return; }
+  const full = window.innerWidth > 820, k = a.dataset.k;
+  // Laptop: menu yang sedang aktif buka / tutup drop down. Phone: terus buka, submenu ada dalam pills.
+  if (k && a.dataset.sub && full && (PS.at()[0] === k || PS.exp === k)) { e.preventDefault(); PS.exp = PS.exp === k ? '' : k; PS.draw(); return; }
   if (k) PS.exp = k;
-  if (document.body.classList.contains('ps-open')) PS.open(false);
 };
 /** Panggil dalam setiap page: PS.start('cs', () => ['cs', 'Leads']) */
 PS.start = function (page, at) {
   PS.page = page; if (at) PS.at = at;
   const go = () => { PS.draw(); PS.learn(); if (PS.poll) PS.poll(); if (window.requestIdleCallback) setTimeout(() => requestIdleCallback(LAJU.panas), 1800); else setTimeout(LAJU.panas, 2500); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
-  window.addEventListener('hashchange', () => setTimeout(() => { PS.exp = PS.at()[0]; PS.draw(); window.scrollTo(0, 0); }, 0));
+  window.addEventListener('hashchange', () => setTimeout(() => { PS.exp = PS.at()[0]; PS.lagi = false; PS.draw(); window.scrollTo(0, 0); }, 0));
 };

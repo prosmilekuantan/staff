@@ -3,7 +3,7 @@
 <title>PROSmile COGS</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111111">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/laju.js"></script><script src="js/lock.js"></script>
+<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/laju.js"></script><script src="js/giliran.js"></script><script src="js/lock.js"></script>
 <script>// Belum login / tiada akses COGS / app terkunci → ke skrin utama dulu.
 const _s = Sess.get();
 if (!_s || !_s.sids.cogs || !Lock.isOpen()) { sessionStorage.setItem('psReturn', 'cogs.html' + location.hash); location.replace('./'); }
@@ -12,7 +12,7 @@ function onRelock() { sessionStorage.setItem('psReturn', 'cogs.html' + location.
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="cogs/style.css">
 <link rel="stylesheet" href="css/shell.css">
-<script src="js/shell/menu.js"></script><script src="js/shell/user.js"></script><script src="js/shell/draw.js"></script><script src="js/shell/noti.js"></script><script src="js/shell/modul.js"></script>
+<script src="js/shell/menu.js"></script><script src="js/shell/user.js"></script><script src="js/shell/draw.js"></script><script src="js/shell/phone.js"></script><script src="js/shell/noti.js"></script><script src="js/shell/modul.js"></script>
 </head>
 <body>
 <header class="top"><div class="tw">

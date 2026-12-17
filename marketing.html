@@ -3,7 +3,7 @@
 <title>PROSmile Marketing</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111111">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/laju.js"></script><script src="js/lock.js"></script>
+<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/laju.js"></script><script src="js/giliran.js"></script><script src="js/lock.js"></script>
 <script>// Belum login / tiada akses Marketing / app terkunci → ke skrin utama dulu.
 const _s = Sess.get();
 if (!_s || !_s.sids.marketing || !Lock.isOpen()) { sessionStorage.setItem('psReturn', 'marketing.html' + location.hash); location.replace('./'); }
@@ -11,7 +11,7 @@ function onRelock() { sessionStorage.setItem('psReturn', 'marketing.html' + loca
 <link rel="stylesheet" href="css/staf.css">
 <link rel="stylesheet" href="marketing/style.css">
 <link rel="stylesheet" href="css/shell.css">
-<script src="js/shell/menu.js"></script><script src="js/shell/user.js"></script><script src="js/shell/draw.js"></script><script src="js/shell/noti.js"></script><script src="js/shell/modul.js"></script>
+<script src="js/shell/menu.js"></script><script src="js/shell/user.js"></script><script src="js/shell/draw.js"></script><script src="js/shell/phone.js"></script><script src="js/shell/noti.js"></script><script src="js/shell/modul.js"></script>
 </head>
 <body><div class="app"><div id="root"><div class="empty">Memuatkan…</div></div></div>
 <div class="toast" id="toast"></div><div class="busy" id="busy"></div>

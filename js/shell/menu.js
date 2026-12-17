@@ -10,7 +10,7 @@ PS.ICON = {
   lesen: 'M6 3h9l4 4v14H6zM9 12h7M9 16h7', bayaran: 'M3 6h18v12H3zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', cogs: 'M5 3h14v18H5zM8 7h8M8 12h2M14 12h2M8 16h2M14 16h2',
   ledger: 'M4 4h16v16H4zM12 4v16M4 9h16', marketing: 'M4 10v4l11 5V5zM15 9a3 3 0 0 1 0 6', sop: 'M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14',
   setting: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM8 19.5a2.500 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
-  fokus: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01', meeting: 'M4 5h12v9H8l-4 3zM19 8v9M8 9h5', rosak: 'M14 4a5 5 0 0 0-4 7l-6 6 3 3 6-6a5 5 0 0 0 7-4l-3 1-3-3z',
+  pending: 'M10 6h10M10 12h10M10 18h10M4.500 5v2M4.500 11v2M4.500 17v2', meeting: 'M4 5h12v9H8l-4 3zM19 8v9M8 9h5', rosak: 'M14 4a5 5 0 0 0-4 7l-6 6 3 3 6-6a5 5 0 0 0 7-4l-3 1-3-3z',
   laporan: 'M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6', latih: 'M3 9l9-4 9 4-9 4zM7 11v5c3 2 7 2 10 0v-5', gaji: 'M4 7h16v12H4zM4 7l11-4 2 4M16 12h4v3h-4z',
   kes: 'M4 4h12v9H8l-4 3zM10 16v1h6l4 3V9h-2', quotation: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6'
 };
@@ -49,7 +49,7 @@ PS.menu = function (w, x) {
 
   if (w === 'pc') return [g('', [UT]), g('BANTUAN', [SOP])];   // akaun klinik: daftar QR sahaja. Modul guna akaun sendiri.
   if (own) return [
-    g('', [UT, item('fokus', 'Fokus 1 jam', 'Fokus'), pusat ? ['employee', 'Employee', 'Employee', 'employee.html', [['Senarai & akses', 'employee.html'], nanti('Surat & T&C')]] : item('employee', 'Employee'), UP]),
+    g('', [UT, pusat ? ['pending', 'Pending', 'Pending', 'staf.html#pending', [], {b: x.pend || 0}] : item('pending', 'Pending'), pusat ? ['employee', 'Employee', 'Employee', 'employee.html', [['Senarai & akses', 'employee.html'], nanti('Surat & T&C')]] : item('employee', 'Employee'), UP]),
     g('OPERATION', [CS, ST, QU, RS([nanti('Kelulusan cuti')]), item('meeting', 'Meeting & poll', 'Meeting'), item('rosak', 'Kerosakan', 'Rosak'), item('lesen', 'Lesen & APC', 'Lesen')]),
     g('ACCOUNTING', [GJ, BY, item('ledger', 'Ledger'), CG]),
     g('MARKETING', [MK]), g('LAPORAN', [item('laporan', 'Laporan')]), g('LAIN-LAIN', [SOP, item('latih', 'Mode latihan', 'Latihan'), item('setting', 'Setting')])];

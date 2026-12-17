@@ -2,7 +2,7 @@
 <html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PROSmile Stock</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111111">
-<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/laju.js"></script><script src="js/lock.js"></script>
+<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/laju.js"></script><script src="js/giliran.js"></script><script src="js/lock.js"></script>
 <script>// Belum login / tiada akses Stock / app terkunci → ke skrin utama dulu.
 const _s = Sess.get();
 if (!_s || !_s.sids.stock || !Lock.isOpen()) { sessionStorage.setItem('psReturn', 'stock.html' + location.hash); location.replace('./'); }
@@ -11,7 +11,7 @@ function onRelock() { sessionStorage.setItem('psReturn', 'stock.html' + location
 <link rel="stylesheet" href="stock/style.css">
 <style>.homebtn{color:#111;text-decoration:none;font-weight:700;font-size:13px;padding:6px 10px 6px 0}</style>
 <link rel="stylesheet" href="css/shell.css">
-<script src="js/shell/menu.js"></script><script src="js/shell/user.js"></script><script src="js/shell/draw.js"></script><script src="js/shell/noti.js"></script><script src="js/shell/modul.js"></script>
+<script src="js/shell/menu.js"></script><script src="js/shell/user.js"></script><script src="js/shell/draw.js"></script><script src="js/shell/phone.js"></script><script src="js/shell/noti.js"></script><script src="js/shell/modul.js"></script>
 </head>
 <body>
 <div class="top">

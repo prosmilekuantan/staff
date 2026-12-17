@@ -2,14 +2,14 @@
 <html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PROSmile CS Portal</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111111">
-<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/laju.js"></script><script src="js/lock.js"></script>
+<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/laju.js"></script><script src="js/giliran.js"></script><script src="js/lock.js"></script>
 <script>// Belum login / app terkunci → ke skrin utama dulu, kemudian balik ke sini.
 if (!Sess.get() || !Lock.isOpen()) { sessionStorage.setItem('psReturn', 'cs.html' + location.hash); location.replace('./'); }
 function onRelock() { sessionStorage.setItem('psReturn', 'cs.html' + location.hash); location.replace('./'); }</script>
 <link rel="stylesheet" href="cs/style.css">
 <style>.homebtn{display:inline-block;color:#c9a227;text-decoration:none;font-size:13px;font-weight:700;margin:0 0 10px 6px}</style>
-<link rel="stylesheet" href="css/shell.css">
-<script src="js/shell/menu.js"></script><script src="js/shell/user.js"></script><script src="js/shell/draw.js"></script><script src="js/shell/noti.js"></script><script src="js/shell/modul.js"></script>
+<link rel="stylesheet" href="css/shell.css"><link rel="stylesheet" href="css/cs-phone.css">
+<script src="js/shell/menu.js"></script><script src="js/shell/user.js"></script><script src="js/shell/draw.js"></script><script src="js/shell/phone.js"></script><script src="js/shell/noti.js"></script><script src="js/shell/modul.js"></script>
 </head>
 <body><div class="app"><aside class="sidebar">
 <a class="homebtn" href="./">← Menu utama</a>
@@ -27,6 +27,8 @@ function onRelock() { sessionStorage.setItem('psReturn', 'cs.html' + location.ha
 <script src="cs/reminder.js"></script>
 <script src="cs/queue.js"></script>
 <script src="cs/settings.js"></script>
+<script src="js/cs-simpan.js"></script>
+<script src="js/cs-phone.js"></script>
 <script>PS.modul('cs');</script>
 <script src="cs/start.js"></script>
 </body></html>

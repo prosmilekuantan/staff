@@ -6,11 +6,11 @@ V.utama = {tab: 'utama', async render() {
   const ava = s.picture ? '<img class="ava" src="' + esc(s.picture) + '" alt="" referrerpolicy="no-referrer">' : '<div class="ava">' + esc((me.nama || '?').replace(/^Dr /, '')[0]) + '</div>';
   const duty = w === 'owner' ? 'Window Owner' : w === 'dr' || me.peranan === 'Dr' ? 'Doktor' : h.duty && h.duty.status === 'Kerja' && h.duty.duty ? 'Duty hari ni: ' + h.duty.duty
     : h.duty && h.duty.status === 'RD' ? 'Hari ni: off (' + h.duty.label + ')' : '';
-  const kiri = (w === 'owner' ? '' : clockCard(h)) + (w === 'dr' ? drCard() : '') + (w === 'owner' || w === 'manager' ? actCard() : '') + (w === 'staf' || w === 'manager' ? taskCard(h) : '');
-  const kanan = todoCard(h) + (w === 'dr' ? bayarCard() : serahCard(h));
+  const kiri = (w === 'owner' ? '' : clockCard(h)) + (w === 'dr' ? drCard() : '') + (w === 'owner' ? '<div id="pdBox">' + pdKadUtama() + '</div>' : w === 'manager' ? actCard() : '') + (w === 'staf' || w === 'manager' ? taskCard(h) : '');
+  const kanan = (w === 'owner' ? '' : todoCard(h)) + (w === 'dr' ? bayarCard() : serahCard(h));
   page('<div class="view u"><div class="hello">' + ava + '<div class="t"><div class="d">' + esc(tarikh(h.date, h.hari)) + '</div><h1 class="n">Hai, ' + esc(me.nama) + '</h1><div class="u2">' + esc(duty) + '</div></div></div>' +
     '<div class="ug"><div>' + kiri + '</div><div>' + kanan + '</div></div></div>');
-  tdLoad(); if (w === 'owner' || w === 'manager') actLoad(); if (w === 'dr') drLoad();
+  if (w === 'owner') pdMuat(() => { if ($('pdBox')) $('pdBox').innerHTML = pdKadUtama(); }); else tdLoad(); if (w === 'manager') actLoad(); if (w === 'dr') drLoad();
 }};
 
 // ---------- Akaun klinik (PC) ----------
