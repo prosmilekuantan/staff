@@ -7,6 +7,7 @@ PS.ICON = {
   utama: 'M3 11l9-7 9 7v9H3z', employee: 'M8 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 20c.5-4 3-6 6-6s5.5 2 6 6M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14.5c2.3.7 3.7 2.6 4 5.5',
   updates: 'M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9M10 20a2 2 0 0 0 4 0', saya: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6',
   cs: 'M4 5h16v11H9l-5 4z', arahan: 'M4 12l16-8-6 16-3-6zM11 14l9-10', stock: 'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8', roster: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4',
+  ortho: 'M7.5 3C4.500 3 3 5.200 3.500 8.500c.4 2.500 1.600 4 2 6.500.4 2.800.9 6 2.600 6 2 0 1.400-6.500 3.900-6.500s1.900 6.500 3.900 6.500c1.700 0 2.200-3.200 2.600-6 .4-2.500 1.600-4 2-6.500C21 5.200 19.500 3 16.500 3c-1.900 0-2.800 1-4.500 1s-2.600-1-4.500-1zM3.500 9h17M7.500 7.500h2v3h-2zM14.500 7.500h2v3h-2z',
   lesen: 'M6 3h9l4 4v14H6zM9 12h7M9 16h7', bayaran: 'M3 6h18v12H3zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', cogs: 'M5 3h14v18H5zM8 7h8M8 12h2M14 12h2M8 16h2M14 16h2',
   ledger: 'M4 4h16v16H4zM12 4v16M4 9h16', marketing: 'M4 10v4l11 5V5zM15 9a3 3 0 0 1 0 6', sop: 'M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14',
   setting: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM8 19.5a2.500 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
@@ -26,10 +27,11 @@ PS.menu = function (w, x) {
   // ---------- CS + Live & review ----------
   const live = has('marketing') && ['Live & review', 'marketing.html#' + (mgr ? 'semak' : 'lapor')];
   const CS = has('cs') ? ['cs', 'CS Portal', 'CS', x.baru && pusat ? 'arahan.html#masuk' : 'cs.html#dashboard', keep([pusat && ['Arahan Dr', 'arahan.html#masuk'], ['Daily Dashboard', 'cs.html#dashboard'], ['Leads', 'cs.html#leads'], ['FTA', 'cs.html#fta'],
-    live, pusat && ['Log patient', 'arahan.html#log'], nanti('Braces'), mgr && ['Queue manager', 'cs.html#queue'], mgr && ['Settings', 'cs.html#settings']]), {b: x.baru || 0, red: 1, sub: 'Arahan Dr'}]
+    live, pusat && ['Log patient', 'arahan.html#log'], mgr && ['Queue manager', 'cs.html#queue'], mgr && ['Settings', 'cs.html#settings']]), {b: x.baru || 0, red: 1, sub: 'Arahan Dr'}]
     : live && ['cs', 'Live & review', 'Live', live[1], []];
 
   // ---------- Modul lain ----------
+  const OR = own && ['ortho', 'Ortho', 'Ortho', 'staf.html#soon/Braces', [nanti('Braces'), nanti('Aligner')]];   // asing dari CS, akan dibina
   const ST = has('stock') && ['stock', 'Stock', 'Stock', 'stock.html#inv', keep([['Inventory', 'stock.html#inv'], (own || x.stock.buy !== false) && ['Buying List', 'stock.html#buy'], (own || x.stock.set) && ['Setting', 'stock.html#set']])];
   const QU = C.QUOTATION && ['quotation', 'Quotation', 'Quote', C.QUOTATION, []];
   const MN = {prestasi: 'Prestasi', planner: 'Planner', archive: 'Archive', setting: 'Setting'};
@@ -50,7 +52,7 @@ PS.menu = function (w, x) {
   if (w === 'pc') return [g('', [UT]), g('BANTUAN', [SOP])];   // akaun klinik: daftar QR sahaja. Modul guna akaun sendiri.
   if (own) return [
     g('', [UT, pusat ? ['pending', 'Pending', 'Pending', 'staf.html#pending', [], {b: x.pend || 0}] : item('pending', 'Pending'), pusat ? ['employee', 'Employee', 'Employee', 'employee.html', [['Senarai & akses', 'employee.html'], nanti('Surat & T&C')]] : item('employee', 'Employee'), UP]),
-    g('OPERATION', [CS, ST, QU, RS([nanti('Kelulusan cuti')]), item('meeting', 'Meeting & poll', 'Meeting'), item('rosak', 'Kerosakan', 'Rosak'), item('lesen', 'Lesen & APC', 'Lesen')]),
+    g('OPERATION', [CS, OR, ST, QU, RS([nanti('Kelulusan cuti')]), item('meeting', 'Meeting & poll', 'Meeting'), item('rosak', 'Kerosakan', 'Rosak'), item('lesen', 'Lesen & APC', 'Lesen')]),
     g('ACCOUNTING', [GJ, BY, item('ledger', 'Ledger'), CG]),
     g('MARKETING', [MK]), g('LAPORAN', [item('laporan', 'Laporan')]), g('LAIN-LAIN', [SOP, item('latih', 'Mode latihan', 'Latihan'), item('setting', 'Setting')])];
   if (w === 'dr') return [

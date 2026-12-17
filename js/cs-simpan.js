@@ -6,7 +6,9 @@ const CS_OP = {
 };
 /** Data server + apa yang masih dalam giliran = apa yang user nampak. */
 const csTampal = () => GILIR.baca().filter(o => o.m === 'cs' && CS_OP[o.a]).forEach(o => CS_OP[o.a](...o.g));
-render = (r0 => function () { if (S) csTampal(); r0(); })(render);
+/** FTA "Senyap" yang baru disemak hari ni belum ada respon lagi. Server isi updOn masa semak, jadi kosongkan supaya dia keluar dalam Petang. */
+const csSenyap = () => (S.fta || []).forEach(f => { if (f.triage === 'Senyap' && f.status === 'Engaging' && !Number(f.nr) && f.updOn === S.today && f.next === S.today) f.updOn = ''; });
+render = (r0 => function () { if (S) { csSenyap(); csTampal(); } r0(); })(render);
 act = (a0 => async function (fn, ...a) {
   if (!CS_OP[fn] || (fn === 'noResponse' && a[1])) return a0(fn, ...a);   // pilihan kali ke-3 dan borang Responsive: tunggu server macam biasa
   GILIR.tambah('cs', fn, a); render(); return S;
