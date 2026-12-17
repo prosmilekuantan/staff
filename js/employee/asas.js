@@ -78,4 +78,17 @@ async function simpan() {
   for (const e of l) { if (e.mod.stock.on && !e.mod.stock.lokasi.length) return toast(e.nama + ': pilih sekurang-kurangnya satu seksyen Stock', true); if (e.mod.bayaran.on && e.mod.bayaran.role === 'DOKTOR' && !e.mod.bayaran.doktor) { EM.buka = e.email; EM.mod = 'bayaran'; EM.tab = 'A'; emLukis(); return toast(e.nama + ': pilih nama doktor dalam Gaji saya', true); } }
   try { emTerima(await api('saveEmployee', l)); toast('Disimpan. Orang tu perlu log keluar dan login semula untuk nampak modul baru.'); } catch (e) {}
 }
+/** Tukar email login: terus disimpan (bukan draf), sebab ia mengubah semua Sheet sekali gus. */
+async function tukarEmail(lama, baru) {
+  const e = EM.emp[lama];
+  if (beza().length) return toast('Simpan atau batal perubahan lain dulu', true);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(baru)) return toast('Email tak betul', true);
+  if (baru === lama) return toast('Email masih sama', true);
+  if (EM.emp[baru]) return toast('Email ni dah dipakai oleh ' + EM.emp[baru].nama, true);
+  if (!confirm('Tukar email ' + e.nama + '?\n\nLama: ' + lama + '\nBaru: ' + baru + '\n\nEmail lama terus tak boleh login.')) return;
+  try {
+    const r = await api('tukarEmail', lama, baru); EM.buka = baru; history.replaceState(null, '', '#' + encodeURIComponent(baru)); emTerima(r);
+    toast('Email ' + e.nama + ' dah ditukar. Minta dia login guna ' + baru);
+  } catch (x) {}
+}
 function batal() { EM.emp = klon(EM.asal); if (!EM.emp[EM.buka]) { EM.buka = ''; history.replaceState(null, '', '#'); } emLukis(); }

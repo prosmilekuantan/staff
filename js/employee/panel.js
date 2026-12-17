@@ -31,7 +31,8 @@ function stockHtml(a, E) {
 }
 function maklumatHtml(e, E) {
   const o = (l, v) => l.map(x => '<option value="' + x + '"' + (x === v ? ' selected' : '') + '>' + (x || 'Tiada') + '</option>').join(''), log = EM.meta.log.filter(x => x.s === e.nama);
-  return '<div class="card"><label class="lb">Bahagian<select class="in" id="pnB">' + o(['', 'Kaunter', 'Surgery', 'Lab'], e.bahagian) + '</select></label><label class="lb">Status<select class="in" id="pnT">' + o(['', 'Probation', 'Tetap'], e.status) + '</select></label></div>' +
+  const em = !EM.meta.bolehEmail || !EM.asal[e.email] ? '' : '<form class="card" id="emF" style="gap:10px"><label class="lb">Email login<input class="in" id="emB" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" value="' + E + '"></label><div class="small">Taip Gmail baru, kemudian tekan Tukar. Semua modul bertukar sekali. Rekod lama dia kekal.</div><button class="btn">Tukar email</button></form>';
+  return em + '<div class="card"><label class="lb">Bahagian<select class="in" id="pnB">' + o(['', 'Kaunter', 'Surgery', 'Lab'], e.bahagian) + '</select></label><label class="lb">Status<select class="in" id="pnT">' + o(['', 'Probation', 'Tetap'], e.status) + '</select></label></div>' +
     '<div class="card"><div class="pr" style="border:0;padding:0"><span><b>Akaun aktif</b><small>Tutup bila staf berhenti. Dia terus tak boleh login. Rekod lama kekal.</small></span>' + sw(e.aktif, 'akaun|' + E, 'Akaun aktif') + '</div></div>' +
     (log.length ? '<div class="card"><b>Perubahan akses</b>' + log.map(x => '<div class="lg"><small>' + esc(bila(x.w)) + '</small><span>' + esc(x.t) + '</span></div>').join('') + '</div>' : '');
 }
@@ -45,6 +46,7 @@ function pnlPasang() {
   const e = EM.emp[EM.buka], ch = (id, fn) => { if ($(id)) $(id).onchange = () => { fn($(id).value); emLukis(); }; };
   ch('pnD', v => { e.mod.bayaran.doktor = v; }); ch('pnB', v => { e.bahagian = v; }); ch('pnT', v => { e.status = v; });
   ch('pnS', v => { if (!v) return; const dr = e.mod.bayaran.doktor; e.mod = klon(EM.asal[v].mod); if (e.win === 'dr') e.mod.bayaran.doktor = dr; toast('Akses disalin. Semak, lepas tu Simpan.'); });
+  if ($('emF')) $('emF').onsubmit = x => { x.preventDefault(); tukarEmail(EM.buka, $('emB').value.trim().toLowerCase()); };
   if ($('nwF')) $('nwF').onsubmit = x => {
     x.preventDefault(); const em = $('nwE').value.trim().toLowerCase(), n = $('nwN').value.trim(), w = $('nwW').value;
     if (!n) return toast('Isi nama panggilan', true);
