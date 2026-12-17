@@ -23,7 +23,7 @@ function readApptReport(text){let rows=parseCSV(text);
  return {rows:out,period}}
 
 function uploadModal(){
- modal(`<h2>Upload report Kumodent</h2><p class="muted">Kumodent → Reports → <b>Appointments Detailed</b> → pilih tarikh (biasanya semalam) → Export CSV. Boleh upload julat beberapa hari. Rekod yang sama tak akan masuk dua kali.</p>
+ modal(`<h2>Upload report Kumodent</h2><p class="muted">Kumodent → Reports → <b>Appointments Detailed</b> → tarikh <b>semalam hingga esok</b> → Export CSV. Rekod yang sama tak akan masuk dua kali.</p>
  <div class="field"><label>Fail CSV</label><input type="file" id="fcsv" accept=".csv,text/csv"></div><div id="fprev"></div>`,
  [{text:'Batal',fn:closeModal},{text:'Import',primary:true,fn:()=>{let d=$('fcsv')._data;if(!d)return toast('Pilih fail dulu');
    act('importAppts',d.rows).then(r=>{closeModal();ftaGrp='';render();let x=r.importResult;
@@ -36,7 +36,7 @@ function uploadModal(){
 function renderFta(){let F=S.fta||[];if(!ftaGrp)ftaGrp=F.some(x=>x.status==='Semak')?'semak':'eng';
  $('main').innerHTML=`${header('FTA — tak datang appointment','Upload report Kumodent → semak setiap No Show → yang Senyap / Maklum masuk Daily Dashboard (Pagi / Petang) bersama Leads.')}
  <div class="kpis kpiclick">${FGRP.map(([k,l,c,st])=>{let a=st?F.filter(x=>st.includes(x.status)):F;return `<button class="kpi ${c} ${ftaGrp===k?'sel':''}" data-fg="${k}"><div class="label">${l}</div><div class="value">${a.length}</div><div class="small">${RM(a.reduce((n,x)=>n+x.revenue,0))}</div></button>`}).join('')}</div>
- <p class="small">Upload report Kumodent di <b>Daily Dashboard → Tugasan dari Kumodent</b>.</p><div id="fc"></div>`;
+ <p class="small">Upload report Kumodent di <b>Daily Dashboard</b>.</p><div id="fc"></div>`;
  document.querySelectorAll('[data-fg]').forEach(b=>b.onclick=()=>{ftaGrp=b.dataset.fg;render()});
  let g=FGRP.find(x=>x[0]===ftaGrp),base=F.filter(x=>!g[3]||g[3].includes(x.status));
  $('fc').innerHTML=`<section class="card"><div class="cardhead"><h3>${g[1]} <span class="count">${base.length}</span></h3><div class="btnrow" style="margin:0"><label class="small datepick">Tarikh appt <input type="date" id="fdt" value="${ftaDate}"></label>${ftaDate?'<button class="chip" id="fdx">Semua tarikh</button>':''}<input id="fs" placeholder="Cari nama / telefon / BREF" style="min-width:200px"></div></div><div id="fr"></div></section>`;

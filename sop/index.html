@@ -63,7 +63,7 @@ async function tambahan(){
   }catch(e){}
 }
 // Nota menu baru: buang baris ni bila semua SOP lama dah dikemas kini.
-const NOTA='<div class="card" style="background:#fff6db;border:1px solid #d4af37;box-shadow:none"><h3>Menu dah pindah ke sebelah kiri</h3><p style="color:#4a3a00;font-size:14px"><b>Phone:</b> tekan arrow di atas untuk buka menu. <b>PC:</b> menu sentiasa terbuka. Dalam SOP Stock, Mula guna app dan Live, gambar langkah pertama masih menu lama. Langkah lain sama.</p></div>';
+const NOTA='<div class="card" style="background:#fff6db;border:1px solid #d4af37;box-shadow:none"><h3>Menu dah pindah ke sebelah kiri</h3><p style="color:#4a3a00;font-size:14px"><b>Phone:</b> tekan ikon di kiri, submenu keluar di atas. <b>PC:</b> menu sentiasa terbuka. Dalam SOP Stock, Mula guna app dan Live, gambar langkah pertama masih menu lama. Langkah lain sama.</p></div>';
 function tab(t){
   location.hash=t; document.getElementById('bP').classList.toggle('on',t==='p'); document.getElementById('bS').classList.toggle('on',t==='s');
   let h='';
