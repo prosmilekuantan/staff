@@ -8,7 +8,7 @@ PS.svg = (d, z) => '<svg width="' + z + '" height="' + z + '" viewBox="0 0 24 24
 PS.url = u => /^http/.test(u) ? u : PS.base + u;
 PS.state = function () {
   const s = Sess.get() || {sids: {}}, i = PS.info(), n = PS.noti || {};
-  return {sid: s.sids, role: i.role, me: i.me, stock: i.stock, baru: n.baru || 0, balas: n.balas || 0, contoh: PS.real() === 'owner' && PS.win() !== 'owner'};
+  return {sid: s.sids, role: i.role, me: i.me, stock: i.stock, baru: n.baru || 0, balas: n.balas || 0, mohon: n.mohon || 0, trf: n.trf || 0, trfOn: !!n.trfOn, slip: n.slip && n.slip > (localStorage.getItem('psSlip') || '') ? 1 : 0, contoh: PS.real() === 'owner' && PS.win() !== 'owner'};
 };
 PS.draw = function () {
   if (!document.body || !Sess.get()) return;
@@ -65,7 +65,7 @@ PS.click = function (e) {
 /** Panggil dalam setiap page: PS.start('cs', () => ['cs', 'Leads']) */
 PS.start = function (page, at) {
   PS.page = page; if (at) PS.at = at;
-  const go = () => { PS.draw(); PS.learn(); if (PS.poll) PS.poll(); };
+  const go = () => { PS.draw(); PS.learn(); if (PS.poll) PS.poll(); if (window.requestIdleCallback) setTimeout(() => requestIdleCallback(LAJU.panas), 1800); else setTimeout(LAJU.panas, 2500); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
   window.addEventListener('hashchange', () => setTimeout(() => { PS.exp = PS.at()[0]; PS.draw(); window.scrollTo(0, 0); }, 0));
 };

@@ -38,11 +38,11 @@ function page(html) { $('root').innerHTML = html; }
 
 // ---------- Sidebar: skrin mana = menu mana (isi menu dalam js/shell/menu.js) ----------
 const MENU_OF = {hadir: ['roster', 'Kehadiran'], roster: ['roster', 'Jadual minggu'], kalendar: ['roster', 'Kalendar klinik'], susun: ['roster', 'Susun tugas harian'], tukar: ['roster', 'Tukar off day'],
-  cuti: ['roster', 'Mohon cuti / MC'], rl: ['roster', 'Claim RL'], updates: ['updates', ''], saya: ['saya', 'Profil'], soon: ['', '']};
+  cuti: ['roster', 'Mohon cuti / MC'], rl: ['roster', 'Claim RL'], updates: ['updates', ''], saya: ['saya', 'Profil'], gaji: ['saya', 'Gaji & payslip'], mohon: ['saya', 'Advance & claim'], soon: ['', '']};
 function navAt() {
   const p = (location.hash || '#utama').slice(1).split('/'), at = MENU_OF[p[0]] || ['utama', ''];
   if (p[0] === 'soon') { const n = decodeURIComponent(p[1] || ''); const k = SOON_OF[n] || ''; return [k, ['cs', 'roster', 'employee', 'bayaran'].indexOf(k) >= 0 ? n : '']; }
-  return at[0] === 'saya' ? ['saya', ''] : at;
+  return at;
 }
 const SOON_OF = {'Fokus 1 jam': 'fokus', 'Surat & T&C': 'employee', 'Braces': 'cs', 'Meeting & poll': 'meeting', 'Kerosakan': 'rosak', 'Gaji Staf': 'gaji', 'Director fee': 'bayaran', 'Laporan': 'laporan', 'Mode latihan': 'latih', 'Lesen & APC': 'lesen', 'Ledger': 'ledger', 'Setting': 'setting', 'Employee': 'employee', 'Kelulusan cuti': 'roster', 'Mohon cuti': 'roster', 'Cari pengganti': 'roster',
   'APC & CPD': 'saya', 'Bincang kes': 'kes', 'Quotation': 'quotation', 'Arahan ke CS': 'arahan', 'Arahan Dr': 'cs', 'Log patient': 'cs'};
@@ -79,4 +79,10 @@ function pickPhoto(inputId, boxId, cb) {
 }
 
 async function loadHome() { HOME = await api('getHome'); PS.setHome(HOME); return HOME; }
+LAJU.segar = (m, a, d) => {
+  const di = (location.hash || '#utama').slice(1).split('/')[0];
+  if (a === 'getHome') { HOME = d; PS.setHome(d); if (!V[di] || di === 'utama') V.utama.render(); }
+  else if (a === 'listTodo') { if (di === 'utama' && $('tdBox')) tdShow(d); else if (di === 'todo') show(); }
+  else if ({getRoster: ['roster', 'tukar', 'rl'], getCuti: ['cuti', 'rl'], kehadiran: ['hadir'], gajiSaya: ['gaji', 'mohon']}[a] && ({getRoster: ['roster', 'tukar', 'rl'], getCuti: ['cuti', 'rl'], kehadiran: ['hadir'], gajiSaya: ['gaji', 'mohon']}[a].indexOf(di) >= 0)) V[di].render();
+};
 async function start() { try { await loadHome(); } catch (e) {} show(); }

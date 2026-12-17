@@ -1,7 +1,7 @@
 // PROSmile Staf: simpan fail app supaya buka laju. Tukar versi setiap kali fail app dikemas kini.
-const V = 'staf-v24';
+const V = 'staf-v26';
 const FILES = ['./', 'index.html', 'cs.html', 'manifest.json', 'icon-192.png', 'css/app.css',
-  'js/config.js', 'js/api.js', 'js/lock.js', 'js/home.js', 'js/cs-bridge.js', 'cs/style.css', 'cs/core.js',
+  'js/config.js', 'js/api.js', 'js/laju.js', 'js/lock.js', 'js/home.js', 'js/cs-bridge.js', 'cs/style.css', 'cs/core.js',
   'cs/dashboard.js', 'cs/leads.js', 'cs/fta.js', 'cs/reminder.js', 'cs/queue.js', 'cs/settings.js', 'cs/start.js',
   'stock.html', 'js/stock-bridge.js', 'stock/style.css', 'stock/app.js', 'stock/inventory.js', 'stock/buying.js', 'stock/setting.js', 'stock/boot.js',
   'staf.html', 'qr.html', 'css/staf.css', 'js/qrgen.js', 'js/staf/core.js', 'js/staf/utama.js', 'js/staf/scan.js', 'js/staf/lewat.js',
@@ -10,15 +10,21 @@ const FILES = ['./', 'index.html', 'cs.html', 'manifest.json', 'icon-192.png', '
   'css/shell.css', 'js/shell/menu.js', 'js/shell/user.js', 'js/shell/draw.js', 'js/shell/noti.js', 'js/shell/modul.js',
   'css/pusat.css', 'js/pusat.js', 'arahan.html', 'js/arahan/senarai.js', 'js/arahan/butir.js', 'js/arahan/baru.js', 'js/arahan/log.js',
   'employee.html', 'js/employee/asas.js', 'js/employee/senarai.js', 'js/employee/panel.js',
+  'gaji.html', 'css/gaji.css', 'js/gaji/rm.js', 'js/gaji/asas.js', 'js/gaji/bulan.js', 'js/gaji/mohon.js', 'js/gaji/transfer.js', 'js/gaji/setting.js', 'js/staf/gaji.js',
   'bayaran.html', 'bayaran/style.css', 'bayaran/core.js', 'bayaran/kaunter.js', 'bayaran/doktor.js', 'bayaran/owner.js', 'bayaran/setting.js',
   'cogs.html', 'cogs/style.css', 'cogs/kira.js', 'cogs/events.js', 'cogs/sync.js', 'cogs/sambung.js',
   'marketing.html', 'marketing/style.css', 'marketing/core.js', 'marketing/live.js', 'marketing/review.js',
   'marketing/semak.js', 'marketing/ringkasan.js', 'marketing/setting.js', 'marketing/prestasi.js', 'marketing/planner.js', 'marketing/video.js',
   'marketing/archive.js', 'marketing/meeting.js'];
-self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(FILES))); });
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x))))));
-// Sentiasa cuba internet dulu (dapat versi terbaru); tiada line → guna simpanan.
+const ADA = new Set(FILES.map(f => new URL(f, self.registration ? self.registration.scope : location.href).href));
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'}))))); });
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())));
+// Fail app (senarai di atas): terus dari simpanan, laju. Versi baru masuk bila V di atas bertukar, jadi upload sw.js sekali setiap kali ada update.
+// Fail lain (SOP, gambar): internet dulu; tiada line → guna simpanan.
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(fetch(e.request, {cache: 'no-cache'}).then(r => { const c = r.clone(); caches.open(V).then(x => x.put(e.request, c)); return r; }).catch(() => caches.match(e.request)));
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  const net = () => fetch(e.request, {cache: 'no-cache'}).then(r => { if (r.ok && r.status === 200) { const c = r.clone(); caches.open(V).then(x => x.put(e.request, c)); } return r; });
+  if (ADA.has(u.origin + u.pathname)) e.respondWith(caches.open(V).then(c => c.match(u.origin + u.pathname)).then(r => r || net()));
+  else e.respondWith(net().catch(() => caches.match(e.request)));
 });

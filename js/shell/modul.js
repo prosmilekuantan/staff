@@ -40,5 +40,13 @@
       return () => ['sop', h() === 's' ? 'SOP klinik' : 'Panduan app'];
     }
   };
+  // Data baru sampai (js/laju.js) → lukis semula tanpa tukar tempat user.
+  const SG = {
+    cs: (a, d) => { S = d; render(); },
+    stock: (a, d) => { S.me = d.me; S.perms = d.perms; S.data = d.data; render(); },
+    marketing: (a, d) => { if (a === 'getBoot') B = d; else { PT = d; PM = d.bulan; } draw(); },
+    bayaran: (a, d) => { if (a === 'getBoot') Object.assign(BOOT, d); else route(); }
+  };
+  LAJU.segar = (m, a, d) => { if (SG[m] && m === PS.page) SG[m](a, d); };
   PS.modul = m => PS.start(m, M[m]());
 })();

@@ -59,6 +59,7 @@ body.ps{padding-left:var(--psw);box-sizing:border-box;margin:0}
 }
 @media(prefers-reduced-motion:reduce){.ps-b.red,.ps-ban{animation:none}}
 @media print{.ps-side,.ps-tog,.ps-top,.ps-ban{display:none!important}body.ps{padding-left:0}}
+.ps-top::after{content:'Mengemas kini…';margin-left:auto;font-size:12px;font-weight:600;color:#7a5f00;opacity:0;transition:opacity .2s;white-space:nowrap;padding-left:10px}.ps-jalan .ps-top::after{opacity:1}
 /* Kemasan kecil dalam modul */
 .pg-stock .badge{display:inline-block;line-height:1.35}
 .pg-sop .sw{margin:0 0 14px}.pg-sop .br{margin-top:0}

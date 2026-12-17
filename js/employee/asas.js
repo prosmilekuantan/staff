@@ -12,6 +12,7 @@ const klon = x => JSON.parse(JSON.stringify(x));
 const kunci = e => e.win === 'owner' || e.win === 'pc';
 const modOf = k => MD.find(m => m.k === k);
 
+LAJU.segar = (m, a, d) => { if (a === 'listEmployee' && !beza().length && EM.buka !== '+') emTerima(d); };
 async function emMula() {
   try { emTerima(await psApi('pusat', 'listEmployee', [])); } catch (e) { page('<div class="view"><div class="empty">' + esc(e.message) + '</div></div>'); }
   window.addEventListener('hashchange', () => { const p = laluan()[0]; if (p !== EM.buka) { EM.buka = EM.emp[p] ? p : ''; EM.mod = ''; EM.tab = 'A'; emLukis(); } });
@@ -42,7 +43,7 @@ function suis(id, k) {
   emLukis();
 }
 function tukarWin(id, w) {
-  const e = EM.emp[id]; if (e.win === w) return; e.win = w;
+  const e = EM.emp[id]; if (e.win === w) return; e.win = w; e.trf = w === 'manager';
   MD.forEach(m => { if (e.mod[m.k].on && m.k !== 'stock') Object.assign(e.mod[m.k], biasa(e, m.k)); });
   if (w !== 'manager') e.mod.cogs.on = false;
   if (w === 'dr') { e.mod.marketing.on = false; e.bahagian = ''; }
@@ -55,6 +56,7 @@ function beza() {
     const e = EM.emp[id], a = EM.asal[id], t = x => o.push({id: id, t: e.nama + ': ' + x});
     if (!a) return t('employee baru');
     if (a.win !== e.win) t('window ' + WIN[e.win][0]);
+    if (e.win === 'manager' && a.trf !== e.trf && (a.win === 'manager' || !e.trf)) t('Transfer gaji ' + y(e.trf));
     if (a.aktif !== e.aktif) t('akaun ' + (e.aktif ? 'dibuka' : 'ditutup'));
     if (a.bahagian !== e.bahagian) t('bahagian ' + (e.bahagian || 'tiada'));
     if (a.status !== e.status) t('status ' + (e.status || 'kosong'));

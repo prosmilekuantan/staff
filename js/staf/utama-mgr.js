@@ -1,6 +1,6 @@
 // PROSmile: kad Utama untuk Owner / Manager ("Perlu tindakan", angka sebenar dari setiap modul) dan Dr (arahan + bayaran).
 const AK = {};   // kunci → {n: tajuk, d: keterangan, b: bilangan, href, red}
-const AK_URUT = ['arahan', 'cs', 'fta', 'bayaran', 'marketing', 'stock'];
+const AK_URUT = ['mohon', 'trf', 'arahan', 'cs', 'fta', 'bayaran', 'marketing', 'stock'];
 function actCard() { return '<div class="card"><h3>Perlu tindakan</h3><div id="akBox" class="ak">' + akRows() + '</div></div>'; }
 function akRows() {
   const l = AK_URUT.map(k => AK[k]).filter(Boolean), ada = l.filter(x => x.b > 0);
@@ -10,7 +10,7 @@ function akRows() {
 }
 function akSet(k, v) { AK[k] = v; if ($('akBox')) $('akBox').innerHTML = akRows(); }
 function actLoad() {
-  const s = Sess.get().sids, gagal = [], ask = (m, nama, fn) => { if (s[m]) fn((a, ...g) => psApi(m, a, g)).catch(() => { gagal.push(nama); AK.gagal = gagal.join(', '); akSet('_', null); }); };
+  const s = Sess.get().sids, gagal = [], ask = (m, nama, fn) => { if (s[m]) fn((a, ...g) => LAJU.ambil(m, a, g, 60000)).catch(() => { gagal.push(nama); AK.gagal = gagal.join(', '); akSet('_', null); }); };
   if (s.pusat && PS.noti) akArahan(PS.noti);
   ask('cs', 'CS', async f => {
     const d = await f('getState'), a = d.leads.concat(d.fta || []); PS.setRole('cs', d.me.role);
@@ -30,7 +30,10 @@ function actLoad() {
     akSet('stock', {n: 'Stock: request barang', d: 'Dalam Buying List, belum dibeli', b: (b.data.buy || b.data.buyList || []).filter(x => x.Status === 'Pending').length, href: 'stock.html#buy'});
   });
 }
-function akArahan(n) { akSet('arahan', {n: 'Arahan Dr belum diambil', d: n.first ? n.first.nama + ' · ' + n.first.dr : '', b: n.baru || 0, href: 'arahan.html#masuk', red: true}); }
+function akArahan(n) {
+  if (PS.win() === 'owner') akSet('mohon', {n: 'Permohonan gaji', d: 'Advance dan claim staf', b: n.mohon || 0, href: 'gaji.html#mohon'});
+  if (n.trfOn) akSet('trf', {n: 'Transfer gaji', d: 'Gaji dan advance yang dah lulus', b: n.trf || 0, href: 'gaji.html#transfer'});
+  akSet('arahan', {n: 'Arahan Dr belum diambil', d: n.first ? n.first.nama + ' · ' + n.first.dr : '', b: n.baru || 0, href: 'arahan.html#masuk', red: true}); }
 PS.onNoti = n => { if ($('akBox')) akArahan(n); if ($('drBox')) drLoad(); };
 
 // ---------- Dr ----------

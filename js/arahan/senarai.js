@@ -8,6 +8,7 @@ function arNav() {
   if (p === 'log') return [drWin() ? 'arahan' : 'cs', 'Log patient'];
   return drWin() ? ['arahan', p === 'baru' ? 'Arahan baru' : 'Arahan saya'] : ['cs', 'Arahan Dr'];
 }
+LAJU.segar = (m, a, d) => { if (a === 'listArahan' && ['log', 'baru'].indexOf(laluan()[0]) < 0) { AR.me = d.me; AR.list = d.list; arPilih(laluan()[1] || ''); } };
 async function arMula() { window.addEventListener('hashchange', arLaluan); arLaluan(); }
 function arLaluan() {
   const p = laluan();

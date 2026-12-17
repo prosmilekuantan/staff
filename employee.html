@@ -3,7 +3,7 @@
 <title>PROSmile Employee</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111111">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/lock.js"></script>
+<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/laju.js"></script><script src="js/lock.js"></script>
 <script>// Belum login / tiada akses / app terkunci → ke skrin utama dulu.
 const _s = Sess.get();
 if (!_s || !_s.sids.pusat || !Lock.isOpen()) { sessionStorage.setItem('psReturn', 'employee.html' + location.hash); location.replace('./'); }

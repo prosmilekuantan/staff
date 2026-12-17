@@ -15,7 +15,8 @@ function aksesHtml(e, E) {
       (op ? '<div class="mb">' + (!a.on ? '<div class="muted">Buka suis dulu untuk pilih perincian.</div>' : m.k === 'stock' ? stockHtml(a, E) : roleHtml(m, a, e, E)) + '</div>' : '') + '</div>';
   }).join('');
   const lain = EM.susun.filter(x => x !== e.email && !kunci(EM.asal[x]) && EM.asal[x].win === e.win);
-  return win + mods + '<div class="card"><label class="lb">Salin akses dari<select class="in" id="pnS"><option value="">Pilih employee</option>' + lain.map(x => '<option value="' + esc(x) + '">' + esc(EM.asal[x].nama) + '</option>').join('') + '</select></label><button class="btn mrh" data-do="habis|' + E + '">Tutup semua modul</button></div>';
+  const trf = e.win !== 'manager' ? '' : '<div class="card"><div class="pr" style="border:0;padding:0"><span><b>Transfer gaji staf</b><small>Nampak jumlah bersih sahaja. Tutup bila owner nak transfer sendiri.</small></span>' + sw(e.trf, 'trf|' + E, 'Transfer gaji staf', !e.aktif) + '</div></div>';
+  return win + mods + trf + '<div class="card"><label class="lb">Salin akses dari<select class="in" id="pnS"><option value="">Pilih employee</option>' + lain.map(x => '<option value="' + esc(x) + '">' + esc(EM.asal[x].nama) + '</option>').join('') + '</select></label><button class="btn mrh" data-do="habis|' + E + '">Tutup semua modul</button></div>';
 }
 function roleHtml(m, a, e, E) {
   const R = Object.keys(m.r).filter(r => m.k !== 'bayaran' || (r === 'DOKTOR') === (e.win === 'dr')), pilih = m.r[a.role];

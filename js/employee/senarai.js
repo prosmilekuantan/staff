@@ -36,6 +36,7 @@ const DO = {
   role: (id, k, r) => { EM.emp[id].mod[k].role = r; emLukis(); },
   lok: (id, l) => { const a = EM.emp[id].mod.stock; a.lokasi = EM.meta.lokasi.filter(x => (a.lokasi.indexOf(x) >= 0) !== (x === l)); emLukis(); },
   rak: id => { const a = EM.emp[id].mod.stock; a.rak = !a.rak; emLukis(); },
+  trf: id => { EM.emp[id].trf = !EM.emp[id].trf; emLukis(); },
   akaun: id => { EM.emp[id].aktif = !EM.emp[id].aktif; emLukis(); },
   habis: id => { MD.forEach(m => { EM.emp[id].mod[m.k].on = false; }); emLukis(); },
   perm: async k => {
