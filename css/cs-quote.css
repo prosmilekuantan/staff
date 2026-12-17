@@ -1,0 +1,12 @@
+/* CS › Quotation: kad yang sama untuk phone dan laptop */
+.qt{display:flex;flex-direction:column;gap:12px}.qt-s{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:760px}
+.qt-s button{min-height:62px;border:1px solid #d9d9de;border-radius:13px;background:#fff;color:#111;padding:7px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;font:inherit;line-height:1.2}
+.qt-s b{font-size:20px}.qt-s span{font-size:12.5px;font-weight:600;color:#444}.qt-s [aria-pressed=true]{background:#111;border-color:#111;color:#fff}.qt-s [aria-pressed=true] span{color:#e5cf86}
+.qt-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr));gap:11px;align-items:start}
+.qt-k{background:#fff;border:1px solid #e4e4e7;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:9px}.qt-h{display:flex;align-items:flex-start;gap:8px}.qt-h>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.qt-h b{display:block;font-size:16.5px;line-height:1.3}.qt-h span{display:block;font-size:14px;color:#444;margin-top:1px}.qt-h i{font-style:normal;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:99px;background:#f1f1f3;color:#333;white-space:nowrap}
+.qt-h .go{background:#d4af37;color:#111}.qt-h .ye{background:#fff1d6;color:#5c3900}.qt-h .bl{background:#e9eefb;color:#1d3f8a}.qt-h .gr{background:#e2f5ea;color:#0e5a39}.qt-h .re{background:#fde8e6;color:#8a1c12}
+.qt-m{display:flex;flex-wrap:wrap;gap:2px 13px;font-size:13px;font-weight:600;color:#555}.qt-m .lt{color:#b42318}
+.qt-g{display:grid;align-items:stretch;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}.qt .qt-b{min-height:48px;border:1px solid #c9c9ce;border-radius:12px;background:#fff;color:#111;font-family:inherit;font-size:15px;font-weight:700;line-height:1.2;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;padding:0 6px;cursor:pointer}
+.qt .qt-b.qt-w{background:#12703a;border-color:#12703a;color:#fff}.qt .qt-b.bk{background:#111;border-color:#111;color:#fff}.qt .empty{font-size:15px;color:#444}
+.qt-d{width:100%;display:flex;align-items:center;gap:10px;min-height:48px;border:0;border-radius:12px;background:#fff1d6;color:#5c3900;font-family:inherit;font-size:14px;font-weight:600;line-height:1.3;text-align:left;padding:8px 14px;cursor:pointer}.qt-d u{margin-left:auto;font-weight:700}.winswitch+.qt-d{margin:12px 0}

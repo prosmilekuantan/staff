@@ -5,7 +5,8 @@ const MD = [
   {k: 'stock', n: 'Stock', s: 'Inventori & pembelian'},
   {k: 'bayaran', n: 'Gaji Dr', s: 'CSV, semakan, payslip', r: {'KAUNTER': ['Kaunter', ['Upload CSV Kumodent', 'Betulkan sesi & lab fee']], 'MANAGER': ['Manager', ['Semua yang kaunter boleh buat', 'Selesaikan dispute Dr']], 'DOKTOR': ['Doktor', ['Semak, approve atau dispute gaji sendiri', 'Statement & payslip sendiri']]}},
   {k: 'marketing', n: 'Marketing', s: 'Live & review, prestasi, planner', r: {'Kaunter': ['Lapor sahaja', ['Lapor live dan claim Google review']], 'Marketing': ['Marketing', ['Lapor live dan claim Google review', 'Prestasi, Planner, Archive']], 'Manager': ['Manager', ['Sahkan claim live & review', 'Tengok prestasi']]}},
-  {k: 'cogs', n: 'COGS', s: 'Kos, margin, harga', r: {'MANAGER': ['Manager', ['Tengok kos & margin (gaji staf tersembunyi)', 'Cadang harga bahan, tunggu owner lulus']]}}
+  {k: 'cogs', n: 'COGS', s: 'Kos, margin, harga', r: {'MANAGER': ['Manager', ['Tengok kos & margin (gaji staf tersembunyi)', 'Cadang harga bahan, tunggu owner lulus']]}},
+  {k: 'quotation', n: 'Quotation', s: 'Sebut harga pesakit', r: {'Staf': ['Staf CS', ['CS › Quotation: hantar kepada pesakit, follow up, rekod jawapan']], 'Doktor': ['Doktor', ['Buat sebut harga dan PDF', 'Tengok senarai semua sebut harga']]}}
 ];
 const WIN = {owner: ['Owner', 'o'], manager: ['Manager', 'm'], dr: ['Dr', 'd'], staf: ['Staf', 's'], pc: ['PC kaunter', 's']};
 const klon = x => JSON.parse(JSON.stringify(x));
@@ -19,6 +20,7 @@ async function emMula() {
   window.addEventListener('beforeunload', e => { if (beza().length) e.preventDefault(); });
 }
 function emTerima(r) {
+  if (!r.peranan.quotation) { const i = MD.findIndex(m => m.k === 'quotation'); if (i >= 0) MD.splice(i, 1); }   // Apps Script Pusat belum dikemas kini
   EM.meta = r; EM.asal = {}; r.emp.filter(e => e.win !== 'pc').forEach(e => { EM.asal[e.email] = e; });
   const u = {owner: 0, manager: 1, staf: 2, dr: 3};
   EM.susun = Object.keys(EM.asal).sort((a, b) => u[EM.asal[a].win] - u[EM.asal[b].win] || EM.asal[a].nama.localeCompare(EM.asal[b].nama));
@@ -31,6 +33,7 @@ function biasa(e, k) {
   const m = e.win === 'manager';
   if (k === 'cs') return {role: m ? 'Manager' : 'CS Staff'};
   if (k === 'bayaran') return {role: e.win === 'dr' ? 'DOKTOR' : m ? 'MANAGER' : 'KAUNTER', doktor: e.win === 'dr' ? (EM.meta.doktor.find(d => d.toLowerCase() === e.nama.toLowerCase()) || '') : ''};
+  if (k === 'quotation') return {role: e.win === 'dr' ? 'Doktor' : 'Staf'};
   if (k === 'marketing') return {role: m ? 'Manager' : 'Kaunter'};
   if (k === 'stock') return {role: 'Staff', lokasi: m ? EM.meta.lokasi.slice() : EM.meta.lokasi.indexOf(e.bahagian) >= 0 ? [e.bahagian] : ['Surgery'], rak: false};
   return {role: 'MANAGER'};

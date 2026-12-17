@@ -26,14 +26,15 @@ PS.menu = function (w, x) {
 
   // ---------- CS + Live & review ----------
   const live = has('marketing') && ['Live & review', 'marketing.html#' + (mgr ? 'semak' : 'lapor')];
-  const CS = has('cs') ? ['cs', 'CS Portal', 'CS', x.baru && pusat ? 'arahan.html#masuk' : 'cs.html#dashboard', keep([pusat && ['Arahan Dr', 'arahan.html#masuk'], ['Daily Dashboard', 'cs.html#dashboard'], ['Leads', 'cs.html#leads'], ['FTA', 'cs.html#fta'],
-    live, pusat && ['Log patient', 'arahan.html#log'], mgr && ['Queue manager', 'cs.html#queue'], mgr && ['Settings', 'cs.html#settings']]), {b: x.baru || 0, red: 1, sub: 'Arahan Dr'}]
+  const CS = has('cs') ? ['cs', 'CS Portal', 'CS', x.baru && pusat ? 'arahan.html#masuk' : x.quote ? 'cs.html#quote' : 'cs.html#dashboard', keep([pusat && ['Arahan Dr', 'arahan.html#masuk'], ['Daily Dashboard', 'cs.html#dashboard'], ['Leads', 'cs.html#leads'], ['FTA', 'cs.html#fta'], has('quotation') && ['Quotation', 'cs.html#quote'],
+    live, pusat && ['Log patient', 'arahan.html#log'], mgr && ['Queue manager', 'cs.html#queue'], mgr && ['Settings', 'cs.html#settings']]), {b: (x.baru || 0) + (x.quote || 0), red: 1, subs: {'Arahan Dr': x.baru || 0, 'Quotation': x.quote || 0}}]
     : live && ['cs', 'Live & review', 'Live', live[1], []];
 
   // ---------- Modul lain ----------
   const OR = own && ['ortho', 'Ortho', 'Ortho', 'staf.html#soon/Braces', [nanti('Braces'), nanti('Aligner')]];   // asing dari CS, akan dibina
   const ST = has('stock') && ['stock', 'Stock', 'Stock', 'stock.html#inv', keep([['Inventory', 'stock.html#inv'], (own || x.stock.buy !== false) && ['Buying List', 'stock.html#buy'], (own || x.stock.set) && ['Setting', 'stock.html#set']])];
-  const QU = C.QUOTATION && ['quotation', 'Quotation', 'Quote', C.QUOTATION, []];
+  // Staf yang ada CS guna CS › Quotation sahaja (hantar & follow up). Owner, Manager dan Dr boleh buat sebut harga.
+  const QU = C.API.quotation && (has('quotation') || own || w === 'dr') && !(w === 'staf' && has('cs')) && ['quotation', 'Quotation', 'Quote', 'quotation.html#builder', keep([['Sebut harga baru', 'quotation.html#builder'], ['Senarai', 'quotation.html#list'], own && ['Template WhatsApp', 'quotation.html#tpl'], own && ['Settings', 'quotation.html#set']])];
   const MN = {prestasi: 'Prestasi', planner: 'Planner', archive: 'Archive', setting: 'Setting'};
   const mk = own ? ['prestasi', 'planner', 'archive', 'setting'] : w === 'manager' ? ['prestasi'] : x.role.marketing === 'Marketing' && !x.contoh ? ['prestasi', 'planner', 'archive'] : [];
   const MK = has('marketing') && mk.length > 0 && ['marketing', 'Marketing', 'Marketing', 'marketing.html#' + mk[0], mk.length > 1 ? mk.map(k => [MN[k], 'marketing.html#' + k]) : []];

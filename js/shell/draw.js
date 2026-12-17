@@ -5,10 +5,11 @@ PS.exp = null;                 // drop down yang dibuka
 PS.esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 PS.svg = (d, z) => '<svg width="' + z + '" height="' + z + '" viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>';
 
+PS.bil = (o, n) => o.subs ? o.subs[n] || 0 : o.sub === n ? o.b || 0 : 0;   // nombor pada submenu
 PS.url = u => /^http/.test(u) ? u : PS.base + u;
 PS.state = function () {
   const s = Sess.get() || {sids: {}}, i = PS.info(), n = PS.noti || {};
-  return {sid: s.sids, role: i.role, me: i.me, stock: i.stock, baru: n.baru || 0, balas: n.balas || 0, mohon: n.mohon || 0, trf: n.trf || 0, trfOn: !!n.trfOn, pend: Number(localStorage.getItem('psPend') || 0), slip: n.slip && n.slip > (localStorage.getItem('psSlip') || '') ? 1 : 0, contoh: PS.real() === 'owner' && PS.win() !== 'owner'};
+  return {sid: s.sids, role: i.role, me: i.me, stock: i.stock, baru: n.baru || 0, quote: n.quote || 0, balas: n.balas || 0, mohon: n.mohon || 0, trf: n.trf || 0, trfOn: !!n.trfOn, pend: Number(localStorage.getItem('psPend') || 0), slip: n.slip && n.slip > (localStorage.getItem('psSlip') || '') ? 1 : 0, contoh: PS.real() === 'owner' && PS.win() !== 'owner'};
 };
 PS.draw = function () {
   if (!document.body || !Sess.get()) return;
@@ -31,7 +32,7 @@ PS.draw = function () {
     if (cur) { nm = i[1]; sn = at[1] || ''; }
     return '<div class="ps-i' + (cur ? ' on' : '') + (op ? ' op' : '') + '"><a href="' + E(PS.url(i[3])) + '"' + (/^http/.test(i[3]) ? ' target="_blank" rel="noopener"' : '') + ' data-k="' + i[0] + '"' + (has ? ' data-sub="1"' : '') + (cur ? ' aria-current="page"' : '') + '>' +
       PS.svg(PS.ICON[i[0]] || PS.ICON.utama, 19) + '<span class="ps-l">' + E(i[1]) + '</span><span class="ps-r">' + E(i[2]) + '</span>' + bdg(o.b, o.red) + (o.soon ? soon : '') + (has ? chev : '') + '</a>' +
-      (has ? '<div class="ps-s">' + i[4].map(z => '<a href="' + E(PS.base + z[1]) + '" data-z="1" class="' + (cur && at[1] === z[0] ? 'on' : '') + '"><span>' + E(z[0]) + '</span>' + (o.sub === z[0] ? bdg(o.b, o.red) : '') + (z[2] ? soon : '') + '</a>').join('') + '</div>' : '') + '</div>';
+      (has ? '<div class="ps-s">' + i[4].map(z => '<a href="' + E(PS.base + z[1]) + '" data-z="1" class="' + (cur && at[1] === z[0] ? 'on' : '') + '"><span>' + E(z[0]) + '</span>' + (PS.bil(o, z[0]) ? bdg(PS.bil(o, z[0]), o.red) : '') + (z[2] ? soon : '') + '</a>').join('') + '</div>' : '') + '</div>';
   };
   const W = [['owner', 'Window Owner'], ['manager', 'Window Manager'], ['dr', 'Window Dr'], ['staf', 'Window Staf']].filter(z => real === 'owner' && z[0] !== w), lab = real === 'owner' || x.me.lab;
   const y = side.scrollTop;

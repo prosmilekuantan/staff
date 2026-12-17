@@ -15,6 +15,7 @@ async function next() {
   if (back.indexOf('bayaran.html') === 0 && !s.sids.bayaran) back = 'staf.html';
   if (back.indexOf('marketing.html') === 0 && !s.sids.marketing) back = 'staf.html';
   if (back.indexOf('cogs.html') === 0 && !s.sids.cogs) back = 'staf.html';
+  if (back.indexOf('quotation.html') === 0 && !s.sids.quotation) back = 'staf.html';
   if (/^(arahan|employee|gaji)\.html/.test(back) && !s.sids.pusat) back = 'staf.html';
   location.replace(back);
 }

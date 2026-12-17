@@ -1,7 +1,7 @@
 // PROSmile: lajukan app. Skrin keluar terus dengan data terakhir, data baru diambil di belakang tabir dan skrin dikemas kini sendiri.
 // Hanya bacaan dalam senarai BACA disimpan. COGS tak termasuk sebab ia simpan automatik (jangan simpan atas data lama).
 const LAJU = {
-  BACA: {staf: ['getHome', 'listTodo', 'getRoster', 'getCuti'], cs: ['getState'], stock: ['getBoot'], marketing: ['getBoot', 'getPortal'], bayaran: ['getBoot', 'getBulan', 'getRingkasanBulan', 'getPayslips'], pusat: ['listEmployee', 'listArahan', 'kehadiran', 'gajiBulan', 'gajiSaya', 'transfer', 'listMohon', 'gajiSenarai', 'gajiSetting', 'pending']},
+  BACA: {staf: ['getHome', 'listTodo', 'getRoster', 'getCuti'], cs: ['getState'], stock: ['getBoot'], marketing: ['getBoot', 'getPortal'], bayaran: ['getBoot', 'getBulan', 'getRingkasanBulan', 'getPayslips'], quotation: ['getCS'], pusat: ['kalendar', 'listEmployee', 'listArahan', 'kehadiran', 'gajiBulan', 'gajiSaya', 'transfer', 'listMohon', 'gajiSenarai', 'gajiSetting', 'pending']},
   KEKAL: ['staf|getHome', 'stock|getBoot'],   // tiada data pesakit: simpan walaupun app ditutup. Yang lain hilang bila tab ditutup.
   guna: {}, hangat: {}, versi: {}, segar: null, jalan: 0, asal: psApi,
   hari: () => new Date(Date.now() + 288e5).toISOString().slice(0, 10),

@@ -4,7 +4,7 @@
   const h = () => decodeURIComponent(location.hash.slice(1)).split('|')[0], setH = k => { if (h() !== k) history.replaceState(null, '', '#' + k); };
   const M = {
     cs() {
-      const N = {dashboard: 'Daily Dashboard', leads: 'Leads', fta: 'FTA', queue: 'Queue manager', settings: 'Settings'}, r0 = render;
+      const N = {dashboard: 'Daily Dashboard', leads: 'Leads', fta: 'FTA', quote: 'Quotation', queue: 'Queue manager', settings: 'Settings'}, r0 = render;
       if (N[h()]) page = h();
       render = function () { if (!isMgr() && (page === 'queue' || page === 'settings')) page = 'dashboard'; r0(); setH(page); PS.setRole('cs', S.me.role); PS.draw(); };
       window.addEventListener('hashchange', () => { if (S && N[h()]) { page = h(); render(); } });
