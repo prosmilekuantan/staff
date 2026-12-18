@@ -27,6 +27,7 @@ function pdSemua() {
   const n = PS.noti || {}, h = LAJU.hari();
   if (n.baru) l.push({id: 'arahan', sek: 'Klinik', jenis: 'Arahan Dr', t: n.baru + ' arahan Dr belum diambil CS', d: n.first ? n.first.nama + ' · ' + n.first.dr : '', w: h, n: n.baru, href: 'arahan.html#masuk'});
   if (n.trfOn && n.trf) l.push({id: 'trf', sek: 'Gaji', jenis: 'Transfer', t: 'Transfer gaji staf', d: '', w: h, n: n.trf, href: 'gaji.html#transfer'});
+  if (n.ldT) l.push({id: 'ledger', sek: 'Klinik', jenis: 'Ledger', t: n.ldT + ' perkara dalam Ledger', d: 'Hari belum ditutup, bil atau panel lewat', w: h, n: n.ldT, href: 'ledger.html#bulan'});
   return Object.keys(PD.mod).reduce((a, k) => a.concat(PD.mod[k]), l);
 }
 /** [{w, n, l}] ikut tarikh, paling lama di atas. */

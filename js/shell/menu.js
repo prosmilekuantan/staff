@@ -38,9 +38,12 @@ PS.menu = function (w, x) {
   const MN = {prestasi: 'Prestasi', planner: 'Planner', archive: 'Archive', setting: 'Setting'};
   const mk = own ? ['prestasi', 'planner', 'archive', 'setting'] : w === 'manager' ? ['prestasi'] : x.role.marketing === 'Marketing' && !x.contoh ? ['prestasi', 'planner', 'archive'] : [];
   const MK = has('marketing') && mk.length > 0 && ['marketing', 'Marketing', 'Marketing', 'marketing.html#' + mk[0], mk.length > 1 ? mk.map(k => [MN[k], 'marketing.html#' + k]) : []];
-  const BY = has('bayaran') && (own ? ['bayaran', 'Gaji Dr', 'Gaji Dr', 'bayaran.html#semak', keep([['Semakan harian', 'bayaran.html#semak'], ['Tutup bulan', 'bayaran.html#owner'], ['Payslip Dr', 'bayaran.html#slip'], nanti('Director fee'), ['Settings', 'bayaran.html#setting|TETAPAN']])]
+  const BY = has('bayaran') && (own ? ['bayaran', 'Gaji Dr', 'Gaji Dr', 'bayaran.html#semak', keep([['Semakan harian', 'bayaran.html#semak'], ['Tutup bulan', 'bayaran.html#owner'], ['Payslip Dr', 'bayaran.html#slip'], ['Director fee', 'klinik.html#dirfee'], ['Settings', 'bayaran.html#setting|TETAPAN']])]
     : w === 'dr' ? ['bayaran', 'Gaji saya', 'Gaji', 'bayaran.html#semak', [['Semakan harian', 'bayaran.html#semak'], ['Statement & payslip', 'bayaran.html#slip']]]
       : ['bayaran', 'Gaji Dr', 'Gaji Dr', 'bayaran.html#semak', []]);
+  // Ledger: Kaunter = Tutup Hari + Panel · Manager = tambah Bil · Owner = semua
+  const lsub = {bulan: 'Ledger bulan', hari: 'Tutup Hari', bil: 'Bil & duit keluar', panel: 'Panel', recon: 'Reconcile', resit: 'Resit Shopee', setting: 'Setting'}, lk = own ? Object.keys(lsub) : x.ld === 'Manager' || x.contoh && w === 'manager' ? ['hari', 'bil', 'panel'] : x.ld || x.contoh && w === 'staf' ? ['hari', 'panel'] : [];
+  const LG = pusat && w !== 'dr' && lk.length > 0 && ['ledger', lk.length > 2 ? 'Ledger' : 'Tutup Hari', lk.length > 2 ? 'Ledger' : 'Tutup Hari', 'ledger.html#' + lk[0], lk.map(k => [lsub[k], 'ledger.html#' + k]), {b: x.ldT || 0, red: 1}];
   const CG = mgr && has('cogs') && ['cogs', 'COGS', 'COGS', 'cogs.html', []];
   const SOP = ['sop', 'SOP / Tutorial', 'SOP', 'sop/#p', [['Panduan app', 'sop/#p'], ['SOP klinik', 'sop/#s']]];
 
@@ -50,17 +53,25 @@ PS.menu = function (w, x) {
     : w === 'manager' && (x.trfOn || x.contoh) && ['gaji', 'Transfer gaji', 'Transfer', 'gaji.html#transfer', [], {b: x.trf || 0}];
   const RS = l => ['roster', 'Roster', 'Roster', mgr && pusat ? 'staf.html#hadir' : 'staf.html#roster', keep([mgr && pusat && ['Kehadiran', 'staf.html#hadir'], ['Jadual minggu', 'staf.html#roster'], ['Kalendar klinik', 'staf.html#kalendar'], (own || x.me.pic) && ['Susun tugas harian', 'staf.html#susun']].concat(l))];
 
+  // Klinik: kes Dr, lesen, meeting, kerosakan (klinik.html)
+  const KS = pusat && (own || w === 'dr') && ['kes', own ? 'Dr' : 'Kes & CPD', own ? 'Dr' : 'Kes', 'klinik.html#kes', [['Perbincangan kes', 'klinik.html#kes'], ['Cuti & pengganti', 'klinik.html#cutidr'], ['CPD', 'klinik.html#cpd'], ['Scorecard', 'klinik.html#skor']], {b: (x.kesB || 0) + (x.gantiB || 0) + (own ? x.cutiDr || 0 : 0), red: x.gantiB > 0 || own && x.cutiDr > 0}];
+  const MT = pusat && ['meeting', 'Meeting & poll', 'Meeting', 'klinik.html#meeting', [], {b: x.undiB || 0, red: 1}];
+  const RK = pusat && (own || w === 'manager') && ['rosak', 'Kerosakan', 'Rosak', 'klinik.html#rosak', []];
+  const LS = pusat && (own || w === 'manager' || w === 'dr') && ['lesen', 'Lesen & APC', 'Lesen', 'klinik.html#lesen', [], {b: x.lesenB || 0, red: 1}];
   if (w === 'pc') return [g('', [UT]), g('BANTUAN', [SOP])];   // akaun klinik: daftar QR sahaja. Modul guna akaun sendiri.
+  if (own && !pusat) return [
+    g('', [UT, item('pending', 'Pending'), item('employee', 'Employee'), UP]), g('OPERATION', [CS, OR, ST, QU, RS([]), item('meeting', 'Meeting & poll', 'Meeting'), item('rosak', 'Kerosakan', 'Rosak'), item('lesen', 'Lesen & APC', 'Lesen')]),
+    g('ACCOUNTING', [GJ, BY, item('ledger', 'Ledger'), CG]), g('MARKETING', [MK]), g('LAPORAN', [item('laporan', 'Laporan')]), g('LAIN-LAIN', [SOP, item('setting', 'Setting')])];
   if (own) return [
     g('', [UT, pusat ? ['pending', 'Pending', 'Pending', 'staf.html#pending', [], {b: x.pend || 0}] : item('pending', 'Pending'), pusat ? ['employee', 'Employee', 'Employee', 'employee.html', [['Senarai & akses', 'employee.html'], nanti('Surat & T&C')]] : item('employee', 'Employee'), UP]),
-    g('OPERATION', [CS, OR, ST, QU, RS([nanti('Kelulusan cuti')]), item('meeting', 'Meeting & poll', 'Meeting'), item('rosak', 'Kerosakan', 'Rosak'), item('lesen', 'Lesen & APC', 'Lesen')]),
-    g('ACCOUNTING', [GJ, BY, item('ledger', 'Ledger'), CG]),
-    g('MARKETING', [MK]), g('LAPORAN', [item('laporan', 'Laporan')]), g('LAIN-LAIN', [SOP, item('latih', 'Mode latihan', 'Latihan'), item('setting', 'Setting')])];
+    g('OPERATION', [CS, OR, ST, QU, RS([['Kelulusan cuti', 'klinik.html#kelulusan']]), KS, MT, RK, LS]),
+    g('ACCOUNTING', [GJ, BY, LG || item('ledger', 'Ledger'), CG]),
+    g('MARKETING', [MK]), g('LAPORAN', [pusat ? ['laporan', 'Laporan', 'Laporan', 'klinik.html#laporan', []] : item('laporan', 'Laporan')]), g('LAIN-LAIN', [SOP, item('latih', 'Mode latihan', 'Latihan'), pusat ? ['setting', 'Setting', 'Setting', 'klinik.html#setting', []] : item('setting', 'Setting')])];
   if (w === 'dr') return [
-    g('HARIAN', [UT, RS([]), UP, SY]),
-    g('MODUL', [pusat && ['arahan', 'Arahan ke CS', 'Arahan', 'arahan.html#saya', [['Arahan baru', 'arahan.html#baru'], ['Arahan saya', 'arahan.html#saya'], ['Log patient', 'arahan.html#log']], {b: x.balas || 0, sub: 'Arahan saya'}], BY, QU, has('stock') && !x.contoh && ST]),
+    g('HARIAN', [UT, RS([]), UP, SY, MT]),
+    g('MODUL', [KS, LS, pusat && ['arahan', 'Arahan ke CS', 'Arahan', 'arahan.html#saya', [['Arahan baru', 'arahan.html#baru'], ['Arahan saya', 'arahan.html#saya'], ['Log patient', 'arahan.html#log']], {b: x.balas || 0, sub: 'Arahan saya'}], BY, QU, has('stock') && !x.contoh && ST]),
     g('BANTUAN', [SOP])];
   return [
-    g('HARIAN', [UT, RS([['Tukar off day', 'staf.html#tukar'], ['Mohon cuti / MC', 'staf.html#cuti'], ['Claim RL', 'staf.html#rl']]), UP, SY]),
-    g('MODUL', [CS, ST, QU, GJ, BY, CG, MK]), g('BANTUAN', [SOP])];
+    g('HARIAN', [UT, RS([['Tukar off day', 'staf.html#tukar'], ['Mohon cuti / MC', 'staf.html#cuti'], ['Claim RL', 'staf.html#rl']]), UP, SY, MT]),
+    g('MODUL', [CS, LG, ST, QU, GJ, BY, CG, MK, RK, LS]), g('BANTUAN', [SOP])];
 };

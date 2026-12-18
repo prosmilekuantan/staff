@@ -9,7 +9,7 @@ function pnlHtml() {
 }
 function aksesHtml(e, E) {
   const win = '<div class="card"><b>Window</b><div class="pills">' + ['staf', 'manager', 'dr'].map(w => '<button class="pill dk' + (e.win === w ? ' on' : '') + '" data-do="win|' + E + '|' + w + '">' + WIN[w][0] + '</button>').join('') + '</div><div class="small">' + {staf: 'Clock in, tugas harian, roster, cuti.', manager: 'Macam staf, tambah Kehadiran dan semakan modul.', dr: 'Clock in sahaja, tiada tugas harian. Boleh hantar arahan ke CS.'}[e.win] + '</div></div>';
-  const mods = MD.filter(m => m.k !== 'cogs' || e.win === 'manager').filter(m => m.k !== 'marketing' || e.win !== 'dr').map(m => {
+  const mods = MD.filter(m => m.k !== 'cogs' || e.win === 'manager').filter(m => ['marketing', 'ledger'].indexOf(m.k) < 0 || e.win !== 'dr').map(m => {
     const a = e.mod[m.k], op = EM.mod === m.k, nama = m.k === 'bayaran' && e.win === 'dr' ? 'Gaji saya' : m.n;
     return '<div class="card md' + (op ? ' op' : '') + '"><div class="row"><button class="mh" data-do="mod|' + m.k + '" aria-expanded="' + op + '">' + PS.svg('M6 9l6 6 6-6', 18) + '<span><b>' + nama + '</b><small>' + esc(a.on ? ringkasMod(e, m.k) : 'Tutup. Tak keluar dalam sidebar dia') + '</small></span></button>' + sw(a.on, 'suis|' + E + '|' + m.k, nama, !e.aktif) + '</div>' +
       (op ? '<div class="mb">' + (!a.on ? '<div class="muted">Buka suis dulu untuk pilih perincian.</div>' : m.k === 'stock' ? stockHtml(a, E) : roleHtml(m, a, e, E)) + '</div>' : '') + '</div>';

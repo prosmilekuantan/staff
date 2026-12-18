@@ -1,0 +1,10 @@
+/* Klinik: kes, meeting, laporan. Asas dari ledger.css. */
+.kes{display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid #e4e4e7;border-radius:14px;padding:13px 15px;color:#111;text-decoration:none}.kes:hover{border-color:#111}.kes .no{font-size:18px;min-width:44px}.kes .kt{flex:1;min-width:0}.kes .kt b,.kes .kt small{display:block}.kes .kt small{font-size:13px;color:#555}
+.ktx{font-size:15px;line-height:1.55;overflow-wrap:anywhere;background:#f7f7f8;border-radius:10px;padding:11px 13px}.ktx a{color:#6b4a00}
+.kmn{background:#fff;border:1px solid #e4e4e7;border-radius:14px;padding:11px 14px;display:flex;flex-direction:column;gap:6px;font-size:15px;overflow-wrap:anywhere}.kmn.saya{background:#fffaf0;border-color:#ecd9a0}.kmn .row b{flex:1}.kmn small{color:#555;font-size:12.5px}
+.ld .row form,.ld form.row{display:flex;gap:8px}.ld form.row .in{flex:1}
+.tbl{overflow-x:auto}.tbl table{border-collapse:collapse;width:100%;font-size:14px}.tbl th{text-align:left;background:#f4f4f5;font-size:12.5px;padding:8px 10px}.tbl td{border-top:1px solid #efeff1;padding:8px 10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.neg2{color:#b42318}.sts small{display:block}.sts small.msk,.sts small.neg2{margin-top:3px}
+a.brs{text-decoration:none;color:#111}a.brs:hover{border-color:#111}button.brs{width:100%;text-align:left;background:#fff;cursor:pointer;color:#111;font:inherit}
+.seg2{display:flex;gap:6px}.seg2 button{flex:1;border:2px solid #dcdce0;background:#fff;border-radius:12px;padding:10px;font-weight:700;cursor:pointer}.seg2 .on{border-color:#111;background:#111;color:#fff}
+@media print{.ps-side,.ps-top,.ps-pl,#psBan,.lb-b,.kp .btn{display:none!important}.view{max-width:none!important}}

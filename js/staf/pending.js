@@ -19,7 +19,7 @@ function pdHari(g, ini) {
   const b = PU.buka === g.w, j = [...new Set(g.l.map(x => x.jenis))].join(', '), m = pdNama(g.w);
   return '<li class="' + (g.w < ini ? 'lalu' : g.w === ini ? 'ini' : 'nanti') + (b ? ' on' : '') + '"><button class="tl-h" data-w="' + g.w + '" aria-expanded="' + b + '"><span><b>' + esc(m[0]) + '</b><small>' + esc(m[1]) + '</small>' + (b ? '' : '<small>' + esc(j) + '</small>') + '</span><em>' + g.n + '</em></button>' + (b ? '<div class="tl-b">' + g.l.map(pdKad).join('') + '</div>' : '') + '</li>';
 }
-const PD_BTN = {lewat: ['Tolak', 'Terima'], cuti: ['Tolak', 'Lulus'], tukar: ['Tolak', 'Lulus'], mohon: ['Tolak', 'Lulus']};
+const PD_BTN = {lewat: ['Tolak', 'Terima'], cuti: ['Tolak', 'Lulus'], tukar: ['Tolak', 'Lulus'], mohon: ['Tolak', 'Lulus'], drcuti: ['Tolak', 'Lulus']};
 function pdKad(x) {
   const r = x.dari ? (x.k === 'tukar' ? pdNama(x.dari)[0] + ' dan ' + pdNama(x.hingga)[0] : dTk(x.dari) + (x.hingga && x.hingga !== x.dari ? ' hingga ' + dTk(x.hingga) : '')) : '', e = esc(x.id), B = PD_BTN[x.k];
   const btn = x.href ? '<a class="btn ghost" href="' + x.href + '">Buka</a>' : x.k === 'todo' ? '<button class="btn" data-y="' + e + '">Dah siap</button>' : x.k === 'rosak' ? (x.urus ? '' : '<button class="btn ghost" data-n="' + e + '">Tengah urus</button>') + '<button class="btn" data-y="' + e + '">Selesai</button>'

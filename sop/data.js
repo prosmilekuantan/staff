@@ -11,6 +11,13 @@ const PANDUAN = [
   { tajuk: 'CS Portal (Leads, No Show, reminder)', ringkas: 'Susunan phone baru: Pagi, Petang, Reminder, daftar lead baru, upload report dan checklist tutup hari.', masa: '2.5 minit', video: 'cs.html', pdf: 'SOP-CS-Portal.pdf' },
   { tajuk: 'Quotation (sebut harga)', ringkas: 'Dr buat sebut harga, CS hantar, follow up hari 7, 14, 21 dan rekod jawapan pesakit.', masa: '3 minit baca', video: '', pdf: 'SOP-Quotation.pdf' },
   { tajuk: 'Kalendar klinik', ringkas: 'Siapa cuti, siapa kerja, dan bila klinik tutup.', masa: '1 minit baca', video: '', pdf: 'SOP-Kalendar-Klinik.pdf' },
+  { tajuk: 'Ledger (Manager & owner)', ringkas: 'Bil dan duit keluar, reconcile dengan bank statement, resit Shopee, dan export untuk accountant.', masa: '4 minit baca', video: '', pdf: 'SOP-Ledger.pdf' },
+  { tajuk: 'Window Dr (kes, cuti, APC, CPD)', ringkas: 'Post kes untuk pendapat Dr lain, mohon cuti dengan pengganti, upload APC, rekod CPD dan scorecard.', masa: '3 minit baca', video: '', pdf: 'SOP-Window-Dr.pdf' },
+  { tajuk: 'Meeting, poll, kerosakan & laporan', ringkas: 'Semua: sahkan hadir dan undi. Manager: urus kerosakan. Owner: kelulusan cuti, laporan bulanan, director fee.', masa: '3 minit baca', video: '', pdf: 'SOP-Meeting-Kerosakan-Laporan.pdf' },
+  { tajuk: 'Owner: Pending, Employee, PC kaunter', ringkas: 'Keputusan harian dalam Pending, tambah staf, buka modul, tukar email, daftar PC kaunter.', masa: '2 minit baca', video: '', pdf: 'SOP-Owner-Harian.pdf' },
+  { tajuk: 'Kehadiran, cuti & kerosakan', ringkas: 'Clock in QR, tugas hari ni, mohon cuti, MC, tukar off, claim RL, lapor rosak.', masa: '3 minit baca', video: '', pdf: 'SOP-Kehadiran-Cuti.pdf' },
+  { tajuk: 'Gaji Staf', ringkas: 'Staf: advance, claim, payslip. Owner: setting dan sahkan gaji. Manager: transfer.', masa: '3 minit baca', video: '', pdf: 'SOP-Gaji-Staf.pdf' },
+  { tajuk: 'Gaji Dr', ringkas: 'Kaunter upload CSV harian, Dr approve, owner tutup bulan dan payslip.', masa: '3 minit baca', video: '', pdf: 'SOP-Gaji-Dr.pdf' },
   { tajuk: 'COGS Calculator (owner & manager)', ringkas: 'Kos rawatan, margin, harga, promo. Manager: cara hantar harga bahan untuk kelulusan.', masa: '5 minit baca', video: '', pdf: 'SOP-COGS.pdf' },
   { tajuk: 'Lapor live TikTok & Google review', ringkas: 'Mula live, screenshot skrin detail, tuntut review dan upload soalan komen.', masa: '1 minit', video: 'live.html', pdf: 'SOP-Live-Review.pdf' },
 ];
@@ -22,10 +29,13 @@ const SOP = [
   ]},
   { topik: 'Kaunter', ringkas: 'Kerja harian staf kaunter.', senarai: [
     { tajuk: 'Rutin CS harian', ringkas: 'Pagi: hantar mesej & reminder. Petang: rekod respon. Termasuk apa nak tekan dalam Kumodent.', video: 'cs.html', pdf: 'SOP-CS-Portal.pdf' },
+    { tajuk: 'Tutup Hari', ringkas: 'Setiap hari sebelum balik: report Kumodent, bukti QR, resit CDM. Termasuk bila panel dah bayar.', video: '', pdf: 'SOP-Tutup-Hari.pdf' },
     { tajuk: 'Hantar quotation & follow up', ringkas: 'Semua quotation dihantar oleh CS dari WhatsApp klinik, bukan Dr.', video: '', pdf: 'SOP-Quotation.pdf' },
-    { tajuk: 'Upload CSV Kumodent harian', ringkas: 'Untuk Gaji Dr.', video: '', pdf: '' },
+    { tajuk: 'Upload CSV Kumodent harian', ringkas: 'Untuk Gaji Dr. Termasuk lab fee BDL.', video: '', pdf: 'SOP-Gaji-Dr.pdf' },
   ]},
   { topik: 'Surgery', ringkas: 'Kerja harian DSA di surgery.', senarai: [] },
   { topik: 'Lab', ringkas: 'Kerja harian staf lab BDL.', senarai: [] },
-  { topik: 'Peraturan Staf', ringkas: 'Kehadiran, cuti dan disiplin.', senarai: [] },
+  { topik: 'Peraturan Staf', ringkas: 'Kehadiran, cuti dan disiplin.', senarai: [
+    { tajuk: 'Kehadiran & cuti', ringkas: 'Clock in di PC kaunter, mohon cuti 2 minggu awal, MC dari klinik Kuantan, claim RL dalam 3 bulan.', video: '', pdf: 'SOP-Kehadiran-Cuti.pdf' },
+  ]},
 ];

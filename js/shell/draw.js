@@ -9,7 +9,7 @@ PS.bil = (o, n) => o.subs ? o.subs[n] || 0 : o.sub === n ? o.b || 0 : 0;   // no
 PS.url = u => /^http/.test(u) ? u : PS.base + u;
 PS.state = function () {
   const s = Sess.get() || {sids: {}}, i = PS.info(), n = PS.noti || {};
-  return {sid: s.sids, role: i.role, me: i.me, stock: i.stock, baru: n.baru || 0, quote: n.quote || 0, balas: n.balas || 0, mohon: n.mohon || 0, trf: n.trf || 0, trfOn: !!n.trfOn, pend: Number(localStorage.getItem('psPend') || 0), slip: n.slip && n.slip > (localStorage.getItem('psSlip') || '') ? 1 : 0, contoh: PS.real() === 'owner' && PS.win() !== 'owner'};
+  return {sid: s.sids, role: i.role, me: i.me, stock: i.stock, baru: n.baru || 0, quote: n.quote || 0, balas: n.balas || 0, mohon: n.mohon || 0, trf: n.trf || 0, trfOn: !!n.trfOn, ld: n.ld || '', ldT: n.ldT || 0, kesB: n.kesB || 0, gantiB: n.gantiB || 0, cutiDr: n.cutiDr || 0, undiB: n.undiB || 0, lesenB: n.lesenB || 0, pend: Number(localStorage.getItem('psPend') || 0), slip: n.slip && n.slip > (localStorage.getItem('psSlip') || '') ? 1 : 0, contoh: PS.real() === 'owner' && PS.win() !== 'owner'};
 };
 PS.draw = function () {
   if (!document.body || !Sess.get()) return;

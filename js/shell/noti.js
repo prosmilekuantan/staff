@@ -23,6 +23,8 @@ PS.banner = function () {
   const n = PS.noti || {}, f = n.first, w = PS.win();
   // Tiada arahan, tapi ada quotation yang tunggu CS hantar
   if (!n.baru && n.quote && Sess.get() && Sess.get().sids.quotation && (w === 'staf' || w === 'manager') && !(PS.page === 'cs' && location.hash === '#quote')) { b.innerHTML = '<a class="ps-ban" href="' + PS.base + 'cs.html#quote"><span><b>' + n.quote + ' quotation dari Dr</b>Belum dihantar kepada pesakit</span><u>Buka</u></a>'; return; }
+  // Hari semalam (atau lebih lama) belum ditutup di kaunter
+  if (!n.baru && n.ldH && n.ld && (w === 'staf' || w === 'manager') && PS.page !== 'ledger') { b.innerHTML = '<a class="ps-ban" href="' + PS.base + 'ledger.html#hari"><span><b>' + n.ldH + ' hari belum Tutup Hari</b>Upload report, bukti QR dan resit CDM</span><u>Buka</u></a>'; return; }
   if (!n.baru || !f || w === 'dr' || w === 'owner' || w === 'pc' || PS.page === 'arahan' && location.hash.indexOf('#masuk') === 0) { b.innerHTML = ''; return; }
   b.innerHTML = '<a class="ps-ban" href="' + PS.base + 'arahan.html#masuk/' + PS.esc(f.id) + '"><span><b>' + PS.esc(n.baru > 1 ? n.baru + ' arahan baru dari Dr' : '1 arahan baru dari ' + f.dr) + '</b>' + PS.esc(f.nama + ' · ' + f.jenis) + '</span><u>Buka</u></a>';
 };
