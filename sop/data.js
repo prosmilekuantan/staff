@@ -14,7 +14,7 @@ const PANDUAN = [
   { tajuk: 'Ledger (Manager & owner)', ringkas: 'Bil dan duit keluar, reconcile dengan bank statement, resit Shopee, dan export untuk accountant.', masa: '4 minit baca', video: '', pdf: 'SOP-Ledger.pdf' },
   { tajuk: 'Window Dr (kes, cuti, APC, CPD)', ringkas: 'Post kes untuk pendapat Dr lain, mohon cuti dengan pengganti, upload APC, rekod CPD dan scorecard.', masa: '3 minit baca', video: '', pdf: 'SOP-Window-Dr.pdf' },
   { tajuk: 'Meeting, poll, kerosakan & laporan', ringkas: 'Semua: sahkan hadir dan undi. Manager: urus kerosakan. Owner: kelulusan cuti, laporan bulanan, director fee.', masa: '3 minit baca', video: '', pdf: 'SOP-Meeting-Kerosakan-Laporan.pdf' },
-  { tajuk: 'Owner: Pending, Employee, PC kaunter', ringkas: 'Keputusan harian dalam Pending, tambah staf, buka modul, tukar email, daftar PC kaunter.', masa: '2 minit baca', video: '', pdf: 'SOP-Owner-Harian.pdf' },
+  { tajuk: 'Owner: Pending, Employee, PC kaunter', ringkas: 'Keputusan harian dalam Pending, tambah staf, buka modul, tukar email, Google Cloud test users (staf baru), daftar PC kaunter.', masa: '2 minit baca', video: '', pdf: 'SOP-Owner-Harian.pdf' },
   { tajuk: 'Kehadiran, cuti & kerosakan', ringkas: 'Clock in QR, tugas hari ni, mohon cuti, MC, tukar off, claim RL, lapor rosak.', masa: '3 minit baca', video: '', pdf: 'SOP-Kehadiran-Cuti.pdf' },
   { tajuk: 'Gaji Staf', ringkas: 'Staf: advance, claim, payslip. Owner: setting dan sahkan gaji. Manager: transfer.', masa: '3 minit baca', video: '', pdf: 'SOP-Gaji-Staf.pdf' },
   { tajuk: 'Gaji Dr', ringkas: 'Kaunter upload CSV harian, Dr approve, owner tutup bulan dan payslip.', masa: '3 minit baca', video: '', pdf: 'SOP-Gaji-Dr.pdf' },
