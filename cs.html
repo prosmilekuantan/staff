@@ -1,24 +1,35 @@
 <!DOCTYPE html>
 <html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CS Portal — PROSmile</title><meta name="theme-color" content="#111111">
-<style>
-body{margin:0;background:#111;color:#fff;font-family:Arial,Helvetica,sans-serif}
-.w{max-width:480px;margin:0 auto;padding:14px 14px 30px}
-.hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}.hd img{width:38px;height:38px;border-radius:10px;background:#fff}
-.hd b{font-size:18px}.hd small{display:block;color:#c9a227;font-size:12px;letter-spacing:1px}
-video{width:100%;border-radius:14px;background:#000;display:block}
-.ch{margin-top:14px;display:flex;flex-direction:column;gap:6px}
-.ch button{display:flex;gap:12px;align-items:center;text-align:left;background:#222;color:#fff;border:0;border-radius:10px;padding:12px;font-size:15px;cursor:pointer}
-.ch button span{color:#c9a227;font-weight:800;width:22px}.ch button.on{background:#c9a227;color:#111}.ch button.on span{color:#111}
-.f{color:#888;font-size:12px;text-align:center;margin-top:16px}a{color:#c9a227}
-</style></head><body><div class="w">
-<div class="hd"><img src="../icon-192.png" alt=""><div><small>PROSmile · SOP</small><b>CS Portal</b></div></div>
-<video id="v" src="cs.mp4" controls autoplay muted playsinline preload="auto" poster="cs.jpg"></video>
-<div class="ch" id="ch"><button onclick="go(3.8)" data-t="3.8"><span>1</span>Buka CS Portal</button><button onclick="go(11.0)" data-t="11.0"><span>2</span>Upload report Kumodent</button><button onclick="go(23.5)" data-t="23.5"><span>3</span>Semak No Show</button><button onclick="go(37.3)" data-t="37.3"><span>4</span>Sesi Pagi: hantar mesej</button><button onclick="go(51.4)" data-t="51.4"><span>5</span>Reminder esok</button><button onclick="go(65.0)" data-t="65.0"><span>6</span>Quick Add: daftar lead baru</button><button onclick="go(82.0)" data-t="82.0"><span>7</span>Sesi Petang: rekod respon</button><button onclick="go(92.8)" data-t="92.8"><span>8</span>Responsive: pilih kumpulan</button><button onclick="go(103.6)" data-t="103.6"><span>9</span>No response kali ke-3</button><button onclick="go(109.3)" data-t="109.3"><span>10</span>Checklist tutup hari</button><button onclick="go(115.6)" data-t="115.6"><span>11</span>Cari lead &amp; betulkan silap</button><button onclick="go(131.0)" data-t="131.0"><span>12</span>Manager: Queue</button></div>
-<div class="f">Tekan langkah untuk lompat ke bahagian tu · <a href="./">← Kembali ke SOP</a></div>
-</div><script>
-const v=document.getElementById('v'), bs=[...document.querySelectorAll('#ch button')];
-function go(t){v.currentTime=t; v.play();}
-v.addEventListener('timeupdate',()=>{let on=null; bs.forEach(b=>{if(v.currentTime>=+b.dataset.t-0.05) on=b;}); bs.forEach(b=>b.classList.toggle('on',b===on));});
-const m=location.hash.match(/t=([\d.]+)/); if(m) v.addEventListener('loadedmetadata',()=>{v.currentTime=+m[1];},{once:true});
-</script></body></html>
+<title>PROSmile CS Portal</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111111">
+<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/laju.js"></script><script src="js/giliran.js"></script><script src="js/lock.js"></script>
+<script>// Belum login / app terkunci → ke skrin utama dulu, kemudian balik ke sini.
+if (!Sess.get() || !Lock.isOpen()) { sessionStorage.setItem('psReturn', 'cs.html' + location.hash); location.replace('./'); }
+function onRelock() { sessionStorage.setItem('psReturn', 'cs.html' + location.hash); location.replace('./'); }</script>
+<link rel="stylesheet" href="cs/style.css">
+<style>.homebtn{display:inline-block;color:#c9a227;text-decoration:none;font-size:13px;font-weight:700;margin:0 0 10px 6px}</style>
+<link rel="stylesheet" href="css/shell.css"><link rel="stylesheet" href="css/cs-phone.css"><link rel="stylesheet" href="css/cs-quote.css">
+<script src="js/shell/menu.js"></script><script src="js/shell/user.js"></script><script src="js/shell/draw.js"></script><script src="js/shell/phone.js"></script><script src="js/shell/noti.js"></script><script src="js/shell/modul.js"></script>
+</head>
+<body><div class="app"><aside class="sidebar">
+<a class="homebtn" href="./">← Menu utama</a>
+<div class="brand">PRO<span>Smile</span> CS</div><div class="subbrand">CS PORTAL · FASA 1</div>
+<div class="side-label">WORKSPACE</div><div class="navwrap" id="nav"></div>
+<div class="side-label">ADMIN</div><div class="navwrap" id="nav2"></div>
+<div id="whoami" style="margin:18px 8px 0"></div>
+</aside><main class="main" id="main"><section class="card">Memuatkan…</section></main></div>
+<div class="toast" id="toast"></div><div id="modalroot"></div>
+<script src="cs/core.js"></script>
+<script src="js/cs-bridge.js"></script>
+<script src="cs/dashboard.js"></script>
+<script src="cs/leads.js"></script>
+<script src="cs/fta.js"></script>
+<script src="cs/reminder.js"></script>
+<script src="cs/queue.js"></script>
+<script src="cs/settings.js"></script>
+<script src="js/cs-simpan.js"></script>
+<script src="js/cs-phone.js"></script>
+<script src="js/cs-quote.js"></script>
+<script>PS.modul('cs');</script>
+<script src="cs/start.js"></script>
+</body></html>
