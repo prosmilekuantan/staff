@@ -1,0 +1,42 @@
+// ===== SENARAI SOP PROSmile — EDIT DI SINI SAHAJA =====
+// Nak tambah panduan / topik: salin satu baris { ... }, tukar isi, upload semula fail ni ke GitHub.
+//   video: nama fail video dalam folder sop/ (cth 'SOP-Stock-Staf.mp4') atau link   pdf: nama fail PDF atau link (kosongkan '' kalau tiada)
+//   Owner juga boleh tambah SOP dari app: Stock › Setting › SOP / Tutorial (tanpa ubah fail ni).
+//   Kalau video DAN pdf kosong, item keluar sebagai "Akan datang".
+
+// 1) PANDUAN PENGGUNA BARU — cara guna app PROSmile Staf
+const PANDUAN = [
+  { tajuk: 'Stock', ringkas: 'Kira stok, request barang, terima barang, seller cancel, gambar item dan rak.', masa: '1 minit', video: 'SOP-Stock-Staf.mp4', pdf: 'SOP-Stock-Staf.pdf' },
+  { tajuk: 'Mula guna app PROSmile Staf', ringkas: 'Install app (Android / iPhone), login dengan Gmail, kunci cap jari dan menu utama.', masa: '1 minit', video: 'mula.html', pdf: 'SOP-Mula-Guna-App.pdf' },
+  { tajuk: 'CS Portal (Leads, No Show, reminder)', ringkas: 'Susunan phone baru: Pagi, Petang, Reminder, daftar lead baru, upload report dan checklist tutup hari.', masa: '2.5 minit', video: 'cs.html', pdf: 'SOP-CS-Portal.pdf' },
+  { tajuk: 'Quotation (sebut harga)', ringkas: 'Dr buat sebut harga, CS hantar, follow up hari 7, 14, 21 dan rekod jawapan pesakit.', masa: '3 minit baca', video: '', pdf: 'SOP-Quotation.pdf' },
+  { tajuk: 'Kalendar klinik', ringkas: 'Siapa bertugas setiap hari, PH, SH, klinik tutup. Sama dengan SOP Roster.', masa: '4 minit baca', video: '', pdf: 'SOP-Roster-Kalendar.pdf' },
+  { tajuk: 'Ledger (Manager & owner)', ringkas: 'Bil dan duit keluar, reconcile dengan bank statement, resit Shopee, dan export untuk accountant.', masa: '4 minit baca', video: '', pdf: 'SOP-Ledger.pdf' },
+  { tajuk: 'Window Dr (kes, cuti, APC, CPD)', ringkas: 'Post kes untuk pendapat Dr lain, mohon cuti dengan pengganti, upload APC, rekod CPD dan scorecard.', masa: '3 minit baca', video: '', pdf: 'SOP-Window-Dr.pdf' },
+  { tajuk: 'Meeting, poll, kerosakan & laporan', ringkas: 'Semua: sahkan hadir dan undi. Manager: urus kerosakan. Owner: kelulusan cuti, laporan bulanan, director fee.', masa: '3 minit baca', video: '', pdf: 'SOP-Meeting-Kerosakan-Laporan.pdf' },
+  { tajuk: 'Owner: Pending, Employee, PC kaunter', ringkas: 'Keputusan harian dalam Pending, tambah staf, buka modul, tukar email, Google Cloud test users (staf baru), daftar PC kaunter.', masa: '2 minit baca', video: '', pdf: 'SOP-Owner-Harian.pdf' },
+  { tajuk: 'Roster, kalendar & pergerakan', ringkas: 'Kalendar C/S/L, ubah jadual satu hari, rekod kerja luar, susun roster, Tukar RD, Master Reset.', masa: '4 minit baca', video: '', pdf: 'SOP-Roster-Kalendar.pdf' },
+  { tajuk: 'Kehadiran, cuti & kerosakan', ringkas: 'Clock in QR, tugas hari ni, mohon cuti, MC, tukar off, claim RL, lapor rosak.', masa: '3 minit baca', video: '', pdf: 'SOP-Kehadiran-Cuti.pdf' },
+  { tajuk: 'Gaji Staf', ringkas: 'Staf: advance, claim, payslip. Owner: setting dan sahkan gaji. Manager: transfer.', masa: '3 minit baca', video: '', pdf: 'SOP-Gaji-Staf.pdf' },
+  { tajuk: 'Gaji Dr', ringkas: 'Kaunter upload CSV harian, Dr approve, owner tutup bulan dan payslip.', masa: '3 minit baca', video: '', pdf: 'SOP-Gaji-Dr.pdf' },
+  { tajuk: 'COGS Calculator (owner & manager)', ringkas: 'Kos rawatan, margin, harga, promo. Manager: cara hantar harga bahan untuk kelulusan.', masa: '5 minit baca', video: '', pdf: 'SOP-COGS.pdf' },
+  { tajuk: 'Lapor live TikTok & Google review', ringkas: 'Mula live, screenshot skrin detail, tuntut review dan upload soalan komen.', masa: '1 minit', video: 'live.html', pdf: 'SOP-Live-Review.pdf' },
+];
+
+// 2) SOP KLINIK — ikut topik. Setiap topik ada beberapa SOP.
+const SOP = [
+  { topik: 'Operasi & Stok', ringkas: 'Urusan stor, stok dan pembelian barang klinik.', senarai: [
+    { tajuk: 'Rekod stok & request barang', ringkas: 'Semua stok direkod dalam app. Request barang melalui Buying List, bukan WhatsApp.', video: 'SOP-Stock-Staf.mp4', pdf: 'SOP-Stock-Staf.pdf' },
+  ]},
+  { topik: 'Kaunter', ringkas: 'Kerja harian staf kaunter.', senarai: [
+    { tajuk: 'Rutin CS harian', ringkas: 'Pagi: hantar mesej & reminder. Petang: rekod respon. Termasuk apa nak tekan dalam Kumodent.', video: 'cs.html', pdf: 'SOP-CS-Portal.pdf' },
+    { tajuk: 'Tutup Hari', ringkas: 'Setiap hari sebelum balik: report Kumodent, bukti QR, resit CDM. Termasuk bila panel dah bayar.', video: '', pdf: 'SOP-Tutup-Hari.pdf' },
+    { tajuk: 'Hantar quotation & follow up', ringkas: 'Semua quotation dihantar oleh CS dari WhatsApp klinik, bukan Dr.', video: '', pdf: 'SOP-Quotation.pdf' },
+    { tajuk: 'Upload CSV Kumodent harian', ringkas: 'Untuk Gaji Dr. Termasuk lab fee BDL.', video: '', pdf: 'SOP-Gaji-Dr.pdf' },
+  ]},
+  { topik: 'Surgery', ringkas: 'Kerja harian DSA di surgery.', senarai: [] },
+  { topik: 'Lab', ringkas: 'Kerja harian staf lab BDL.', senarai: [] },
+  { topik: 'Peraturan Staf', ringkas: 'Kehadiran, cuti dan disiplin.', senarai: [
+    { tajuk: 'Kehadiran & cuti', ringkas: 'Clock in di laptop kaunter, mohon cuti 2 minggu awal, MC dari klinik Kuantan, claim RL dalam 3 bulan.', video: '', pdf: 'SOP-Kehadiran-Cuti.pdf' },
+  ]},
+];
