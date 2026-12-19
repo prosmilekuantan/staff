@@ -30,7 +30,7 @@ QB.siap = () => { QB.dahSiap = true; QB.pergi(); };
 QB.pergi = () => { if (QB.dahSiap && QB.v() !== QB.kini) { QB.kini = QB.v(); if (QB.kini !== 'builder' || QB.pernah) QB.fr.contentWindow.__pergi(QB.kini); QB.pernah = true; } PS.draw(); };
 QB.mula = async function () {
   const r = document.getElementById('root'), z = QB.baca(QB.KS);
-  if (!Sess.get().sids.quotation) { r.innerHTML = '<div class="view"><div class="card"><h3>Login semula sekali</h3><div class="muted">Quotation baru masuk dalam app. Log keluar dan login semula untuk buka. Kalau masih sama, minta Dr buka Quotation dalam Employee.</div><button class="btn gold" onclick="PS.logout()">Log keluar</button></div></div>'; return; }
+  if (!Sess.get().sids.quotation) { r.innerHTML = '<div class="view"><div class="card"><h3>Login semula sekali</h3><div class="muted">Quotation baru masuk dalam app. Log keluar dan login semula untuk buka. Kalau masih sama, minta Dr buka Quotation dalam Employee.</div>' + (psSebabLogin('quotation') ? '<div class="muted" style="margin-top:8px;color:#b42318">Sebab: ' + PS.esc(psSebabLogin('quotation')) + '</div>' : '') + '<button class="btn gold" onclick="PS.logout()">Log keluar</button></div></div>'; return; }
   if (z) QB.lukis(z.html);
   try {
     const d = await psApi('quotation', 'skrin', [z ? z.ver : '']);

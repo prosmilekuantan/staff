@@ -48,6 +48,8 @@ async function onGoogle(resp) {
   }
   const sids = {}, roles = {};
   res.forEach(r => { if (r.u) { sids[r.m] = r.u.sid; if (r.u.role) roles[r.m] = r.u.role; } });
+  const salah = {}; res.forEach(r => { if (r.e) salah[r.m] = String(r.e.message || r.e).slice(0, 200); });
+  localStorage.setItem('psLoginErr', JSON.stringify(salah));   // sebab sebenar modul gagal login, dipapar dalam skrin modul tu
   localStorage.removeItem('psInfo'); localStorage.removeItem('psWin'); // sidebar ikut akses terbaru
   Sess.set({sids: sids, roles: roles, email: cs.u.email, name: cs.u.name, role: cs.u.role, picture: cs.u.picture || '', pusat: APP_CONFIG.API.pusat});
   localStorage.removeItem('psLoggedOut');

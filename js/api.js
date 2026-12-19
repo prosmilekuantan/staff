@@ -31,3 +31,12 @@ async function psApi(mod, action, args) {
     throw e;
   }
 }
+
+/** Sebab login modul gagal (disimpan masa login). Untuk dipapar kepada pengguna. */
+function psSebabLogin(mod) {
+  let m = ''; try { m = (JSON.parse(localStorage.getItem('psLoginErr') || '{}'))[mod] || ''; } catch (e) {}
+  if (!m) return '';
+  if (m.indexOf('NO_ACCESS') >= 0) return 'Email ' + m.split('NO_ACCESS:')[1] + ' tiada dalam senarai Staff ' + mod + ' (atau tak aktif).';
+  if (/fetch|network|Load failed/i.test(m)) return 'Server ' + mod + ' tak dapat dihubungi (' + m + ').';
+  return 'Server ' + mod + ': ' + m;
+}

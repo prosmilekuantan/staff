@@ -31,7 +31,7 @@ function qtLukis() {
   const K = qtKum(), T = [['hantar', 'Perlu hantar'], ['fu', 'Follow up'], ['tunggu', 'Tunggu'], ['siap', 'Selesai']];
   if (!QT.tab) QT.tab = QT.d ? (T.find(t => K[t[0]].length) || T[0])[0] : '';
   const t = QT.tab || 'hantar', l = K[t], kosong = {hantar: 'Tiada quotation baru dari Dr.', fu: 'Tiada follow up hari ni.', tunggu: 'Tiada yang sedang ditunggu.', siap: 'Belum ada yang selesai.'}[t];
-  $('main').innerHTML = header('Quotation', 'Dr buat sebut harga, CS hantar kepada pesakit dan rekod jawapan.') + '<div class="qt">' + (!qtAda() ? '<div class="empty">Log keluar dan login semula sekali untuk buka Quotation.</div>' :
+  $('main').innerHTML = header('Quotation', 'Dr buat sebut harga, CS hantar kepada pesakit dan rekod jawapan.') + '<div class="qt">' + (!qtAda() ? '<div class="empty">Log keluar dan login semula sekali untuk buka Quotation.' + (psSebabLogin('quotation') ? '<br><span style="color:#b42318">Sebab: ' + String(psSebabLogin('quotation')).replace(/[<>&]/g, '') + '</span>' : '') + '</div>' :
     '<div class="qt-s">' + T.map(x => '<button data-qt="' + x[0] + '" aria-pressed="' + (t === x[0]) + '"><b>' + (QT.d ? K[x[0]].length : '…') + '</b><span>' + x[1] + '</span></button>').join('') + '</div>' +
     (QT.ralat && !QT.d ? '<div class="empty">' + esc(QT.ralat) + '</div>' : !QT.d ? '<div class="empty">Memuatkan…</div>' : l.length ? '<div class="qt-l">' + l.map(q => qtKad(q, t)).join('') + '</div>' : '<div class="empty">' + kosong + '</div>')) + '</div>';
   const on = (s, f) => document.querySelectorAll('#main ' + s).forEach(b => b.onclick = () => f(b)), cari = no => QT.d.list.find(q => q.no === no);
