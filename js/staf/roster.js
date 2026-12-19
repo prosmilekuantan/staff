@@ -2,6 +2,7 @@
 let RS = null, rsSel = 0;
 const HR3 = {Isnin: 'ISN', Selasa: 'SEL', Rabu: 'RAB', Khamis: 'KHA', Jumaat: 'JUM', Sabtu: 'SAB', Ahad: 'AHD'};
 V.roster = {tab: 'roster', async render(from) {
+  if (!from) { from = sessionStorage.getItem('psRsMula') || ''; sessionStorage.removeItem('psRsMula'); }   // dari Updates "Roster Minggu N"
   RS = await api('getRoster', from || (RS && RS.mon) || '');
   const i = RS.days.findIndex(d => d.date === RS.today);
   rsSel = from ? 0 : (i >= 0 ? i : 0);

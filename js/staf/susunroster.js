@@ -3,7 +3,8 @@
 // Tekan kotak → ubah. Berkuat kuasa mulai hari tu yang akan datang; minggu sebelumnya kekal.
 let CR = null, crE = null;   // crE = kotak sedang diubah {e, i, k, t, mula, tamat}
 const CR_KUMP = [['COUNTER', o => o.win !== 'dr' && o.asal === 'C'], ['DOKTOR', o => o.win === 'dr'], ['SURGERY (STAF)', o => o.win !== 'dr' && /^S/.test(o.asal)], ['LAB', o => o.win !== 'dr' && o.asal === 'L'], ['MANAGER', o => o.asal === 'M']];
-V.corak = {tab: 'roster', async render() { CR = await psApi('pusat', 'rosterCorak', []); crE = null; crDraw(); }};
+let TB = null;   // status terbit roster
+V.corak = {tab: 'roster', async render() { [CR, TB] = await Promise.all([psApi('pusat', 'rosterCorak', []), psApi('pusat', 'rosterTerbitInfo', [])]); crE = null; crDraw(); }};
 function crDraw() {
   if (location.hash.slice(1).split('/')[0] !== 'corak') return;
   const hd = '<tr><th>Nama</th>' + CR.hari.map(h => '<th>' + h.slice(0, 3) + '</th>').join('') + '</tr>', guna = {};
@@ -13,7 +14,7 @@ function crDraw() {
     o.hari.map((x, i) => '<td><button data-ce="' + esc(o.e) + '" data-ci="' + i + '" class="' + (x.k ? (x.t !== o.asal && !(o.win === 'dr') ? 'lain' : '') : 'rd') + (crE && crE.e === o.e && crE.i === i ? ' on' : '') + '">' + (x.k ? esc(x.t || '?') : (o.win === 'dr' ? '–' : 'RD')) + '</button></td>').join('') + '</tr>').join('') + '</table>').join('');
   const S = CR.set;
   page(bar('Susun roster', 'Owner dan Manager sahaja') + '<div class="view kal"><div class="card"><div class="small">Corak mingguan asal. Tekan kotak untuk ubah tempat, masa atau RD.</div><div class="small">Untuk ubah satu hari sahaja (cth. cuti, ganti), guna Kalendar klinik › tekan tarikh › Ubah jadual staf hari ni.</div></div>' +
-    (crE ? crEdit() : '') + '<div class="card cr">' + jadual + '<div class="small" style="margin-top:8px">Biru = kerja bukan di tempat asal. – = Dr tak bertugas.</div></div>' +
+    tbHtml() + (crE ? crEdit() : '') + '<div class="card cr">' + jadual + '<div class="small" style="margin-top:8px">Biru = kerja bukan di tempat asal. – = Dr tak bertugas.</div></div>' +
     '<div class="card crs ub"><h3>Setting roster</h3>' +
     '<div class="row2"><span>Masa kerja asal</span><input class="in" id="sMA" value="' + esc(S.MASA_ASAL) + '" placeholder="9.45-6.45"></div>' +
     '<div class="row2"><span>Petang mula jam</span><input class="in" id="sPM" value="' + esc(S.PETANG_MULA) + '" placeholder="2.00"></div>' +
@@ -26,6 +27,10 @@ function crDraw() {
   const on = (s, f) => document.querySelectorAll('.view ' + s).forEach(b => b.onclick = () => f(b));
   on('[data-ce]', b => { const o = CR.baris.find(z => z.e === b.dataset.ce), i = Number(b.dataset.ci), x = o.hari[i], m = String(x.masa || o.masa).split('-'); crE = {e: o.e, n: o.n, win: o.win, i: i, k: x.k ? 1 : 0, t: x.t || o.asal, mula: m[0] || '', tamat: m[1] || '', asal: o.asal}; crDraw(); window.scrollTo(0, 0); });
   on('[data-cs]', async () => { const v = id => $(id).value.trim(); try { CR = await psApi('pusat', 'rosterSetting', [{MASA_ASAL: v('sMA'), PETANG_MULA: v('sPM'), MIN_COUNTER_PAGI: Number(v('sCP')), MIN_COUNTER_PETANG: Number(v('sCT')), MIN_LAB: Number(v('sLM')), LAB_TUTUP: v('sLT'), SURGERY: v('sSG')}]); toast('Setting disimpan'); crDraw(); } catch (e) { toast(e.message, true); } });
+  on('[data-tb]', async b => {
+    if (!confirm('Terbit roster sampai ' + b.dataset.tl + '? Semua staf dan Dr dapat Updates jadual mereka.')) return;
+    $('busy').classList.add('on'); try { TB = await psApi('pusat', 'rosterTerbit', [b.dataset.tb]); toast('Roster diterbitkan. Semua orang dapat Updates.'); crDraw(); } catch (e) { toast(e.message, true); } finally { $('busy').classList.remove('on'); }
+  });
   if (crE) crPasang(on);
 }
 function crEdit() {
@@ -47,4 +52,15 @@ function crPasang(on) {
     try { CR = await psApi('pusat', 'rosterCorakSimpan', [{hari: CR.hari[crE.i], email: crE.e, kerja: !!crE.k, tempat: crE.t, masa: crE.mula && crE.tamat ? crE.mula + '-' + crE.tamat : ''}]); crE = null; toast('Corak disimpan'); crDraw(); }
     catch (e) { toast(e.message, true); } finally { $('busy').classList.remove('on'); }
   });
+}
+
+/** Kad Terbit roster: minggu ni hingga minggu ke-4. Sasaran = minggu ke-3. */
+function tbHtml() {
+  if (!TB) return '';
+  const blm = TB.list.filter(w => !w.terbit), sas = TB.list[3];
+  return '<div class="card tb"><h3>Terbit roster</h3><div class="small">Susun dan terbit 3 minggu ke depan. Peringatan keluar dalam Pending mulai Jumaat.</div>' +
+    TB.list.map(w => '<div class="twk' + (w.isnin === sas.isnin ? ' sas' : '') + '"><b>' + esc(w.label) + '</b><span class="' + (w.terbit ? 'ya">Terbit' : 'blm">Draf') + '</span></div>').join('') +
+    (blm.length && blm[0].isnin <= sas.isnin ? '<button class="btn gold" style="margin-top:10px" data-tb="' + esc(sas.isnin) + '" data-tl="' + esc(sas.label) + '">Terbit sampai ' + esc(sas.label) + '</button>' : '') +
+    (blm.length && blm[0].isnin > sas.isnin ? '<button class="btn ghost" style="margin-top:10px" data-tb="' + esc(blm[0].isnin) + '" data-tl="' + esc(blm[0].label) + '">Terbit awal ' + esc(blm[0].label) + '</button>' : '') +
+    '<div class="small" style="margin-top:6px">Semak dulu dalam Kalendar klinik. Lepas terbit, semua orang dapat Updates jadual mereka.</div></div>';
 }

@@ -39,21 +39,23 @@ function klBulan() {
     const h = RB.hari[i], d = h.d; if (i === 35 && d.slice(0, 7) !== KL.ym) break;
     const luar = d.slice(0, 7) !== KL.ym, pilih = klB && klB.mula && d >= klB.mula && d <= (klB.tamat || klB.mula);
     const tg = h.tutup ? '<span class="tp">TUTUP</span>' : (h.ph ? '<span class="ph">PH</span>' : '') + (h.sh ? '<span class="sh">SH</span>' : '');
+    const draf = !luar && !h.tutup && d >= RB.ini && (!RB.terbitHingga || d > RB.terbitHingga) ? '<span class="df">DRAF</span>' : '';
     const br = h.tutup || luar ? '' : ['C', 'S', 'L'].map(k => '<div><u>' + k + '</u><i class="' + KST[h.st[k]] + '"></i></div>').join('');
     C.push('<button class="kd' + (luar ? ' lr' : '') + (h.tutup ? ' tu' : '') + (d === RB.ini ? ' ini' : '') + (d === klSel && !klB ? ' on' : '') + (pilih ? ' pl' : '') + '" data-kd="' + d + '" aria-label="' + klHari(d) + ' ' + klPk(d) + (h.tutup ? ', klinik tutup' : '') + (h.am ? ', ' + h.am + ' amaran' : '') + '">' +
-      '<span class="kn1"><b>' + Number(d.slice(8)) + '</b><i>' + (h.ev ? '⚑' : '') + '</i></span><span class="ktg">' + tg + '</span><span class="kbr">' + br + '</span></button>');
+      '<span class="kn1"><b>' + Number(d.slice(8)) + '</b><i>' + (h.ev ? '⚑' : '') + '</i></span><span class="ktg">' + tg + draf + '</span><span class="kbr">' + br + '</span></button>');
   }
   if (klPk2) return klPilihHtml(Number(y), mo);
   return '<div class="card kc"><div class="kh"><button data-km="-1" aria-label="Bulan sebelum">‹</button><b><button class="kpt" data-kpk="1" aria-label="Pilih bulan dan tahun">' + BULAN[mo - 1] + ' ' + y + ' ▾</button></b>' + (RB.ini.slice(0, 7) !== KL.ym ? '<button class="kt" data-ki="1">Hari ni</button>' : '') + '<button data-km="1" aria-label="Bulan seterusnya">›</button></div>' +
     '<div class="kg kg0">' + ['Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab', 'Ahd'].map(h => '<span>' + h + '</span>').join('') + '</div><div class="kg">' + C.join('') + '</div>' +
     '<div class="kl2"><div><b>C</b> Counter · <b>S</b> Surgery · <b>L</b> Lab</div><div>Hijau cukup orang · Kuning kurang · Merah tak cukup · Kelabu lab tutup</div>' +
-    '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="ktg"><span class="ph">PH</span></span>cuti umum<span class="ktg"><span class="sh">SH</span></span>cuti sekolah<span style="color:#3a55b4">⚑ event</span><span><span style="display:inline-block;width:10px;height:10px;background:#2b2b2b;border-radius:2px;vertical-align:-1px"></span> klinik tutup</span></div></div></div>';
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="ktg"><span class="ph">PH</span></span>cuti umum<span class="ktg"><span class="sh">SH</span></span>cuti sekolah<span style="color:#3a55b4">⚑ event</span><span><span style="display:inline-block;width:10px;height:10px;background:#2b2b2b;border-radius:2px;vertical-align:-1px"></span> klinik tutup</span><span class="ktg"><span class="df">DRAF</span></span>roster belum terbit</div></div></div>';
 }
 
 /** Butiran satu hari. */
 function klButir() {
   const x = RH, h = klSel0() || {st: {}};
-  const kepala = '<div class="khd"><h3>' + klHari(klSel) + ', ' + esc(tarikh(klSel)) + '</h3><div class="tg">' + (x && x.tutup ? '<span class="tp">Klinik tutup</span>' : '') + (x && x.ph ? '<span>PH · ' + esc(x.phNama || 'cuti umum') + '</span>' : '') + (x && x.sh ? '<span class="sh">SH · cuti sekolah</span>' : '') + (x ? x.ev.map(e => '<span class="ev">⚑ ' + esc(e) + '</span>').join('') : '') + '</div></div>';
+  const drafN = x && x.draf && klSel >= RB.ini ? '<div class="am a" style="margin-top:8px">Roster minggu ni belum terbit. Boleh berubah.</div>' : '';
+  const kepala = '<div class="khd"><h3>' + klHari(klSel) + ', ' + esc(tarikh(klSel)) + '</h3><div class="tg">' + (x && x.tutup ? '<span class="tp">Klinik tutup</span>' : '') + (x && x.ph ? '<span>PH · ' + esc(x.phNama || 'cuti umum') + '</span>' : '') + (x && x.sh ? '<span class="sh">SH · cuti sekolah</span>' : '') + (x ? x.ev.map(e => '<span class="ev">⚑ ' + esc(e) + '</span>').join('') : '') + '</div></div>' + drafN;
   if (!x) return '<div class="card">' + kepala + '<div class="muted" style="margin-top:8px">Memuat roster…</div></div>';
   const orang = x.org, kerja = t => orang.filter(o => o.st === 'Kerja' && o.win !== 'dr' && (t === 'S' ? /^S/.test(o.t) : o.t === t));
   const warna = o => o.st !== 'Kerja' ? (o.st === 'Cuti' ? '#c9372c' : '#bdbdbd') : o.gerak.length ? '#f2b705' : '#1f8a4c';
