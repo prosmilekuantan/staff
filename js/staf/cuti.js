@@ -13,7 +13,7 @@ function baki() {
 }
 function cuDraw() {
   const t = (k, l) => '<button onclick="cu.tab=\'' + k + '\';cuDraw()" style="flex:1;border:0;border-radius:9px;padding:10px;font-weight:800;cursor:pointer;background:' + (cu.tab === k ? '#111' : 'transparent') + ';color:' + (cu.tab === k ? '#d4af37' : '#555') + '">' + l + '</button>';
-  page(bar('Cuti & MC') + '<div class="view"><div style="display:flex;background:#e4e4e7;border-radius:12px;padding:4px">' + t('cuti', 'Mohon cuti') + t('mc', 'Upload MC') + '</div>' +
+  page(bar('Cuti & MC') + '<div class="view"><div style="display:flex;background:#e4e4e7;border-radius:12px;padding:4px">' + t('cuti', 'Cuti') + t('mc', 'MC') + (Sess.get().sids.pusat ? '<button onclick="go(\'gerak/rd\')" style="flex:1;border:0;border-radius:9px;padding:10px;font-weight:800;cursor:pointer;background:transparent;color:#555">Tukar RD</button>' : '') + '<button onclick="go(\'tukar\')" style="flex:1;border:0;border-radius:9px;padding:10px;font-weight:800;cursor:pointer;background:transparent;color:#555">Tukar kawan</button></div>' +
     baki() + (cu.tab === 'cuti' ? formCuti() : formMC()) + senarai() + '</div>');
   if (cu.tab === 'mc') pickPhoto('mcF', 'mcBox', u => cu.foto = u);
   else banner();
@@ -23,8 +23,8 @@ function formCuti() {
   return '<div class="card"><label class="lb">Jenis</label><div class="pills">' + JENIS.map((j, i) => '<button class="pill' + (i === cu.jenis ? ' on' : '') + '" onclick="cu.jenis=' + i + ';cuDraw()">' + j + '</button>').join('') + '</div>' +
     (ih ? '<label class="lb">Kematian</label>' + CU.ihsan.map((k, i) => '<button class="pill' + (i === cu.ih ? ' on' : '') + '" style="text-align:left" onclick="cu.ih=' + i + ';cuDraw()">' + esc(k) + ' · ' + (i ? 2 : 4) + ' hari</button>').join('') : '') +
     '<div class="g2"><div><label class="lb" for="cM">Mula</label><input class="in" type="date" id="cM" min="' + CU.today + '" value="' + plus(CU.today, 14) + '" onchange="banner()"></div>' +
-    '<div><label class="lb" for="cT">Hingga</label><input class="in" type="date" id="cT" min="' + CU.today + '" value="' + plus(CU.today, 14) + '"></div></div>' +
-    '<div id="bn" class="card" style="padding:10px 12px"></div>' +
+    '<div><label class="lb" for="cT">Hingga</label><input class="in" type="date" id="cT" min="' + CU.today + '" value="' + plus(CU.today, 14) + '" onchange="ckSemak()"></div></div>' +
+    '<div id="bn" class="card" style="padding:10px 12px"></div><div id="sk"></div>' +
     '<button class="btn" onclick="cuSend()">Hantar kepada Dr</button>' +
     '<div class="small">AL dan EL guna kuota yang sama. EL direkod berasingan. Cuti umum dalam tempoh cuti tidak ditolak. Semua cuti diluluskan Dr jika tidak mengganggu operasi.</div></div>';
 }
@@ -36,6 +36,23 @@ function banner() {
     : el ? ['Kurang 2 minggu: dikira Emergency Leave', 'Guna kuota AL yang sama, tapi direkod sebagai EL.', '#fff1d6', '#7a4b00']
     : ['Cukup 2 minggu: Annual leave biasa', 'Menunggu kelulusan Dr.', '#e7f6ee', '#0e5a39'];
   b.style.background = bg; b.style.color = fg; b.innerHTML = '<b style="font-size:14px">' + t + '</b><span style="font-size:12px">' + d + '</span>';
+  ckSemak();
+}
+/** Kesan kalau saya cuti: ikut bilangan Dr dan staf yang bertugas (Pusat semakCuti). */
+let ckN = 0;
+async function ckSemak() {
+  const k = $('sk'); if (!k || !Sess.get().sids.pusat) return; const m = $('cM').value, t = $('cT').value < m ? m : $('cT').value, n = ++ckN;
+  try {
+    const r = await psApi('pusat', 'semakCuti', [m, t]); if (n !== ckN || !$('sk')) return;
+    const w = {g: ['#e7f4ec', '#145c33'], a: ['#fff3cc', '#6b4e00'], r: ['#fde4e1', '#8f1d14'], x: ['#2b2b2b', '#fff'], o: ['#ececec', '#555']}, buruk = r.hari.filter(h => h.st !== 'g');
+    const tj = r.buruk === 'r' ? 'Tak cukup orang kalau anda cuti' : r.buruk === 'a' ? 'Kurang orang kalau anda cuti' : r.hari.length ? 'Operasi masih cukup orang' : 'Anda tak bekerja pada tarikh ni';
+    k.innerHTML = '<div class="card" style="padding:10px 12px;background:' + w[r.buruk][0] + ';color:' + w[r.buruk][1] + '"><b style="font-size:14px">' + tj + '</b>' +
+      buruk.slice(0, 3).map(h => '<span style="font-size:12.5px;display:block">' + esc(Number(h.d.slice(8)) + '/' + Number(h.d.slice(5, 7)) + ': ' + h.amaran.join(', ')) + (h.dr ? ' (' + h.dr + ' Dr bertugas)' : '') + '</span>').join('') +
+      (r.buruk === 'r' ? '<span style="font-size:12.5px;display:block">Kemungkinan tak lulus tinggi. Boleh hantar juga, owner yang putuskan.</span>' : '') + '</div>' +
+      '<div class="card" style="padding:10px 12px"><div class="small" style="font-weight:800">MINGGU NI, KALAU ANDA CUTI</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px">' +
+      r.strip.map(s => '<div style="text-align:center;border-radius:9px;padding:5px 0;background:' + w[s.st][0] + ';color:' + w[s.st][1] + '"><div style="font-size:10.5px;font-weight:700">' + esc(s.hari) + '</div><div style="font-size:15px;font-weight:800">' + Number(s.d.slice(8)) + '</div><div style="font-size:9.5px">' + ({x: 'TUTUP', o: 'RD'}[s.st] || '') + '</div></div>').join('') +
+      '</div><div class="small" style="margin-top:6px">Hijau = selamat mohon. Kelabu = anda memang tak kerja.</div><div class="small">Dapat MC pada hari AL? Upload MC dalam tab Upload MC. AL hari tu dipulangkan sendiri.</div></div>';
+  } catch (e) { k.innerHTML = ''; }
 }
 async function cuSend() {
   if ($('cT').value < $('cM').value) $('cT').value = $('cM').value;

@@ -38,7 +38,7 @@ function page(html) { $('root').innerHTML = html; }
 
 // ---------- Sidebar: skrin mana = menu mana (isi menu dalam js/shell/menu.js) ----------
 const MENU_OF = {pending: ['pending', ''], hadir: ['roster', 'Kehadiran'], roster: ['roster', 'Jadual minggu'], kalendar: ['roster', 'Kalendar klinik'], susun: ['roster', 'Susun tugas harian'], tukar: ['roster', 'Tukar off day'],
-  cuti: ['roster', 'Mohon cuti / MC'], rl: ['roster', 'Claim RL'], updates: ['updates', ''], saya: ['saya', 'Profil'], gaji: ['saya', 'Gaji & payslip'], mohon: ['saya', 'Advance & claim'], soon: ['', '']};
+  cuti: ['roster', 'Mohon cuti / MC'], gerak: ['roster', 'Pergerakan'], corak: ['roster', 'Susun roster'], rl: ['roster', 'Claim RL'], updates: ['updates', ''], saya: ['saya', 'Profil'], gaji: ['saya', 'Gaji & payslip'], mohon: ['saya', 'Advance & claim'], soon: ['', '']};
 function navAt() {
   const p = (location.hash || '#utama').slice(1).split('/'), at = MENU_OF[p[0]] || ['utama', ''];
   if (p[0] === 'soon') { const n = decodeURIComponent(p[1] || ''); const k = SOON_OF[n] || ''; return [k, ['cs', 'ortho', 'roster', 'employee', 'bayaran'].indexOf(k) >= 0 ? n : '']; }

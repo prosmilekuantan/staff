@@ -2,7 +2,7 @@
 // Kamera: BarcodeDetector (Android Chrome) atau jsQR (iPhone). Boleh juga taip 6 nombor di bawah QR.
 V.scan = {async render() {
   const x = HOME && HOME.hadir;
-  page(bar(!x ? 'Clock in' : 'Clock out', 'Scan QR di skrin PC kaunter') + '<div class="view">' +
+  page(bar(!x ? 'Clock in' : 'Clock out', 'Scan QR di skrin laptop kaunter') + '<div class="view">' +
     '<div class="cam"><video id="vid" playsinline muted></video><div class="frame"></div></div>' +
     '<div class="muted" id="camMsg" style="text-align:center">Menghidupkan kamera…</div>' +
     '<div class="card"><label class="lb" for="code">Kamera tak jalan? Taip 6 nombor di bawah QR</label>' +

@@ -15,6 +15,7 @@ const PANDUAN = [
   { tajuk: 'Window Dr (kes, cuti, APC, CPD)', ringkas: 'Post kes untuk pendapat Dr lain, mohon cuti dengan pengganti, upload APC, rekod CPD dan scorecard.', masa: '3 minit baca', video: '', pdf: 'SOP-Window-Dr.pdf' },
   { tajuk: 'Meeting, poll, kerosakan & laporan', ringkas: 'Semua: sahkan hadir dan undi. Manager: urus kerosakan. Owner: kelulusan cuti, laporan bulanan, director fee.', masa: '3 minit baca', video: '', pdf: 'SOP-Meeting-Kerosakan-Laporan.pdf' },
   { tajuk: 'Owner: Pending, Employee, PC kaunter', ringkas: 'Keputusan harian dalam Pending, tambah staf, buka modul, tukar email, Google Cloud test users (staf baru), daftar PC kaunter.', masa: '2 minit baca', video: '', pdf: 'SOP-Owner-Harian.pdf' },
+  { tajuk: 'Roster, kalendar & pergerakan', ringkas: 'Kalendar C/S/L, ubah jadual satu hari, rekod kerja luar, susun roster, Tukar RD, Master Reset.', masa: '4 minit baca', video: '', pdf: 'SOP-Roster-Kalendar.pdf' },
   { tajuk: 'Kehadiran, cuti & kerosakan', ringkas: 'Clock in QR, tugas hari ni, mohon cuti, MC, tukar off, claim RL, lapor rosak.', masa: '3 minit baca', video: '', pdf: 'SOP-Kehadiran-Cuti.pdf' },
   { tajuk: 'Gaji Staf', ringkas: 'Staf: advance, claim, payslip. Owner: setting dan sahkan gaji. Manager: transfer.', masa: '3 minit baca', video: '', pdf: 'SOP-Gaji-Staf.pdf' },
   { tajuk: 'Gaji Dr', ringkas: 'Kaunter upload CSV harian, Dr approve, owner tutup bulan dan payslip.', masa: '3 minit baca', video: '', pdf: 'SOP-Gaji-Dr.pdf' },
@@ -36,6 +37,6 @@ const SOP = [
   { topik: 'Surgery', ringkas: 'Kerja harian DSA di surgery.', senarai: [] },
   { topik: 'Lab', ringkas: 'Kerja harian staf lab BDL.', senarai: [] },
   { topik: 'Peraturan Staf', ringkas: 'Kehadiran, cuti dan disiplin.', senarai: [
-    { tajuk: 'Kehadiran & cuti', ringkas: 'Clock in di PC kaunter, mohon cuti 2 minggu awal, MC dari klinik Kuantan, claim RL dalam 3 bulan.', video: '', pdf: 'SOP-Kehadiran-Cuti.pdf' },
+    { tajuk: 'Kehadiran & cuti', ringkas: 'Clock in di laptop kaunter, mohon cuti 2 minggu awal, MC dari klinik Kuantan, claim RL dalam 3 bulan.', video: '', pdf: 'SOP-Kehadiran-Cuti.pdf' },
   ]},
 ];

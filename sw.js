@@ -1,17 +1,17 @@
 // PROSmile Staf: simpan fail app supaya buka laju. Tukar versi setiap kali fail app dikemas kini.
-const V = 'staf-v33';
+const V = 'staf-v33-1';
 const FILES = ['./', 'index.html', 'cs.html', 'manifest.json', 'icon-192.png', 'css/app.css',
   'js/config.js', 'js/api.js', 'js/laju.js', 'js/lock.js', 'js/home.js', 'js/cs-bridge.js', 'cs/style.css', 'cs/core.js',
   'cs/dashboard.js', 'cs/leads.js', 'cs/fta.js', 'cs/reminder.js', 'cs/queue.js', 'cs/settings.js', 'cs/start.js',
   'stock.html', 'js/stock-bridge.js', 'stock/style.css', 'stock/app.js', 'stock/inventory.js', 'stock/buying.js', 'stock/setting.js', 'stock/boot.js',
   'staf.html', 'qr.html', 'css/staf.css', 'js/qrgen.js', 'js/staf/core.js', 'js/staf/utama.js', 'js/staf/scan.js', 'js/staf/lewat.js',
   'js/staf/susun.js', 'js/staf/todo.js', 'js/staf/updates.js', 'js/staf/rosak.js', 'js/staf/serah.js', 'js/staf/saya.js',
-  'js/staf/roster.js', 'js/staf/cuti.js', 'js/staf/kalendar.js', 'js/staf/utama-mgr.js', 'js/staf/hadir.js',
+  'js/staf/roster.js', 'js/staf/cuti.js', 'js/staf/kalendar.js', 'js/staf/kaltanda.js', 'js/staf/kalubah.js', 'js/staf/pergerakan.js', 'js/staf/susunroster.js', 'css/roster.css', 'js/staf/utama-mgr.js', 'js/staf/hadir.js',
   'css/shell.css', 'js/shell/menu.js', 'js/shell/user.js', 'js/shell/draw.js', 'js/shell/noti.js', 'js/shell/modul.js',
   'css/pusat.css', 'js/pusat.js', 'arahan.html', 'js/arahan/senarai.js', 'js/arahan/butir.js', 'js/arahan/baru.js', 'js/arahan/log.js',
   'employee.html', 'js/employee/asas.js', 'js/employee/senarai.js', 'js/employee/panel.js',
   'quotation.html', 'js/quotation/skrin.js', 'js/cs-quote.js', 'css/cs-quote.css', 'css/kalendar.css', 'js/giliran.js', 'js/shell/phone.js', 'js/cs-simpan.js', 'js/cs-phone.js', 'css/cs-phone.css', 'js/staf/pending-data.js', 'js/staf/pending.js', 'css/pending.css',
-  'klinik.html', 'css/klinik.css', 'js/klinik/asas.js', 'js/klinik/kes.js', 'js/klinik/lesen.js', 'js/klinik/cutidr.js', 'js/klinik/skor.js', 'js/klinik/meeting.js', 'js/klinik/urus.js', 'js/klinik/laporan.js',
+  'klinik.html', 'css/klinik.css', 'js/klinik/asas.js', 'js/klinik/reset.js', 'js/klinik/kes.js', 'js/klinik/lesen.js', 'js/klinik/cutidr.js', 'js/klinik/skor.js', 'js/klinik/meeting.js', 'js/klinik/urus.js', 'js/klinik/laporan.js',
   'ledger.html', 'css/ledger.css', 'js/ledger/asas.js', 'js/ledger/csv.js', 'js/ledger/pdf.js', 'js/ledger/hari.js', 'js/ledger/panel.js', 'js/ledger/bil.js', 'js/ledger/bulan.js', 'js/ledger/recon.js', 'js/ledger/resit.js', 'js/ledger/setting.js',
   'gaji.html', 'css/gaji.css', 'js/gaji/rm.js', 'js/gaji/asas.js', 'js/gaji/bulan.js', 'js/gaji/mohon.js', 'js/gaji/transfer.js', 'js/gaji/setting.js', 'js/staf/gaji.js',
   'bayaran.html', 'bayaran/style.css', 'bayaran/core.js', 'bayaran/kaunter.js', 'bayaran/doktor.js', 'bayaran/owner.js', 'bayaran/setting.js',

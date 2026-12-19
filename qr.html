@@ -3,7 +3,7 @@
 <title>QR Clock in · PROSmile</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111111">
 <script src="js/config.js"></script><script src="js/api.js"></script>
-<script>// QR hanya keluar di PC klinik yang didaftar (akaun klinik → Daftar PC ni). Sesi QR berasingan daripada sesi app.
+<script>// QR hanya keluar di laptop kaunter yang didaftar (akaun klinik → Daftar laptop ni). Sesi QR berasingan daripada sesi app.
 let QR = null; try { QR = JSON.parse(localStorage.getItem('psQr') || 'null'); } catch (e) {}</script>
 <style>
 body{margin:0;background:#111;color:#fff;font-family:Inter,system-ui,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
@@ -41,7 +41,7 @@ async function tick() {
     document.getElementById('msg').textContent = 'Buka app PROSmile Staf → Belum clock in → scan QR ini';
     left = r.left; setTimeout(tick, r.left * 1000 + 300);
   } catch (e) {
-    if (String(e.message).indexOf('SESSION_EXPIRED') >= 0) { localStorage.removeItem('psQr'); return tiada('Pendaftaran PC ni dah tamat. Login guna akaun klinik dan daftar semula.'); }
+    if (String(e.message).indexOf('SESSION_EXPIRED') >= 0) { localStorage.removeItem('psQr'); return tiada('Pendaftaran laptop kaunter ni dah tamat. Login guna akaun klinik dan daftar semula.'); }
     document.getElementById('msg').className = 't err';
     document.getElementById('msg').textContent = 'Tiada sambungan: ' + e.message + '. Cuba semula…';
     setTimeout(tick, 5000);
@@ -50,6 +50,6 @@ async function tick() {
 setInterval(() => { left = Math.max(0, left - 1); document.getElementById('bar').style.width = (left / 30 * 100) + '%'; }, 1000);
 if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {});
 function tiada(m) { document.body.classList.add('no'); document.getElementById('msg').className = 't'; document.getElementById('msg').textContent = m; document.querySelector('.lk').textContent = 'Buka app'; }
-if (QR && QR.sid) tick(); else tiada('QR clock in hanya keluar di PC klinik yang didaftar.');
+if (QR && QR.sid) tick(); else tiada('QR clock in hanya keluar di laptop kaunter klinik yang didaftar.');
 </script>
 </body></html>

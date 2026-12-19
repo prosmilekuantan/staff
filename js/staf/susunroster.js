@@ -1,0 +1,50 @@
+// PROSmile: Susun roster (owner dan Manager). Corak mingguan asal setiap orang + Setting roster.
+// Huruf dalam kotak = tempat kerja (C Counter, S1/S2 Surgery, L Lab, M Manager). Biru = kerja bukan di tempat asal.
+// Tekan kotak → ubah. Berkuat kuasa mulai hari tu yang akan datang; minggu sebelumnya kekal.
+let CR = null, crE = null;   // crE = kotak sedang diubah {e, i, k, t, mula, tamat}
+const CR_KUMP = [['COUNTER', o => o.win !== 'dr' && o.asal === 'C'], ['DOKTOR', o => o.win === 'dr'], ['SURGERY (STAF)', o => o.win !== 'dr' && /^S/.test(o.asal)], ['LAB', o => o.win !== 'dr' && o.asal === 'L'], ['MANAGER', o => o.asal === 'M']];
+V.corak = {tab: 'roster', async render() { CR = await psApi('pusat', 'rosterCorak', []); crE = null; crDraw(); }};
+function crDraw() {
+  if (location.hash.slice(1).split('/')[0] !== 'corak') return;
+  const hd = '<tr><th>Nama</th>' + CR.hari.map(h => '<th>' + h.slice(0, 3) + '</th>').join('') + '</tr>', guna = {};
+  const kump = CR_KUMP.map(([t, f]) => { const L = CR.baris.filter(o => !guna[o.e] && f(o)); L.forEach(o => guna[o.e] = 1); return [t, L]; });
+  const lain = CR.baris.filter(o => !guna[o.e]); if (lain.length) kump.push(['LAIN-LAIN', lain]);
+  const jadual = kump.filter(k => k[1].length).map(([t, L]) => '<h4>' + t + '</h4><table>' + hd + L.map(o => '<tr><td class="nm">' + esc(o.n) + '<small>' + esc(String(o.masa).replace('-', '–')) + '</small></td>' +
+    o.hari.map((x, i) => '<td><button data-ce="' + esc(o.e) + '" data-ci="' + i + '" class="' + (x.k ? (x.t !== o.asal && !(o.win === 'dr') ? 'lain' : '') : 'rd') + (crE && crE.e === o.e && crE.i === i ? ' on' : '') + '">' + (x.k ? esc(x.t || '?') : (o.win === 'dr' ? '–' : 'RD')) + '</button></td>').join('') + '</tr>').join('') + '</table>').join('');
+  const S = CR.set;
+  page(bar('Susun roster', 'Owner dan Manager sahaja') + '<div class="view kal"><div class="card"><div class="small">Corak mingguan asal. Tekan kotak untuk ubah tempat, masa atau RD.</div><div class="small">Untuk ubah satu hari sahaja (cth. cuti, ganti), guna Kalendar klinik › tekan tarikh › Ubah jadual staf hari ni.</div></div>' +
+    (crE ? crEdit() : '') + '<div class="card cr">' + jadual + '<div class="small" style="margin-top:8px">Biru = kerja bukan di tempat asal. – = Dr tak bertugas.</div></div>' +
+    '<div class="card crs ub"><h3>Setting roster</h3>' +
+    '<div class="row2"><span>Masa kerja asal</span><input class="in" id="sMA" value="' + esc(S.MASA_ASAL) + '" placeholder="9.45-6.45"></div>' +
+    '<div class="row2"><span>Petang mula jam</span><input class="in" id="sPM" value="' + esc(S.PETANG_MULA) + '" placeholder="2.00"></div>' +
+    '<div class="row2"><span>Counter minimum pagi</span><input class="in" id="sCP" type="number" min="0" value="' + esc(S.MIN_COUNTER_PAGI) + '"></div>' +
+    '<div class="row2"><span>Counter minimum petang</span><input class="in" id="sCT" type="number" min="0" value="' + esc(S.MIN_COUNTER_PETANG) + '"></div>' +
+    '<div class="row2"><span>Lab minimum</span><input class="in" id="sLM" type="number" min="0" value="' + esc(S.MIN_LAB) + '"></div>' +
+    '<div class="row2"><span>Lab tutup hari</span><input class="in" id="sLT" value="' + esc(S.LAB_TUTUP) + '" placeholder="Jumaat"></div>' +
+    '<div class="row2"><span>Surgery</span><input class="in" id="sSG" value="' + esc(S.SURGERY) + '" placeholder="S1, S2, S3"></div>' +
+    '<div class="small">Surgery perlu 1 staf untuk setiap Dr yang bertugas. Clock out lepas masa tamat dikira OT.</div><button class="btn gold" data-cs="1" style="margin-top:10px">Simpan setting</button></div></div>');
+  const on = (s, f) => document.querySelectorAll('.view ' + s).forEach(b => b.onclick = () => f(b));
+  on('[data-ce]', b => { const o = CR.baris.find(z => z.e === b.dataset.ce), i = Number(b.dataset.ci), x = o.hari[i], m = String(x.masa || o.masa).split('-'); crE = {e: o.e, n: o.n, win: o.win, i: i, k: x.k ? 1 : 0, t: x.t || o.asal, mula: m[0] || '', tamat: m[1] || '', asal: o.asal}; crDraw(); window.scrollTo(0, 0); });
+  on('[data-cs]', async () => { const v = id => $(id).value.trim(); try { CR = await psApi('pusat', 'rosterSetting', [{MASA_ASAL: v('sMA'), PETANG_MULA: v('sPM'), MIN_COUNTER_PAGI: Number(v('sCP')), MIN_COUNTER_PETANG: Number(v('sCT')), MIN_LAB: Number(v('sLM')), LAB_TUTUP: v('sLT'), SURGERY: v('sSG')}]); toast('Setting disimpan'); crDraw(); } catch (e) { toast(e.message, true); } });
+  if (crE) crPasang(on);
+}
+function crEdit() {
+  const E = crE, hari = CR.hari[E.i], tp = ['C'].concat(CR.surg, ['L', 'M']).filter(t => E.win === 'dr' ? /^S/.test(t) : true), nm = {C: 'Counter', L: 'Lab', M: 'Manager'};
+  return '<div class="card ub"><h3>' + esc(E.n) + ' · setiap ' + esc(hari) + '</h3>' +
+    '<div class="lb2">STATUS</div><div class="pills"><button class="pill' + (E.k ? ' on' : '') + '" data-ck="1">Kerja</button><button class="pill' + (E.k ? '' : ' on') + '" data-ck="0">RD</button></div>' +
+    (E.k ? '<div class="lb2">TEMPAT</div><div class="pills">' + tp.map(t => '<button class="pill' + (E.t === t ? ' on' : '') + '" data-ct="' + t + '">' + (nm[t] || 'Surgery ' + t.slice(1)) + '</button>').join('') + '</div>' +
+      '<div class="lb2">MASA</div><div class="jm"><label class="lb">Mula<input class="in" id="cM" inputmode="decimal" value="' + esc(E.mula) + '"></label><label class="lb">Tamat<input class="in" id="cT" inputmode="decimal" value="' + esc(E.tamat) + '"></label></div>' : '') +
+    '<div class="small">Berkuat kuasa ' + esc(hari) + ' yang akan datang dan seterusnya. Tarikh yang dah diubah satu hari kekal.</div>' +
+    '<div class="ka" style="margin-top:12px"><button class="btn ghost" data-cx="1">Batal</button><button class="btn gold" data-cv="1">Simpan</button></div></div>';
+}
+function crPasang(on) {
+  const baca = () => { if ($('cM')) { crE.mula = $('cM').value.trim(); crE.tamat = $('cT').value.trim(); } };
+  on('[data-ck]', b => { baca(); crE.k = Number(b.dataset.ck); crDraw(); });
+  on('[data-ct]', b => { baca(); crE.t = b.dataset.ct; crDraw(); });
+  on('[data-cx]', () => { crE = null; crDraw(); });
+  on('[data-cv]', async () => {
+    baca(); $('busy').classList.add('on');
+    try { CR = await psApi('pusat', 'rosterCorakSimpan', [{hari: CR.hari[crE.i], email: crE.e, kerja: !!crE.k, tempat: crE.t, masa: crE.mula && crE.tamat ? crE.mula + '-' + crE.tamat : ''}]); crE = null; toast('Corak disimpan'); crDraw(); }
+    catch (e) { toast(e.message, true); } finally { $('busy').classList.remove('on'); }
+  });
+}

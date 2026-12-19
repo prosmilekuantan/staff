@@ -9,7 +9,7 @@ PS.bil = (o, n) => o.subs ? o.subs[n] || 0 : o.sub === n ? o.b || 0 : 0;   // no
 PS.url = u => /^http/.test(u) ? u : PS.base + u;
 PS.state = function () {
   const s = Sess.get() || {sids: {}}, i = PS.info(), n = PS.noti || {};
-  return {sid: s.sids, role: i.role, me: i.me, stock: i.stock, baru: n.baru || 0, quote: n.quote || 0, balas: n.balas || 0, mohon: n.mohon || 0, trf: n.trf || 0, trfOn: !!n.trfOn, ld: n.ld || '', ldT: n.ldT || 0, kesB: n.kesB || 0, gantiB: n.gantiB || 0, cutiDr: n.cutiDr || 0, undiB: n.undiB || 0, lesenB: n.lesenB || 0, pend: Number(localStorage.getItem('psPend') || 0), slip: n.slip && n.slip > (localStorage.getItem('psSlip') || '') ? 1 : 0, contoh: PS.real() === 'owner' && PS.win() !== 'owner'};
+  return {sid: s.sids, role: i.role, me: i.me, stock: i.stock, baru: n.baru || 0, quote: n.quote || 0, balas: n.balas || 0, mohon: n.mohon || 0, trf: n.trf || 0, trfOn: !!n.trfOn, ld: n.ld || '', ldT: n.ldT || 0, kesB: n.kesB || 0, gantiB: n.gantiB || 0, cutiDr: n.cutiDr || 0, undiB: n.undiB || 0, lesenB: n.lesenB || 0, gerakB: n.gerakB || 0, balikB: n.balikB || 0, pend: Number(localStorage.getItem('psPend') || 0), slip: n.slip && n.slip > (localStorage.getItem('psSlip') || '') ? 1 : 0, contoh: PS.real() === 'owner' && PS.win() !== 'owner'};
 };
 PS.draw = function () {
   if (!document.body || !Sess.get()) return;
@@ -42,8 +42,8 @@ PS.draw = function () {
     '<div class="ps-w">' + (W2 = (PS.qr() ? '<button data-qr="1" class="qr">Papar QR clock in</button>' : '') + (W.length || lab ? '<h6>TUKAR WINDOW</h6>' : '') + W.map(z => '<button data-w="' + z[0] + '">' + z[1] + '</button>').join('') + (lab ? '<button data-lab="1">Portal Lab (BDL)</button>' : '') +
     '<button data-out="1" class="out">Log keluar</button>') + '</div>';
   side.scrollTop = y;
-  PS.phone(G.reduce((a, g) => a.concat(g[1]), []).find(i => i[0] === at[0]), at[1], {nama: nama, tajuk: tajuk, win: 'Window ' + {owner: 'Owner', manager: 'Manager', dr: 'Dr', staf: 'Staf', pc: 'PC klinik'}[w], gambar: s.picture, aksi: W2});
-  document.getElementById('psCrumb').textContent = ('Window ' + {owner: 'Owner', manager: 'Manager', dr: 'Dr', staf: 'Staf', pc: 'PC klinik'}[w] + (nm ? ' / ' + nm : '') + (sn ? ' / ' + sn : '')).toUpperCase();
+  PS.phone(G.reduce((a, g) => a.concat(g[1]), []).find(i => i[0] === at[0]), at[1], {nama: nama, tajuk: tajuk, win: 'Window ' + {owner: 'Owner', manager: 'Manager', dr: 'Dr', staf: 'Staf', pc: 'Laptop kaunter'}[w], gambar: s.picture, aksi: W2});
+  document.getElementById('psCrumb').textContent = ('Window ' + {owner: 'Owner', manager: 'Manager', dr: 'Dr', staf: 'Staf', pc: 'Laptop kaunter'}[w] + (nm ? ' / ' + nm : '') + (sn ? ' / ' + sn : '')).toUpperCase();
 };
 PS.click = function (e) {
   const a = e.target.closest('a,button'); if (!a) return;

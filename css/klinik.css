@@ -8,3 +8,4 @@
 a.brs{text-decoration:none;color:#111}a.brs:hover{border-color:#111}button.brs{width:100%;text-align:left;background:#fff;cursor:pointer;color:#111;font:inherit}
 .seg2{display:flex;gap:6px}.seg2 button{flex:1;border:2px solid #dcdce0;background:#fff;border-radius:12px;padding:10px;font-weight:700;cursor:pointer}.seg2 .on{border-color:#111;background:#111;color:#fff}
 @media print{.ps-side,.ps-top,.ps-pl,#psBan,.lb-b,.kp .btn{display:none!important}.view{max-width:none!important}}
+.rst label{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-top:1px solid #efeff1;font-size:15px}.rst label input{width:22px;height:22px;flex:none}.rst label b{display:block}.rst label small{font-size:13px;color:#555}.rst label em{margin-left:auto;font-style:normal;font-weight:800;font-size:15px}.rst .lb input{display:block}

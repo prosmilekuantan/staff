@@ -7,23 +7,24 @@ V.utama = {tab: 'utama', async render() {
   const duty = w === 'owner' ? 'Window Owner' : w === 'dr' || me.peranan === 'Dr' ? 'Doktor' : h.duty && h.duty.status === 'Kerja' && h.duty.duty ? 'Duty hari ni: ' + h.duty.duty
     : h.duty && h.duty.status === 'RD' ? 'Hari ni: off (' + h.duty.label + ')' : '';
   const kiri = (w === 'owner' ? '' : clockCard(h)) + (w === 'dr' ? drCard() : '') + (w === 'owner' ? '<div id="pdBox">' + pdKadUtama() + '</div>' : w === 'manager' ? actCard() : '') + (w === 'staf' || w === 'manager' ? taskCard(h) : '');
-  const kanan = (w === 'owner' ? '' : todoCard(h)) + (w === 'dr' ? bayarCard() : serahCard(h));
+  const kanan = '<div id="hnBox"></div>' + (w === 'owner' ? '' : todoCard(h)) + (w === 'dr' ? bayarCard() : serahCard(h));
   page('<div class="view u"><div class="hello">' + ava + '<div class="t"><div class="d">' + esc(tarikh(h.date, h.hari)) + '</div><h1 class="n">Hai, ' + esc(me.nama) + '</h1><div class="u2">' + esc(duty) + '</div></div></div>' +
     '<div class="ug"><div>' + kiri + '</div><div>' + kanan + '</div></div></div>');
+  if (Sess.get().sids.pusat) hnMuat();
   if (w === 'owner') pdMuat(() => { if ($('pdBox')) $('pdBox').innerHTML = pdKadUtama(); }); else tdLoad(); if (w === 'manager') actLoad(); if (w === 'dr') drLoad();
 }};
 
 // ---------- Akaun klinik (PC) ----------
 function pcSkrin() {
   const ada = PS.qr();
-  page('<div class="view"><div><h1 class="h1">PC klinik</h1><div class="muted" style="font-size:14.5px;margin-top:3px">Akaun ni hanya untuk papar QR clock in.</div></div>' +
-    '<div class="card"><h3>QR clock in</h3><div class="muted" style="font-size:14.5px;line-height:1.5">' + (ada ? 'PC ni dah didaftar. Butang QR ada dalam sidebar, tak kira siapa yang login.' : 'Tekan sekali sahaja di PC kaunter. Lepas tu sesiapa yang login di PC ni nampak butang QR dalam sidebar. Jangan tekan di laptop sendiri.') + '</div>' +
-    (ada ? '<a class="btn" style="text-align:center" href="qr.html">Papar QR clock in</a><button class="btn ghost" onclick="pcBuang()">Buang QR dari PC ni</button>' : '<button class="btn gold" onclick="pcDaftar()">Daftar PC ni sebagai PC klinik</button>') + '</div>' +
+  page('<div class="view"><div><h1 class="h1">Laptop kaunter</h1><div class="muted" style="font-size:14.5px;margin-top:3px">Akaun klinik ni hanya untuk papar QR clock in di laptop kaunter.</div></div>' +
+    '<div class="card"><h3>QR clock in</h3><div class="muted" style="font-size:14.5px;line-height:1.5">' + (ada ? 'Laptop kaunter ni dah didaftar. Butang QR ada dalam sidebar, tak kira siapa yang login.' : 'Tekan butang di bawah sekali sahaja, di laptop kaunter klinik. Lepas tu sesiapa yang login di laptop kaunter nampak butang QR dalam sidebar. Jangan tekan di phone atau laptop peribadi anda.') + '</div>' +
+    (ada ? '<a class="btn" style="text-align:center" href="qr.html">Papar QR clock in</a><button class="btn ghost" onclick="pcBuang()">Buang QR dari PC ni</button>' : '<button class="btn gold" onclick="pcDaftar()">Daftar laptop ni sebagai laptop kaunter</button>') + '</div>' +
     '<div class="card"><h3>Nak guna app?</h3><div class="muted" style="font-size:14.5px;line-height:1.5">Log keluar, kemudian login guna Gmail sendiri. Owner, Manager, Dr dan Staf masuk window masing-masing.</div><button class="btn ghost" onclick="PS.logout()">Log keluar</button></div></div>');
 }
 /** Sesi QR disimpan berasingan daripada sesi app, jadi QR kekal walaupun orang lain login / log keluar di PC ni. */
 async function pcDaftar() {
-  if (!confirm('Ini PC di kaunter klinik? QR clock in hanya patut keluar di satu PC ni.')) return;
+  if (!confirm('Ini laptop kaunter klinik? QR clock in hanya patut keluar di laptop kaunter sahaja.')) return;
   const s = Sess.get();
   localStorage.setItem('psQr', JSON.stringify({sid: s.sids.staf, sejak: Date.now()}));
   $('busy').classList.add('on');
@@ -31,12 +32,12 @@ async function pcDaftar() {
   Sess.clear(); ['psInfo', 'psWin'].forEach(k => localStorage.removeItem(k)); localStorage.setItem('psLoggedOut', '1');
   location.replace('qr.html');
 }
-function pcBuang() { if (confirm('Buang QR dari PC ni?')) { localStorage.removeItem('psQr'); HOME = null; V.utama.render(); } }
+function pcBuang() { if (confirm('Buang QR dari laptop ni?')) { localStorage.removeItem('psQr'); HOME = null; V.utama.render(); } }
 
 function clockCard(h) {
   const x = h.hadir;
   if (!x) return '<button class="clock" onclick="go(\'scan\')"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3M21 14v7h-7"/></svg></span>' +
-    '<span><b>Belum clock in</b><span class="small">Tekan untuk scan QR di PC kaunter</span></span></button>';
+    '<span><b>Belum clock in</b><span class="small">Tekan untuk scan QR di laptop kaunter</span></span></button>';
   const late = x.lewat > 0;
   let sub = late ? 'Lewat ' + x.lewat + ' minit' : 'Tepat masa';
   if (late) sub += ' · ' + (x.keputusan === 'Belum isi sebab' ? 'isi sebab sekarang' : x.keputusan === 'Menunggu' ? 'menunggu Dr' : 'Dr: ' + x.keputusan.toLowerCase());
@@ -82,4 +83,16 @@ async function tduTog(id) { tdShow(await api('toggleTodo', id)); }
 function serahCard(h) {
   return h.me.bahagian ? '<div class="card"><h3>Serah tugas ' + esc(h.me.bahagian) + '</h3><div class="muted" style="font-size:14px">' + (h.serah ? h.serah + ' nota belum selesai' : 'Tiada nota daripada shift sebelum ni.') + '</div>' +
     '<button class="btn ghost" onclick="go(\'serah\')">' + (h.serah ? 'Buka nota' : '+ Tulis nota serah tugas') + '</button></div>' : '';
+}
+
+// ---------- Hari ni (roster): siapa cukup, amaran, pergerakan ----------
+async function hnMuat() {
+  try {
+    const r = await psApi('pusat', 'rosterRingkas', []), b = $('hnBox'); if (!b) return;
+    const c = {g: 'g', a: 'a', r: 'r', x: 'x'}, K = r.kira;
+    b.innerHTML = '<div class="card hn"><h3>Klinik hari ni</h3>' + (r.tutup ? '<div class="muted">Klinik tutup.</div>' :
+      '<div class="kp"><span class="' + c[r.st.C] + '">Counter ' + K.C.pagi + ' pagi · ' + K.C.petang + ' petang</span><span class="' + c[r.st.S] + '">Surgery ' + K.S.staf + '/' + K.S.dr + '</span><span class="' + c[r.st.L] + '">' + (K.L.tutup ? 'Lab tutup' : 'Lab ' + K.L.n + '/' + K.L.min) + '</span></div>' +
+      (r.amaran.length ? '<div class="am ' + (['C', 'S', 'L'].some(k => r.st[k] === 'r') ? 'r' : 'a') + '">' + r.amaran.map(a => '<div>' + esc(a) + '</div>').join('') + '</div>' : '') +
+      (r.gerak ? '<div class="small">' + r.gerak + ' pergerakan diluluskan hari ni.</div>' : '')) + '<button class="btn ghost" onclick="go(\'kalendar\')">Lihat siapa bertugas ›</button></div>';
+  } catch (e) {}
 }

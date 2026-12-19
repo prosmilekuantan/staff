@@ -9,7 +9,7 @@ const MD = [
   {k: 'quotation', n: 'Quotation', s: 'Sebut harga pesakit', r: {'Staf': ['Staf CS', ['CS › Quotation: hantar kepada pesakit, follow up, rekod jawapan']], 'Doktor': ['Doktor', ['Buat sebut harga dan PDF', 'Tengok senarai semua sebut harga']]}},
   {k: 'ledger', n: 'Ledger', s: 'Tutup Hari, panel, bil', r: {'Kaunter': ['Kaunter', ['Tutup Hari: report Kumodent, bukti QR, resit CDM', 'Upload advice bila panel bayar']], 'Manager': ['Manager', ['Semua yang kaunter boleh buat', 'Bil dan duit keluar, buka semula Tutup Hari', 'Tak nampak untung, gaji atau bank statement']]}}
 ];
-const WIN = {owner: ['Owner', 'o'], manager: ['Manager', 'm'], dr: ['Dr', 'd'], staf: ['Staf', 's'], pc: ['PC kaunter', 's']};
+const WIN = {owner: ['Owner', 'o'], manager: ['Manager', 'm'], dr: ['Dr', 'd'], staf: ['Staf', 's'], pc: ['Laptop kaunter', 's']};
 const klon = x => JSON.parse(JSON.stringify(x));
 const kunci = e => e.win === 'owner' || e.win === 'pc';
 const modOf = k => MD.find(m => m.k === k);
