@@ -3,17 +3,19 @@
 // Tekan tarikh → butiran hari: pergerakan, Counter, Surgery (S1/S2 kiri, Dr dan staf kanan), Lab, amaran ikut jam.
 // Owner / Manager: + Rekod pergerakan, Ubah jadual staf hari ni (kalubah.js), + Tanda tarikh (kaltanda.js).
 // Data: Pusat 25_Roster.gs (rosterBulan, rosterHari) dan 12_Kalendar.gs (kalendar).
-let KL = null, RB = null, RH = null, klSel = '', klB = null, klMod = '', klG = null;
+let KL = null, RB = null, RH = null, klSel = '', klB = null, klMod = '', klG = null, klPk2 = null;   // klPk2 = pilih bulan/tahun {y, tahun}
 const klTb = (d, n) => { const p = d.split('-').map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2] + n)).toISOString().slice(0, 10); };
 const klHari = d => ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'][new Date(d + 'T00:00:00Z').getUTCDay()], klPk = d => Number(d.slice(8)) + ' ' + BULAN[Number(d.slice(5, 7)) - 1].slice(0, 3);
 const KST = {g: 'sg', a: 'sa', r: 'sr', x: 'sx'};
 V.kalendar = {tab: 'roster', async render(ym) {
   const m = ym || (KL && KL.ym) || HOME.date.slice(0, 7);
   if (!Sess.get().sids.pusat) return page(bar('Kalendar klinik') + '<div class="view"><div class="card">Log keluar dan log masuk semula untuk buka kalendar baru.</div></div>');
-  [KL, RB] = await Promise.all([psApi('pusat', 'kalendar', [m]), psApi('pusat', 'rosterBulan', [m])]);
-  if (klSel.slice(0, 7) !== KL.ym) klSel = KL.hari.slice(0, 7) === KL.ym ? KL.hari : KL.ym + '-01';
-  klDraw(); klMuatHari();
+  RB = KL = await psApi('pusat', 'rosterBulan', [m]);
+  if (klSel.slice(0, 7) !== KL.ym) klSel = RB.ini.slice(0, 7) === KL.ym ? RB.ini : KL.ym + '-01';
+  klDraw(); klMuatHari(); klPanas(KL.ym);
 }};
+/** Ambil bulan sebelum dan selepas di belakang tabir, supaya tekan ‹ › keluar terus. */
+function klPanas(ym) { setTimeout(() => [-1, 1].forEach(n => { const p = ym.split('-').map(Number); LAJU.ambil('pusat', 'rosterBulan', [new Date(Date.UTC(p[0], p[1] - 1 + n, 1)).toISOString().slice(0, 7)], 6e5).catch(() => {}); }), 400); }
 { const s0 = LAJU.segar; LAJU.segar = (m, a, d) => {
   const di = location.hash.slice(1).split('/')[0] === 'kalendar' && !klMod && !klB;
   if (m === 'pusat' && a === 'kalendar') { if (di && KL && d.ym === KL.ym) { KL = d; klDraw(); } }
@@ -41,7 +43,8 @@ function klBulan() {
     C.push('<button class="kd' + (luar ? ' lr' : '') + (h.tutup ? ' tu' : '') + (d === RB.ini ? ' ini' : '') + (d === klSel && !klB ? ' on' : '') + (pilih ? ' pl' : '') + '" data-kd="' + d + '" aria-label="' + klHari(d) + ' ' + klPk(d) + (h.tutup ? ', klinik tutup' : '') + (h.am ? ', ' + h.am + ' amaran' : '') + '">' +
       '<span class="kn1"><b>' + Number(d.slice(8)) + '</b><i>' + (h.ev ? '⚑' : '') + '</i></span><span class="ktg">' + tg + '</span><span class="kbr">' + br + '</span></button>');
   }
-  return '<div class="card kc"><div class="kh"><button data-km="-1" aria-label="Bulan sebelum">‹</button><b>' + BULAN[mo - 1] + ' ' + y + '</b>' + (RB.ini.slice(0, 7) !== KL.ym ? '<button class="kt" data-ki="1">Hari ni</button>' : '') + '<button data-km="1" aria-label="Bulan seterusnya">›</button></div>' +
+  if (klPk2) return klPilihHtml(Number(y), mo);
+  return '<div class="card kc"><div class="kh"><button data-km="-1" aria-label="Bulan sebelum">‹</button><b><button class="kpt" data-kpk="1" aria-label="Pilih bulan dan tahun">' + BULAN[mo - 1] + ' ' + y + ' ▾</button></b>' + (RB.ini.slice(0, 7) !== KL.ym ? '<button class="kt" data-ki="1">Hari ni</button>' : '') + '<button data-km="1" aria-label="Bulan seterusnya">›</button></div>' +
     '<div class="kg kg0">' + ['Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab', 'Ahd'].map(h => '<span>' + h + '</span>').join('') + '</div><div class="kg">' + C.join('') + '</div>' +
     '<div class="kl2"><div><b>C</b> Counter · <b>S</b> Surgery · <b>L</b> Lab</div><div>Hijau cukup orang · Kuning kurang · Merah tak cukup · Kelabu lab tutup</div>' +
     '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="ktg"><span class="ph">PH</span></span>cuti umum<span class="ktg"><span class="sh">SH</span></span>cuti sekolah<span style="color:#3a55b4">⚑ event</span><span><span style="display:inline-block;width:10px;height:10px;background:#2b2b2b;border-radius:2px;vertical-align:-1px"></span> klinik tutup</span></div></div></div>';
@@ -80,13 +83,25 @@ function klDraw() {
   const kanan = klMod === 'ubah' ? klUbahHtml() : klMod === 'gerak' ? gkBorang(klG, RH && RH.boleh ? KL_ORANG() : null, 'Rekod pergerakan') : klButir();
   page(bar('Kalendar klinik', 'Siapa bertugas setiap hari') + '<div class="view kal">' + (KL.boleh && klB ? klBorang() : '') + '<div class="kw">' + klBulan() + '<div class="ks">' + kanan + '</div></div>' + (KL.boleh && !klB ? klAkanDatang() : '') + '</div>');
   const on = (s, f) => document.querySelectorAll('.kal ' + s).forEach(b => b.onclick = () => f(b));
-  on('[data-km]', b => klMove(Number(b.dataset.km))); on('[data-ki]', () => { klSel = RB.ini; klMod = ''; V.kalendar.render(RB.ini.slice(0, 7)); }); on('[data-kd]', b => klSel1(b.dataset.kd));
-  on('[data-kg]', () => { klG = {tarikh: klSel, email: '', jenis: 'Kerja luar', dari: '', hingga: '', sebab: '', tin: false, tout: false, amaran: null}; klMod = 'gerak'; klDraw(); klAtas(); });
+  on('[data-km]', b => klMove(Number(b.dataset.km))); on('[data-kpk]', () => { klPk2 = {y: Number(KL.ym.slice(0, 4)), tahun: false}; klDraw(); });
+  on('[data-kpy]', b => { klPk2.y += Number(b.dataset.kpy); klDraw(); }); on('[data-kpt]', () => { klPk2.tahun = !klPk2.tahun; klDraw(); });
+  on('[data-kpa]', b => { klPk2.y = Number(b.dataset.kpa); klPk2.tahun = false; klDraw(); }); on('[data-kpx]', () => { klPk2 = null; klDraw(); });
+  on('[data-kpm]', b => { const m = klPk2.y + '-' + b.dataset.kpm; klPk2 = null; klMod = ''; klSel = m === RB.ini.slice(0, 7) ? RB.ini : m + '-01'; V.kalendar.render(m); }); on('[data-ki]', () => { klSel = RB.ini; klMod = ''; V.kalendar.render(RB.ini.slice(0, 7)); }); on('[data-kd]', b => klSel1(b.dataset.kd));
+  on('[data-kg]', () => { klB = null; klG = {tarikh: klSel, email: '', jenis: 'Kerja luar', dari: '', hingga: '', sebab: '', tin: false, tout: false, amaran: null}; klMod = 'gerak'; klDraw(); klAtas(); });
   on('[data-kub]', () => { klUbahBuka(''); });
   on('[data-ku]', b => { klUbahBuka(b.dataset.ku); });
-  if (klMod === 'gerak') gkPasang(klG, klDraw, () => { klMod = ''; RH = null; klDraw(); klMuatHari(); psApi('pusat', 'rosterBulan', [KL.ym]).then(r => { RB = r; klDraw(); }).catch(() => {}); }, () => { klMod = ''; klDraw(); });
+  if (klMod === 'gerak') gkPasang(klG, klDraw, () => { klMod = ''; RH = null; klDraw(); klMuatHari(); psApi('pusat', 'rosterBulan', [KL.ym]).then(r => { RB = KL = r; klDraw(); }).catch(() => {}); }, () => { klMod = ''; klDraw(); });
   if (klMod === 'ubah') klUbahPasang();
   if (KL.boleh) klPasang(on);
 }
 const KL_ORANG = () => RH.org.filter(o => o.e).map(o => ({email: o.e, nama: o.n}));
 function klAtas() { const k = document.querySelector('.ks'); if (k && window.innerWidth < 1000) k.scrollIntoView({behavior: 'smooth', block: 'start'}); }
+
+/** Pilih bulan dan tahun (macam Google Calendar): tekan tahun untuk tukar tahun. */
+function klPilihHtml(y0, m0) {
+  const P = klPk2, ini = RB.ini;
+  if (P.tahun) { const t0 = Number(ini.slice(0, 4)); return '<div class="card kc kpp"><div class="kh"><b>Pilih tahun</b><button data-kpx="1" aria-label="Tutup">✕</button></div><div class="kpg">' + [t0 - 1, t0, t0 + 1, t0 + 2].map(t => '<button data-kpa="' + t + '" class="' + (t === P.y ? 'on' : '') + (t === t0 ? ' ini' : '') + '">' + t + '</button>').join('') + '</div></div>'; }
+  return '<div class="card kc kpp"><div class="kh"><button data-kpy="-1" aria-label="Tahun sebelum">‹</button><b><button class="kpt" data-kpt="1">' + P.y + ' ▾</button></b><button data-kpy="1" aria-label="Tahun seterusnya">›</button><button data-kpx="1" aria-label="Tutup">✕</button></div>' +
+    '<div class="kpg">' + BULAN.map((b, i) => { const m = String(i + 1).padStart(2, '0'); return '<button data-kpm="' + m + '" class="' + (P.y === y0 && i + 1 === m0 ? 'on' : '') + (P.y + '-' + m === ini.slice(0, 7) ? ' ini' : '') + '">' + b.slice(0, 3) + '</button>'; }).join('') + '</div>' +
+    '<div class="small">Tekan tahun untuk pilih tahun lain.</div></div>';
+}

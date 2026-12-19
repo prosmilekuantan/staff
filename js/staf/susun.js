@@ -38,6 +38,7 @@ async function plSave() {
   if (miss.length && !confirm(miss.map(r => r.nama).join(', ') + ' belum ada duty. Simpan juga?')) return;
   const rep = PL.repeat;
   PL = await api('savePlan', PL.date, PL.rows, rep);
+  if (Sess.get().sids.pusat) psApi('pusat', 'rosterSegar', []).catch(() => {});   // kalendar klinik nampak perubahan terus
   PL.repeat = false;
   if (PL.date === HOME.date) await loadHome();
   toast('Disimpan' + (rep ? ' & diulang setiap minggu' : '') + '. Staf dimaklumkan.');

@@ -1,7 +1,7 @@
 // PROSmile: lajukan app. Skrin keluar terus dengan data terakhir, data baru diambil di belakang tabir dan skrin dikemas kini sendiri.
 // Hanya bacaan dalam senarai BACA disimpan. COGS tak termasuk sebab ia simpan automatik (jangan simpan atas data lama).
 const LAJU = {
-  BACA: {staf: ['getHome', 'listTodo', 'getRoster', 'getCuti'], cs: ['getState'], stock: ['getBoot'], marketing: ['getBoot', 'getPortal'], bayaran: ['getBoot', 'getBulan', 'getRingkasanBulan', 'getPayslips'], quotation: ['getCS'], pusat: ['kalendar', 'listEmployee', 'listArahan', 'kehadiran', 'gajiBulan', 'gajiSaya', 'transfer', 'listMohon', 'gajiSenarai', 'gajiSetting', 'pending', 'ledgerBulan', 'ledgerPanel', 'ledgerBil', 'ledgerRecon', 'ledgerResit', 'ledgerSetting']},
+  BACA: {staf: ['getHome', 'listTodo', 'getRoster', 'getCuti'], cs: ['getState'], stock: ['getBoot'], marketing: ['getBoot', 'getPortal'], bayaran: ['getBoot', 'getBulan', 'getRingkasanBulan', 'getPayslips'], quotation: ['getCS'], pusat: ['kalendar', 'rosterBulan', 'rosterHari', 'rosterRingkas', 'rosterCorak', 'gerak', 'tukarRD', 'listEmployee', 'listArahan', 'kehadiran', 'gajiBulan', 'gajiSaya', 'transfer', 'listMohon', 'gajiSenarai', 'gajiSetting', 'pending', 'ledgerBulan', 'ledgerPanel', 'ledgerBil', 'ledgerRecon', 'ledgerResit', 'ledgerSetting']},
   KEKAL: ['staf|getHome', 'stock|getBoot'],   // tiada data pesakit: simpan walaupun app ditutup. Yang lain hilang bila tab ditutup.
   guna: {}, hangat: {}, versi: {}, segar: null, jalan: 0, asal: psApi,
   hari: () => new Date(Date.now() + 288e5).toISOString().slice(0, 10),
@@ -27,7 +27,7 @@ const LAJU = {
 psApi = async function (m, a, g) {
   g = g || [];
   if ((LAJU.BACA[m] || []).indexOf(a) < 0) {   // tulis / fungsi lain: data lama modul tu dibuang
-    const baca = /^(get|list|ping|qrNow|log|gambar|payslipPdf|ledgerFail|ledgerHari$)/.test(a);
+    const baca = /^(get|list|ping|qrNow|log|gambar|payslipPdf|ledgerFail|ledgerHari$|semakCuti$|gerakSemak$|kelulusanRoster$|masterReset$)/.test(a);
     if (!baca) { LAJU.versi[m] = (LAJU.versi[m] || 0) + 1; LAJU.buang(m); }
     const r = await LAJU.asal(m, a, g); if (!baca) LAJU.buang(m); return r;
   }

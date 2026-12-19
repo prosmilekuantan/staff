@@ -10,7 +10,7 @@ const PANDUAN = [
   { tajuk: 'Mula guna app PROSmile Staf', ringkas: 'Install app (Android / iPhone), login dengan Gmail, kunci cap jari dan menu utama.', masa: '1 minit', video: 'mula.html', pdf: 'SOP-Mula-Guna-App.pdf' },
   { tajuk: 'CS Portal (Leads, No Show, reminder)', ringkas: 'Susunan phone baru: Pagi, Petang, Reminder, daftar lead baru, upload report dan checklist tutup hari.', masa: '2.5 minit', video: 'cs.html', pdf: 'SOP-CS-Portal.pdf' },
   { tajuk: 'Quotation (sebut harga)', ringkas: 'Dr buat sebut harga, CS hantar, follow up hari 7, 14, 21 dan rekod jawapan pesakit.', masa: '3 minit baca', video: '', pdf: 'SOP-Quotation.pdf' },
-  { tajuk: 'Kalendar klinik', ringkas: 'Siapa cuti, siapa kerja, dan bila klinik tutup.', masa: '1 minit baca', video: '', pdf: 'SOP-Kalendar-Klinik.pdf' },
+  { tajuk: 'Kalendar klinik', ringkas: 'Siapa bertugas setiap hari, PH, SH, klinik tutup. Sama dengan SOP Roster.', masa: '4 minit baca', video: '', pdf: 'SOP-Roster-Kalendar.pdf' },
   { tajuk: 'Ledger (Manager & owner)', ringkas: 'Bil dan duit keluar, reconcile dengan bank statement, resit Shopee, dan export untuk accountant.', masa: '4 minit baca', video: '', pdf: 'SOP-Ledger.pdf' },
   { tajuk: 'Window Dr (kes, cuti, APC, CPD)', ringkas: 'Post kes untuk pendapat Dr lain, mohon cuti dengan pengganti, upload APC, rekod CPD dan scorecard.', masa: '3 minit baca', video: '', pdf: 'SOP-Window-Dr.pdf' },
   { tajuk: 'Meeting, poll, kerosakan & laporan', ringkas: 'Semua: sahkan hadir dan undi. Manager: urus kerosakan. Owner: kelulusan cuti, laporan bulanan, director fee.', masa: '3 minit baca', video: '', pdf: 'SOP-Meeting-Kerosakan-Laporan.pdf' },

@@ -7,7 +7,7 @@ function klKumpul(l) {   // hari berturut-turut dengan jenis + tajuk sama → sa
 }
 const klJulat = x => x.a === x.b ? klHari(x.a) + ', ' + klPk(x.a) : klPk(x.a) + ' hingga ' + klPk(x.b) + ' · ' + (Math.round((new Date(x.b) - new Date(x.a)) / 864e5) + 1) + ' hari';
 function klAkanDatang() {
-  const dp = klKumpul(KL.depan); KL._dp = dp;
+  const dp = klKumpul(KL.depan || []); KL._dp = dp;
   return '<div class="card"><h3>Tarikh ditanda (4 bulan akan datang)</h3>' + (dp.length ? dp.slice(0, 14).map((x, i) => '<button data-ke="' + i + '" class="ke"><i style="background:' + (KCOL[x.j] || '#555') + '"></i><span><b>' + esc(x.t) + '</b><small>' + klJulat(x) + (x.t === x.j ? '' : ' · ' + esc(x.j)) + '</small></span><u>Ubah</u></button>').join('') : '<div class="muted">Tiada.</div>') + '</div>';
 }
 function klTekan(d) {
@@ -24,14 +24,14 @@ function klBorang() {
     '<div class="ka">' + (klB.lama ? '<button class="btn mrh" data-kp="1">Padam</button>' : '') + '<button class="btn ghost" data-kb="1">Batal</button><button class="btn gold" data-ks="1">Simpan</button></div></div>';
 }
 function klPasang(on) {
-  on('[data-kn]', () => { klB = {jenis: 'Klinik tutup', tajuk: '', mula: klSel, tamat: klSel, lama: null, kabar: true, penuh: true}; klMod = ''; klDraw(); window.scrollTo(0, 0); });
+  on('[data-kn]', () => { klMod = ''; klB = {jenis: 'Klinik tutup', tajuk: '', mula: klSel, tamat: klSel, lama: null, kabar: true, penuh: true}; klMod = ''; klDraw(); window.scrollTo(0, 0); });
   on('[data-ke]', b => { const x = KL._dp[Number(b.dataset.ke)]; klB = {jenis: x.j, tajuk: x.t === x.j ? '' : x.t, mula: x.a, tamat: x.b, lama: {jenis: x.j, tajuk: x.t, mula: x.a, tamat: x.b}, kabar: false, penuh: true}; klDraw(); window.scrollTo(0, 0); });
   if (!klB) return;
   on('[data-kb]', () => { klB = null; klDraw(); });
   on('[data-kj]', b => { klB.jenis = b.dataset.kj; if (!klB.lama) klB.kabar = ['Klinik tutup', 'CDO', 'Mesyuarat'].indexOf(klB.jenis) >= 0; klDraw(); });
   $('kfT').oninput = e => { klB.tajuk = e.target.value; }; $('kfK').onchange = e => { klB.kabar = e.target.checked; };
   $('kfM').onchange = e => { klB.mula = e.target.value; if (!klB.tamat || klB.tamat < klB.mula) klB.tamat = klB.mula; klDraw(); }; $('kfA').onchange = e => { klB.tamat = e.target.value; klDraw(); };
-  const hantar = async (fn, a, t) => { $('busy').classList.add('on'); try { KL = await psApi('pusat', fn, a); klSel = klB.mula; klB = null; RB = await psApi('pusat', 'rosterBulan', [KL.ym]); RH = null; klDraw(); klMuatHari(); toast(t); } catch (e) { toast(e.message, true); } finally { $('busy').classList.remove('on'); } };
+  const hantar = async (fn, a, t) => { $('busy').classList.add('on'); try { const ym = (await psApi('pusat', fn, a)).ym; klSel = klB.mula; klB = null; RB = KL = await psApi('pusat', 'rosterBulan', [ym]); RH = null; klDraw(); klMuatHari(); toast(t); } catch (e) { toast(e.message, true); } finally { $('busy').classList.remove('on'); } };
   on('[data-ks]', () => { if (!klB.mula) return toast('Pilih tarikh', true); hantar('saveKalendar', [{jenis: klB.jenis, tajuk: klB.tajuk.trim(), mula: klB.mula, tamat: klB.tamat}, klB.lama, klB.kabar], 'Disimpan. Semua orang nampak.'); });
   on('[data-kp]', () => { if (confirm('Padam ' + klB.lama.tajuk + ' dari kalendar?')) hantar('padamKalendar', [klB.lama], 'Dipadam'); });
 }
