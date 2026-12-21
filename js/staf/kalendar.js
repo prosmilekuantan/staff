@@ -30,7 +30,7 @@ function klMove(n) { const p = KL.ym.split('-').map(Number); klMod = ''; V.kalen
 
 function klSel1(d) {
   if (klB) return klTekan(d);   // borang tanda tarikh sedang dibuka
-  if (RB && RB.boleh && !klMod && klDariMg !== d) return go('minggu/' + d);   // V33.4: owner / Manager → roster minggu (minggu.js). Tarikh dari butang 'Pergerakan / tanda tarikh' kekal di sini.
+  if (RB && RB.boleh && !klMod && klDariMg !== d) return go('calendar/' + d);   // V33.4: owner / Manager → roster minggu (minggu.js). Tarikh dari butang 'Pergerakan / tanda tarikh' kekal di sini.
   klSel = d; klMod = ''; RH = RH && RH.d === d ? RH : null;
   if (d.slice(0, 7) !== KL.ym) return V.kalendar.render(d.slice(0, 7));
   klDraw(); klMuatHari();
