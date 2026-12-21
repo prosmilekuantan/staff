@@ -50,7 +50,7 @@ function loadJsQR() {
   return new Promise(ok => {
     if (window.jsQR) return ok();
     const s = document.createElement('script');
-    s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js'; s.onload = ok; s.onerror = ok;
+    s.src = 'js/vendor/jsQR.js';   // simpan dalam app (dah ada dalam phone), tak perlu muat turun setiap kali s.onload = ok; s.onerror = ok;
     document.head.appendChild(s);
   });
 }
@@ -67,9 +67,8 @@ async function sendCode(code, confirmOut) {
       sending = false; return;
     }
     camStop(); leaving = null;
-    await loadHome();
-    if (r.kind === 'in' && r.late > 0) { location.replace('#lewat'); return; }
-    done(r);
+    if (r.kind === 'in' && r.late > 0) { await loadHome(); location.replace('#lewat'); return; }
+    done(r); loadHome().catch(() => {});   // tunjuk berjaya terus; Utama dikemas kini di belakang
   } catch (e) { setTimeout(() => sending = false, 1500); }
 }
 

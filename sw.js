@@ -1,5 +1,5 @@
 // PROSmile Staf: simpan fail app supaya buka laju. Tukar versi setiap kali fail app dikemas kini.
-const V = 'staf-v33-1f';
+const V = 'staf-v33-2';
 const FILES = ['./', 'index.html', 'cs.html', 'manifest.json', 'icon-192.png', 'css/app.css',
   'js/config.js', 'js/api.js', 'js/laju.js', 'js/lock.js', 'js/home.js', 'js/cs-bridge.js', 'cs/style.css', 'cs/core.js',
   'cs/dashboard.js', 'cs/leads.js', 'cs/fta.js', 'cs/reminder.js', 'cs/queue.js', 'cs/settings.js', 'cs/start.js',
@@ -11,7 +11,7 @@ const FILES = ['./', 'index.html', 'cs.html', 'manifest.json', 'icon-192.png', '
   'css/pusat.css', 'js/pusat.js', 'arahan.html', 'js/arahan/senarai.js', 'js/arahan/butir.js', 'js/arahan/baru.js', 'js/arahan/log.js',
   'employee.html', 'js/employee/asas.js', 'js/employee/senarai.js', 'js/employee/panel.js',
   'quotation.html', 'js/quotation/skrin.js', 'js/cs-quote.js', 'css/cs-quote.css', 'css/kalendar.css', 'js/giliran.js', 'js/shell/phone.js', 'js/cs-simpan.js', 'js/cs-phone.js', 'css/cs-phone.css', 'js/staf/pending-data.js', 'js/staf/pending.js', 'css/pending.css',
-  'klinik.html', 'css/klinik.css', 'js/klinik/asas.js', 'js/klinik/reset.js', 'js/klinik/kes.js', 'js/klinik/lesen.js', 'js/klinik/cutidr.js', 'js/klinik/skor.js', 'js/klinik/meeting.js', 'js/klinik/urus.js', 'js/klinik/laporan.js',
+  'klinik.html', 'css/klinik.css', 'js/klinik/asas.js', 'js/klinik/reset.js', 'js/klinik/laju.js', 'js/vendor/jsQR.js', 'js/klinik/kes.js', 'js/klinik/lesen.js', 'js/klinik/cutidr.js', 'js/klinik/skor.js', 'js/klinik/meeting.js', 'js/klinik/urus.js', 'js/klinik/laporan.js',
   'ledger.html', 'css/ledger.css', 'js/ledger/asas.js', 'js/ledger/csv.js', 'js/ledger/pdf.js', 'js/ledger/hari.js', 'js/ledger/panel.js', 'js/ledger/bil.js', 'js/ledger/bulan.js', 'js/ledger/recon.js', 'js/ledger/resit.js', 'js/ledger/setting.js',
   'gaji.html', 'css/gaji.css', 'js/gaji/rm.js', 'js/gaji/asas.js', 'js/gaji/bulan.js', 'js/gaji/mohon.js', 'js/gaji/transfer.js', 'js/gaji/setting.js', 'js/staf/gaji.js',
   'bayaran.html', 'bayaran/style.css', 'bayaran/core.js', 'bayaran/kaunter.js', 'bayaran/doktor.js', 'bayaran/owner.js', 'bayaran/setting.js',

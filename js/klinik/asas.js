@@ -1,6 +1,6 @@
 // Klinik: laluan dan alat kongsi. #kes · #lesen · #cpd · #cutidr · #skor (Dr) · #meeting (semua) · #rosak · #kelulusan · #laporan · #dirfee · #setting (owner)
 const KV = {};
-const KN = {kes: ['kes', 'Perbincangan kes'], cpd: ['kes', 'CPD'], cutidr: ['kes', 'Cuti & pengganti'], skor: ['kes', 'Scorecard'], lesen: ['lesen', 'Lesen & APC'], meeting: ['meeting', ''], rosak: ['rosak', ''], kelulusan: ['roster', 'Kelulusan cuti'], laporan: ['laporan', ''], dirfee: ['bayaran', 'Director fee'], setting: ['setting', ''], reset: ['setting', '']};
+const KN = {kes: ['kes', 'Perbincangan kes'], cpd: ['kes', 'CPD'], cutidr: ['kes', 'Cuti & pengganti'], skor: ['kes', 'Scorecard'], lesen: ['lesen', 'Lesen & APC'], meeting: ['meeting', ''], rosak: ['rosak', ''], kelulusan: ['roster', 'Kelulusan cuti'], laporan: ['laporan', ''], dirfee: ['bayaran', 'Director fee'], setting: ['setting', ''], reset: ['setting', ''], laju: ['setting', '']};
 const klApa = () => { const p = laluan()[0]; return KN[p] ? p : PS.win() === 'dr' || PS.win() === 'owner' ? 'kes' : 'meeting'; };
 function klNav() { const k = KN[klApa()]; return [k[0], k[1]]; }
 const KL = {sibuk: false};

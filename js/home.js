@@ -34,8 +34,13 @@ function showLogin() {
 async function onGoogle(resp) {
   $('loginMsg').style.color = '#555'; $('loginMsg').textContent = 'Menyemak…';
   // Login ke setiap modul serentak. Staf (HR) wajib; CS / Stock ikut akses dalam tab Staff modul itu.
-  const mods = Object.keys(APP_CONFIG.API).filter(m => APP_CONFIG.API[m]);
-  const res = await Promise.all(mods.map(m => apiPost(m, {action: 'login', idToken: resp.credential}).then(u => ({m, u}), e => ({m, e}))));
+  const mods = Object.keys(APP_CONFIG.API).filter(m => APP_CONFIG.API[m]), siap = {};
+  // Tunggu HR (staf) dan Pusat sahaja. Modul lain diberi 1.5 saat lagi; yang belum siap disambung di belakang dalam staf.html (lengkapLogin).
+  const janji = mods.map(m => apiPost(m, {action: 'login', idToken: resp.credential}).then(u => (siap[m] = {m, u}), e => (siap[m] = {m, e})));
+  await Promise.all(janji.filter((p, i) => ['staf', 'pusat'].indexOf(mods[i]) >= 0));
+  await Promise.race([Promise.all(janji), new Promise(ok => setTimeout(ok, 1500))]);
+  const res = mods.filter(m => siap[m]).map(m => siap[m]), lagi = mods.filter(m => !siap[m]);
+  if (lagi.length) sessionStorage.setItem('psLoginLagi', JSON.stringify({c: resp.credential, m: lagi, t: Date.now()})); else sessionStorage.removeItem('psLoginLagi');
   const cs = res.find(r => r.m === 'staf');
   if (cs.e) {
     const m = String(cs.e.message);
