@@ -20,7 +20,9 @@ PS.ICON = {
  *  "akan datang" keluar dalam Window Owner sahaja. Staf, Manager dan Dr hanya nampak menu yang dah siap. */
 PS.menu = function (w, x) {
   const C = APP_CONFIG, own = w === 'owner', mgr = own || w === 'manager', pusat = !!C.API.pusat && (x.contoh || !!x.sid.pusat), has = m => x.contoh || !!x.sid[m], keep = a => a.filter(Boolean);
-  const nanti = n => own && [n, 'staf.html#soon/' + encodeURIComponent(n), 'soon'];                     // sub-menu akan datang
+  const nanti = n => own && [n, 'staf.html#soon/' + encodeURIComponent(n), 'soon'];
+  // Phone: modul besar (CS, Quotation, Tutup Hari / Ledger, Gaji Dr) dibuka di laptop sahaja, kecuali owner. Dr masih boleh tengok payslip sendiri.
+  const fon = !own && !x.contoh && (window.matchMedia('(max-width: 899px)').matches || /Android|iPhone|iPad/.test(navigator.userAgent));                     // sub-menu akan datang
   const item = (k, n, r) => own && [k, n, r || n, 'staf.html#soon/' + encodeURIComponent(n), [], {soon: 1}];   // menu akan datang
   const g = (t, l) => [t, keep(l)];
 
@@ -38,12 +40,12 @@ PS.menu = function (w, x) {
   const MN = {prestasi: 'Prestasi', planner: 'Planner', archive: 'Archive', setting: 'Setting'};
   const mk = own ? ['prestasi', 'planner', 'archive', 'setting'] : w === 'manager' ? ['prestasi'] : x.role.marketing === 'Marketing' && !x.contoh ? ['prestasi', 'planner', 'archive'] : [];
   const MK = has('marketing') && mk.length > 0 && ['marketing', 'Marketing', 'Marketing', 'marketing.html#' + mk[0], mk.length > 1 ? mk.map(k => [MN[k], 'marketing.html#' + k]) : []];
-  const BY = has('bayaran') && (own ? ['bayaran', 'Gaji Dr', 'Gaji Dr', 'bayaran.html#semak', keep([['Semakan harian', 'bayaran.html#semak'], ['Tutup bulan', 'bayaran.html#owner'], ['Payslip Dr', 'bayaran.html#slip'], ['Director fee', 'klinik.html#dirfee'], ['Settings', 'bayaran.html#setting|TETAPAN']])]
-    : w === 'dr' ? ['bayaran', 'Gaji saya', 'Gaji', 'bayaran.html#semak', [['Semakan harian', 'bayaran.html#semak'], ['Statement & payslip', 'bayaran.html#slip']]]
+  const BY = has('bayaran') && !(fon && w !== 'dr') && (own ? ['bayaran', 'Gaji Dr', 'Gaji Dr', 'bayaran.html#semak', keep([['Semakan harian', 'bayaran.html#semak'], ['Tutup bulan', 'bayaran.html#owner'], ['Payslip Dr', 'bayaran.html#slip'], ['Director fee', 'klinik.html#dirfee'], ['Settings', 'bayaran.html#setting|TETAPAN']])]
+    : w === 'dr' ? (fon ? ['bayaran', 'Gaji saya', 'Gaji', 'bayaran.html#slip', [['Statement & payslip', 'bayaran.html#slip']]] : ['bayaran', 'Gaji saya', 'Gaji', 'bayaran.html#semak', [['Semakan harian', 'bayaran.html#semak'], ['Statement & payslip', 'bayaran.html#slip']]])
       : ['bayaran', 'Gaji Dr', 'Gaji Dr', 'bayaran.html#semak', []]);
   // Ledger: Kaunter = Tutup Hari + Panel · Manager = tambah Bil · Owner = semua
   const lsub = {bulan: 'Ledger bulan', hari: 'Tutup Hari', bil: 'Bil & duit keluar', panel: 'Panel', recon: 'Reconcile', resit: 'Resit Shopee', setting: 'Setting'}, lk = own ? Object.keys(lsub) : x.ld === 'Manager' || x.contoh && w === 'manager' ? ['hari', 'bil', 'panel'] : x.ld || x.contoh && w === 'staf' ? ['hari', 'panel'] : [];
-  const LG = pusat && w !== 'dr' && lk.length > 0 && ['ledger', lk.length > 2 ? 'Ledger' : 'Tutup Hari', lk.length > 2 ? 'Ledger' : 'Tutup Hari', 'ledger.html#' + lk[0], lk.map(k => [lsub[k], 'ledger.html#' + k]), {b: x.ldT || 0, red: 1}];
+  const LG = pusat && w !== 'dr' && !fon && lk.length > 0 && ['ledger', lk.length > 2 ? 'Ledger' : 'Tutup Hari', lk.length > 2 ? 'Ledger' : 'Tutup Hari', 'ledger.html#' + lk[0], lk.map(k => [lsub[k], 'ledger.html#' + k]), {b: x.ldT || 0, red: 1}];
   const CG = mgr && has('cogs') && ['cogs', 'COGS', 'COGS', 'cogs.html', []];
   const SOP = ['sop', 'SOP / Tutorial', 'SOP', 'sop/#p', [['Panduan app', 'sop/#p'], ['SOP klinik', 'sop/#s']]];
 
@@ -66,12 +68,13 @@ PS.menu = function (w, x) {
     g('', [UT, pusat ? ['pending', 'Pending', 'Pending', 'staf.html#pending', [], {b: x.pend || 0}] : item('pending', 'Pending'), pusat ? ['employee', 'Employee', 'Employee', 'employee.html', [['Senarai & akses', 'employee.html'], nanti('Surat & T&C')]] : item('employee', 'Employee'), UP]),
     g('OPERATION', [CS, OR, ST, QU, RS([['Kelulusan cuti', 'klinik.html#kelulusan']]), KS, MT, RK, LS]),
     g('ACCOUNTING', [GJ, BY, LG || item('ledger', 'Ledger'), CG]),
-    g('MARKETING', [MK]), g('LAPORAN', [pusat ? ['laporan', 'Laporan', 'Laporan', 'klinik.html#laporan', []] : item('laporan', 'Laporan')]), g('LAIN-LAIN', [SOP, item('latih', 'Mode latihan', 'Latihan'), pusat ? ['setting', 'Setting', 'Setting', 'klinik.html#setting', []] : item('setting', 'Setting')])];
+    g('MARKETING', [MK]), g('LAPORAN', [pusat ? ['laporan', 'Laporan', 'Laporan', 'klinik.html#laporan', []] : item('laporan', 'Laporan')]), g('LAIN-LAIN', [SOP, item('latih', 'Mode latihan', 'Latihan'), pusat ? ['setting', 'Setting', 'Setting', 'klinik.html#setting', [['Setting klinik', 'klinik.html#setting'], ['Kelajuan app', 'klinik.html#laju'], ['Master Reset', 'klinik.html#reset']]] : item('setting', 'Setting')])];
+  const CSf = fon ? false : CS, QUf = fon ? false : QU;
   if (w === 'dr') return [
     g('HARIAN', [UT, RS([]), UP, SY, MT]),
-    g('MODUL', [KS, LS, pusat && ['arahan', 'Arahan ke CS', 'Arahan', 'arahan.html#saya', [['Arahan baru', 'arahan.html#baru'], ['Arahan saya', 'arahan.html#saya'], ['Log patient', 'arahan.html#log']], {b: x.balas || 0, sub: 'Arahan saya'}], BY, QU, has('stock') && !x.contoh && ST]),
+    g('MODUL', [KS, LS, pusat && ['arahan', 'Arahan ke CS', 'Arahan', 'arahan.html#saya', [['Arahan baru', 'arahan.html#baru'], ['Arahan saya', 'arahan.html#saya'], ['Log patient', 'arahan.html#log']], {b: x.balas || 0, sub: 'Arahan saya'}], BY, QUf, has('stock') && !x.contoh && ST]),
     g('BANTUAN', [SOP])];
   return [
     g('HARIAN', [UT, RS([['Tukar off day', 'staf.html#tukar'], ['Mohon cuti / MC', 'staf.html#cuti'], ['Claim RL', 'staf.html#rl']]), UP, SY, MT]),
-    g('MODUL', [CS, LG, ST, QU, GJ, BY, CG, MK, RK, LS]), g('BANTUAN', [SOP])];
+    g('MODUL', [CSf, LG, ST, QUf, GJ, BY, CG, MK, RK, LS]), g('BANTUAN', [SOP])];
 };
