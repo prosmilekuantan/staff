@@ -95,3 +95,17 @@
 .mgtg .chp{display:inline-flex;align-items:center;gap:2px;background:#eef8f2;color:#1f6b3e;border-radius:12px;padding:2px 4px 2px 9px;font-size:11.5px;font-weight:600}.mgtg .chp button{border:0;background:none;color:#1f6b3e;font-size:14px;line-height:1;padding:0 4px;cursor:pointer}
 .mgtg select{padding:4px 6px;font-size:11.5px;border:1px dashed #b8892e;border-radius:12px;background:#fffdf6;color:#8a5a00;width:auto}
 .mgtg label{font-size:11px;color:#6b7380;margin-left:auto}.mgtg label select{border:1px solid #d6dae0;color:#1d2430;margin-left:3px}
+
+/* V33.5b menu Ubah ikut blok */
+.mgt1{text-align:center;margin:0 0 10px}
+.mgb{border:1px solid #e3e6eb;border-radius:10px;padding:8px 10px;margin:8px 0;background:#fff}.mgb.off{background:#f6f7f9}.mgb.off .mgbh b{color:#9aa1ab}
+.mgbh{display:flex;align-items:center;justify-content:space-between}.mgbh b{font-size:14px}
+.tg{width:44px;height:24px;border-radius:12px;border:0;background:#d6dae0;position:relative;cursor:pointer;padding:0}.tg i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}.tg.on{background:#1f8a4c}.tg.on i{left:23px}
+.mgk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.mgk small{display:block;font-size:10.5px;color:#6b7380;font-weight:700;text-transform:uppercase;letter-spacing:.03em;margin-bottom:2px}
+.mgc{margin-bottom:6px}.mgc select{width:100%;padding:7px;border:1px solid #d6dae0;border-radius:8px;font-size:13px;background:#fff}.mgc select.kos{border-color:#c0392b;background:#fff7f6}
+.mgc .mgtt{display:flex;gap:4px;align-items:center;margin-top:4px}.mgc .mgtt input{width:100%;min-width:0;padding:6px;border:1px solid #d6dae0;border-radius:8px;font-size:13px;font-weight:700;color:#1f8a4c;text-align:center}
+.mgc .mgtg{display:block;margin-top:4px}.mgc .mgtg select{border:1px dashed #b8892e;background:#fffdf6;color:#8a5a00;font-size:12px;border-radius:8px}.mgc .mgtg label{display:flex;align-items:center;gap:4px;margin-top:4px;font-size:11px;color:#6b7380}.mgc .mgtg label select{border-style:solid;border-color:#d6dae0;color:#1d2430;background:#fff;flex:1}
+.mgadd{border:1px dashed #b8892e;background:#fffdf6;color:#8a5a00;border-radius:8px;width:30px;height:26px;font-weight:700;cursor:pointer}.mgk .mgadd{width:100%}
+.mgbk{margin-top:6px}
+.tsr{border:1px solid #e3e6eb;border-radius:10px;padding:10px;margin-bottom:8px;display:grid;gap:6px}.tsr label{font-size:12px;color:#6b7380;display:grid;gap:3px}.tsr input{padding:8px;border:1px solid #d6dae0;border-radius:8px;font-size:14px}.tsr .btn{justify-self:start}
+.mge .mgt1{text-align:center!important;display:block;width:100%}.mgtx{font-size:11px;color:#5a4a1a;background:#fffdf6;border-radius:6px;padding:4px 6px;margin-top:3px;line-height:1.35}

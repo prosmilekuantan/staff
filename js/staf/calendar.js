@@ -57,3 +57,29 @@ async function kcMinggu(n) {
   const d = klTb(MG.mula, 7 * n); await kcTekan(d);
   if (d.slice(0, 7) !== KC.ym && KC.hari.every(h => h.d !== d)) { KC = await psApi('pusat', 'rosterBulan', [d.slice(0, 7)]); kcDraw(); }
 }
+
+/* ---------- Setting tugas harian (owner / Manager) ----------
+ * Setiap set = 1 Responsibility + 1 Cleaning. Seorang staf dapat satu set sehari (pilih dalam menu Ubah).
+ * Disimpan di Pusat: Setting klinik → TUGAS_HARIAN (30_Minggu.gs tugasHarianSimpan).
+ */
+let TS = null;
+V.tugasset = {tab: 'roster', async render() {
+  page(bar('Setting tugas harian', 'Owner dan Manager') + '<div class="view"><div class="card muted">Memuat…</div></div>');
+  const w = await psApi('pusat', 'rosterMinggu', [HOME.date]);
+  if (!w.boleh) return page(bar('Setting tugas harian') + '<div class="view"><div class="card">Owner dan Manager sahaja.</div></div>');
+  TS = (w.tugas || []).map(x => { const p = x.split(' | '); return {r: p[0] === '-' ? '' : p[0] || '', c: p[1] === '-' ? '' : p[1] || ''}; }); tsDraw();
+}};
+function tsDraw() {
+  page(bar('Setting tugas harian', 'Owner dan Manager') + '<div class="view kc"><div class="card"><div class="small" style="margin-bottom:10px">Setiap set = 1 Responsibility + 1 Cleaning.<br>Seorang staf dapat satu set sehari. Pilih dalam Calendar → tekan tarikh → Ubah.<br>Set yang dah diberi kepada seorang tak keluar untuk orang lain hari tu.</div>' +
+    TS.map((x, i) => '<div class="tsr"><b>Set ' + (i + 1) + '</b><label>Responsibility<input data-tr="' + i + '" value="' + esc(x.r) + '" placeholder="contoh: Xray + Refreshment corner"></label><label>Cleaning<input data-tc="' + i + '" value="' + esc(x.c) + '" placeholder="contoh: Cermin pintu + Kaki 5"></label><button class="btn ghost sm" data-tx="' + i + '">Buang set</button></div>').join('') +
+    '<button class="btn ghost" data-ta="1">+ Tambah set</button><div class="ka" style="margin-top:12px"><button class="btn ghost" onclick="go(\'calendar\')">‹ Calendar</button><button class="btn gold" data-tv="1">Simpan</button></div></div></div>');
+  const all = s => document.querySelectorAll('.view ' + s);
+  all('[data-tr]').forEach(e => e.oninput = () => TS[Number(e.dataset.tr)].r = e.value);
+  all('[data-tc]').forEach(e => e.oninput = () => TS[Number(e.dataset.tc)].c = e.value);
+  all('[data-tx]').forEach(b => b.onclick = () => { TS.splice(Number(b.dataset.tx), 1); tsDraw(); });
+  all('[data-ta]').forEach(b => b.onclick = () => { TS.push({r: '', c: ''}); tsDraw(); });
+  all('[data-tv]').forEach(b => b.onclick = async () => {
+    $('busy').classList.add('on');
+    try { TS = await psApi('pusat', 'tugasHarianSimpan', [TS]); MG = null; toast('Tugas harian disimpan'); tsDraw(); } catch (e) { toast(e.message, true); } finally { $('busy').classList.remove('on'); }
+  });
+}
