@@ -3,15 +3,18 @@
 // Tekan tarikh → butiran hari: pergerakan, Counter, Surgery (S1/S2 kiri, Dr dan staf kanan), Lab, amaran ikut jam.
 // Owner / Manager: + Rekod pergerakan, Ubah jadual staf hari ni (kalubah.js), + Tanda tarikh (kaltanda.js).
 // Data: Pusat 25_Roster.gs (rosterBulan, rosterHari) dan 12_Kalendar.gs (kalendar).
+let klDariMg = '';   // tarikh butiran hari yang dibuka dari roster minggu
 let KL = null, RB = null, RH = null, klSel = '', klB = null, klMod = '', klG = null, klPk2 = null;   // klPk2 = pilih bulan/tahun {y, tahun}
 const klTb = (d, n) => { const p = d.split('-').map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2] + n)).toISOString().slice(0, 10); };
 const klHari = d => ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'][new Date(d + 'T00:00:00Z').getUTCDay()], klPk = d => Number(d.slice(8)) + ' ' + BULAN[Number(d.slice(5, 7)) - 1].slice(0, 3);
 const KST = {g: 'sg', a: 'sa', r: 'sr', x: 'sx'};
 V.kalendar = {tab: 'roster', async render(ym) {
-  const m = ym || (KL && KL.ym) || HOME.date.slice(0, 7);
+  const kb = sessionStorage.getItem('psKlButir'), m = ym || (kb ? kb.slice(0, 7) : '') || (KL && KL.ym) || HOME.date.slice(0, 7);   // psKlButir = dari roster minggu → buka butiran hari tu
   if (!Sess.get().sids.pusat) return page(bar('Kalendar klinik') + '<div class="view"><div class="card">Log keluar dan log masuk semula untuk buka kalendar baru.</div></div>');
   RB = KL = await psApi('pusat', 'rosterBulan', [m]);
   if (klSel.slice(0, 7) !== KL.ym) klSel = RB.ini.slice(0, 7) === KL.ym ? RB.ini : KL.ym + '-01';
+  if (kb && kb.slice(0, 7) === KL.ym) klSel = kb;
+  sessionStorage.removeItem('psKlButir'); klDariMg = kb || '';
   klDraw(); klMuatHari(); klPanas(KL.ym);
 }};
 /** Ambil bulan sebelum dan selepas di belakang tabir, supaya tekan ‹ › keluar terus. */
@@ -27,6 +30,7 @@ function klMove(n) { const p = KL.ym.split('-').map(Number); klMod = ''; V.kalen
 
 function klSel1(d) {
   if (klB) return klTekan(d);   // borang tanda tarikh sedang dibuka
+  if (RB && RB.boleh && !klMod && klDariMg !== d) return go('minggu/' + d);   // V33.4: owner / Manager → roster minggu (minggu.js). Tarikh dari butang 'Pergerakan / tanda tarikh' kekal di sini.
   klSel = d; klMod = ''; RH = RH && RH.d === d ? RH : null;
   if (d.slice(0, 7) !== KL.ym) return V.kalendar.render(d.slice(0, 7));
   klDraw(); klMuatHari();
@@ -41,13 +45,13 @@ function klBulan() {
     const tg = h.tutup ? '<span class="tp">TUTUP</span>' : (h.ph ? '<span class="ph">PH</span>' : '') + (h.sh ? '<span class="sh">SH</span>' : '');
     const draf = !luar && !h.tutup && d >= RB.ini && (!RB.terbitHingga || d > RB.terbitHingga) ? '<span class="df">DRAF</span>' : '';
     const br = h.tutup || luar ? '' : ['C', 'S', 'L'].map(k => '<div><u>' + k + '</u><i class="' + KST[h.st[k]] + '"></i></div>').join('');
-    C.push('<button class="kd' + (luar ? ' lr' : '') + (h.tutup ? ' tu' : '') + (d === RB.ini ? ' ini' : '') + (d === klSel && !klB ? ' on' : '') + (pilih ? ' pl' : '') + '" data-kd="' + d + '" aria-label="' + klHari(d) + ' ' + klPk(d) + (h.tutup ? ', klinik tutup' : '') + (h.am ? ', ' + h.am + ' amaran' : '') + '">' +
-      '<span class="kn1"><b>' + Number(d.slice(8)) + '</b><i>' + (h.ev ? '⚑' : '') + '</i></span><span class="ktg">' + tg + draf + '</span><span class="kbr">' + br + '</span></button>');
+    C.push('<button class="kd' + (luar ? ' lr' : '') + (h.m && !h.tutup ? ' mlm' : '') + (RB.boleh && h.fl && !luar && d >= RB.ini ? ' kfl' : '') + (h.tutup ? ' tu' : '') + (d === RB.ini ? ' ini' : '') + (d === klSel && !klB ? ' on' : '') + (pilih ? ' pl' : '') + '" data-kd="' + d + '" aria-label="' + klHari(d) + ' ' + klPk(d) + (h.tutup ? ', klinik tutup' : '') + (h.am ? ', ' + h.am + ' amaran' : '') + '">' +
+      '<span class="kn1"><b>' + Number(d.slice(8)) + '</b><i>' + (h.ev ? '⚑' : '') + (!luar && !h.tutup && RB.terbitHingga && d <= RB.terbitHingga ? '<em class="ktb">✓</em>' : '') + '</i></span><span class="ktg">' + tg + draf + '</span><span class="kbr">' + br + '</span></button>');
   }
   if (klPk2) return klPilihHtml(Number(y), mo);
   return '<div class="card kc"><div class="kh"><button data-km="-1" aria-label="Bulan sebelum">‹</button><b><button class="kpt" data-kpk="1" aria-label="Pilih bulan dan tahun">' + BULAN[mo - 1] + ' ' + y + ' ▾</button></b>' + (RB.ini.slice(0, 7) !== KL.ym ? '<button class="kt" data-ki="1">Hari ni</button>' : '') + '<button data-km="1" aria-label="Bulan seterusnya">›</button></div>' +
     '<div class="kg kg0">' + ['Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab', 'Ahd'].map(h => '<span>' + h + '</span>').join('') + '</div><div class="kg">' + C.join('') + '</div>' +
-    '<div class="kl2"><div><b>C</b> Counter · <b>S</b> Surgery · <b>L</b> Lab</div><div>Hijau cukup orang · Kuning kurang · Merah tak cukup · Kelabu lab tutup</div>' +
+    '<div class="kl2">' + (RB.boleh ? '<div><span class="kmlm"></span>buka malam · <b style="color:#1f8a4c">✓</b> roster dah terbit · <span class="kfl0"></span>tak cukup orang · tekan tarikh = roster minggu</div>' : '') + '<div><b>C</b> Counter · <b>S</b> Surgery · <b>L</b> Lab</div><div>Hijau cukup orang · Kuning kurang · Merah tak cukup · Kelabu lab tutup</div>' +
     '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="ktg"><span class="ph">PH</span></span>cuti umum<span class="ktg"><span class="sh">SH</span></span>cuti sekolah<span style="color:#3a55b4">⚑ event</span><span><span style="display:inline-block;width:10px;height:10px;background:#2b2b2b;border-radius:2px;vertical-align:-1px"></span> klinik tutup</span><span class="ktg"><span class="df">DRAF</span></span>roster belum terbit</div></div></div>';
 }
 
