@@ -16,7 +16,6 @@ V.calendar = {tab: 'roster', async render() {
   KC = b; MG = w; mgSel = d; mgEd = null;
   if (!KC.boleh) return go('kalendar');
   kcDraw(); mgDraw(); kcPanas();
-  if (MG.boleh) psApi('pusat', 'rosterTerbitInfo', []).then(r => { TB = r; if (!mgEd) mgDraw(); }).catch(() => {});
 }};
 { const s0 = LAJU.segar; LAJU.segar = (m, a, d) => { if (m === 'pusat' && a === 'rosterBulan' && location.hash.slice(1).split('/')[0] === 'calendar' && KC && d.ym === KC.ym) { KC = d; kcDraw(); } else if (s0) s0(m, a, d); }; }
 
@@ -28,22 +27,44 @@ function kcPanas() {
 function kcDraw() {
   const box = $('kcBox'); if (!box || !KC) return;
   const p = KC.ym.split('-').map(Number), mgA = MG ? MG.mula : '', mgB = MG ? klTb(MG.mula, 6) : '';
-  const sel = KC.hari.map(h => {
-    const d = h.d, luar = d.slice(0, 7) !== KC.ym, terbit = KC.terbitHingga && d <= KC.terbitHingga;
+  const hari = h => {
+    const d = h.d, luar = d.slice(0, 7) !== KC.ym;
     const tag = h.ph ? '<i class="ph">PH</i>' : h.sh ? '<i class="sh">SH</i>' : h.ev ? '<i class="ev">⚑</i>' : '';
-    const tick = h.tutup || luar ? '' : terbit ? '<em class="t2">✓✓</em>' : '<em class="t1">✓</em>';
+    const tick = h.tutup ? '' : h.sv === 'T' ? '<em class="t2">✓✓</em>' : h.sv === 'S' ? '<em class="t3">✓</em>' : '<em class="t1">✓</em>';
     const cls = 'kcd' + (luar ? ' lr' : '') + (h.tutup ? ' tt' : h.m ? ' mlm' : '') + (d >= mgA && d <= mgB ? ' wk' : '') + (d === mgSel ? ' on' : '') + (d === KC.ini ? ' ini' : '');
-    return '<button class="' + cls + '" data-kc="' + d + '"><b>' + Number(d.slice(8)) + '</b>' + tick + tag + (h.tutup ? '<small>Tutup</small>' : '') + (h.fl && !luar && !h.tutup && d >= KC.ini ? '<s></s>' : '') + '</button>';
-  }).join('');
+    return '<button class="' + cls + '" data-kc="' + d + '"><b>' + Number(d.slice(8)) + '</b>' + tick + tag + (h.tutup ? '<small>Tutup</small>' : '') + (h.fl && !h.tutup && d >= KC.ini ? '<s></s>' : '') + '</button>';
+  };
+  const butang = w => {
+    if (!w) return '<span></span>';
+    if (w.terbit) return '<button class="kcw ok" disabled title="Minggu ' + w.n + ' dah terbit"><b>✓✓</b><small>Terbit</small></button>';
+    if (w.lalu) return '<span class="kcw lalu"></span>';
+    if (w.siap) return '<button class="kcw go" data-kw="' + w.isnin + '" data-kn="' + w.n + '"><b>' + (w.ubah ? '↻' : '➤') + '</b><small>' + (w.ubah ? 'Terbit semula' : 'Terbit') + '</small></button>';
+    return '<button class="kcw' + (w.segera ? ' seg' : '') + '" disabled title="' + w.belum + ' hari belum disimpan">' + (w.segera ? '<b>!</b>' : '<b>' + w.belum + '</b>') + '<small>' + (w.segera ? w.belum + ' hari lagi' : 'belum') + '</small></button>';
+  };
+  let rows = '';
+  for (let i = 0; i < 6; i++) { const H = KC.hari.slice(i * 7, i * 7 + 7); if (!H.length) break; rows += H.map(hari).join('') + butang((KC.mg || [])[i]); }
   box.innerHTML = '<div class="card kcc"><div class="kcn"><button data-kcm="-1" aria-label="Bulan sebelum">‹</button><b>' + KC_BLN[p[1] - 1] + ' ' + p[0] + '</b><button data-kcm="1" aria-label="Bulan depan">›</button></div>' +
-    '<div class="kcg">' + MG_HARI.map(x => '<span>' + x + '</span>').join('') + sel + '</div>' +
-    '<div class="kcl"><span><i class="mlm"></i>Buka malam</span><span><i></i>Buka siang</span><span><i class="tt"></i>Tutup</span><span><em class="t2">✓✓</em> Dah terbit</span><span><em class="t1">✓</em> Belum terbit</span><span><s></s> Tak cukup orang</span><span><i class="ph0">PH</i> cuti umum <i class="sh0">SH</i> cuti sekolah</span></div></div>';
+    '<div class="kcg">' + MG_HARI.map(x => '<span>' + x + '</span>').join('') + '<span>Minggu</span>' + rows + '</div>' +
+    '<div class="kcl"><span><i class="mlm"></i>Buka malam</span><span><i></i>Buka siang</span><span><i class="tt"></i>Tutup</span><span><em class="t1">✓</em> Belum simpan</span><span><em class="t3">✓</em> Dah simpan</span><span><em class="t2">✓✓</em> Dah terbit</span><span><s></s> Tak cukup orang</span><span><b class="seg0">!</b> Minggu ni perlu disiapkan segera</span><span><i class="ph0">PH</i> cuti umum <i class="sh0">SH</i> cuti sekolah</span></div>' +
+    '<div class="small" style="margin-top:6px">Tekan setiap tarikh, semak, tekan Simpan. Bila semua hari dalam minggu tu ✓ hijau, butang Terbit di kanan boleh ditekan.</div></div>';
   box.querySelectorAll('[data-kc]').forEach(b => b.onclick = () => kcTekan(b.dataset.kc));
+  box.querySelectorAll('[data-kw]').forEach(b => b.onclick = async () => {
+    if (!confirm('Terbit roster Minggu ' + b.dataset.kn + '? Semua staf dan Dr dapat Updates jadual minggu tu.')) return;
+    $('busy').classList.add('on');
+    try { KC = await psApi('pusat', 'rosterTerbitMinggu', [b.dataset.kw]); toast('Minggu ' + b.dataset.kn + ' diterbitkan. Semua orang dapat Updates.'); kcDraw(); psApi('pusat', 'rosterMinggu', [mgSel]).then(r => { MG = r; mgDraw(); }).catch(() => {}); }
+    catch (e) { toast(e.message, true); } finally { $('busy').classList.remove('on'); }
+  });
   box.querySelectorAll('[data-kcm]').forEach(b => b.onclick = async () => { const ym = kcYm(KC.ym, Number(b.dataset.kcm)); box.querySelector('.kcn b').textContent = 'Memuat…'; KC = await psApi('pusat', 'rosterBulan', [ym]); kcDraw(); kcPanas(); });
+}
+/** Tarikh yang dah terbit: tanya dulu sebelum buka untuk ubah. */
+function kcBolehUbah(d) {
+  const h = KC && KC.hari.find(x => x.d === d);
+  return !h || h.sv !== 'T' || d < KC.ini || confirm('Roster ' + klHari(d) + ' ' + Number(d.slice(8)) + '/' + Number(d.slice(5, 7)) + ' dah diterbit.\nPasti nak ubah roster tarikh ni? Tarikh lain tak terjejas.');
 }
 
 /** Tekan tarikh: minggu sama → terus tukar hari dipilih. Minggu lain → muat minggu tu (biasanya dah ada dalam cache). */
 async function kcTekan(d) {
+  if (!kcBolehUbah(d)) return;
   history.replaceState(null, '', '#calendar/' + d);
   if (MG && d >= MG.mula && d <= klTb(MG.mula, 6)) { mgSel = d; mgEd = null; kcDraw(); mgDraw(); return kcSkrol(); }
   mgSel = d; kcDraw(); const bx = $('mgBox'); if (bx) bx.innerHTML = '<div class="card muted">Memuat roster…</div>';
@@ -72,7 +93,7 @@ V.tugasset = {tab: 'roster', async render() {
 function tsDraw() {
   page(bar('Setting tugas harian', 'Owner dan Manager') + '<div class="view kc"><div class="card"><div class="small" style="margin-bottom:10px">Setiap set = 1 Responsibility + 1 Cleaning.<br>Seorang staf dapat satu set sehari. Pilih dalam Calendar → tekan tarikh → Ubah.<br>Set yang dah diberi kepada seorang tak keluar untuk orang lain hari tu.</div>' +
     TS.map((x, i) => '<div class="tsr"><b>Set ' + (i + 1) + '</b><label>Responsibility<input data-tr="' + i + '" value="' + esc(x.r) + '" placeholder="contoh: Xray + Refreshment corner"></label><label>Cleaning<input data-tc="' + i + '" value="' + esc(x.c) + '" placeholder="contoh: Cermin pintu + Kaki 5"></label><button class="btn ghost sm" data-tx="' + i + '">Buang set</button></div>').join('') +
-    '<button class="btn ghost" data-ta="1">+ Tambah set</button><div class="ka" style="margin-top:12px"><button class="btn ghost" onclick="go(\'calendar\')">‹ Calendar</button><button class="btn gold" data-tv="1">Simpan</button></div></div></div>');
+    '<button class="btn ghost" data-ta="1">+ Tambah set</button><div class="ka" style="margin-top:12px"><button class="btn ghost" onclick="history.back()">‹ Kembali</button><button class="btn gold" data-tv="1">Simpan</button></div></div></div>');
   const all = s => document.querySelectorAll('.view ' + s);
   all('[data-tr]').forEach(e => e.oninput = () => TS[Number(e.dataset.tr)].r = e.value);
   all('[data-tc]').forEach(e => e.oninput = () => TS[Number(e.dataset.tc)].c = e.value);

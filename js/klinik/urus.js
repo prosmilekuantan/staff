@@ -14,9 +14,20 @@ function klLukis(d) {
   kPasang('[data-ok]', b => putus(b.dataset.ok, true)); kPasang('[data-no]', b => putus(b.dataset.no, false)); kPasang('[data-b]', b => kLihat('pendingGambar', b.dataset.b));
 }
 KV.setting = async () => stLukis2(await api('klinikSetting'));
+let stPil = 'General';   // pill Setting (ikut kumpulan sidebar)
 function stLukis2(d) {
-  const L = [['Employee & akses', 'employee.html', 'Siapa boleh guna modul apa'], ['Setting gaji staf', 'gaji.html#setting', 'Gaji pokok, elaun, caruman'], ['Setting Gaji Dr', 'bayaran.html#setting|TETAPAN', 'Kadar komisen, potongan'], ['Setting Ledger', 'ledger.html#setting', 'Cara bayar, akaun bank'], ['Setting Stock', 'stock.html#set', 'Item, seller, rak'], ['Setting CS', 'cs.html#settings', 'Template WhatsApp, follow up'], ['Kalendar klinik', 'staf.html#kalendar', 'Klinik tutup, CDO, cuti umum'], ['Susun roster', 'staf.html#corak', 'Corak mingguan, masa kerja, minimum orang'], ['Susun tugas harian', 'staf.html#susun', 'Seksyen dan PIC'], ['Kelajuan app', 'klinik.html#laju', 'Berapa saat setiap skrin ambil masa'], ['Master Reset', 'klinik.html#reset', 'Padam data latihan sebelum guna sebenar']];
-  page('<div class="view gj ld" style="max-width:760px">' + kKepala('Setting', 'Semua setting dalam satu tempat.') + '<div class="hsl">' + L.map(x => '<a class="brs" href="' + x[1] + '"><span><b>' + x[0] + '</b><small>' + x[2] + '</small></span><u class="lnk2">Buka</u></a>').join('') + '</div>' +
-    '<section class="card bt"><h2 style="font-size:17px">Klinik</h2>' + d.set.map(x => '<label class="lb">' + esc(x.n) + '<input class="in" data-s="' + x.k + '"' + (x.t === 'number' ? ' inputmode="decimal"' : '') + ' value="' + esc(x.v) + '"></label>').join('') + '<button class="btn gold" id="stS">Simpan</button></section></div>');
-  $('stS').onclick = async () => { const o = {}; document.querySelectorAll('[data-s]').forEach(x => { o[x.dataset.s] = x.value; }); if (await kBuat(stLukis2, 'saveKlinikSet', o)) toast('Disimpan'); };
+  const G = {
+    General: [['Employee & akses', 'employee.html', 'Siapa boleh guna modul apa'], ['Kelajuan app', 'klinik.html#laju', 'Berapa saat setiap skrin ambil masa'], ['Master Reset', 'klinik.html#reset', 'Padam data latihan sebelum guna sebenar']],
+    Calendar: [['Tugas harian', 'staf.html#tugasset', 'Set Responsibility + Cleaning untuk menu Ubah'], ['Corak asal roster', 'staf.html#corak', 'Corak mingguan, masa kerja asal, minimum orang'], ['Kalendar klinik', 'staf.html#kalendar', 'Tanda klinik tutup, CDO, event']],
+    Operation: [['Setting CS', 'cs.html#settings', 'Template WhatsApp, follow up'], ['Setting Stock', 'stock.html#set', 'Item, seller, rak']],
+    Accounting: [['Setting gaji staf', 'gaji.html#setting', 'Gaji pokok, elaun, caruman'], ['Setting Gaji Dr', 'bayaran.html#setting|TETAPAN', 'Kadar komisen, potongan'], ['Setting Ledger', 'ledger.html#setting', 'Cara bayar, akaun bank']]
+  };
+  const L = G[stPil] || G.General;
+  page('<div class="view gj ld" style="max-width:760px">' + kKepala('Setting', 'Pilih kumpulan.') +
+    '<div class="pills" style="margin-bottom:10px">' + Object.keys(G).map(k => '<button class="pill' + (k === stPil ? ' on' : '') + '" data-sp="' + k + '">' + k + '</button>').join('') + '</div>' +
+    '<div class="hsl">' + L.map(x => '<a class="brs" href="' + x[1] + '"><span><b>' + x[0] + '</b><small>' + x[2] + '</small></span><u class="lnk2">Buka</u></a>').join('') + '</div>' +
+    (stPil === 'General' ? '<section class="card bt"><h2 style="font-size:17px">Klinik</h2>' + d.set.map(x => '<label class="lb">' + esc(x.n) + '<input class="in" data-s="' + x.k + '"' + (x.t === 'number' ? ' inputmode="decimal"' : '') + ' value="' + esc(x.v) + '"></label>').join('') + '<button class="btn gold" id="stS">Simpan</button></section>' : '') + '</div>');
+  document.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { stPil = b.dataset.sp; stLukis2(d); });
+  if ($('stS')) $('stS').onclick = async () => { const o = {}; document.querySelectorAll('[data-s]').forEach(x => { o[x.dataset.s] = x.value; }); if (await kBuat(stLukis2, 'saveKlinikSet', o)) toast('Disimpan'); };
 }
+
