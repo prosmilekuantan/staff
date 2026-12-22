@@ -1,7 +1,7 @@
 // PROSmile: Resit (V35) · owner simpan resit terus bila dapat, Manager proses kemudian.
 // Atas: ambil gambar / pilih gambar / pilih fail PDF → pilih jenis (Petty cash / Claim / Medical / Lain) → amaun & nota (pilihan) → Simpan.
 // Bawah: senarai resit. Pill Baru / Dah proses / Semua. Manager tekan "Dah proses" bila dah masuk claim / ledger.
-// Data: Pusat 37_Resit.gs (resitSenarai, resitHantar, resitLihat, resitProses, resitBuang). Fail dalam Drive "PROSmile Resit".
+// Data: Pusat 37_Resit.gs (resitSenarai, resitHantar, resitLihat, resitProses, resitBuang). Fail dalam Drive Claude › Resit.
 let RT = null, rtFail = '', rtJenis = 'Claim', rtPil = 'Baru';
 V.resit = {tab: 'resit', async render() {
   if (!Sess.get().sids.pusat) return page(bar('Resit') + '<div class="view"><div class="card">Log keluar dan log masuk semula.</div></div>');

@@ -142,3 +142,8 @@
 .as textarea.in{width:100%;margin:6px 0}
 .akl{list-style:none;margin:0;padding:0}.akl li{padding:7px 0;border-top:1px solid var(--line,#eee)}.akl code{display:block;font-size:11px;color:#777;word-break:break-all;margin-top:2px}
 .rpk .rpt{margin-top:6px;line-height:1.6;font-size:14px}
+/* V36 Surat, T&C, Probation */
+.srg{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:600px){.srg{grid-template-columns:1fr}}
+.sux textarea.in,.sux .lb .in{width:100%}.srf{width:100%;height:620px;border:1px solid var(--line,#ddd);border-radius:8px;margin-top:8px;background:#fff}
+.tnc{max-height:320px;overflow:auto;font-size:13.5px;line-height:1.55;padding:8px;background:#fafafa;border-radius:8px;margin:6px 0}
+.pbr{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 0;flex-wrap:wrap}.pbr .pbn{min-width:34px;padding:4px 8px}

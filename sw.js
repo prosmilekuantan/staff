@@ -1,12 +1,12 @@
 // PROSmile Staf: simpan fail app supaya buka laju. Tukar versi setiap kali fail app dikemas kini.
-const V = 'staf-v36-4';
+const V = 'staf-v36-5';
 const FILES = ['./', 'index.html', 'cs.html', 'manifest.json', 'icon-192.png', 'css/app.css',
   'js/config.js', 'js/api.js', 'js/laju.js', 'js/lock.js', 'js/home.js', 'js/cs-bridge.js', 'cs/style.css', 'cs/core.js',
   'cs/dashboard.js', 'cs/leads.js', 'cs/fta.js', 'cs/reminder.js', 'cs/queue.js', 'cs/settings.js', 'cs/start.js',
   'stock.html', 'js/stock-bridge.js', 'stock/style.css', 'stock/app.js', 'stock/inventory.js', 'stock/buying.js', 'stock/setting.js', 'stock/boot.js',
   'staf.html', 'qr.html', 'css/staf.css', 'js/qrgen.js', 'js/staf/core.js', 'js/staf/utama.js', 'js/staf/utama2.js', 'js/staf/scan.js', 'js/staf/lewat.js',
   'js/staf/susun.js', 'js/staf/todo.js', 'js/staf/updates.js', 'js/staf/rosak.js', 'js/staf/serah.js', 'js/staf/saya.js',
-  'js/staf/roster.js', 'js/staf/cuti.js', 'js/staf/kalendar.js', 'js/staf/kaltanda.js', 'js/staf/kalubah.js', 'js/staf/minggu.js', 'js/staf/calendar.js', 'js/staf/resit.js', 'js/staf/arahanstaf.js', 'js/staf/aktiviti.js', 'js/staf/pergerakan.js', 'js/staf/susunroster.js', 'css/roster.css', 'js/staf/utama-mgr.js', 'js/staf/hadir.js',
+  'js/staf/roster.js', 'js/staf/cuti.js', 'js/staf/kalendar.js', 'js/staf/kaltanda.js', 'js/staf/kalubah.js', 'js/staf/minggu.js', 'js/staf/calendar.js', 'js/staf/resit.js', 'js/staf/arahanstaf.js', 'js/staf/aktiviti.js', 'js/staf/surat.js', 'js/staf/suratsaya.js', 'js/staf/pergerakan.js', 'js/staf/susunroster.js', 'css/roster.css', 'js/staf/utama-mgr.js', 'js/staf/hadir.js',
   'css/shell.css', 'js/shell/menu.js', 'js/shell/user.js', 'js/shell/draw.js', 'js/shell/noti.js', 'js/shell/modul.js',
   'css/pusat.css', 'js/pusat.js', 'arahan.html', 'js/arahan/senarai.js', 'js/arahan/butir.js', 'js/arahan/baru.js', 'js/arahan/log.js',
   'employee.html', 'js/employee/asas.js', 'js/employee/senarai.js', 'js/employee/panel.js',
