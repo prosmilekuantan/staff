@@ -10,6 +10,9 @@ V.utama = {tab: 'utama', async render() {
   const kanan = (w === 'owner' ? rpKotak() : '') + (w === 'staf' || w === 'manager' || w === 'dr' || w === 'owner' ? eoKotak() : '') + '<div id="hnBox"></div>' + (w === 'owner' ? '' : todoCard(h)) + (w === 'dr' ? bayarCard() : serahCard(h));
   page('<div class="view u"><div class="hello">' + ava + '<div class="t"><div class="d">' + esc(tarikh(h.date, h.hari)) + '</div><h1 class="n">Hai, ' + esc(me.nama) + '</h1><div class="u2">' + esc(duty) + '</div></div></div>' +
     '<div class="ug"><div>' + kiri + '</div><div>' + kanan + '</div></div></div>');
+  // V37: semua bacaan Pusat untuk Utama dalam satu panggilan server (lebih laju)
+  LAJU.banyak('pusat', [['rosterRingkas'], w === 'owner' ? ['ringkasanSaya'] : null, w === 'owner' ? ['eotmOwner'] : ['eotmSaya'], w === 'owner' ? ['pending'] : null,
+    ...(w === 'staf' || w === 'manager' ? [['rosterMinggu', [US.d || h.date]], ['utamaSaya'], ['tugasHari'], ['arahanSaya'], ['tncSaya'], ['suratSaya'], ['probSaya'], ['probTugas']] : [])].filter(Boolean));
   if (Sess.get().sids.pusat) hnMuat();
   if (w === 'owner') rpMuat(); if (w === 'owner') pdMuat(() => { if ($('pdBox')) $('pdBox').innerHTML = pdKadUtama(); }); else tdLoad(); if (w === 'manager') actLoad(); if (w === 'dr') drLoad(); if (w === 'staf' || w === 'manager') { usMuat(); aqMuat(); ssUtama(); } eoMuat();
 }};

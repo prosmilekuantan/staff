@@ -1,9 +1,9 @@
 // PROSmile: lajukan app. Skrin keluar terus dengan data terakhir, data baru diambil di belakang tabir dan skrin dikemas kini sendiri.
 // Hanya bacaan dalam senarai BACA disimpan. COGS tak termasuk sebab ia simpan automatik (jangan simpan atas data lama).
 const LAJU = {
-  BACA: {staf: ['getHome', 'listTodo', 'getRoster', 'getCuti'], cs: ['getState'], stock: ['getBoot'], marketing: ['getBoot', 'getPortal'], bayaran: ['getBoot', 'getBulan', 'getRingkasanBulan', 'getPayslips'], quotation: ['getCS'], pusat: ['kalendar', 'rosterBulan', 'rosterMinggu', 'utamaSaya', 'tugasHari', 'rosterHari', 'rosterRingkas', 'rosterCorak', 'rosterTerbitInfo', 'gerak', 'tukarRD', 'listEmployee', 'listArahan', 'kehadiran', 'gajiBulan', 'gajiSaya', 'transfer', 'listMohon', 'gajiSenarai', 'gajiSetting', 'pending', 'ledgerBulan', 'ledgerPanel', 'ledgerBil', 'ledgerRecon', 'ledgerResit', 'ledgerSetting']},
+  BACA: {staf: ['getHome', 'listTodo', 'getRoster', 'getCuti'], cs: ['getState'], stock: ['getBoot'], marketing: ['getBoot', 'getPortal'], bayaran: ['getBoot', 'getBulan', 'getRingkasanBulan', 'getPayslips'], quotation: ['getCS'], pusat: ['eotmSaya', 'eotmOwner', 'arahanSaya', 'tncSaya', 'suratSaya', 'probSaya', 'probTugas', 'ringkasanSaya', 'resitSenarai', 'arahanStafSenarai', 'suratSenarai', 'tncOwner', 'probOwner', 'orthoSenarai', 'aktiviti', 'suratSet', 'kalendar', 'rosterBulan', 'rosterMinggu', 'utamaSaya', 'tugasHari', 'rosterHari', 'rosterRingkas', 'rosterCorak', 'rosterTerbitInfo', 'gerak', 'tukarRD', 'listEmployee', 'listArahan', 'kehadiran', 'gajiBulan', 'gajiSaya', 'transfer', 'listMohon', 'gajiSenarai', 'gajiSetting', 'pending', 'ledgerBulan', 'ledgerPanel', 'ledgerBil', 'ledgerRecon', 'ledgerResit', 'ledgerSetting']},
   KEKAL: ['staf|getHome', 'stock|getBoot'],   // tiada data pesakit: simpan walaupun app ditutup. Yang lain hilang bila tab ditutup.
-  guna: {}, hangat: {}, versi: {}, segar: null, jalan: 0, asal: psApi,
+  guna: {}, hangat: {}, tunggu: {}, dariCache: {}, versi: {}, segar: null, jalan: 0, asal: psApi,
   hari: () => new Date(Date.now() + 288e5).toISOString().slice(0, 10),
   kunci: (m, a, g) => 'L|' + ((Sess.get() || {}).email || '') + '|' + m + '|' + a + '|' + JSON.stringify(g || []),
   stor: k => LAJU.KEKAL.some(x => k.indexOf('|' + x + '|') > 0) ? localStorage : sessionStorage,
@@ -27,12 +27,13 @@ const LAJU = {
 psApi = async function (m, a, g) {
   g = g || [];
   if ((LAJU.BACA[m] || []).indexOf(a) < 0) {   // tulis / fungsi lain: data lama modul tu dibuang
-    const baca = /^(get|list|ping|qrNow|log|gambar|payslipPdf|ledgerFail|ledgerHari$|semakCuti$|gerakSemak$|kelulusanRoster$|masterReset$)/.test(a);
+    const baca = /^(get|list|ping|qrNow|log|gambar|payslipPdf|ledgerFail|ledgerHari$|semakCuti$|gerakSemak$|kelulusanRoster$|masterReset$|resitLihat$|arahanGambar$|suratLihat$|suratDraf$|suratPratonton$|orthoLog$|tugasGambar$|pendingGambar$)/.test(a);
     if (!baca) { LAJU.versi[m] = (LAJU.versi[m] || 0) + 1; LAJU.buang(m); }
     const r = await LAJU.asal(m, a, g); if (!baca) LAJU.buang(m); return r;
   }
   const k = LAJU.kunci(m, a, g);
   if (k in LAJU.hangat) return LAJU.hangat[k];
+  if (LAJU.tunggu[k]) { const z0 = LAJU.guna[k] ? null : LAJU.baca(k); LAJU.guna[k] = 1; if (z0) { LAJU.dariCache[k] = JSON.stringify(z0.d); return z0.d; } return LAJU.tunggu[k]; }   // V37: sedang diambil dalam LAJU.banyak
   const z = LAJU.guna[k] ? null : LAJU.baca(k), v = LAJU.versi[m]; LAJU.guna[k] = 1;
   if (!z) { const d = await LAJU.asal(m, a, g); if (v === LAJU.versi[m]) LAJU.tulis(k, d); return d; }
   if (Date.now() - z.t > 5000) {
@@ -60,3 +61,25 @@ LAJU.panas = async function () {
 if ('serviceWorker' in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => {
   const t = setInterval(() => { if (!LAJU.sibuk()) { clearInterval(t); location.reload(); } }, 2000);
 });
+
+/** V37: beberapa bacaan Pusat dalam SATU panggilan server (44_Banyak.gs). L = [[fungsi, args], ...].
+ *  Skrin yang panggil psApi untuk bacaan yang sama akan tunggu hasil ni (tiada panggilan berasingan).
+ *  Kalau ada data lama dalam cache: skrin keluar terus dengan data lama, kemudian dikemas kini bila hasil sampai. */
+LAJU.banyak = function (m, L) {
+  const s = Sess.get(); if (!s || !s.sids[m]) return Promise.resolve();
+  L = L.filter(x => (LAJU.BACA[m] || []).indexOf(x[0]) >= 0 && !LAJU.tunggu[LAJU.kunci(m, x[0], x[1] || [])]);
+  if (L.length < 2) return Promise.resolve();
+  const v = LAJU.versi[m], K = L.map(x => LAJU.kunci(m, x[0], x[1] || [])), res = {}, rej = {};
+  K.forEach(k => { LAJU.tunggu[k] = new Promise((a, b) => { res[k] = a; rej[k] = b; }); LAJU.tunggu[k].catch(() => {}); });
+  LAJU.tanda(1);
+  return LAJU.asal(m, 'banyak', [L.map(x => [x[0], x[1] || []])]).then(R => {
+    K.forEach((k, i) => {
+      const r = R[i] || {ok: false, error: 'Tiada jawapan'};
+      if (!r.ok) { rej[k](new Error(r.error)); return; }
+      if (v === LAJU.versi[m]) LAJU.tulis(k, r.data);
+      res[k](r.data);
+      if (k in LAJU.dariCache && LAJU.dariCache[k] !== JSON.stringify(r.data)) LAJU.kemas(m, L[i][0], k, r.data);
+      delete LAJU.dariCache[k];
+    });
+  }).catch(() => K.forEach((k, i) => LAJU.asal(m, L[i][0], L[i][1] || []).then(d => { if (v === LAJU.versi[m]) LAJU.tulis(k, d); res[k](d); }, rej[k]))).finally(() => { K.forEach(k => delete LAJU.tunggu[k]); LAJU.tanda(-1); });
+};
