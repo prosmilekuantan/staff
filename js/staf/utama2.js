@@ -39,6 +39,7 @@ function usBaki() {
   let h = '';
   if (c && c.q && c.used) h += row('AL', c.q.al - c.used.al, 'hari lagi / ' + c.q.al) + row('MC', c.q.mc - c.used.mc, 'hari lagi / ' + c.q.mc) + (c.used.el ? row('EL dipakai', c.used.el, 'hari') : '');
   if (z && z.claim) h += row('Medical claim', 'RM' + z.claim.baki, 'lagi / RM' + z.claim.had);
+  if (z && z.lewat) h += row('Lewat bulan ni', Math.max(0, z.lewat.had - z.lewat.guna), 'kali lagi / ' + z.lewat.had + (z.lewat.guna > z.lewat.had || z.lewat.tolak ? ' · elaun kedatangan gugur' : ''));
   return '<div class="card"><b>Baki saya</b><div class="small" style="margin:2px 0 6px">Tahun ' + HOME.date.slice(0, 4) + '</div>' + (h || '<div class="muted">Tak dapat dimuat</div>') + '</div>';
 }
 /* ---------- Tugas harian: staf tekan Siap (+ gambar pilihan), pemeriksa tekan OK ---------- */
