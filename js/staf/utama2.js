@@ -110,3 +110,13 @@ function eoDraw() {
     if (k === 'umum') { if (!confirm('Umumkan pemenang dan masukkan bonus dalam gaji bulan ni?')) return; x.disabled = true; try { EOO = await psApi('pusat', 'eotmUmum', []); toast('Diumumkan. Semua dapat Updates.'); eoDraw(); } catch (er) { toast(er.message, true); x.disabled = false; } }
   });
 }
+
+/* ---------- Ringkasan pagi owner (40_RingkasanPagi.gs) ----------
+ * Kad di Utama owner. Sama dengan Updates yang dihantar sekitar 7 pagi. Setting → Operation: RINGKAS_PAGI, RINGKAS_JAM.
+ */
+function rpKotak() { return '<div id="rpBox"></div>'; }
+async function rpMuat() {
+  if (!Sess.get().sids.pusat) return; const b = $('rpBox'); if (!b) return;
+  const t = await psApi('pusat', 'ringkasanSaya', []).catch(() => ''); if (!t || !$('rpBox')) return;
+  $('rpBox').innerHTML = '<div class="card rpk"><b>☀️ Ringkasan hari ni</b><div class="rpt">' + esc(t).replace(/\n/g, '<br>') + '</div></div>';
+}
