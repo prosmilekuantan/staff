@@ -21,7 +21,8 @@ function pdHari(g, ini) {
 }
 const PD_BTN = {lewat: ['Tolak', 'Terima'], cuti: ['Tolak', 'Lulus'], tukar: ['Tolak', 'Lulus'], mohon: ['Tolak', 'Lulus'], drcuti: ['Tolak', 'Lulus']};
 function pdKad(x) {
-  const r = x.dari ? (x.k === 'tukar' ? pdNama(x.dari)[0] + ' dan ' + pdNama(x.hingga)[0] : dTk(x.dari) + (x.hingga && x.hingga !== x.dari ? ' hingga ' + dTk(x.hingga) : '')) : '', e = esc(x.id), B = PD_BTN[x.k];
+  if (x.k === 'rsterbit' || x.k === 'rsmerah') x = Object.assign({}, x, {href: 'staf.html#calendar', d: 'Buka Calendar, simpan setiap hari, kemudian tekan Publish di column Minggu.'});   // V33.6e: roster lewat → terus ke Calendar
+  const r = x.dari ? (x.k === 'tukar' ? pdNama(x.dari)[0] + ' dan ' + pdNama(x.hingga)[0] : dTk(x.dari) + (x.hingga && x.hingga !== x.dari ? ' hingga ' + dTk(x.hingga) : '')) : '', e = esc(x.id), B = PD_BTN[x.k] || ['Tolak', 'OK'];   // jenis baru tanpa butang khas: jangan rosakkan senarai
   const btn = x.href ? '<a class="btn ghost" href="' + x.href + '">Buka</a>' : x.k === 'todo' ? '<button class="btn" data-y="' + e + '">Dah siap</button>' : x.k === 'rosak' ? (x.urus ? '' : '<button class="btn ghost" data-n="' + e + '">Tengah urus</button>') + '<button class="btn" data-y="' + e + '">Selesai</button>'
     : PU.tolak === x.id ? '' : '<button class="btn ghost" data-t="' + e + '">' + B[0] + '</button><button class="btn" data-y="' + e + '">' + B[1] + '</button>';
   return '<section><div class="cps"><i>' + esc(x.jenis) + '</i>' + (x.sek && x.sek !== x.jenis ? '<i>' + x.sek + '</i>' : '') + (x.urus ? '<i class="y">Tengah diurus</i>' : '') + '</div><b>' + esc(x.t) + '</b>' + (r ? '<div class="r">' + esc(r) + '</div>' : '') + (x.d ? '<div>' + esc(x.d) + '</div>' : '') + (x.bukti ? '<button class="lnk" data-b="' + e + '">Tengok gambar</button>' : '') +
