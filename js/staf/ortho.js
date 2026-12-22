@@ -54,9 +54,9 @@ function otForm() {
   return '<div class="card"><b>Daftar ' + OT.jenis + '</b>' +
     (p ? '<div class="rth" style="margin:6px 0"><span>Pesakit: <b>' + esc(p[1]) + '</b></span><button class="btn ghost sm" id="otX">Tukar</button></div>' :
       '<input class="in" id="otPQ" placeholder="Cari nama pesakit (senarai Kumodent)…"><div id="otPH"></div><details class="udd"><summary>Pesakit baru (belum ada dalam senarai)</summary><div class="srg"><input class="in" id="otNN" placeholder="Nama penuh"><input class="in" id="otNT" placeholder="Telefon"></div><button class="btn ghost sm" id="otNB">Tambah pesakit</button></details>') +
-    '<div class="srg"><label class="lb">Tarikh ' + (OT.jenis === 'Braces' ? 'bond' : 'issue') + '<input class="in" type="date" id="odM" value="' + klIniC() + '"></label><label class="lb">Dr<select class="in" id="odD">' + D.dr.map(n => '<option>' + esc(n) + '</option>').join('') + '</select></label></div>' +
+    '<div class="srg"><label class="lb">Tarikh ' + (OT.jenis === 'Braces' ? 'bond' : 'issue') + '<input class="in" type="date" id="odM" value="' + klIniC() + '"></label><label class="lb">Dr<select class="in" id="odD">' + (D.dr || []).map(n => '<option>' + esc(n) + '</option>').join('') + '</select></label></div>' +
     '<div class="srg"><label class="lb">Pakej<input class="in" id="odP" list="otPk" placeholder="Pilih / taip"></label>' + (OT.jenis === 'Aligner' ? '<label class="lb">Jumlah set (U/L terbesar)<input class="in" type="number" id="odS" min="1"></label>' : '<label class="lb">Telefon (kalau lain)<input class="in" id="odT"></label>') + '</div>' +
-    '<label class="lb">Nota<input class="in" id="odN"></label><datalist id="otPk">' + D.set.pakej.map(x => '<option value="' + esc(x) + '">').join('') + '</datalist>' +
+    '<label class="lb">Nota<input class="in" id="odN"></label><datalist id="otPk">' + ((D.set || {}).pakej || []).map(x => '<option value="' + esc(x) + '">').join('') + '</datalist>' +
     '<div class="rtb"><button class="btn ghost" id="odB">Batal</button><button class="btn gold" id="odK">Daftar</button></div></div>';
 }
 function otOn() {
@@ -70,7 +70,7 @@ function otOn() {
   if ($('olK')) $('olK').onclick = () => sim('lawatan', {id: r.id, tarikh: $('olT').value, jenis: $('olJ').value, nota: $('olN').value, setDiberi: $('olS') ? Number($('olS').value || 0) : 0, batchBaru: $('olB') ? $('olB').checked : false}, 'Lawatan disimpan');
   if ($('ouK')) $('ouK').onclick = () => sim('ubah', Object.assign({id: r.id, pakej: $('ouP').value, tel: $('ouT').value, nota: $('ouN').value}, $('ouS') ? {setJumlah: $('ouS').value} : {}), 'Butiran disimpan');
   on('[data-st]', b => { const st = b.dataset.st; if (!confirm(st + ' rekod ' + r.nama + '?')) return; sim('status', {id: r.id, status: st, nota: ''}, 'Status: ' + st); });
-  if ($('otD')) $('otD').onclick = () => { OT.daftar = !OT.daftar; OT.pilih = null; otDraw(); if (OT.daftar) otPt(); };
+  if ($('otD')) $('otD').onclick = e => { e.preventDefault(); e.stopPropagation(); OT.daftar = !OT.daftar; OT.pilih = null; try { otDraw(); } catch (er) { console.error(er); toast('Ralat: ' + er.message, true); } if (OT.daftar) otPt().catch(er => toast(er.message, true)); };
   if (OT.daftar) {
     if ($('odB')) $('odB').onclick = () => { OT.daftar = false; otDraw(); };
     if ($('otX')) $('otX').onclick = () => { OT.pilih = null; otDraw(); otPt(); };
@@ -80,7 +80,7 @@ function otOn() {
       otBusy(async () => { const P = OT.pilih; OT.d = await psApi('ortho', 'tambah', [{pid: P[0], nama: P[1], jenis: OT.jenis, mula: $('odM').value, dr: $('odD').value, pakej: $('odP').value, setJumlah: $('odS') ? $('odS').value : '', tel: $('odT') ? $('odT').value : OT.tel || '', nota: $('odN').value}]); OT.daftar = false; OT.tapis = 'Aktif'; psApi('pusat', 'nota', [P[0], 'Ortho: daftar ' + OT.jenis]).catch(() => {}); toast('Didaftar'); otDraw(); }); };
   }
 }
-async function otPt() { if (!OT.pt) OT.pt = await psApi('pusat', 'listPesakit', []).catch(() => []); otHasil(); }
+async function otPt() { if (!OT.pt) OT.pt = await psApi('pusat', 'listPesakit', []).catch(e => { toast('Senarai pesakit: ' + e.message, true); return null; }); otHasil(); }
 function otHasil() {
   const b = $('otPH'), q = ($('otPQ') || {}).value || ''; if (!b) return;
   const w = q.trim().toLowerCase().split(/\s+/).filter(Boolean), L = !w.length ? [] : (OT.pt || []).filter(p => w.every(x => String(p[1]).toLowerCase().indexOf(x) >= 0)).slice(0, 6);

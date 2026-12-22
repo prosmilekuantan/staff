@@ -47,7 +47,11 @@ async function psApi(mod, action, args) {
   if (!sid) { location.href = './'; throw new Error('Sila login'); }
   try { return await apiPost(mod, {action: action, args: args || [], sid: sid}); }
   catch (e) {
-    if (String(e.message).indexOf('SESSION_EXPIRED') >= 0) { Sess.clear(); location.href = './'; }
+    if (String(e.message).indexOf('SESSION_EXPIRED') >= 0) {
+      // Sesi utama (staf / pusat) tamat → log masuk semula. Modul lain (cth. Ortho) tamat → jangan buang semua sesi / lompat ke Utama.
+      if (mod === 'staf' || mod === 'pusat') { Sess.clear(); location.href = './'; }
+      else { const z = Sess.get(); if (z && z.sids) { delete z.sids[mod]; Sess.set(z); } throw new Error('Sesi ' + mod + ' tamat. Log keluar dan log masuk semula.'); }
+    }
     throw e;
   }
 }
