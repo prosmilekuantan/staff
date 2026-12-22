@@ -75,3 +75,38 @@ function usDraw() {
     try { await psApi('pusat', 'cutiIngat', [x.dataset.ui]); toast('Owner dah diingatkan'); x.textContent = 'Dah diingatkan'; } catch (e) { toast(e.message, true); x.disabled = false; }
   });
 }
+
+/* ---------- Employee of the Month (35_EOTM.gs) ----------
+ * Staf / Dr: undi seminggu sekali (buka Jumaat). Staf nampak markah sendiri sahaja.
+ * Owner: dedah markah dan umumkan hujung bulan.
+ */
+let EO = null, EOO = null, eoDedah = false;
+function eoKotak() { return '<div id="eoBox"></div>'; }
+async function eoMuat() {
+  if (!Sess.get().sids.pusat || !$('eoBox')) return;
+  try { if (PS.win() === 'owner') EOO = await psApi('pusat', 'eotmOwner', []); else EO = await psApi('pusat', 'eotmSaya', []); eoDraw(); } catch (e) {}
+}
+function eoDraw() {
+  const b = $('eoBox'); if (!b) return;
+  if (PS.win() === 'owner') {
+    const o = EOO; if (!o) return;
+    const bl = BULAN[Number(o.bulan.slice(5, 7)) - 1] + ' ' + o.bulan.slice(0, 4);
+    const isi = o.umum.length ? '<div class="small">Dah diumumkan: <b>' + esc(o.senarai.filter(x => o.umum.indexOf(x.e) >= 0).map(x => x.n).join(' dan ')) + '</b></div>'
+      : !eoDedah ? '<div class="small" style="margin:4px 0 8px">' + o.minggu + ' minggu undian bulan ni. Markah disembunyi sampai anda tekan Dedah.</div><button class="btn ghost" data-eo="dedah" style="width:100%">Dedah markah</button>'
+      : o.senarai.map(x => '<div class="eob"><span>' + esc(x.n) + (o.pemenang.indexOf(x.e) >= 0 ? ' 🏆' : '') + '</span><b>' + x.undi + '</b><small>lewat ' + x.lewat + ' · EL ' + x.el + '</small></div>').join('') +
+        (o.pemenang.length ? '<button class="btn gold" data-eo="umum" style="width:100%;margin-top:8px">Umumkan + bonus RM' + o.bonus + (o.pemenang.length > 1 ? ' (dibahagi ' + o.pemenang.length + ')' : '') + '</button><div class="small" style="margin-top:4px">Semua dapat Updates nama pemenang sahaja. Bonus masuk gaji bulan ni. Seri: kurang lewat, kemudian kurang EL.</div>' : '<div class="small">Belum ada undian.</div>');
+    b.innerHTML = '<div class="card"><b>🏆 Employee of the Month · ' + esc(bl) + '</b>' + isi + '</div>';
+  } else {
+    const z = EO; if (!z) return;
+    const undi = z.dahUndi ? '<div class="small" style="margin-top:4px">✓ Anda dah undi minggu ni. Undian seterusnya buka Jumaat.</div>'
+      : '<div class="small" style="margin:4px 0 6px">Siapa paling perform minggu ni? Undian rahsia.</div><select class="in" id="eoC"><option value="">— pilih staf —</option>' + z.calon.map(c => '<option value="' + esc(c.e) + '">' + esc(c.n) + '</option>').join('') + '</select><button class="btn gold" data-eo="undi" style="width:100%;margin-top:6px">Undi</button>';
+    b.innerHTML = '<div class="card' + (z.dahUndi ? '' : ' eon') + '"><div class="usn"><b>🏆 Employee of the Month</b>' + (z.skor !== null ? '<i class="ub a">' + z.skor + ' undi anda</i>' : '') + '</div>' +
+      (z.umum.length ? '<div class="small">Bulan lepas / bulan ni: <b>' + esc(z.umum.join(' dan ')) + '</b></div>' : '') + undi + '</div>';
+  }
+  b.querySelectorAll('[data-eo]').forEach(x => x.onclick = async () => {
+    const k = x.dataset.eo;
+    if (k === 'dedah') { eoDedah = true; return eoDraw(); }
+    if (k === 'undi') { const e = $('eoC').value; if (!e) return toast('Pilih staf dulu', true); x.disabled = true; try { EO = await psApi('pusat', 'eotmUndi', [e]); toast('Undian diterima. Terima kasih!'); eoDraw(); } catch (er) { toast(er.message, true); x.disabled = false; } }
+    if (k === 'umum') { if (!confirm('Umumkan pemenang dan masukkan bonus dalam gaji bulan ni?')) return; x.disabled = true; try { EOO = await psApi('pusat', 'eotmUmum', []); toast('Diumumkan. Semua dapat Updates.'); eoDraw(); } catch (er) { toast(er.message, true); x.disabled = false; } }
+  });
+}
