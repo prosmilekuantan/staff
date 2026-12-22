@@ -12,7 +12,7 @@ function barSimpan() {
 function emLukis() {
   const y = window.scrollY, f = EM.tapis, q = EM.q.toLowerCase(), semua = EM.susun.concat(Object.keys(EM.emp).filter(x => EM.susun.indexOf(x) < 0));
   const l = semua.map(id => EM.emp[id]).filter(e => e && (f === 'Semua' || (f === 'Doktor' ? e.win === 'dr' : e.bahagian === f)) && (!q || (e.nama + ' ' + e.email).toLowerCase().indexOf(q) >= 0));
-  const s = sempit(), kepala = '<div class="row" style="flex-wrap:wrap;gap:10px"><div style="flex:1 1 240px"><h1 class="h1">Employee</h1><div class="sb">Satu suis untuk semua modul.</div></div><button class="btn" style="width:auto" data-do="tambah">+ Tambah employee</button></div>';
+  const s = sempit(), kepala = '<div class="row" style="flex-wrap:wrap;gap:10px"><div style="flex:1 1 240px"><h1 class="h1">Employee</h1><div class="sb">Satu suis untuk semua modul.</div></div><button class="btn ghost" style="width:auto" data-do="parttimer" title="Dr locum / probation: nama sahaja, tiada email, tiada app">+ Dr part-timer (tanpa app)</button><button class="btn" style="width:auto" data-do="tambah">+ Tambah employee</button></div>';
   const tapis = '<div class="pills">' + ['Semua', 'Kaunter', 'Surgery', 'Lab', 'Doktor'].map(x => '<button class="pill dk' + (f === x ? ' on' : '') + '" data-do="tapis|' + x + '">' + x + '</button>').join('') + '<input class="in cr" id="emQ" placeholder="Cari nama atau email" aria-label="Cari employee" value="' + esc(EM.q) + '"></div>';
   const orang = e => '<span class="av">' + esc(e.nama.replace(/^Dr /, '')[0] || '?') + '</span><span class="nm"><b>' + esc(e.nama) + (e.aktif ? '' : ' (tutup)') + '</b><small>' + esc(e.email) + '</small></span>';
   const isi = s ? '<div class="hsl em">' + l.map(e => '<button data-do="buka|' + esc(e.email) + '">' + orang(e) + lencana(e.win) + '<small class="rm">' + esc(kunci(e) ? 'Akses penuh' : MD.filter(m => e.mod[m.k].on).map(m => m.n).join(', ') || 'Tiada modul dibuka') + '</small></button>').join('') + '</div>'
@@ -32,6 +32,10 @@ const DO = {
   buka: (id, m) => { EM.buka = id; EM.mod = m || ''; EM.tab = 'A'; history.pushState(null, '', '#' + encodeURIComponent(id)); emLukis(); if ($('pnl')) $('pnl').scrollTop = 0; },
   tutup: () => { EM.buka = ''; history.pushState(null, '', '#'); emLukis(); },
   tambah: () => { EM.buka = '+'; emLukis(); $('nwN').focus(); },
+  parttimer: async () => {   // V34: nama sahaja. Keluar dalam Calendar dan jadual website. Tiada login / app.
+    const n = (prompt('Nama Dr part-timer (contoh: Aiman). Tiada email diperlukan, dia tak guna app.') || '').trim(); if (!n) return;
+    $('busy').classList.add('on'); try { await psApi('pusat', 'tambahPartTimer', [{nama: n, win: 'dr'}]); emTerima(await psApi('pusat', 'listEmployee', [])); toast('Dr ' + n.replace(/^dr\.?\s*/i, '') + ' ditambah. Pilih dalam Calendar → Ubah.'); } catch (e) { toast(e.message, true); } finally { $('busy').classList.remove('on'); }
+  },
   mod: k => { EM.mod = EM.mod === k ? '' : k; emLukis(); }, tab: t => { EM.tab = t; emLukis(); },
   role: (id, k, r) => { EM.emp[id].mod[k].role = r; emLukis(); },
   lok: (id, l) => { const a = EM.emp[id].mod.stock; a.lokasi = EM.meta.lokasi.filter(x => (a.lokasi.indexOf(x) >= 0) !== (x === l)); emLukis(); },
