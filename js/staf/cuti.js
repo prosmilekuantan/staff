@@ -33,7 +33,7 @@ function banner() {
   const j = JENIS[cu.jenis], el = j === 'Annual' && $('cM').value < plus(CU.today, 14);
   const [t, d, bg, fg] = j === 'Ihsan' ? ['Cuti ihsan', 'Tidak tolak kuota AL.', '#e7f6ee', '#0e5a39']
     : j === 'Unpaid' ? ['Unpaid leave', 'Gaji dipotong ikut hari. Maksimum 30 hari setahun.', '#fff1d6', '#7a4b00']
-    : el ? ['Kurang 2 minggu: dikira Emergency Leave', 'Guna kuota AL yang sama, tapi direkod sebagai EL.', '#fff1d6', '#7a4b00']
+    : el ? ['Kurang 2 minggu: dikira Emergency Leave', 'Guna kuota AL yang sama, tapi direkod sebagai EL. EL diambil kira untuk Employee of the Month. Mohon 2 minggu awal supaya jadi AL.', '#fff1d6', '#7a4b00']
     : ['Cukup 2 minggu: Annual leave biasa', 'Menunggu kelulusan Dr.', '#e7f6ee', '#0e5a39'];
   b.style.background = bg; b.style.color = fg; b.innerHTML = '<b style="font-size:14px">' + t + '</b><span style="font-size:12px">' + d + '</span>';
   ckSemak();
