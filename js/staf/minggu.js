@@ -34,7 +34,7 @@ function mgHari(d) { return MG.hari.find(h => h.d === d); }
 
 function mgTable() {
   const ada = k => H.some(h => h.slot && h.slot[k] && h.slot[k].length), H = MG.hari, S = MG.surg, baris = S.concat(['C', 'L']).concat(ada('M') || ada('W') ? ['M'] : []), nm = {C: 'C', L: 'Lab', M: 'Mgr', W: 'WFH'};
-  const tutup = h => h.draf || h.tutup, nBaris = baris.length + 1;
+  const tutup = h => h.draf || h.tutup, nBaris = baris.length + 1 + (H.some(h => h.periksa) ? 1 : 0);
   const th = '<tr><th class="k0"></th>' + H.map((h, i) => {
     const lbl = h.draf ? '' : (h.ph ? '<i>PH</i>' : h.sh ? '<i class="sh">SH</i>' : h.ev && h.ev.length ? '<i class="ev">⚑</i>' : '<i></i>');
     const bt = MG.boleh && !h.tutup ? ' data-md="' + h.d + '"' : '';
@@ -42,7 +42,7 @@ function mgTable() {
   }).join('') + '</tr>';
   const sel = (h, t) => {
     const L = (h.slot[t] || []).concat(t === 'M' ? (h.slot.W || []).map(o => Object.assign({wfh: true}, o, {win: 'staf'})) : []), dr = L.filter(o => o.win === 'dr'), st = L.filter(o => o.win !== 'dr'), fl = h.flag || [];
-    const nama = o => esc(mgPendek(o.n)) + (o.ot ? ' <span class="ot">(OT)</span>' : '') + (o.wfh ? ' <span class="ot">(WFH)</span>' : '');
+    const nama = o => esc(mgPendek(o.n)) + (o.ot ? ' <span class="ot">(OT)</span>' : '') + (o.wfh ? ' <span class="ot">(WFH)</span>' : '') + (o.luar ? ' <span class="ot" title="' + esc(o.luar) + '">(Luar)</span>' : '');
     if (/^S/.test(t)) {
       if (!dr.length && !st.length) return '<td class="no' + (h.malam ? ' mlm' : '') + '">–</td>';
       const k = dr.length && !st.length ? ' mr' : !dr.length ? ' km' : '';
@@ -53,8 +53,9 @@ function mgTable() {
     return '<td' + (h.malam ? ' class="mlm"' : '') + '><div class="c"><div class="a">' + L.map(nama).join('<br>') + '</div></div></td>';
   };
   const rows = baris.map((t, r) => '<tr><td class="k">' + (nm[t] || t) + '</td>' + H.map(h => tutup(h) ? (r === 0 ? '<td class="phc" rowspan="' + nBaris + '">' + (h.draf ? 'Belum terbit' : 'Tutup' + (h.phNama ? '<br>' + esc(h.phNama) : '')) + '</td>' : '') : sel(h, t)).join('') + '</tr>').join('');
+  const prk = H.some(h => h.periksa) ? '<tr class="off"><td class="k">Periksa</td>' + H.map(h => tutup(h) ? '' : '<td' + (h.malam ? ' class="mlm"' : '') + '>' + esc(mgPendek(h.periksa || '–')) + '</td>').join('') + '</tr>' : '';
   const off = '<tr class="off"><td class="k">Off</td>' + H.map(h => tutup(h) ? '' : '<td' + (h.malam ? ' class="mlm"' : '') + '>' + (h.off.length ? h.off.map(o => '<span' + (o.sebab !== 'RD' ? ' class="mc"' : '') + '>' + esc(mgPendek(o.n)) + ' ' + esc(o.sebab) + '</span>').join('<br>') : '–') + '</td>').join('') + '</tr>';
-  return '<div class="mgw"><table class="mgt">' + th + rows + off + '</table></div>';
+  return '<div class="mgw"><table class="mgt">' + th + rows + off + prk + '</table></div>';
 }
 
 function mgDraw() {
@@ -85,11 +86,13 @@ function mgDraw() {
  * Counter dan Lab: sentiasa on, 2 tempat (kiri / kanan). Manager: kiri di klinik, kanan WFH (Manager dan owner sahaja).
  * mgEd = [{k: 'S1'|'C'|'L'|'M'|'W', peranan: 'dr'|'st', e, mula, tamat, tugas: 'R | C', rehat}]
  */
+/** 'Taska ABC 10.00-12.00' → {luar: true, luarT, luarA, luarB} */
+function mgBacaLuar(s) { s = String(s || '').trim(); if (!s) return {luar: false}; const m = s.match(/^(.*?)\s*(\d{1,2}[.:]\d{2})\s*-\s*(\d{1,2}[.:]\d{2})$/); if (!m) return {luar: true, luarT: s, luarA: 600, luarB: 720}; const f = x => { const q = x.split(/[.:]/).map(Number); return q[0] * 60 + q[1]; }; return {luar: true, luarT: m[1], luarA: f(m[2]), luarB: f(m[3])}; }
 const mgHHMM = n => String(Math.floor(n / 60)).padStart(2, '0') + String(n % 60).padStart(2, '0');   // 1120 → '1840'
 const mgBacaHHMM = s => { const r = String(s || '').replace(/\D/g, ''); if (r.length < 3 || r.length > 4) return null; const h = Number(r.slice(0, -2)), m = Number(r.slice(-2)); return h > 23 || m > 59 ? null : h * 60 + m; };
 function mgBarisAsal(h) {
   const E = [], asal = mgMin(MG.asal) || [585, 1125];
-  const baru = (k, peranan, o) => { const m = o ? mgMin(o.masa) || asal : asal; return {k: k, peranan: peranan, e: o ? o.e : '', mula: m[0], tamat: m[1], tugas: o ? o.tugas || '' : '', rehat: o ? o.rehat || '' : ''}; };
+  const baru = (k, peranan, o) => { const m = o ? mgMin(o.masa) || asal : asal; return Object.assign({k: k, peranan: peranan, e: o ? o.e : '', mula: m[0], tamat: m[1], tugas: o ? o.tugas || '' : '', rehat: o ? o.rehat || '' : ''}, mgBacaLuar(o && o.luar)); };
   const kerja = t => h.org.filter(o => o.st === 'Kerja' && o.t === t);
   mgOn = {};
   MG.surg.forEach(s => {
@@ -119,7 +122,9 @@ function mgEdit() {
         return '<option value="' + esc(o.e) + '"' + (o.e === r.e ? ' selected' : '') + (cuti ? ' disabled' : '') + '>' + esc(mgPendek(o.n)) + (ket ? ' (' + esc(ket) + ')' : '') + (lain ? ' · pindah' : '') + '</option>'; }).join('') + '</select>';
   };
   const bolehWfh = r => { const o = h.org.find(z => z.e === r.e); return !!o && (o.win === 'manager' || o.boss); };
-  const masa = (r, i) => !r.e ? '<div class="mgtt no2">pilih dulu</div>' : (bolehWfh(r) ? '<div class="mgsg"><button class="' + (r.wfh ? '' : 'on') + '" data-mw="' + i + '/0">Masa</button><button class="' + (r.wfh ? 'on' : '') + '" data-mw="' + i + '/1">WFH</button></div>' : '') + (r.wfh ? '<div class="mgtt no2">Kerja dari rumah</div>' : '<div class="mgtt"><input data-mm="' + i + '" inputmode="numeric" maxlength="4" value="' + mgHHMM(r.mula) + '" aria-label="Masa mula"><span>–</span><input data-mt="' + i + '" inputmode="numeric" maxlength="4" value="' + mgHHMM(r.tamat) + '" aria-label="Masa tamat"></div>');
+  const masa = (r, i) => !r.e ? '<div class="mgtt no2">pilih dulu</div>' : '<div class="mgsg"><button class="' + (!r.wfh && !r.luar ? 'on' : '') + '" data-mw="' + i + '/0">Masa</button><button class="' + (r.luar ? 'on' : '') + '" data-mw="' + i + '/2">Luar</button>' + (bolehWfh(r) ? '<button class="' + (r.wfh ? 'on' : '') + '" data-mw="' + i + '/1">WFH</button>' : '') + '</div>' +
+    (r.luar ? '<div class="mgluar"><input data-mlt="' + i + '" maxlength="40" placeholder="Tempat, contoh Taska ABC" value="' + esc(r.luarT || '') + '"><div class="mgtt"><input data-mla="' + i + '" inputmode="numeric" maxlength="4" value="' + mgHHMM(r.luarA) + '"><span>–</span><input data-mlb="' + i + '" inputmode="numeric" maxlength="4" value="' + mgHHMM(r.luarB) + '"></div><small>Terus ke tempat. Clock in bila balik klinik.</small><small>Masa di klinik:</small></div>' : '') +
+    (r.wfh ? '<div class="mgtt no2">Kerja dari rumah</div>' : '<div class="mgtt"><input data-mm="' + i + '" inputmode="numeric" maxlength="4" value="' + mgHHMM(r.mula) + '" aria-label="Masa mula"><span>–</span><input data-mt="' + i + '" inputmode="numeric" maxlength="4" value="' + mgHHMM(r.tamat) + '" aria-label="Masa tamat"></div>');
   const tugas = (r, i) => !r.e || !kump(r) ? '' : '<div class="mgtg"><select data-mtg="' + i + '"><option value="">Tugas harian: –</option>' +
     poolK(kump(r)).filter(x => x === r.tugas || baki.indexOf(x) >= 0).map((x, j) => '<option value="' + esc(x) + '"' + (x === r.tugas ? ' selected' : '') + '>' + esc(x.replace(' | ', ' · ')) + '</option>').join('') + '</select>' +
     (r.tugas ? '<div class="mgtx"><b>R:</b> ' + esc(r.tugas.split(' | ')[0]) + '<br><b>C:</b> ' + esc(r.tugas.split(' | ')[1] || '-') + '</div>' : '') + '<label>Rehat <select data-mrh="' + i + '">' + MG_REHAT.map(x => '<option value="' + x + '"' + (x === r.rehat ? ' selected' : '') + '>' + (x || '–') + '</option>').join('') + '</select></label></div>';
@@ -154,7 +159,13 @@ function mgPasang(on) {
   all('[data-mt]').forEach(s => s.onchange = () => { const v = mgBacaHHMM(s.value), r = mgEd[Number(s.dataset.mt)]; if (v === null) { toast('Masa tak betul. Contoh: 1840', true); s.value = mgHHMM(r.tamat); return; } r.tamat = v; s.value = mgHHMM(v); });
   all('[data-mtg]').forEach(s => s.onchange = () => { mgEd[Number(s.dataset.mtg)].tugas = s.value; mgDraw(); });
   all('[data-mrh]').forEach(s => s.onchange = () => { mgEd[Number(s.dataset.mrh)].rehat = s.value; });
-  on('[data-mw]', b => { const [i, v] = b.dataset.mw.split('/').map(Number); mgEd[i].wfh = v === 1; mgDraw(); });
+  on('[data-mw]', b => { const [i, v] = b.dataset.mw.split('/').map(Number), r = mgEd[i]; r.wfh = v === 1;
+    if (v === 2 && !r.luar) { r.luar = true; r.luarT = r.luarT || ''; r.luarA = r.mula; r.luarB = Math.min(r.mula + 120, r.tamat - 30); r.mula = r.luarB; }   // masa klinik bermula lepas balik
+    else if (v !== 2 && r.luar) { r.mula = r.luarA || r.mula; r.luar = false; }
+    mgDraw(); });
+  all('[data-mlt]').forEach(s => s.oninput = () => { mgEd[Number(s.dataset.mlt)].luarT = s.value; });
+  all('[data-mla]').forEach(s => s.onchange = () => { const v = mgBacaHHMM(s.value), r = mgEd[Number(s.dataset.mla)]; if (v === null) { toast('Masa tak betul. Contoh: 1000', true); s.value = mgHHMM(r.luarA); return; } r.luarA = v; s.value = mgHHMM(v); });
+  all('[data-mlb]').forEach(s => s.onchange = () => { const v = mgBacaHHMM(s.value), r = mgEd[Number(s.dataset.mlb)]; if (v === null) { toast('Masa tak betul. Contoh: 1200', true); s.value = mgHHMM(r.luarB); return; } r.luarB = v; r.mula = v; s.value = mgHHMM(v); mgDraw(); });
   on('[data-mag]', () => {   // Agih auto: set 1..N kepada N staf, berpusing ikut hari (staf disusun ikut nama)
     const P = (MG.tugas || []).map(x => typeof x === 'string' ? {t: x, u: 'Klinik'} : x), hari = Math.round(Date.parse(h.d + 'T00:00:00Z') / 864e5);
     ['Klinik', 'Lab'].forEach(u => {
@@ -171,8 +182,8 @@ function mgPasang(on) {
   on('[data-mv]', async () => {
     const pilih = {};
     mgEd.filter(r => r.e && (!/^S/.test(r.k) || mgOn[r.k])).forEach(r => {
-      if (r.tamat <= r.mula) r.tamat += 720;
-      pilih[r.e] = {email: r.e, kerja: true, tempat: r.wfh ? 'W' : r.k, masa: r.wfh ? '' : mgJam(r.mula) + '-' + mgJam(r.tamat), tugas: r.peranan === 'dr' ? '' : r.tugas, rehat: r.peranan === 'dr' ? '' : r.rehat};
+      if (r.tamat <= r.mula) r.tamat += 720; if (r.luar && !String(r.luarT || '').trim()) { r.luarT = 'Kerja luar'; }
+      pilih[r.e] = {email: r.e, kerja: true, tempat: r.wfh ? 'W' : r.k, masa: r.wfh ? '' : mgJam(r.mula) + '-' + mgJam(r.tamat), tugas: r.peranan === 'dr' ? '' : r.tugas, rehat: r.peranan === 'dr' ? '' : r.rehat, luar: r.luar && !r.wfh ? ((r.luarT || 'Kerja luar').trim() + ' ' + mgJam(r.luarA) + '-' + mgJam(r.luarB)) : ''};
     });
     const orang = Object.values(pilih);
     h.org.filter(o => o.st === 'Kerja' && !pilih[o.e]).forEach(o => orang.push({email: o.e, kerja: false}));   // dibuang / surgery off → RD hari tu

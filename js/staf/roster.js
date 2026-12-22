@@ -25,7 +25,7 @@ function rsDraw() {
       '<div style="font-size:9px;font-weight:800;height:11px;color:' + (i === rsSel ? '#d4af37' : '#b42318') + '">' + (x.ph ? '●' : x.myOff ? 'OFF' : '') + '</div></button>').join('') + '</div>' +
     '<div style="text-align:center;font-weight:800;font-size:16px;margin-top:4px">' + esc(d.hari + ' ' + dm(d.date)) + (d.ph ? '<div class="chip red" style="display:inline-block;margin:4px 0 0 0">' + esc(d.ph) + '</div>' : '') + '</div>' +
     '<div class="row" style="align-items:flex-start;gap:10px">' + col('BEKERJA', d.kerja) + col('TAK BEKERJA', d.off, true) + '</div>' +
-    (staf ? '<div class="g3"><button class="tile w" style="border-width:1px;cursor:pointer" onclick="go(\'tukar\')"><b>Tukar off day</b><span>Suka sama suka</span></button>' +
+    (staf ? '<div class="g3"><button class="tile w" style="border-width:1px;cursor:pointer" onclick="go(\'tukar\')"><b>Tukar RD</b><span>Suka sama suka</span></button>' +
       '<button class="tile w" style="border-width:1px;cursor:pointer" onclick="go(\'cuti\')"><b>Mohon cuti</b><span>AL · MC · Ihsan</span></button>' +
       '<button class="tile w" style="border-width:1px;cursor:pointer" onclick="go(\'rl\')"><b>Claim RL</b><span>' + (RS.rl ? RS.rl + ' boleh dituntut' : 'Tiada') + '</span></button></div>' : '') +
     inc.map(s => '<div class="card" style="border:2px solid #d4af37"><h3>' + esc(s.dari) + ' minta tukar off day</h3>' +

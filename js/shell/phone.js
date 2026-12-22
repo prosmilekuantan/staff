@@ -1,6 +1,6 @@
 // PROSmile phone (≤820px): tajuk page, pills submenu, dan akaun (tekan gambar profil: tukar window, Portal Lab, log keluar).
 PS.lagi = false;   // pills "Lagi" dibuka?
-PS.PENDEK = {'Arahan Dr': 'Arahan', 'Daily Dashboard': 'Daily', 'Queue manager': 'Queue', 'Sebut harga baru': 'Baru', 'Template WhatsApp': 'Template', 'Jadual minggu': 'Jadual', 'Kalendar klinik': 'Kalendar', 'Susun tugas harian': 'Susun tugas', 'Tukar off day': 'Tukar off', 'Mohon cuti / MC': 'Cuti / MC',
+PS.PENDEK = {'Arahan Dr': 'Arahan', 'Daily Dashboard': 'Daily', 'Queue manager': 'Queue', 'Sebut harga baru': 'Baru', 'Template WhatsApp': 'Template', 'Jadual minggu': 'Jadual', 'Kalendar klinik': 'Kalendar', 'Susun tugas harian': 'Susun tugas', 'Tukar RD': 'Tukar RD', 'Mohon cuti / MC': 'Cuti / MC',
   'Gaji bulan ni': 'Bulan ni', 'Advance, OT & claim': 'Advance & OT', 'Gaji dibayar': 'Dibayar', 'Setting gaji': 'Setting', 'Semakan harian': 'Semakan', 'Payslip Dr': 'Payslip', 'Gaji & payslip': 'Payslip', 'Advance & claim': 'Claim', 'Statement & payslip': 'Payslip', 'Senarai & akses': 'Senarai'};
 PS.phone = function (i, sub, u) {
   const E = PS.esc, hd = document.getElementById('psHd'), pl = document.getElementById('psPl'), o = i && i[5] || {}, S = i ? i[4] : [];

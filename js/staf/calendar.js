@@ -83,17 +83,21 @@ async function kcMinggu(n) {
  * Setiap set = 1 Responsibility + 1 Cleaning. Seorang staf dapat satu set sehari (pilih dalam menu Ubah).
  * Disimpan di Pusat: Setting klinik → TUGAS_HARIAN (30_Minggu.gs tugasHarianSimpan).
  */
-let TS = null;
+let TS = null, TSO = [], TSP = [];   // TSO = senarai orang, TSP = pemeriksa ikut turutan (email)
 V.tugasset = {tab: 'roster', async render() {
   page(bar('Setting tugas harian', 'Owner dan Manager') + '<div class="view"><div class="card muted">Memuat…</div></div>');
   const w = await psApi('pusat', 'rosterMinggu', [HOME.date]);
   if (!w.boleh) return page(bar('Setting tugas harian') + '<div class="view"><div class="card">Owner dan Manager sahaja.</div></div>');
+  TSO = (w.hari[0] && w.hari[0].org || []).filter(o => o.win !== 'dr' || o.boss); TSP = (w.periksa || []).slice();
   TS = (w.tugas || []).map(x => { const s = typeof x === 'string' ? x : x.t, p = s.split(' | '); return {r: p[0] === '-' ? '' : p[0] || '', c: p[1] === '-' ? '' : p[1] || '', u: x.u || 'Klinik'}; }); tsDraw();
 }};
 function tsDraw() {
   page(bar('Setting tugas harian', 'Owner dan Manager') + '<div class="view kc"><div class="card"><div class="small" style="margin-bottom:10px">Setiap set = 1 Responsibility + 1 Cleaning. Seorang staf dapat satu set sehari.<br>Turutan = <b>priority</b>. Set 1 paling penting. Guna ↑ ↓ untuk susun.<br>Hari tu ada N staf → set 1 hingga N mesti ada orang. Set selebihnya tak dibuat hari tu.<br>Kalau staf MC / EL, set dia diambil alih oleh staf yang pegang set paling rendah. Staf tu dapat Updates.<br><b>Klinik</b> = assistant + counter. <b>Lab</b> = staf lab sahaja.</div>' +
     TS.map((x, i) => '<div class="tsr"><div class="tsh"><b>Set ' + (i + 1) + (i === 0 ? ' · paling penting' : '') + '</b><span><button class="btn ghost sm" data-tu="' + i + '"' + (i ? '' : ' disabled') + ' aria-label="Naik">↑</button><button class="btn ghost sm" data-td="' + i + '"' + (i < TS.length - 1 ? '' : ' disabled') + ' aria-label="Turun">↓</button></span></div><label>Untuk<select data-tk="' + i + '"><option' + (x.u !== 'Lab' ? ' selected' : '') + '>Klinik</option><option' + (x.u === 'Lab' ? ' selected' : '') + '>Lab</option></select></label><label>Responsibility<input data-tr="' + i + '" value="' + esc(x.r) + '" placeholder="contoh: Xray + Refreshment corner"></label><label>Cleaning<input data-tc="' + i + '" value="' + esc(x.c) + '" placeholder="contoh: Cermin pintu + Kaki 5"></label><button class="btn ghost sm" data-tx="' + i + '">Buang set</button></div>').join('') +
-    '<button class="btn ghost" data-ta="1">+ Tambah set</button><div class="ka" style="margin-top:12px"><button class="btn ghost" onclick="history.back()">‹ Kembali</button><button class="btn gold" data-tv="1">Simpan</button></div></div></div>');
+    '<button class="btn ghost" data-ta="1">+ Tambah set</button>' +
+    '<h3 style="margin:18px 0 4px">Pemeriksa ikut turutan</h3><div class="small" style="margin-bottom:6px">Hari tu, app pilih orang pertama dalam senarai yang bekerja di klinik (bukan RD / cuti / WFH). Pemeriksa semak tugas staf dan tekan OK di Utama.<br>Kosong = Manager.</div>' +
+    [0, 1, 2].map(i => '<label class="lb">Pemeriksa ' + (i + 1) + '<select class="in" data-tp="' + i + '"><option value="">–</option>' + TSO.map(o => '<option value="' + esc(o.e) + '"' + (TSP[i] === o.e ? ' selected' : '') + '>' + esc(o.n) + '</option>').join('') + '</select></label>').join('') +
+    '<div style="height:8px"></div><div class="ka" style="margin-top:12px"><button class="btn ghost" onclick="history.back()">‹ Kembali</button><button class="btn gold" data-tv="1">Simpan</button></div></div></div>');
   const all = s => document.querySelectorAll('.view ' + s);
   all('[data-tr]').forEach(e => e.oninput = () => TS[Number(e.dataset.tr)].r = e.value);
   all('[data-tc]').forEach(e => e.oninput = () => TS[Number(e.dataset.tc)].c = e.value);
@@ -102,8 +106,9 @@ function tsDraw() {
   all('[data-td]').forEach(b => b.onclick = () => { const i = Number(b.dataset.td); [TS[i + 1], TS[i]] = [TS[i], TS[i + 1]]; tsDraw(); });
   all('[data-tx]').forEach(b => b.onclick = () => { TS.splice(Number(b.dataset.tx), 1); tsDraw(); });
   all('[data-ta]').forEach(b => b.onclick = () => { TS.push({r: '', c: '', u: 'Klinik'}); tsDraw(); });
+  all('[data-tp]').forEach(e => e.onchange = () => { TSP[Number(e.dataset.tp)] = e.value; });
   all('[data-tv]').forEach(b => b.onclick = async () => {
     $('busy').classList.add('on');
-    try { TS = await psApi('pusat', 'tugasHarianSimpan', [TS]); MG = null; toast('Tugas harian disimpan'); tsDraw(); } catch (e) { toast(e.message, true); } finally { $('busy').classList.remove('on'); }
+    try { TSP = await psApi('pusat', 'tugasPeriksaSimpan', [[0, 1, 2].map(i => TSP[i] || '').filter(Boolean)]); TS = await psApi('pusat', 'tugasHarianSimpan', [TS]); MG = null; toast('Tugas harian disimpan'); tsDraw(); } catch (e) { toast(e.message, true); } finally { $('busy').classList.remove('on'); }
   });
 }
