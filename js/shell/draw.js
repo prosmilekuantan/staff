@@ -31,7 +31,7 @@ PS.draw = function () {
     const o = i[5] || {}, cur = at[0] === i[0], has = i[4].length > 0, op = has && PS.exp === i[0];
     if (cur) { nm = i[1]; sn = at[1] || ''; }
     return '<div class="ps-i' + (cur ? ' on' : '') + (op ? ' op' : '') + '"><a href="' + E(PS.url(i[3])) + '"' + (/^http/.test(i[3]) ? ' target="_blank" rel="noopener"' : '') + ' data-k="' + i[0] + '"' + (has ? ' data-sub="1"' : '') + (cur ? ' aria-current="page"' : '') + '>' +
-      PS.svg(PS.ICON[i[0]] || PS.ICON.utama, 19) + '<span class="ps-l">' + E(i[1]) + '</span><span class="ps-r">' + E(i[2]) + '</span>' + bdg(o.b, o.red) + (o.soon ? soon : '') + (has ? chev : '') + '</a>' +
+      PS.svg(PS.ICON[i[0]] || PS.ICON.utama, 19) + '<span class="ps-l">' + E(i[1]) + ((PS.LAP || []).indexOf(i[0]) >= 0 ? '<i class="ps-lap" title="Lebih sesuai di laptop">' + PS.svg('M4 5h16v10H4zM2 19h20', 12) + '</i>' : '') + '</span><span class="ps-r">' + E(i[2]) + '</span>' + bdg(o.b, o.red) + (o.soon ? soon : '') + (has ? chev : '') + '</a>' +
       (has ? '<div class="ps-s">' + i[4].map(z => '<a href="' + E(PS.base + z[1]) + '" data-z="1" class="' + (cur && at[1] === z[0] ? 'on' : '') + '"><span>' + E(z[0]) + '</span>' + (PS.bil(o, z[0]) ? bdg(PS.bil(o, z[0]), o.red) : '') + (z[2] ? soon : '') + '</a>').join('') + '</div>' : '') + '</div>';
   };
   const W = [['owner', 'Window Owner'], ['manager', 'Window Manager'], ['dr', 'Window Dr'], ['staf', 'Window Staf']].filter(z => real === 'owner' && z[0] !== w), lab = real === 'owner' || x.me.lab;

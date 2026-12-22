@@ -64,3 +64,4 @@ body.ps{padding-left:var(--psw);box-sizing:border-box;margin:0}
 /* Kemasan kecil dalam modul */
 .pg-stock .badge{display:inline-block;line-height:1.35}
 .pg-sop .sw{margin:0 0 14px}.pg-sop .br{margin-top:0}
+.ps-lap{display:inline-flex;margin-left:6px;opacity:.55;vertical-align:-1px}.ps-lap svg{width:12px;height:12px}

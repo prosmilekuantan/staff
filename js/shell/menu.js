@@ -24,7 +24,8 @@ PS.menu = function (w, x) {
   // Phone: modul besar (CS, Quotation, Tutup Hari / Ledger, Gaji Dr) dibuka di laptop sahaja, kecuali owner. Dr masih boleh tengok payslip sendiri.
   // Pembahagian phone / laptop (jadual "Pembahagian app PROSmile", 21 Dis 2026). Phone = harian, lulus, tengok. Kerja besar = laptop / tab.
   const hp = !x.contoh && (window.matchMedia('(max-width: 899px)').matches || /Android|iPhone|iPad/.test(navigator.userAgent));
-  const fon = hp && !own, L = v => hp ? false : v;   // L() = modul laptop sahaja (semua role, termasuk owner)                     // sub-menu akan datang
+  const fon = hp && !own, L = v => hp ? false : v;
+  PS.LAP = ['employee', 'cs', 'ordo', 'ortho', 'stock', 'quotation', 'kes', 'lesen', 'ledger', 'bayaran', 'cogs', 'marketing', 'rosak', 'setting', 'latih'];   // V33.6c: ikon laptop kecil = lebih sesuai buka di laptop (menu ni tak keluar di phone)   // L() = modul laptop sahaja (semua role, termasuk owner)                     // sub-menu akan datang
   const item = (k, n, r) => own && [k, n, r || n, 'staf.html#soon/' + encodeURIComponent(n), [], {soon: 1}];   // menu akan datang
   const g = (t, l) => [t, keep(l)];
 
