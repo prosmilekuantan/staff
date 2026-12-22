@@ -36,7 +36,7 @@ PS.menu = function (w, x) {
     : live && ['cs', 'Live & review', 'Live', live[1], []];
 
   // ---------- Modul lain ----------
-  const OR = own && ['ortho', 'Ortho', 'Ortho', 'staf.html#soon/Braces', [nanti('Braces'), nanti('Aligner')]];   // asing dari CS, akan dibina
+  const OR = pusat && (own || w === 'manager' || w === 'dr' || has('cs')) && ['ortho', 'Ortho', 'Ortho', 'staf.html#ortho/Braces', [['Braces', 'staf.html#ortho/Braces'], ['Aligner', 'staf.html#ortho/Aligner']]];   // V37: 43_Ortho.gs
   const ST = has('stock') && ['stock', 'Stock', 'Stock', 'stock.html#inv', keep([['Inventory', 'stock.html#inv'], (own || x.stock.buy !== false) && ['Buying List', 'stock.html#buy'], (own || x.stock.set) && ['Setting', 'stock.html#set']])];
   // Staf yang ada CS guna CS › Quotation sahaja (hantar & follow up). Owner, Manager dan Dr boleh buat sebut harga.
   const QU = C.API.quotation && (has('quotation') || own || w === 'dr') && !(w === 'staf' && has('cs')) && ['quotation', 'Quotation', 'Quote', 'quotation.html#builder', keep([['Sebut harga baru', 'quotation.html#builder'], ['Senarai', 'quotation.html#list'], own && ['Template WhatsApp', 'quotation.html#tpl'], own && ['Settings', 'quotation.html#set']])];
@@ -76,9 +76,9 @@ PS.menu = function (w, x) {
   const CSf = fon ? false : CS, QUf = fon ? false : QU;
   if (w === 'dr') return [
     g('HARIAN', [UT, RS([]), UP, SY, MT]),
-    g('MODUL', [hp && KS ? ['kes', 'Cuti Dr', 'Cuti Dr', 'klinik.html#cutidr', [], KS[5]] : KS, L(LS), pusat && ['arahan', 'Arahan ke CS', 'Arahan', 'arahan.html#saya', [['Arahan baru', 'arahan.html#baru'], ['Arahan saya', 'arahan.html#saya'], ['Log patient', 'arahan.html#log']], {b: x.balas || 0, sub: 'Arahan saya'}], BY, QUf, L(has('stock') && !x.contoh && ST)]),
+    g('MODUL', [hp && KS ? ['kes', 'Cuti Dr', 'Cuti Dr', 'klinik.html#cutidr', [], KS[5]] : KS, L(LS), pusat && ['arahan', 'Arahan ke CS', 'Arahan', 'arahan.html#saya', [['Arahan baru', 'arahan.html#baru'], ['Arahan saya', 'arahan.html#saya'], ['Log patient', 'arahan.html#log']], {b: x.balas || 0, sub: 'Arahan saya'}], L(OR), BY, QUf, L(has('stock') && !x.contoh && ST)]),
     g('BANTUAN', [SOP])];
   return [
     g('HARIAN', [UT, RS([['Tukar RD', 'staf.html#tukar'], ['Mohon cuti / MC', 'staf.html#cuti'], ['Claim RL', 'staf.html#rl']]), UP, SY, pusat && ['suratsaya', 'Surat saya', 'Surat', 'staf.html#suratsaya', [], {}], MT]),
-    g('MODUL', [CSf, LG, L(ST), QUf, GJ, BY, w === 'manager' && pusat && ['resit', 'Resit', 'Resit', 'staf.html#resit', [], {}], w === 'manager' && pusat && ['arahanstaf', 'Arahan staf', 'Arahan staf', 'staf.html#arahanstaf', [], {}], L(CG), L(MK), L(RK), L(LS)]), g('BANTUAN', [SOP])];
+    g('MODUL', [CSf, L(OR), LG, L(ST), QUf, GJ, BY, w === 'manager' && pusat && ['resit', 'Resit', 'Resit', 'staf.html#resit', [], {}], w === 'manager' && pusat && ['arahanstaf', 'Arahan staf', 'Arahan staf', 'staf.html#arahanstaf', [], {}], L(CG), L(MK), L(RK), L(LS)]), g('BANTUAN', [SOP])];
 };
