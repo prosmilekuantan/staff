@@ -36,9 +36,9 @@ function kcDraw() {
   };
   const butang = w => {
     if (!w) return '<span></span>';
-    if (w.terbit) return '<button class="kcw ok" disabled title="Minggu ' + w.n + ' dah terbit"><b>✓✓</b><small>Terbit</small></button>';
+    if (w.terbit) return '<button class="kcw ok" disabled title="Minggu ' + w.n + ' dah publish"><b>✓✓</b><small>Published</small></button>';
     if (w.lalu) return '<span class="kcw lalu"></span>';
-    if (w.siap) return '<button class="kcw go" data-kw="' + w.isnin + '" data-kn="' + w.n + '"><b>' + (w.ubah ? '↻' : '➤') + '</b><small>' + (w.ubah ? 'Terbit semula' : 'Terbit') + '</small></button>';
+    if (w.siap) return '<button class="kcw go" data-kw="' + w.isnin + '" data-kn="' + w.n + '"><b>' + (w.ubah ? '↻' : '➤') + '</b><small>' + (w.ubah ? 'Publish semula' : 'Publish') + '</small></button>';
     return '<button class="kcw' + (w.segera ? ' seg' : '') + '" disabled title="' + w.belum + ' hari belum disimpan">' + (w.segera ? '<b>!</b>' : '<b>' + w.belum + '</b>') + '<small>' + (w.segera ? w.belum + ' hari lagi' : 'belum') + '</small></button>';
   };
   let rows = '';
@@ -46,12 +46,12 @@ function kcDraw() {
   box.innerHTML = '<div class="card kcc"><div class="kcn"><button data-kcm="-1" aria-label="Bulan sebelum">‹</button><b>' + KC_BLN[p[1] - 1] + ' ' + p[0] + '</b><button data-kcm="1" aria-label="Bulan depan">›</button></div>' +
     '<div class="kcg">' + MG_HARI.map(x => '<span>' + x + '</span>').join('') + '<span>Minggu</span>' + rows + '</div>' +
     '<div class="kcl"><span><i class="mlm"></i>Buka malam</span><span><i></i>Buka siang</span><span><i class="tt"></i>Tutup</span><span><em class="t1">✓</em> Belum simpan</span><span><em class="t3">✓</em> Dah simpan</span><span><em class="t2">✓✓</em> Dah terbit</span><span><s></s> Tak cukup orang</span><span><b class="seg0">!</b> Minggu ni perlu disiapkan segera</span><span><i class="ph0">PH</i> cuti umum <i class="sh0">SH</i> cuti sekolah</span></div>' +
-    '<div class="small" style="margin-top:6px">Tekan setiap tarikh, semak, tekan Simpan. Bila semua hari dalam minggu tu ✓ hijau, butang Terbit di kanan boleh ditekan.</div></div>';
+    '<div class="small" style="margin-top:6px">Tekan setiap tarikh, semak, tekan Simpan. Bila semua hari dalam minggu tu ✓ hijau, butang Publish di kanan boleh ditekan.</div></div>';
   box.querySelectorAll('[data-kc]').forEach(b => b.onclick = () => kcTekan(b.dataset.kc));
   box.querySelectorAll('[data-kw]').forEach(b => b.onclick = async () => {
-    if (!confirm('Terbit roster Minggu ' + b.dataset.kn + '? Semua staf dan Dr dapat Updates jadual minggu tu.')) return;
+    if (!confirm('Publish roster Minggu ' + b.dataset.kn + '? Semua staf dan Dr dapat Updates jadual minggu tu.')) return;
     $('busy').classList.add('on');
-    try { KC = await psApi('pusat', 'rosterTerbitMinggu', [b.dataset.kw]); toast('Minggu ' + b.dataset.kn + ' diterbitkan. Semua orang dapat Updates.'); kcDraw(); psApi('pusat', 'rosterMinggu', [mgSel]).then(r => { MG = r; mgDraw(); }).catch(() => {}); }
+    try { KC = await psApi('pusat', 'rosterTerbitMinggu', [b.dataset.kw]); toast('Minggu ' + b.dataset.kn + ' dah publish. Semua orang dapat Updates.'); kcDraw(); psApi('pusat', 'rosterMinggu', [mgSel]).then(r => { MG = r; mgDraw(); }).catch(() => {}); }
     catch (e) { toast(e.message, true); } finally { $('busy').classList.remove('on'); }
   });
   box.querySelectorAll('[data-kcm]').forEach(b => b.onclick = async () => { const ym = kcYm(KC.ym, Number(b.dataset.kcm)); box.querySelector('.kcn b').textContent = 'Memuat…'; KC = await psApi('pusat', 'rosterBulan', [ym]); kcDraw(); kcPanas(); });
@@ -59,7 +59,7 @@ function kcDraw() {
 /** Tarikh yang dah terbit: tanya dulu sebelum buka untuk ubah. */
 function kcBolehUbah(d) {
   const h = KC && KC.hari.find(x => x.d === d);
-  return !h || h.sv !== 'T' || d < KC.ini || confirm('Roster ' + klHari(d) + ' ' + Number(d.slice(8)) + '/' + Number(d.slice(5, 7)) + ' dah diterbit.\nPasti nak ubah roster tarikh ni? Tarikh lain tak terjejas.');
+  return !h || h.sv !== 'T' || d < KC.ini || confirm('Roster ' + klHari(d) + ' ' + Number(d.slice(8)) + '/' + Number(d.slice(5, 7)) + ' dah publish.\nPasti nak ubah roster tarikh ni? Tarikh lain tak terjejas.');
 }
 
 /** Tekan tarikh: minggu sama → terus tukar hari dipilih. Minggu lain → muat minggu tu (biasanya dah ada dalam cache). */

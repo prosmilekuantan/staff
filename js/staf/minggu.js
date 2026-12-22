@@ -62,7 +62,7 @@ function mgDraw() {
   const H = MG.hari, ahad = klTb(MG.mula, 6), pk = d => Number(d.slice(8)) + '/' + Number(d.slice(5, 7));
   const draf = H.some(h => !h.terbit && !h.tutup && h.d >= MG.ini);
   const fl = MG.boleh ? H.filter(h => h.flag && h.flag.length && h.d >= MG.ini).flatMap(h => h.flag.map(f => '<div>' + MG_HARI[H.indexOf(h)] + ' ' + pk(h.d) + ' · <b>' + esc(f.split(' ')[0]) + '</b> ' + esc(f.split(' ').slice(1).join(' ')) + '</div>')) : [];
-  const nav = '<div class="mgn"><button data-mp="-1" aria-label="Minggu sebelum">‹</button><div><b>' + pk(MG.mula) + ' – ' + pk(ahad) + '</b><small>' + (draf ? '<span class="df">DRAF</span>' : '<span class="tb1">TERBIT</span>') + (MG.boleh ? ' · tekan tarikh untuk ubah' : '') + '</small></div><button data-mp="1" aria-label="Minggu depan">›</button></div>';
+  const nav = '<div class="mgn"><button data-mp="-1" aria-label="Minggu sebelum">‹</button><div><b>' + pk(MG.mula) + ' – ' + pk(ahad) + '</b><small>' + (draf ? '<span class="df">DRAF</span>' : '<span class="tb1">PUBLISHED</span>') + (MG.boleh ? ' · tekan tarikh untuk ubah' : '') + '</small></div><button data-mp="1" aria-label="Minggu depan">›</button></div>';
   const leg = '<div class="mgl"><span><i class="mlm"></i>Buka malam</span><span><i></i>Buka siang</span>' + (MG.boleh ? '<span><i class="mr"></i>Tak cukup orang</span><span><i class="km"></i>Assistant tanpa Dr</span>' : '') + '<span><b>C</b> Counter · <b>Mgr</b> Manager · <b>Off</b> tak kerja</span><span><b class="ot">(OT)</b> stay sampai malam</span><span><b style="color:#1f8a4c">✓</b> dah terbit</span></div>';
   const tb = !kc && MG.boleh && draf && typeof tbHtml === 'function' && TB ? tbHtml() : '';
   const isi = (kc ? '<h3 class="mgh">Roster minggu ' + MG.minggu + '</h3>' : '') + nav +
