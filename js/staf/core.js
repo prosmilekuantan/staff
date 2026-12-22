@@ -37,7 +37,7 @@ function bar(title, sub) {
 function page(html) { $('root').innerHTML = html; }
 
 // ---------- Sidebar: skrin mana = menu mana (isi menu dalam js/shell/menu.js) ----------
-const MENU_OF = {resit: ['resit', ''], pending: ['pending', ''], hadir: ['roster', 'Kehadiran'], roster: ['roster', 'Jadual minggu'], kalendar: ['roster', 'Kalendar klinik'], susun: ['roster', 'Susun tugas harian'], tukar: ['roster', 'Tukar RD'],
+const MENU_OF = {arahanstaf: ['arahanstaf', ''], resit: ['resit', ''], pending: ['pending', ''], hadir: ['roster', 'Kehadiran'], roster: ['roster', 'Jadual minggu'], kalendar: ['roster', 'Kalendar klinik'], susun: ['roster', 'Susun tugas harian'], tukar: ['roster', 'Tukar RD'],
   cuti: ['roster', 'Mohon cuti / MC'], gerak: ['roster', 'Pergerakan'], corak: ['roster', 'Susun roster'], rl: ['roster', 'Claim RL'], updates: ['updates', ''], saya: ['saya', 'Profil'], gaji: ['saya', 'Gaji & payslip'], mohon: ['saya', 'Advance & claim'], soon: ['', '']};
 function navAt() {
   const p = (location.hash || '#utama').slice(1).split('/'), at = MENU_OF[p[0]] || ['utama', ''];
