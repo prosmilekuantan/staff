@@ -108,7 +108,9 @@ function mgEdit() {
   const h = mgHari(mgSel); if (!h || h.tutup || h.draf) return '';
   if (!mgEd) mgEd = mgBarisAsal(h);
   const nm = {C: 'Counter', L: 'Lab', M: 'Manager', W: 'WFH'}, guna = mgEd.filter(r => r.e && (!/^S/.test(r.k) || mgOn[r.k]));
-  const pool = MG.tugas || [], ambil = guna.map(r => r.tugas).filter(Boolean), baki = pool.filter(x => ambil.indexOf(x) < 0);
+  const kump = r => r.peranan === 'dr' || r.wfh || r.k === 'M' ? '' : r.k === 'L' ? 'Lab' : 'Klinik';   // Lab dapat set Lab, assistant + counter dapat set Klinik
+  const P = (MG.tugas || []).map(x => typeof x === 'string' ? {t: x, u: 'Klinik'} : x), pool = P.map(x => x.t), ambil = guna.map(r => r.tugas).filter(Boolean), baki = pool.filter(x => ambil.indexOf(x) < 0);
+  const poolK = u => P.filter(x => x.u === u).map(x => x.t);
   const pilihan = (r, i) => {
     const wfh = false, L = h.org.filter(o => r.k === 'M' ? (o.win !== 'dr' || o.boss) : (r.peranan === 'dr') === (o.win === 'dr'));
     const dipakai = guna.filter(z => z !== r).map(z => z.e);
@@ -118,8 +120,8 @@ function mgEdit() {
   };
   const bolehWfh = r => { const o = h.org.find(z => z.e === r.e); return !!o && (o.win === 'manager' || o.boss); };
   const masa = (r, i) => !r.e ? '<div class="mgtt no2">pilih dulu</div>' : (bolehWfh(r) ? '<div class="mgsg"><button class="' + (r.wfh ? '' : 'on') + '" data-mw="' + i + '/0">Masa</button><button class="' + (r.wfh ? 'on' : '') + '" data-mw="' + i + '/1">WFH</button></div>' : '') + (r.wfh ? '<div class="mgtt no2">Kerja dari rumah</div>' : '<div class="mgtt"><input data-mm="' + i + '" inputmode="numeric" maxlength="4" value="' + mgHHMM(r.mula) + '" aria-label="Masa mula"><span>–</span><input data-mt="' + i + '" inputmode="numeric" maxlength="4" value="' + mgHHMM(r.tamat) + '" aria-label="Masa tamat"></div>');
-  const tugas = (r, i) => !r.e || r.peranan === 'dr' || r.k === 'M' ? '' : '<div class="mgtg"><select data-mtg="' + i + '"><option value="">Tugas harian: –</option>' +
-    pool.filter(x => x === r.tugas || baki.indexOf(x) >= 0).map((x, j) => '<option value="' + esc(x) + '"' + (x === r.tugas ? ' selected' : '') + '>' + esc(x.replace(' | ', ' · ')) + '</option>').join('') + '</select>' +
+  const tugas = (r, i) => !r.e || !kump(r) ? '' : '<div class="mgtg"><select data-mtg="' + i + '"><option value="">Tugas harian: –</option>' +
+    poolK(kump(r)).filter(x => x === r.tugas || baki.indexOf(x) >= 0).map((x, j) => '<option value="' + esc(x) + '"' + (x === r.tugas ? ' selected' : '') + '>' + esc(x.replace(' | ', ' · ')) + '</option>').join('') + '</select>' +
     (r.tugas ? '<div class="mgtx"><b>R:</b> ' + esc(r.tugas.split(' | ')[0]) + '<br><b>C:</b> ' + esc(r.tugas.split(' | ')[1] || '-') + '</div>' : '') + '<label>Rehat <select data-mrh="' + i + '">' + MG_REHAT.map(x => '<option value="' + x + '"' + (x === r.rehat ? ' selected' : '') + '>' + (x || '–') + '</option>').join('') + '</select></label></div>';
   const sel1 = (r, i) => '<div class="mgc">' + pilihan(r, i) + masa(r, i) + tugas(r, i) + '</div>';
   const blok = (k, kiri, kanan, tajuk, togol) => {
@@ -133,6 +135,7 @@ function mgEdit() {
   { const L = sep(idx(r => r.k === 'M')); html += blok('M', ['Staf 1', L[0]], ['Staf 2', L[1]], 'Manager', false); }
   const hi = MG.hari.indexOf(h);
   return '<div class="card ub mge" id="mgE"><h3 class="mgt1">Ubah ' + esc(klHari(h.d)) + ' ' + Number(h.d.slice(8)) + '/' + Number(h.d.slice(5, 7)) + '</h3>' + html +
+    (pool.length ? '<div class="mgag"><button class="btn ghost sm" data-mag="1">⟳ Agih auto tugas harian</button><span class="small">Set ikut priority, berpusing setiap hari. Semak dan Simpan.</span></div>' : '') +
     (pool.length ? '<div class="small mgbk">Tugas harian belum diagih: ' + (baki.length ? baki.map(x => '<b>' + esc(x.replace(' | ', ' · ')) + '</b>').join(', ') : '<b style="color:#1f8a4c">semua dah diagih</b>') + '</div>' : '') +
     '<div class="small" style="margin-top:6px">Masa: taip 4 nombor, contoh 1000 dan 1840. Pilih orang dari tempat lain = pindah. Orang yang dibuang jadi RD hari tu. Tarikh ni sahaja, corak asal tak berubah.</div>' +
     '<div class="ka" style="margin-top:10px"><button class="btn ghost" data-mx="1">Batal</button><button class="btn gold" data-mv="1">Simpan ' + MG_HARI[hi] + ' ' + Number(h.d.slice(8)) + '</button></div></div>';
@@ -152,6 +155,16 @@ function mgPasang(on) {
   all('[data-mtg]').forEach(s => s.onchange = () => { mgEd[Number(s.dataset.mtg)].tugas = s.value; mgDraw(); });
   all('[data-mrh]').forEach(s => s.onchange = () => { mgEd[Number(s.dataset.mrh)].rehat = s.value; });
   on('[data-mw]', b => { const [i, v] = b.dataset.mw.split('/').map(Number); mgEd[i].wfh = v === 1; mgDraw(); });
+  on('[data-mag]', () => {   // Agih auto: set 1..N kepada N staf, berpusing ikut hari (staf disusun ikut nama)
+    const P = (MG.tugas || []).map(x => typeof x === 'string' ? {t: x, u: 'Klinik'} : x), hari = Math.round(Date.parse(h.d + 'T00:00:00Z') / 864e5);
+    ['Klinik', 'Lab'].forEach(u => {
+      const S = P.filter(x => x.u === u).map(x => x.t), R = mgEd.filter(r => r.e && !r.wfh && r.peranan !== 'dr' && r.k !== 'M' && (!/^S/.test(r.k) || mgOn[r.k]) && (u === 'Lab' ? r.k === 'L' : r.k !== 'L'));
+      const nama = r => (h.org.find(o => o.e === r.e) || {}).n || r.e; R.sort((a, b) => nama(a).localeCompare(nama(b)));
+      const N = Math.min(R.length, S.length); R.forEach(r => r.tugas = '');
+      for (let i = 0; i < R.length; i++) { const k = (i + hari) % R.length; if (k < N) R[i].tugas = S[k]; }
+    });
+    mgDraw(); toast('Tugas diagih. Semak dan tekan Simpan.');
+  });
   on('[data-mon]', b => { const k = b.dataset.mon; mgOn[k] = !mgOn[k]; mgDraw(); });
   on('[data-mad]', b => { const k = b.dataset.mad, s = /^S/.test(k), i = mgEd.map(r => r.k).lastIndexOf(k); mgEd.splice(i + 1, 0, {k: k, peranan: 'st', e: '', mula: asal[0], tamat: asal[1], tugas: '', rehat: ''}); if (s) mgOn[k] = true; mgDraw(); });
   on('[data-mx]', () => { mgEd = null; mgDraw(); });
