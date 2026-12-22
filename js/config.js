@@ -12,6 +12,8 @@ const APP_CONFIG = {
     // Quotation: deployment yang sama, ditukar kepada Execute as Me + Anyone (lihat Jambatan.gs)
     quotation: 'https://script.google.com/macros/s/AKfycbysnyWUYOOgVeSwWCDE1wjn9oBgfItyTSVk-Xpa9OYq_BOW42IInkK6Kxpvjld27j4I/exec',
     // PUSAT: Employee (master switch) + Arahan Dr + Log patient. Link deployment Apps Script PROSmile Pusat.
+    // ORTHO: Apps Script PROSmile Ortho (braces + aligner). Kosong = belum dipasang, menu Ortho tersembunyi.
+    ortho: '',
     pusat: 'https://script.google.com/macros/s/AKfycbxY4DJE5rayiqxWK64E5m41iNtAeF9D_qpJt85mW8EWSnMVvvHD37VeIJcDLISaZdzW/exec'
   }
 };

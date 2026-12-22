@@ -7,6 +7,7 @@ const MD = [
   {k: 'marketing', n: 'Marketing', s: 'Live & review, prestasi, planner', r: {'Kaunter': ['Lapor sahaja', ['Lapor live dan claim Google review']], 'Marketing': ['Marketing', ['Lapor live dan claim Google review', 'Prestasi, Planner, Archive']], 'Manager': ['Manager', ['Sahkan claim live & review', 'Tengok prestasi']]}},
   {k: 'cogs', n: 'COGS', s: 'Kos, margin, harga', r: {'MANAGER': ['Manager', ['Tengok kos & margin (gaji staf tersembunyi)', 'Cadang harga bahan, tunggu owner lulus']]}},
   {k: 'quotation', n: 'Quotation', s: 'Sebut harga pesakit', r: {'Staf': ['Staf CS', ['CS › Quotation: hantar kepada pesakit, follow up, rekod jawapan']], 'Doktor': ['Doktor', ['Buat sebut harga dan PDF', 'Tengok senarai semua sebut harga']]}},
+  {k: 'ortho', n: 'Ortho', s: 'Braces & aligner', r: {'Doktor': ['Doktor', ['Daftar pesakit braces / aligner', 'Rekod lawatan, ubah butiran, tanda selesai']], 'CS': ['CS', ['Tengok senarai, WhatsApp pesakit', 'Rekod follow up: Respon / Tiada respon']], 'Manager': ['Manager', ['Semua yang CS boleh buat', 'Terminate pesakit']]}},
   {k: 'ledger', n: 'Ledger', s: 'Tutup Hari, panel, bil', r: {'Kaunter': ['Kaunter', ['Tutup Hari: report Kumodent, bukti QR, resit CDM', 'Upload advice bila panel bayar']], 'Manager': ['Manager', ['Semua yang kaunter boleh buat', 'Bil dan duit keluar, buka semula Tutup Hari', 'Tak nampak untung, gaji atau bank statement']]}}
 ];
 const WIN = {owner: ['Owner', 'o'], manager: ['Manager', 'm'], dr: ['Dr', 'd'], staf: ['Staf', 's'], pc: ['Laptop kaunter', 's']};
@@ -21,7 +22,7 @@ async function emMula() {
   window.addEventListener('beforeunload', e => { if (beza().length) e.preventDefault(); });
 }
 function emTerima(r) {
-  ['quotation', 'ledger'].forEach(k => { if (!r.peranan[k]) { const i = MD.findIndex(m => m.k === k); if (i >= 0) MD.splice(i, 1); } });   // Apps Script Pusat belum dikemas kini
+  ['quotation', 'ledger', 'ortho'].forEach(k => { if (!r.peranan[k]) { const i = MD.findIndex(m => m.k === k); if (i >= 0) MD.splice(i, 1); } });   // Apps Script Pusat belum dikemas kini
   EM.meta = r; EM.asal = {}; r.emp.filter(e => e.win !== 'pc').forEach(e => { EM.asal[e.email] = e; });
   const u = {owner: 0, manager: 1, staf: 2, dr: 3};
   EM.susun = Object.keys(EM.asal).sort((a, b) => u[EM.asal[a].win] - u[EM.asal[b].win] || EM.asal[a].nama.localeCompare(EM.asal[b].nama));

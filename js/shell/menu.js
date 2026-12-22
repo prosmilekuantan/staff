@@ -36,7 +36,7 @@ PS.menu = function (w, x) {
     : live && ['cs', 'Live & review', 'Live', live[1], []];
 
   // ---------- Modul lain ----------
-  const OR = pusat && (own || w === 'manager' || w === 'dr' || has('cs')) && ['ortho', 'Ortho', 'Ortho', 'staf.html#ortho/Braces', [['Braces', 'staf.html#ortho/Braces'], ['Aligner', 'staf.html#ortho/Aligner']]];   // V37: 43_Ortho.gs
+  const OR = C.API.ortho && has('ortho') && ['ortho', 'Ortho', 'Ortho', 'staf.html#ortho/Braces', [['Braces', 'staf.html#ortho/Braces'], ['Aligner', 'staf.html#ortho/Aligner']]];   // V38: Apps Script Ortho sendiri; akses ikut Employee → Ortho
   const ST = has('stock') && ['stock', 'Stock', 'Stock', 'stock.html#inv', keep([['Inventory', 'stock.html#inv'], (own || x.stock.buy !== false) && ['Buying List', 'stock.html#buy'], (own || x.stock.set) && ['Setting', 'stock.html#set']])];
   // Staf yang ada CS guna CS › Quotation sahaja (hantar & follow up). Owner, Manager dan Dr boleh buat sebut harga.
   const QU = C.API.quotation && (has('quotation') || own || w === 'dr') && !(w === 'staf' && has('cs')) && ['quotation', 'Quotation', 'Quote', 'quotation.html#builder', keep([['Sebut harga baru', 'quotation.html#builder'], ['Senarai', 'quotation.html#list'], own && ['Template WhatsApp', 'quotation.html#tpl'], own && ['Settings', 'quotation.html#set']])];
