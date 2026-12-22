@@ -3,7 +3,7 @@
 //   [kunci, nama, nama pendek (phone), link, [[sub, link, 'soon'?]…], {soon, b: bilangan, red: berkelip}]
 const PS = {base: document.currentScript.src.replace(/js\/shell\/menu\.js.*$/, '')};
 
-PS.ICON = {
+PS.ICON = {resit: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h4',
   utama: 'M3 11l9-7 9 7v9H3z', employee: 'M8 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 20c.5-4 3-6 6-6s5.5 2 6 6M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14.5c2.3.7 3.7 2.6 4 5.5',
   updates: 'M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9M10 20a2 2 0 0 0 4 0', saya: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6',
   cs: 'M4 5h16v11H9l-5 4z', arahan: 'M4 12l16-8-6 16-3-6zM11 14l9-10', stock: 'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8', roster: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4',
@@ -70,7 +70,7 @@ PS.menu = function (w, x) {
     g('ACCOUNTING', [GJ, BY, item('ledger', 'Ledger'), CG]), g('MARKETING', [MK]), g('LAPORAN', [item('laporan', 'Laporan')]), g('LAIN-LAIN', [SOP, item('setting', 'Setting')])];
   if (own) return [
     g('', [UT, pusat ? ['pending', 'Pending', 'Pending', 'staf.html#pending', [], {b: x.pend || 0}] : item('pending', 'Pending'), L(pusat ? ['employee', 'Employee', 'Employee', 'employee.html', [['Senarai & akses', 'employee.html'], nanti('Surat & T&C')]] : item('employee', 'Employee')), UP]),
-    g('OPERATION', [L(CS), L(OR), L(ST), L(QU), RS([['Kelulusan cuti', 'klinik.html#kelulusan']]), L(KS), MT, L(RK), L(LS)]),
+    g('OPERATION', [L(CS), L(OR), L(ST), L(QU), RS([['Kelulusan cuti', 'klinik.html#kelulusan']]), pusat && ['resit', 'Resit', 'Resit', 'staf.html#resit', [], {}], L(KS), MT, L(RK), L(LS)]),
     g('ACCOUNTING', [L(GJ), L(BY), L(LG || item('ledger', 'Ledger')), L(CG)]),
     g('MARKETING', [L(MK)]), g('LAPORAN', [pusat ? ['laporan', 'Laporan', 'Laporan', 'klinik.html#laporan', []] : item('laporan', 'Laporan')]), g('LAIN-LAIN', [SOP, L(item('latih', 'Mode latihan', 'Latihan')), L(pusat ? ['setting', 'Setting', 'Setting', 'klinik.html#setting', [['Setting klinik', 'klinik.html#setting'], ['Kelajuan app', 'klinik.html#laju'], ['Master Reset', 'klinik.html#reset']]] : item('setting', 'Setting'))])];
   const CSf = fon ? false : CS, QUf = fon ? false : QU;
@@ -80,5 +80,5 @@ PS.menu = function (w, x) {
     g('BANTUAN', [SOP])];
   return [
     g('HARIAN', [UT, RS([['Tukar RD', 'staf.html#tukar'], ['Mohon cuti / MC', 'staf.html#cuti'], ['Claim RL', 'staf.html#rl']]), UP, SY, MT]),
-    g('MODUL', [CSf, LG, L(ST), QUf, GJ, BY, L(CG), L(MK), L(RK), L(LS)]), g('BANTUAN', [SOP])];
+    g('MODUL', [CSf, LG, L(ST), QUf, GJ, BY, w === 'manager' && pusat && ['resit', 'Resit', 'Resit', 'staf.html#resit', [], {}], L(CG), L(MK), L(RK), L(LS)]), g('BANTUAN', [SOP])];
 };
