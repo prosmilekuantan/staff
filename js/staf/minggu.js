@@ -38,7 +38,7 @@ function mgTable() {
   const th = '<tr><th class="k0"></th>' + H.map((h, i) => {
     const lbl = h.draf ? '' : (h.ph ? '<i>PH</i>' : h.sh ? '<i class="sh">SH</i>' : h.ev && h.ev.length ? '<i class="ev">⚑</i>' : '<i></i>');
     const bt = MG.boleh && !h.tutup ? ' data-md="' + h.d + '"' : '';
-    return '<th class="' + (h.malam ? 'mlm ' : '') + (h.d === mgSel && MG.boleh ? 'on ' : '') + (h.d === MG.ini ? 'ini ' : '') + (bt ? 'bt' : '') + '"' + bt + '>' + MG_HARI[i] + '<b>' + Number(h.d.slice(8)) + (h.terbit ? '<em>✓</em>' : '') + '</b>' + lbl + '</th>';
+    return '<th class="' + (h.malam ? 'mlm ' : '') + (h.d === mgSel && MG.boleh ? 'on ' : '') + (h.d === MG.ini ? 'ini ' : '') + (bt ? 'bt' : '') + '"' + bt + '>' + MG_HARI[i] + '<b>' + Number(h.d.slice(8)) + (h.tutup ? '' : (() => { const k = typeof KC !== 'undefined' && KC && KC.hari ? KC.hari.find(x => x.d === h.d) : null, s = h.terbit ? 'T' : k ? k.sv : ''; return '<i class="tl ' + (s === 'T' ? 'g' : s === 'S' ? 'y' : 'r') + '"></i>'; })()) + '</b>' + lbl + '</th>';
   }).join('') + '</tr>';
   const sel = (h, t) => {
     const L = (h.slot[t] || []).concat(t === 'M' ? (h.slot.W || []).map(o => Object.assign({wfh: true}, o, {win: 'staf'})) : []), dr = L.filter(o => o.win === 'dr'), st = L.filter(o => o.win !== 'dr'), fl = h.flag || [];
@@ -64,7 +64,7 @@ function mgDraw() {
   const draf = H.some(h => !h.terbit && !h.tutup && h.d >= MG.ini);
   const fl = MG.boleh ? H.filter(h => h.flag && h.flag.length && h.d >= MG.ini).flatMap(h => h.flag.map(f => '<div>' + MG_HARI[H.indexOf(h)] + ' ' + pk(h.d) + ' · <b>' + esc(f.split(' ')[0]) + '</b> ' + esc(f.split(' ').slice(1).join(' ')) + '</div>')) : [];
   const nav = '<div class="mgn"><button data-mp="-1" aria-label="Minggu sebelum">‹</button><div><b>' + pk(MG.mula) + ' – ' + pk(ahad) + '</b><small>' + (draf ? '<span class="df">DRAF</span>' : '<span class="tb1">PUBLISHED</span>') + (MG.boleh ? ' · tekan tarikh untuk ubah' : '') + '</small></div><button data-mp="1" aria-label="Minggu depan">›</button></div>';
-  const leg = '<div class="mgl"><span><i class="mlm"></i>Buka malam</span><span><i></i>Buka siang</span>' + (MG.boleh ? '<span><i class="mr"></i>Tak cukup orang</span><span><i class="km"></i>Assistant tanpa Dr</span>' : '') + '<span><b>C</b> Counter · <b>Mgr</b> Manager · <b>Off</b> tak kerja</span><span><b class="ot">(OT)</b> stay sampai malam</span><span><b style="color:#1f8a4c">✓</b> dah terbit</span></div>';
+  const leg = '<div class="mgl"><span><i class="mlm"></i>Buka malam</span><span><i></i>Buka siang</span>' + (MG.boleh ? '<span><i class="mr"></i>Tak cukup orang</span><span><i class="km"></i>Assistant tanpa Dr</span>' : '') + '<span><i class="tl r"></i> belum simpan <i class="tl y"></i> dah simpan <i class="tl g"></i> published · <b>C</b> Counter · <b>Mgr</b> Manager · <b>Off</b> tak kerja</span><span><b class="ot">(OT)</b> stay sampai malam</span><span><b style="color:#1f8a4c">✓</b> dah terbit</span></div>';
   const tb = !kc && MG.boleh && draf && typeof tbHtml === 'function' && TB ? tbHtml() : '';
   const isi = (kc ? '<h3 class="mgh">Roster minggu ' + MG.minggu + '</h3>' : '') + nav +
     (fl.length ? '<div class="card mgf"><b>' + fl.length + ' perlu tindakan</b>' + fl.slice(0, 3).join('') + (fl.length > 3 ? '<details><summary>Lihat ' + (fl.length - 3) + ' lagi</summary>' + fl.slice(3).join('') + '</details>' : '') + '</div>' : '') +

@@ -1,6 +1,6 @@
 // PROSmile: Calendar (V33.5) · owner dan Manager. Satu menu untuk kalendar, roster dan tugas harian.
 // Atas: kalendar bulan. Kotak biru gelap = buka malam, putih = buka siang, hitam = tutup.
-//   ✓✓ hijau = roster tarikh tu dah terbit. ✓ kelabu = belum terbit. Titik merah = tak cukup orang. PH / SH dari kalendar klinik.
+//   Lampu isyarat: merah = belum simpan, kuning = dah simpan, hijau = published. Titik merah = tak cukup orang. PH / SH dari kalendar klinik.
 // Tekan tarikh → roster minggu tu keluar di bawah (page sama). Tekan tarikh di header table → menu Ubah hari tu (minggu.js).
 // Laju: minggu dipilih + 3 minggu ke depan dimuat awal (LAJU cache), jadi tekan tarikh terus keluar.
 // Data: Pusat 25_Roster.gs (rosterBulan), 30_Minggu.gs (rosterMinggu, rosterUbahHari), 28_Terbit.gs (rosterTerbit).
@@ -30,13 +30,13 @@ function kcDraw() {
   const hari = h => {
     const d = h.d, luar = d.slice(0, 7) !== KC.ym;
     const tag = h.ph ? '<i class="ph">PH</i>' : h.sh ? '<i class="sh">SH</i>' : h.ev ? '<i class="ev">⚑</i>' : '';
-    const tick = h.tutup ? '' : h.sv === 'T' ? '<em class="t2">✓✓</em>' : h.sv === 'S' ? '<em class="t3">✓</em>' : '<em class="t1">✓</em>';
+    const tick = h.tutup ? '' : h.sv === 'T' ? '<i class="tl g" title="Published"></i>' : h.sv === 'S' ? '<i class="tl y" title="Dah simpan"></i>' : '<i class="tl r" title="Belum simpan"></i>';
     const cls = 'kcd' + (luar ? ' lr' : '') + (h.tutup ? ' tt' : h.m ? ' mlm' : '') + (d >= mgA && d <= mgB ? ' wk' : '') + (d === mgSel ? ' on' : '') + (d === KC.ini ? ' ini' : '');
     return '<button class="' + cls + '" data-kc="' + d + '"><b>' + Number(d.slice(8)) + '</b>' + tick + tag + (h.tutup ? '<small>Tutup</small>' : '') + (h.fl && !h.tutup && d >= KC.ini ? '<s></s>' : '') + '</button>';
   };
   const butang = w => {
     if (!w) return '<span></span>';
-    if (w.terbit) return '<button class="kcw ok" disabled title="Minggu ' + w.n + ' dah publish"><b>✓✓</b><small>Published</small></button>';
+    if (w.terbit) return '<button class="kcw ok" disabled title="Minggu ' + w.n + ' dah publish"><b><i class="tl g"></i></b><small>Published</small></button>';
     if (w.lalu) return '<span class="kcw lalu"></span>';
     if (w.siap) return '<button class="kcw go" data-kw="' + w.isnin + '" data-kn="' + w.n + '"><b>' + (w.ubah ? '↻' : '➤') + '</b><small>' + (w.ubah ? 'Publish semula' : 'Publish') + '</small></button>';
     return '<button class="kcw' + (w.segera ? ' seg' : '') + '" disabled title="' + w.belum + ' hari belum disimpan">' + (w.segera ? '<b>!</b>' : '<b>' + w.belum + '</b>') + '<small>' + (w.segera ? w.belum + ' hari lagi' : 'belum') + '</small></button>';
@@ -45,8 +45,8 @@ function kcDraw() {
   for (let i = 0; i < 6; i++) { const H = KC.hari.slice(i * 7, i * 7 + 7); if (!H.length) break; rows += H.map(hari).join('') + butang((KC.mg || [])[i]); }
   box.innerHTML = '<div class="card kcc"><div class="kcn"><button data-kcm="-1" aria-label="Bulan sebelum">‹</button><b>' + KC_BLN[p[1] - 1] + ' ' + p[0] + '</b><button data-kcm="1" aria-label="Bulan depan">›</button></div>' +
     '<div class="kcg">' + MG_HARI.map(x => '<span>' + x + '</span>').join('') + '<span>Minggu</span>' + rows + '</div>' +
-    '<div class="kcl"><span><i class="mlm"></i>Buka malam</span><span><i></i>Buka siang</span><span><i class="tt"></i>Tutup</span><span><em class="t1">✓</em> Belum simpan</span><span><em class="t3">✓</em> Dah simpan</span><span><em class="t2">✓✓</em> Dah terbit</span><span><s></s> Tak cukup orang</span><span><b class="seg0">!</b> Minggu ni perlu disiapkan segera</span><span><i class="ph0">PH</i> cuti umum <i class="sh0">SH</i> cuti sekolah</span></div>' +
-    '<div class="small" style="margin-top:6px">Tekan setiap tarikh, semak, tekan Simpan. Bila semua hari dalam minggu tu ✓ hijau, butang Publish di kanan boleh ditekan.</div></div>';
+    '<div class="kcl"><span><i class="mlm"></i>Buka malam</span><span><i></i>Buka siang</span><span><i class="tt"></i>Tutup</span><span><i class="tl r"></i> Belum simpan</span><span><i class="tl y"></i> Dah simpan</span><span><i class="tl g"></i> Published</span><span><s></s> Tak cukup orang</span><span><b class="seg0">!</b> Minggu ni perlu disiapkan segera</span><span><i class="ph0">PH</i> cuti umum <i class="sh0">SH</i> cuti sekolah</span></div>' +
+    '<div class="small" style="margin-top:6px">Tekan setiap tarikh, semak, tekan Simpan. Bila semua hari dalam minggu tu lampu hijau, butang Publish di kanan boleh ditekan.</div></div>';
   box.querySelectorAll('[data-kc]').forEach(b => b.onclick = () => kcTekan(b.dataset.kc));
   box.querySelectorAll('[data-kw]').forEach(b => b.onclick = async () => {
     if (!confirm('Publish roster Minggu ' + b.dataset.kn + '? Semua staf dan Dr dapat Updates jadual minggu tu.')) return;
