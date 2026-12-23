@@ -18,9 +18,11 @@ PS.gotNoti = function (n) {
   if (n.win && n.win !== PS.info().win) PS.save(i => { i.win = n.win; });
   if (JSON.stringify(n) !== lama) { PS.draw(); PS.banner(); if (PS.onNoti) PS.onNoti(n); }
 };
+const PUSAT_PERLU = 'v43';   // versi server Pusat yang app ni perlukan. Owner nampak amaran kalau server lebih lama.
 PS.banner = function () {
   const b = document.getElementById('psBan'); if (!b) return;
   const n = PS.noti || {}, f = n.first, w = PS.win();
+  if (PS.real() === 'owner' && n.win && (n.pv || 'v00') < PUSAT_PERLU && !(window.psLatihOn && psLatihOn())) { b.innerHTML = '<div class="ps-ban" style="background:#fff3c4;color:#5c4400"><span><b>Server Pusat belum dikemas kini (' + PS.esc(n.pv || 'v37 atau lebih lama') + ')</b>Paste Pusat-' + PUSAT_PERLU + ' di laptop, kemudian Deploy → New version. Amaran ni hilang sendiri bila siap.</span></div>'; return; }
   // Tiada arahan, tapi ada quotation yang tunggu CS hantar
   if (!n.baru && n.quote && Sess.get() && Sess.get().sids.quotation && (w === 'staf' || w === 'manager') && !(PS.page === 'cs' && location.hash === '#quote')) { b.innerHTML = '<a class="ps-ban" href="' + PS.base + 'cs.html#quote"><span><b>' + n.quote + ' quotation dari Dr</b>Belum dihantar kepada pesakit</span><u>Buka</u></a>'; return; }
   // Hari semalam (atau lebih lama) belum ditutup di kaunter
