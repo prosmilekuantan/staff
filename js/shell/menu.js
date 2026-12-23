@@ -41,10 +41,9 @@ PS.menu = function (w, x) {
   // Staf yang ada CS guna CS › Quotation sahaja (hantar & follow up). Owner, Manager dan Dr boleh buat sebut harga.
   const QU = C.API.quotation && (has('quotation') || own || w === 'dr') && !(w === 'staf' && has('cs')) && ['quotation', 'Quotation', 'Quote', 'quotation.html#builder', keep([['Sebut harga baru', 'quotation.html#builder'], ['Senarai', 'quotation.html#list'], own && ['Template WhatsApp', 'quotation.html#tpl'], own && ['Settings', 'quotation.html#set']])];
   const MN = {prestasi: 'Prestasi', planner: 'Planner', archive: 'Archive', setting: 'Setting'};
-  const mk = own ? ['prestasi', 'planner', 'archive', 'setting'] : w === 'manager' ? ['prestasi'] : x.role.marketing === 'Marketing' && !x.contoh ? ['prestasi', 'planner', 'archive'] : [];
+  const mk = own ? ['planner', 'prestasi'] : w === 'manager' ? ['prestasi'] : x.role.marketing === 'Marketing' && !x.contoh ? ['planner', 'prestasi'] : [];   // V45: Planner + Prestasi sahaja
   const MK = has('marketing') && mk.length > 0 && ['marketing', 'Marketing', 'Marketing', 'marketing.html#' + mk[0], mk.length > 1 ? mk.map(k => [MN[k], 'marketing.html#' + k]) : []];
-  // Content: page Marketing Content dalam Claude (skrip, video Dr, slide, jadual). Owner sahaja, phone dan laptop. Tukar link di sini.
-  const CT = own && ['content', 'Content', 'Content', 'https://claude.ai/artifact/EnK5k7QSsNx3M92fVZvk1e', []];
+  // V45: menu Content dibuang. Semua perancangan content di Marketing → Planner (grid gaya IG).
   const BY = has('bayaran') && !(fon && w !== 'dr') && (own ? ['bayaran', 'Gaji Dr', 'Gaji Dr', 'bayaran.html#semak', keep([['Semakan harian', 'bayaran.html#semak'], ['Tutup bulan', 'bayaran.html#owner'], ['Payslip Dr', 'bayaran.html#slip'], ['Director fee', 'klinik.html#dirfee'], ['Settings', 'bayaran.html#setting|TETAPAN']])]
     : w === 'dr' ? (fon ? ['bayaran', 'Gaji saya', 'Gaji', 'bayaran.html#slip', [['Statement & payslip', 'bayaran.html#slip']]] : ['bayaran', 'Gaji saya', 'Gaji', 'bayaran.html#semak', [['Semakan harian', 'bayaran.html#semak'], ['Statement & payslip', 'bayaran.html#slip']]])
       : ['bayaran', 'Gaji Dr', 'Gaji Dr', 'bayaran.html#semak', []]);
@@ -70,12 +69,12 @@ PS.menu = function (w, x) {
   if (w === 'pc') return [g('', [UT]), g('BANTUAN', [SOP])];   // akaun klinik: daftar QR sahaja. Modul guna akaun sendiri.
   if (own && !pusat) return [
     g('', [UT, item('pending', 'Pending'), item('employee', 'Employee'), UP]), g('OPERATION', [CS, OR, ST, QU, RS([]), item('meeting', 'Meeting & poll', 'Meeting'), item('rosak', 'Kerosakan', 'Rosak'), item('lesen', 'Lesen & APC', 'Lesen')]),
-    g('ACCOUNTING', [GJ, BY, item('ledger', 'Ledger'), CG]), g('MARKETING', [CT, MK]), g('LAPORAN', [item('laporan', 'Laporan')]), g('LAIN-LAIN', [SOP, item('setting', 'Setting')])];
+    g('ACCOUNTING', [GJ, BY, item('ledger', 'Ledger'), CG]), g('MARKETING', [MK]), g('LAPORAN', [item('laporan', 'Laporan')]), g('LAIN-LAIN', [SOP, item('setting', 'Setting')])];
   if (own) return [
     g('', [UT, pusat ? ['pending', 'Pending', 'Pending', 'staf.html#pending', [], {b: x.pend || 0}] : item('pending', 'Pending'), L(pusat ? ['employee', 'Employee', 'Employee', 'employee.html', [['Senarai & akses', 'employee.html'], ['Surat & T&C', 'staf.html#surat']]] : item('employee', 'Employee')), UP, CHT]),
     g('OPERATION', [L(CS), L(OR), L(ST), L(QU), RS([['Kelulusan cuti', 'klinik.html#kelulusan']]), pusat && ['resit', 'Resit', 'Resit', 'staf.html#resit', [], {}], pusat && ['arahanstaf', 'Arahan staf', 'Arahan staf', 'staf.html#arahanstaf', [], {}], L(KS), MT, L(RK), L(LS)]),
     g('ACCOUNTING', [L(GJ), L(BY), L(LG || item('ledger', 'Ledger')), L(CG)]),
-    g('MARKETING', [CT, L(MK)]), g('LAPORAN', [pusat ? ['laporan', 'Laporan', 'Laporan', 'klinik.html#laporan', []] : item('laporan', 'Laporan')]), g('LAIN-LAIN', [SOP, pusat && ['aktiviti', 'Log aktiviti', 'Log aktiviti', 'staf.html#aktiviti', [], {}], (pusat ? ['latih', 'Mode latihan', 'Latihan', 'staf.html#latih', []] : item('latih', 'Mode latihan', 'Latihan')), L(pusat ? ['setting', 'Setting', 'Setting', 'klinik.html#setting', [['Setting klinik', 'klinik.html#setting'], ['Kelajuan app', 'klinik.html#laju'], ['Master Reset', 'klinik.html#reset']]] : item('setting', 'Setting'))])];
+    g('MARKETING', [MK]), g('LAPORAN', [pusat ? ['laporan', 'Laporan', 'Laporan', 'klinik.html#laporan', []] : item('laporan', 'Laporan')]), g('LAIN-LAIN', [SOP, pusat && ['aktiviti', 'Log aktiviti', 'Log aktiviti', 'staf.html#aktiviti', [], {}], (pusat ? ['latih', 'Mode latihan', 'Latihan', 'staf.html#latih', []] : item('latih', 'Mode latihan', 'Latihan')), L(pusat ? ['setting', 'Setting', 'Setting', 'klinik.html#setting', [['Setting klinik', 'klinik.html#setting'], ['Kelajuan app', 'klinik.html#laju'], ['Master Reset', 'klinik.html#reset']]] : item('setting', 'Setting'))])];
   const CSf = fon ? false : CS, QUf = fon ? false : QU;
   if (w === 'dr') return [
     g('HARIAN', [UT, CHT, RS([]), UP, SY, MT]),

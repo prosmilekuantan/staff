@@ -29,3 +29,18 @@ table.t tr.me td{background:#fff8e1;font-weight:700}
 .big{font-size:34px;font-weight:900;line-height:1}.big small{font-size:15px;color:#888;font-weight:700}
 .vtick{position:absolute;top:12px;right:12px}
 .sub2.c{justify-content:center}
+/* V45 Planner grid gaya IG */
+.pgg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-width:640px}
+.pgc{display:flex;flex-direction:column;background:#fff;border-radius:6px;overflow:hidden;min-width:0}.pgc.sel{outline:3px solid #d4af37}
+.pgt{position:relative;aspect-ratio:4/5;border:0;padding:0;background:#111;color:#d4af37;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer;width:100%}
+.pgt.ks{background:#fafafa;color:#777;outline:2px dashed #c4c4c8;outline-offset:-6px}.pgt.bl{background:#1c1c1c}.pgt.ok{background:#111}.pgt.dh{background:#2a2a2a;color:#cfcfcf}
+.pga{position:absolute;left:5px;top:5px;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.pga b{font:800 12px/1.2 inherit;background:#fff;color:#111;border-radius:6px;padding:3px 7px}
+.pga i{font:700 11px/1.2 inherit;font-style:normal;border-radius:6px;padding:3px 7px;background:#fff;color:#555;border:1px solid #c4c4c8}
+.pga i.bl{background:#ff9f1a;color:#111;border-color:#ff9f1a}.pga i.ok{background:#d4af37;color:#111;border-color:#d4af37}.pga i.dh{background:#e7f6ee;color:#0e5a39;border-color:#9fd8b8}
+.pgm{padding:0 8px 4px;font:800 13px/1.2 inherit;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical}.pgm em{display:block;font-style:normal;font-size:28px;color:#b38f1d;line-height:1}
+.pgt.ks .pgm{text-align:center;padding-bottom:30%}.pgj{padding:0 8px 7px;font-size:10.5px;font-weight:600;opacity:.75}.pgt.ks .pgj{display:none}
+.pgp{display:flex;flex-wrap:wrap;gap:3px;padding:5px 4px 7px}.pgp s{text-decoration:none;font:800 10.5px/1.2 inherit;border-radius:5px;padding:2px 6px;color:var(--c);border:1.5px solid var(--c);opacity:.55}.pgp s.on{background:var(--c);color:#fff;opacity:1}
+.pge{border:2px solid #d4af37}.pgn{background:#fff8e1}.pgr{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;border-top:1px dashed #e5c76b;padding-top:8px}.pgr.ok{color:#555}
+.st.ok{background:#d4af37;color:#111}
+@media(max-width:700px){.pga b{font-size:10px;padding:2px 5px}.pga i{font-size:9px;padding:2px 4px}.pgm{font-size:11px;padding:0 5px 3px}.pgj{font-size:9px;padding:0 5px 5px}.pgp s{font-size:9px;padding:1px 4px}.pgg{gap:3px}}

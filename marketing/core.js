@@ -9,8 +9,8 @@ const V = {};            // V['utama.sub'] atau V['utama'] = fungsi lukis
 
 // Pill utama ikut peranan
 const MAIN = {
-  Owner: ['prestasi', 'planner', 'archive', 'setting'],
-  Marketing: ['lapor', 'prestasi', 'planner', 'archive'],
+  Owner: ['planner', 'prestasi'],   // V45: Planner (grid IG) + Prestasi sahaja. Setting dibuka dari bawah Planner
+  Marketing: ['lapor', 'planner', 'prestasi'],
   Manager: ['lapor', 'semak', 'prestasi'],
   Kaunter: ['lapor', 'prestasi']
 };
@@ -18,7 +18,6 @@ const NAMA = {lapor: 'Lapor', semak: 'Semak', prestasi: 'Prestasi', planner: 'Pl
 function subs(t) {
   if (t === 'lapor') return [['live', 'Live'], ['review', 'Review'], ['soalan', 'Soalan']];
   if (t === 'prestasi' && B.me.portal) return [['live', 'Live'], ['review', 'Review'], ['followers', 'Followers'], ['leads', 'Leads/Organik'], ['top', 'Top content'], ['kpi', 'KPI']];
-  if (t === 'planner') return [['post', 'Posting'], ['shoot', 'Shooting'], ['meeting', 'Meeting']];
   if (t === 'archive') return [['soalan', 'Bank soalan'], ['footage', 'Footage'], ['video', 'Video']];
   return null;
 }
@@ -39,7 +38,7 @@ function toast(msg, err) {
 
 function draw() {
   const L = MAIN[B.me.role] || MAIN.Kaunter;
-  if (!T || (L.indexOf(T) < 0 && T !== 'semak')) T = L[0];
+  if (!T || (L.indexOf(T) < 0 && T !== 'semak' && !(T === 'setting' && B.me.role === 'Owner'))) T = L[0];
   const S = subs(T);
   if (S && !S.some(x => x[0] === SUB[T])) SUB[T] = S[0][0];
   const n = B.semak ? B.semak.live.length + B.semak.review.length : 0;
@@ -107,7 +106,7 @@ const strip = f => f ? {data: f.data, mime: f.mime, name: f.name} : null;
 async function start() {
   try {
     B = await psApi('marketing', 'getBoot', []);
-    T = (MAIN[B.me.role] || MAIN.Kaunter)[0];
+    const L0 = MAIN[B.me.role] || MAIN.Kaunter, h = location.hash.slice(1); T = L0.indexOf(h) >= 0 ? h : L0[0];   // menu tepi: marketing.html#planner / #prestasi
     if (needPT(T)) { PT = await psApi('marketing', 'getPortal', []); PM = PT.bulan; }
     draw();
   } catch (e) { $('root').innerHTML = '<div class="view"><div class="empty">' + esc(e.message) + '<br><br><a class="lnk2" href="staf.html">← Menu</a></div></div>'; }
