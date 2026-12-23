@@ -10,6 +10,7 @@ const Sess = {
 };
 
 async function apiPost(mod, body) {
+  if (psLatihOn()) return psLatihCall(mod, body);   // Mode latihan: semua dalam phone ni, tiada ke server sebenar
   const t0 = Date.now(); let ok = 0;
   try {
     const r = await fetch(APP_CONFIG.API[mod], {
@@ -32,7 +33,7 @@ function lajuCatat(mod, fn, ms, ok) {
 }
 let lajuHantarSedang = false;
 async function lajuHantar() {
-  const s = Sess.get(); if (lajuHantarSedang || !s || !s.sids.pusat) return;
+  const s = Sess.get(); if (lajuHantarSedang || !s || !s.sids.pusat || psLatihOn()) return;
   let L; try { L = JSON.parse(localStorage.getItem('psLaju') || '[]'); } catch (e) { L = []; } if (!L.length) return;
   lajuHantarSedang = true;
   try { await apiPost('pusat', {action: 'lajuSimpan', args: [L], sid: s.sids.pusat}); const B = JSON.parse(localStorage.getItem('psLaju') || '[]'); localStorage.setItem('psLaju', JSON.stringify(B.slice(L.length))); }
@@ -76,3 +77,48 @@ async function lengkapLogin() {
   if (typeof PS !== 'undefined' && PS.draw) try { PS.draw(); } catch (e) {}
 }
 if (typeof window !== 'undefined' && !/index\.html$|\/$/.test(location.pathname)) setTimeout(lengkapLogin, 300);
+
+/* ---------- Mode latihan ----------
+ * Staf boleh cuba semua butang tanpa mengusik data sebenar. Server Pusat dijalankan dalam phone ni (js/latih/enjin.js) dengan data olok-olok.
+ * Mula: Saya → Mode latihan. Keluar: butang kuning LATIHAN di bawah kiri → Keluar latihan.
+ */
+function psLatihOn() { try { return localStorage.getItem('psLatih') === '1'; } catch (e) { return false; } }
+let psLatihMuat = null;
+function psLatihEnjin() {
+  if (window.LATIH) return Promise.resolve(window.LATIH);
+  return psLatihMuat = psLatihMuat || new Promise((ok, no) => { const s = document.createElement('script'); s.src = (window.PS && PS.base || '') + 'js/latih/enjin.js?v=1'; s.onload = () => ok(window.LATIH); s.onerror = () => { psLatihMuat = null; no(new Error('Mode latihan tak dapat dimuatkan. Cuba lagi bila ada internet.')); }; document.head.appendChild(s); });
+}
+async function psLatihCall(mod, body) {
+  const L = await psLatihEnjin(); await new Promise(r => setTimeout(r, 120));
+  if (!L.ada()) { localStorage.removeItem('psLatih'); location.reload(); throw new Error('Mode latihan tamat'); }
+  return L.call(mod, body);
+}
+function psLatihBersih() { try { if (window.LAJU) LAJU.buang(); else [localStorage, sessionStorage].forEach(s => Object.keys(s).forEach(k => { if (k.indexOf('L|') === 0) s.removeItem(k); })); sessionStorage.removeItem('psNoti'); sessionStorage.removeItem('psPt'); } catch (e) {} }
+/** Mula latihan. o = {nama, win, bahagian}. Owner boleh pilih latih sebagai window lain. */
+async function psLatihMula(o) {
+  const L = await psLatihEnjin(); psLatihBersih(); L.mula(o);
+  if (o.lihat) localStorage.setItem('psWin', o.lihat);
+  location.href = (window.PS && PS.base || '') + 'staf.html#utama'; setTimeout(() => location.reload(), 50);
+}
+async function psLatihKeluar() {
+  const L = await psLatihEnjin().catch(() => null); if (L) L.keluar(); else { localStorage.removeItem('psLatih'); localStorage.removeItem('psLatihDB'); }
+  localStorage.removeItem('psWin'); psLatihBersih(); location.href = (window.PS && PS.base || '') + 'staf.html#utama'; setTimeout(() => location.reload(), 50);
+}
+function psLatihBar() {
+  if (!psLatihOn() || document.getElementById('psLatih')) return;
+  const st = document.createElement('style');
+  st.textContent = 'html.latih::after{content:"";position:fixed;inset:0;border:4px solid #f5b400;pointer-events:none;z-index:99998}#psLatih{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:99999;font:700 13px system-ui,sans-serif}#psLatih>button{background:#f5b400;color:#111;border:0;border-radius:999px;padding:9px 14px;box-shadow:0 4px 14px rgba(0,0,0,.25)}#psLatih .m{display:none;position:absolute;bottom:44px;left:0;background:#fff;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.25);padding:8px;width:250px}#psLatih.on .m{display:block}#psLatih .m b{display:block;padding:6px 8px 2px}#psLatih .m small{display:block;padding:0 8px 6px;color:#666;font-weight:400}#psLatih .m button{display:block;width:100%;text-align:left;background:none;border:0;padding:10px 8px;border-radius:8px;font:600 14px system-ui,sans-serif;color:#111}#psLatih .m button:hover{background:#f4f4f4}#psLatih .m .x{color:#b42318}';
+  document.head.appendChild(st); document.documentElement.classList.add('latih');
+  const d = document.createElement('div'); d.id = 'psLatih';
+  d.innerHTML = '<div class="m"><b>Mode latihan</b><small>Data olok-olok dalam phone ni sahaja. Tiada apa masuk sistem sebenar.</small><button data-l="lulus">Simulasi: permohonan saya diluluskan</button><button data-l="semula">Mula semula (data asal)</button><button data-l="keluar" class="x">Keluar latihan</button></div><button data-l="buka">LATIHAN ▴</button>';
+  d.onclick = async e => {
+    const b = e.target.closest('[data-l]'); if (!b) return; const k = b.dataset.l;
+    if (k === 'buka') { d.classList.toggle('on'); return; }
+    d.classList.remove('on'); const L = await psLatihEnjin();
+    if (k === 'lulus') { const n = L.simulasiLulus(); psLatihBersih(); alert(n ? n + ' permohonan diluluskan (latihan). Tengok Updates.' : 'Tiada permohonan anda yang menunggu.'); location.reload(); }
+    if (k === 'semula' && confirm('Buang semua yang anda buat dalam latihan dan mula semula?')) { L.semula(); psLatihBersih(); location.reload(); }
+    if (k === 'keluar' && confirm('Keluar mode latihan? Data latihan dibuang.')) psLatihKeluar();
+  };
+  document.body.appendChild(d);
+}
+if (typeof window !== 'undefined' && typeof document !== 'undefined') { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', psLatihBar); else psLatihBar(); }

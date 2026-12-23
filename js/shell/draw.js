@@ -50,7 +50,7 @@ PS.click = function (e) {
   if (a.dataset.out) return PS.logout();
   if (a.dataset.qr) { window.open(PS.base + 'qr.html', 'psQrTab'); return; }
   if (a.dataset.w) return PS.setWin(a.dataset.w);
-  if (a.dataset.lab) { const u = PS.info().labUrl; if (u) location.href = u; else alert('Link portal lab belum diisi (Sheet Staf HR › Config › LAB_URL).'); return; }
+  if (a.dataset.lab) { const u = PS.info().labUrl || 'https://bobbydentallab.github.io/bdl-app/app/'; location.href = u; return; }   // LAB_URL dalam Config HR menang; kosong = link default portal BDL
   const full = window.innerWidth > 820, k = a.dataset.k;
   // Laptop: menu yang sedang aktif buka / tutup drop down. Phone: terus buka, submenu ada dalam pills.
   if (k && a.dataset.sub && full && (PS.at()[0] === k || PS.exp === k)) { e.preventDefault(); PS.exp = PS.exp === k ? '' : k; PS.draw(); return; }
