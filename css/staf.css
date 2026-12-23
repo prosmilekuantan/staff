@@ -139,3 +139,5 @@ label.lb{font-size:12px;font-weight:700;color:#555;display:block;margin:2px 0 4p
 .chcam{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:#fff;border:1px solid #ddd;font-size:18px;cursor:pointer;flex:none}
 .chpv{position:relative;flex:none}.chpv img{width:42px;height:42px;object-fit:cover;border-radius:8px}.chpv button{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;border:0;background:#111;color:#fff;font-size:13px;line-height:1;padding:0}
 @media(max-width:700px){.chtg{padding:6px 7px;font-size:11.5px}.chi{gap:4px}.chcam{width:38px;height:38px}}
+.rmk{margin-top:10px;border-top:1px dashed #ddd;padding-top:8px}.rmk summary{font-weight:700;cursor:pointer}
+.chp{align-items:center}.chq{margin-left:auto}.chcr{display:flex;gap:6px;margin:6px 0}.chcr .in{flex:1;margin:0}

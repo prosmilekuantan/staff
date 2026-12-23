@@ -5,7 +5,7 @@
 // Data: Pusat 52_Chat.gs (chat, chatHantar, chatSiap, chatPadam, chatBaca).
 const CH_K = 'psChat';
 const CH_IMG = {};   // gambar yang dah dimuat (id → dataURL)
-let chFoto = '';
+let chFoto = '', chHasil = null, chQ = '';
 let CH = null, chBilik = localStorage.getItem('psChatB') || 'semua', chTodo = false, chT = null, chSibuk = false, chKe = 'staf';
 const chAku = () => String(PS.info().email || (Sess.get() || {}).email || '').toLowerCase();
 const chMuat = () => { try { const o = JSON.parse(localStorage.getItem(CH_K) || 'null'); if (o && o.u === chAku()) return o; } catch (e) {} return null; };
@@ -42,7 +42,7 @@ function chDraw(keBawah) {
   if (chBilik === 'cs' && CH.bilik.indexOf('cs') < 0) chBilik = 'semua';
   const me = chAku(), B = CH.bilik, pills = [['semua', 'Semua'], ['staf', 'Staf']].concat(B.indexOf('cs') >= 0 ? [['cs', 'CS']] : []);
   const L = CH.mesej.filter(m => (chBilik === 'semua' ? B.indexOf(m.b) >= 0 : m.b === chBilik)), T = L.filter(m => m.todo && !m.siap);
-  const papar = chTodo ? T : L, lama = CH.lama || {};
+  const papar = chHasil ? chHasil.slice().reverse() : chTodo ? T : L, lama = CH.lama || {};
   let hariLepas = '';
   const html = papar.map(m => {
     const aku = m.e === me, h = chHari(m.w), sep = h !== hariLepas ? '<div class="chd"><span>' + h + '</span></div>' : ''; hariLepas = h;
@@ -61,13 +61,16 @@ function chDraw(keBawah) {
   const kePilih = chBilik === 'semua' && B.indexOf('cs') >= 0 ? '<select class="in chke" id="chKe"><option value="staf"' + (chKe === 'staf' ? ' selected' : '') + '>ke Staf</option><option value="cs"' + (chKe === 'cs' ? ' selected' : '') + '>ke CS</option></select>' : '';
   const draf = $('chIn') ? $('chIn').value : '';
   page(bar('Chat', chBilik === 'cs' ? 'Dr ↔ CS' : chBilik === 'staf' ? 'Semua staf' : 'Staf dan CS') + '<div class="view chv">' +
-    '<div class="pills">' + pills.map(p => '<button class="pill' + (chBilik === p[0] ? ' on' : '') + '" data-cb="' + p[0] + '">' + p[1] + '</button>').join('') + '</div>' +
-    (jalur ? '<div class="chjl">' + jalur + '</div>' : '') +
+    '<div class="pills chp">' + pills.map(p => '<button class="pill' + (chBilik === p[0] ? ' on' : '') + '" data-cb="' + p[0] + '">' + p[1] + '</button>').join('') + '<button class="pill chq" id="chQb" aria-label="Cari">🔍</button></div>' +
+    (chHasil !== null || chQ === ' ' ? '<div class="chcr"><input class="in" id="chQ" placeholder="Cari mesej…" value="' + esc(chQ.trim()) + '"><button class="btn sm" id="chQg">Cari</button><button class="btn ghost sm" id="chQx">Tutup</button></div>' + (chHasil ? '<div class="small" style="margin:4px 0">' + chHasil.length + ' padanan' + (chHasil.length >= 60 ? ' (60 terbaru)' : '') + '</div>' : '') : '') +
+    (jalur && !chHasil ? '<div class="chjl">' + jalur + '</div>' : '') +
     '<div class="chl">' + (html || '<div class="card muted">' + (chTodo ? 'Tiada to-do terbuka.' : 'Belum ada mesej. Tulis di bawah.') + '</div>') + '</div>' +
     '<div class="chi">' + kePilih + (CH.ketua ? '<label class="chtg"><input type="checkbox" id="chTdo"> To-do</label>' : '') +
     '<label class="chcam" aria-label="Gambar">📷<input type="file" accept="image/*" id="chF" hidden></label>' + (chFoto ? '<span class="chpv"><img src="' + chFoto + '" alt=""><button id="chFx" aria-label="Buang gambar">×</button></span>' : '') + '<textarea class="in" id="chIn" rows="1" maxlength="1000" placeholder="Mesej…"></textarea><button class="btn gold" id="chH" aria-label="Hantar">➤</button></div></div>');
   $('chIn').value = draf;
   document.querySelectorAll('[data-cb]').forEach(b => b.onclick = () => { chBilik = b.dataset.cb; localStorage.setItem('psChatB', chBilik); chTodo = false; chBacaT = 0; chDraw(true); chBacaKini(); });
+  $('chQb').onclick = () => { if (chHasil === null && chQ !== ' ') { chQ = ' '; chDraw(false); setTimeout(() => $('chQ') && $('chQ').focus(), 50); } else { chQ = ''; chHasil = null; chDraw(true); } };
+  if ($('chQ')) { const cari = async () => { const q = $('chQ').value.trim(); if (q.length < 2) return toast('Taip sekurang-kurangnya 2 huruf', true); chQ = q; $('chQg').textContent = '…'; try { chHasil = await psApi('pusat', 'chatCari', [q]); } catch (e) { toast(e.message, true); } chDraw(false); }; $('chQg').onclick = cari; $('chQ').onkeydown = e => { if (e.key === 'Enter') cari(); }; $('chQx').onclick = () => { chQ = ''; chHasil = null; chDraw(true); }; }
   if ($('chTd')) $('chTd').onclick = () => { chTodo = !chTodo; chDraw(!chTodo); };
   if ($('chKe')) $('chKe').onchange = () => { chKe = $('chKe').value; };
   document.querySelectorAll('[data-cs]').forEach(b => b.onclick = () => chSiap(b.dataset.cs));

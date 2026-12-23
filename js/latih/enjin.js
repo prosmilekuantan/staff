@@ -217,7 +217,7 @@ const API = {
   klinikFail: klinikFail_, klinikSetting: klinikSetting_, saveKlinikSet: saveKlinikSet_,
   kesSenarai: kesSenarai_, kesBuka: kesBuka_, kesSimpan: kesSimpan_, kesKomen: kesKomen_, kesStatus: kesStatus_, kesKomenPadam: kesKomenPadam_,
   lesenSenarai: lesenSenarai_, lesenSimpan: lesenSimpan_, lesenPadam: lesenPadam_, cpdSenarai: cpdSenarai_, cpdSimpan: cpdSimpan_, cpdPadam: cpdPadam_,
-  rosterBulan: rosterBulan_, rosterHari: rosterHari_, rosterMinggu: rosterMinggu_, rosterUbahHari: rosterUbahHari_, tugasHarianSimpan: tugasHarianSimpan_, rosterTerbitMinggu: rosterTerbitMinggu_, utamaSaya: utamaSaya_, cutiIngat: cutiIngat_, tugasHari: tugasHari_, tugasSiap: tugasSiap_, tugasOK: tugasOK_, tugasGambar: tugasGambar_, tugasPeriksaSimpan: tugasPeriksaSimpan_, eotmSaya: eotmSaya_, eotmUndi: eotmUndi_, eotmOwner: eotmOwner_, eotmUmum: eotmUmum_, tambahPartTimer: tambahPartTimer_, resitSenarai: resitSenarai_, resitHantar: resitHantar_, resitLihat: resitLihat_, resitProses: resitProses_, resitBuang: resitBuang_, arahanStafSenarai: arahanStafSenarai_, arahanStafHantar: arahanStafHantar_, arahanSaya: arahanSaya_, arahanSiap: arahanSiap_, arahanGambar: arahanGambar_, arahanStafBuang: arahanStafBuang_, aktiviti: aktiviti_, ringkasanSaya: ringkasanSaya_, suratSenarai: suratSenarai_, suratDraf: suratDraf_, suratPratonton: suratPratonton_, suratKeluar: suratKeluar_, suratSaya: suratSaya_, suratLihat: suratLihat_, suratAkui: suratAkui_, suratBuang: suratBuang_, suratSet: suratSet_, suratSetSimpan: suratSetSimpan_, tncSaya: tncSaya_, tncTerima: tncTerima_, tncOwner: tncOwner_, tncSimpan: tncSimpan_, probTugas: probTugas_, probNilai: probNilai_, probSaya: probSaya_, probOwner: probOwner_, probSahkan: probSahkan_, banyak: banyak_, failStaf: failStaf_, failSimpan: failSimpan_, asetTambah: asetTambah_, asetPulang: asetPulang_, letakSaya: letakSaya_, letakJumpa: letakJumpa_, letakHantar: letakHantar_, letakBatal: letakBatal_, logAkses: logAkses_, drCover: drCover_, chat: chat_, chatHantar: chatHantar_, chatSiap: chatSiap_, chatPadam: chatPadam_, chatBaca: chatBaca_, chatGambar: chatGambar_, drCoverLepas: drCoverLepas_, logAksesSaya: logAksesSaya_, semakCuti: semakCuti_, rosterRingkas: rosterRingkas_, rosterUbah: rosterUbah_, rosterCorak: rosterCorak_, rosterCorakSimpan: rosterCorakSimpan_, rosterCorakMinggu: rosterCorakMinggu_, lajuSimpan: lajuSimpan_, lajuRingkas: lajuRingkas_, rosterSetting: rosterSetting_, rosterSegar: rosterSegar_, rosterTerbitInfo: rosterTerbitInfo_, rosterTerbit: rosterTerbit_,
+  rosterBulan: rosterBulan_, rosterHari: rosterHari_, rosterMinggu: rosterMinggu_, rosterUbahHari: rosterUbahHari_, tugasHarianSimpan: tugasHarianSimpan_, rosterTerbitMinggu: rosterTerbitMinggu_, utamaSaya: utamaSaya_, cutiIngat: cutiIngat_, tugasHari: tugasHari_, tugasSiap: tugasSiap_, tugasOK: tugasOK_, tugasGambar: tugasGambar_, tugasPeriksaSimpan: tugasPeriksaSimpan_, eotmSaya: eotmSaya_, eotmUndi: eotmUndi_, eotmOwner: eotmOwner_, eotmUmum: eotmUmum_, tambahPartTimer: tambahPartTimer_, resitSenarai: resitSenarai_, resitHantar: resitHantar_, resitLihat: resitLihat_, resitProses: resitProses_, resitBuang: resitBuang_, arahanStafSenarai: arahanStafSenarai_, arahanStafHantar: arahanStafHantar_, arahanSaya: arahanSaya_, arahanSiap: arahanSiap_, arahanGambar: arahanGambar_, arahanStafBuang: arahanStafBuang_, aktiviti: aktiviti_, ringkasanSaya: ringkasanSaya_, suratSenarai: suratSenarai_, suratDraf: suratDraf_, suratPratonton: suratPratonton_, suratKeluar: suratKeluar_, suratSaya: suratSaya_, suratLihat: suratLihat_, suratAkui: suratAkui_, suratBuang: suratBuang_, suratSet: suratSet_, suratSetSimpan: suratSetSimpan_, tncSaya: tncSaya_, tncTerima: tncTerima_, tncOwner: tncOwner_, tncSimpan: tncSimpan_, probTugas: probTugas_, probNilai: probNilai_, probSaya: probSaya_, probOwner: probOwner_, probSahkan: probSahkan_, banyak: banyak_, failStaf: failStaf_, failSimpan: failSimpan_, asetTambah: asetTambah_, asetPulang: asetPulang_, letakSaya: letakSaya_, letakJumpa: letakJumpa_, letakHantar: letakHantar_, letakBatal: letakBatal_, logAkses: logAkses_, drCover: drCover_, chat: chat_, chatHantar: chatHantar_, chatSiap: chatSiap_, chatPadam: chatPadam_, chatBaca: chatBaca_, chatGambar: chatGambar_, ringkasanMingguSaya: ringkasanMingguSaya_, chatCari: chatCari_, drCoverLepas: drCoverLepas_, logAksesSaya: logAksesSaya_, semakCuti: semakCuti_, rosterRingkas: rosterRingkas_, rosterUbah: rosterUbah_, rosterCorak: rosterCorak_, rosterCorakSimpan: rosterCorakSimpan_, rosterCorakMinggu: rosterCorakMinggu_, lajuSimpan: lajuSimpan_, lajuRingkas: lajuRingkas_, rosterSetting: rosterSetting_, rosterSegar: rosterSegar_, rosterTerbitInfo: rosterTerbitInfo_, rosterTerbit: rosterTerbit_,
   gerak: gerak_, gerakSemak: gerakSemak_, gerakMohon: gerakMohon_, gerakPutus: gerakPutus_, gerakBatal: gerakBatal_, gerakBalik: gerakBalik_, tukarRD: tukarRD_, tukarRDMohon: tukarRDMohon_, tukarRDPutus: tukarRDPutus_, kelulusanRoster: kelulusanRoster_, masterReset: masterReset_, masterResetJalan: masterResetJalan_,
   drCuti: drCuti_, drCutiMohon: drCutiMohon_, drCutiJawab: drCutiJawab_, drCutiPutus: drCutiPutus_, drCutiBatal: drCutiBatal_,
   meeting: meeting_, meetingSimpan: meetingSimpan_, meetingHadir: meetingHadir_, meetingPadam: meetingPadam_, pollBuat: pollBuat_, pollUndi: pollUndi_, pollTutup: pollTutup_,
@@ -234,7 +234,8 @@ function doPost(e) {
     else {
       const me = saya_(q.sid), fn = API[q.action];
       if (!fn) throw new Error('Fungsi tiada: ' + q.action);
-      out = fn.apply(null, [me].concat(q.args || []));
+      const jalan = () => fn.apply(null, [me].concat(q.args || []));
+      out = /^(pending|ringkasanSaya|ringkasanMingguSaya|gajiBulan|rosterMinggu|kalendar|laporan|skor|kelulusan|tugasHari|kehadiran|directorFee|rosterRingkas|rosterBulan)$/.test(q.action) ? bacaMemo_(jalan) : jalan();   // 44_Banyak: memo untuk bacaan berat sahaja
       aktLog_(me, q.action, q.args);   // 39_LogAktiviti: rekod fungsi yang menulis
       pdpaLog_(me, q.action, q.args);  // 50_LogAkses: rekod buka data staf lain
     }
@@ -540,7 +541,7 @@ function nota_(me, pid, teks) {
 // Status: Baru → Diambil → Appt (appointment set) → Siap. Patient cancel → Cancel → Appt semula.
 
 /** Versi server Pusat. App tunjuk amaran kepada owner kalau server lebih lama dari app. Tukar setiap kali zip Pusat baru. */
-const PUSAT_VERSI = 'v43';
+const PUSAT_VERSI = 'v44';
 
 const catat_ = (me, aid, pid, jenis, aksi, teks) => add_('Log', {Masa: kini_(), ArahanID: aid, PID: pid, Email: me.email, Nama: me.nama, Jenis: jenis, Aksi: aksi, Teks: teks});
 const ringkas_ = a => ({id: a.ID, pid: a.PID, nama: a.Nama, dr: a.Dr, jenis: a.Jenis, urgent: a.Urgent === 'Ya', teks: a.Teks, status: a.Status, oleh: a.Oleh, appt: a.Appt, dibuat: a.Dibuat, kemas: a.Kemas, drBaru: Number(a.DrBaru || 0), csBaru: Number(a.CsBaru || 0)});
@@ -1713,6 +1714,8 @@ const KL_SET = {
   ROSTER_AHAD: ['Ya', 'Roster minggu depan dihantar ke Updates setiap Ahad petang (Ya / Tidak)'],
   RINGKAS_PAGI: ['Ya', 'Owner dapat Ringkasan pagi dalam Updates setiap hari (Ya / Tidak)'],
   RINGKAS_JAM: [7, 'Ringkasan pagi dihantar lepas pukul berapa (0-23)'],
+  RINGKAS_MINGGU: ['Ya', 'Owner dapat Ringkasan minggu lepas setiap Isnin (Ya / Tidak)'],
+  RINGKAS_MINGGU_JAM: [8, 'Ringkasan mingguan dihantar hari Isnin lepas pukul berapa (0-23)'],
   PROB_KRITERIA: ['Kehadiran & masa, Kemahiran kerja, Sikap & kerjasama, Inisiatif, Layanan pesakit', 'Probation: kriteria penilaian (pisah dengan koma)'],
   PROB_BULAN: [6, 'Probation: tempoh maksimum (bulan)'],
   PROB_LULUS: [70, 'Probation: % purata dicadang untuk sahkan jawatan'],
@@ -3136,6 +3139,7 @@ function aktiviti_(me, o) {
  * Tutup / buka: Setting → Operation (kunci RINGKAS_PAGI). Jam boleh ubah (RINGKAS_JAM, default 7).
  */
 function rpCuba_() {
+  rmCuba_();   // 53_RingkasanMinggu: Isnin sahaja
   try {
     const P = PropertiesService.getScriptProperties(), k = kini_(), hari = k.slice(0, 10), jam = Number(k.slice(11, 13));
     const s = klSet_(); if (/^t/i.test(String(s.RINGKAS_PAGI))) return 0;
@@ -3450,6 +3454,13 @@ function banyak_(me, L) {
   const h0 = hr_, r0 = rows_, c0 = rsCtx_, M = {};
   hr_ = t => M['h' + t] || (M['h' + t] = h0(t)); rows_ = n => M['r' + n] || (M['r' + n] = r0(n)); rsCtx_ = o => M['c' + !!o] || (M['c' + !!o] = c0(o));
   try { return banyak1_(me, L); } finally { hr_ = h0; rows_ = r0; rsCtx_ = c0; }
+}
+/** V44: panggilan BACAAN biasa (bukan banyak) juga guna memo: Sheet yang sama dibaca sekali je dalam satu panggilan.
+ *  Contoh: Pending dulu baca Gerak 3 kali, Cuti 2 kali; sekarang sekali. */
+function bacaMemo_(fn) {
+  const h0 = hr_, r0 = rows_, c0 = rsCtx_, M = {};
+  hr_ = t => M['h' + t] || (M['h' + t] = h0(t)); rows_ = n => M['r' + n] || (M['r' + n] = r0(n)); rsCtx_ = o => M['c' + !!o] || (M['c' + !!o] = c0(o));
+  try { return fn(); } finally { hr_ = h0; rows_ = r0; rsCtx_ = c0; }
 }
 function banyak1_(me, L) {
   return L.map(x => {
@@ -3852,6 +3863,70 @@ function notiChat_(me) {
     c.put(k, JSON.stringify(o), 600); return o;
   } catch (e) { return {chatT: 0, chatB: 0}; }
 }
+/** Cari dalam chat (semua mesej, bukan 800 terakhir sahaja). q = kata kunci. Pulang 60 padanan terbaru. */
+function chatCari_(me, q) {
+  q = String(q || '').trim().toLowerCase(); if (q.length < 2) throw new Error('Taip sekurang-kurangnya 2 huruf');
+  chatTab_(); const B = chatBilik_(me);
+  return rows_('Chat').filter(r => B.indexOf(r.Bilik) >= 0 && r.Teks !== '(mesej dipadam)' && (r.Teks + ' ' + r.Nama).toLowerCase().indexOf(q) >= 0).slice(-60).reverse().map(chatBentuk_);
+}
+
+/**
+ * PROSmile Pusat · 53_RingkasanMinggu.gs (V44) · Ringkasan mingguan untuk owner
+ * Setiap Isnin (lepas pukul 8 pagi), owner dapat satu Updates tentang MINGGU LEPAS (Isnin–Ahad):
+ * kehadiran & lewat ikut staf, cuti / MC, to-do Chat yang tertunggak, Pending, resit, arahan staf belum siap.
+ * Jalan dari trigger setiap jam yang sedia ada (mgSemakTugas → rpCuba_). Sekali seminggu sahaja.
+ * Tutup / buka: Setting → Operation (RINGKAS_MINGGU). Jam: RINGKAS_MINGGU_JAM (default 8).
+ * Owner juga boleh tengok bila-bila di Utama owner → "Ringkasan minggu lepas".
+ */
+function rmCuba_() {
+  try {
+    const P = PropertiesService.getScriptProperties(), k = kini_(), hari = k.slice(0, 10), jam = Number(k.slice(11, 13)), s = klSet_();
+    if (/^t/i.test(String(s.RINGKAS_MINGGU))) return 0;
+    if (mgIsnin_(hari) !== hari || jam < Number(s.RINGKAS_MINGGU_JAM || 8) || P.getProperty('rmMinggu') === hari) return 0;
+    P.setProperty('rmMinggu', hari); return ringkasanMinggu_();
+  } catch (e) { return 0; }
+}
+const rmMinit_ = n => n >= 60 ? Math.floor(n / 60) + 'j ' + (n % 60) + 'm' : n + 'm';
+/** Teks ringkasan untuk minggu yang bermula `isnin` (default: minggu lepas). */
+function rmTeks_(me, isnin) {
+  const mula = isnin || kalHari_(mgIsnin_(klIni_()), -7), tamat = kalHari_(mula, 6), L = [], dlm = d => d >= mula && d <= tamat;
+  L.push('📅 ' + rsPk_(mula) + ' – ' + rsPk_(tamat));
+  // Kehadiran & lewat
+  try {
+    const H = hr_('Hadir').d.filter(r => dlm(tkh_(r.Tarikh))), O = {};
+    H.forEach(r => { const n = String(r.Nama || r.Email), o = O[n] = O[n] || {hari: 0, lewat: 0, minit: 0}; o.hari++; const m = Number(r['Lewat minit'] || 0); if (m > 0) { o.lewat++; o.minit += m; } });
+    const lw = Object.keys(O).filter(n => O[n].lewat).sort((a, b) => O[b].minit - O[a].minit);
+    L.push('🕘 Clock in: ' + H.length + ' kali, ' + Object.keys(O).length + ' staf');
+    L.push(lw.length ? '⏰ Lewat: ' + lw.map(n => n + ' ' + O[n].lewat + 'x (' + rmMinit_(O[n].minit) + ')').join(', ') : '⏰ Lewat: tiada 👍');
+  } catch (e) {}
+  // Cuti / MC yang lulus dalam minggu tu
+  try {
+    const C = hr_('Cuti').d.filter(r => r.Status === 'Lulus' && tkh_(r.Mula) <= tamat && tkh_(r.Tamat || r.Mula) >= mula), J = {};
+    C.forEach(r => { (J[r.Jenis] = J[r.Jenis] || []).push(String(r.Nama || r.Email).split(' ')[0]); });
+    L.push(C.length ? '🏖️ Cuti / MC: ' + Object.keys(J).map(j => j + ' ' + J[j].length + ' (' + J[j].join(', ') + ')').join(' · ') : '🏖️ Cuti / MC: tiada');
+  } catch (e) {}
+  // Chat: to-do belum siap lebih 2 hari
+  try {
+    const had = kalHari_(klIni_(), -2), T = chatRows_().filter(r => r.Todo === 'Ya' && !r.Siap && r.Masa.slice(0, 10) <= had);
+    if (T.length) L.push('💬 To-do Chat tertunggak (>2 hari): ' + T.length + ' · ' + T.slice(0, 3).map(r => '"' + r.Teks.slice(0, 40) + '"').join(', '));
+    else L.push('💬 To-do Chat: tiada yang tertunggak 👍');
+    const M = chatRows_().filter(r => dlm(r.Masa.slice(0, 10))).length; if (M) L.push('💬 Mesej Chat minggu tu: ' + M);
+  } catch (e) {}
+  try { const p = pending_(me).list; L.push('📋 Pending sekarang: ' + (p.length || 'kosong 👍')); } catch (e) {}
+  try { resitTab_(); const R = rows_('Resit'), b = R.filter(r => dlm(String(r.Masa || r.Tarikh || '').slice(0, 10))).length, n = R.filter(r => r.Status === 'Baru').length; if (b || n) L.push('🧾 Resit: ' + b + ' baru minggu tu' + (n ? ', ' + n + ' belum proses' : '')); } catch (e) {}
+  try { asTab_(); const n = rows_('ArahanStaf').filter(r => r.Status !== 'Siap').length; if (n) L.push('📌 Arahan staf belum siap: ' + n); } catch (e) {}
+  return L.join('\n');
+}
+function ringkasanMinggu_() {
+  const A = akses_(), T = hr_('Updates'); let n = 0;
+  Object.keys(A).filter(e => A[e].aktif && A[e].win === 'owner').forEach(e => {
+    const me = {email: e, nama: A[e].nama, win: 'owner', owner: true, dr: true, cs: true};
+    hrTambah_(T, {ID: Utilities.getUuid().slice(0, 8), Untuk: e, Ikon: '📊', Tajuk: 'Ringkasan minggu lepas', Teks: rmTeks_(me), Masa: kini_()}); n++;
+  });
+  return n;
+}
+/** Owner: tengok ringkasan minggu lepas sekarang. */
+function ringkasanMingguSaya_(me, isnin) { perlu_(me.owner, 'Ringkasan'); return rmTeks_(me, isnin || ''); }
 
 ;return {doPost: doPost, setup: setup, binaPesakit: typeof binaPesakit === 'function' ? binaPesakit : () => 0};
 };

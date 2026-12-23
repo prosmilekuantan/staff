@@ -119,5 +119,7 @@ function rpKotak() { return '<div id="rpBox"></div>'; }
 async function rpMuat() {
   if (!Sess.get().sids.pusat) return; const b = $('rpBox'); if (!b) return;
   const t = await psApi('pusat', 'ringkasanSaya', []).catch(() => ''); if (!t || !$('rpBox')) return;
-  $('rpBox').innerHTML = '<div class="card rpk"><b>☀️ Ringkasan hari ni</b><div class="rpt">' + esc(t).replace(/\n/g, '<br>') + '</div></div>';
+  $('rpBox').innerHTML = '<div class="card rpk"><b>☀️ Ringkasan hari ni</b><div class="rpt">' + esc(t).replace(/\n/g, '<br>') + '</div>' +
+    '<details class="rmk" id="rmBox"><summary>📊 Ringkasan minggu lepas</summary><div class="rpt" id="rmT">Memuat…</div></details></div>';
+  $('rmBox').ontoggle = async () => { if (!$('rmBox').open || $('rmBox').dataset.ok) return; $('rmBox').dataset.ok = 1; const m = await psApi('pusat', 'ringkasanMingguSaya', []).catch(e => 'Tak dapat dimuat: ' + e.message); if ($('rmT')) $('rmT').innerHTML = esc(m).replace(/\n/g, '<br>'); };   // 53_RingkasanMinggu
 }
