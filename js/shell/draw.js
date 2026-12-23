@@ -39,7 +39,7 @@ PS.draw = function () {
   side.innerHTML = '<div class="ps-logo"><img src="' + PS.base + 'icon-192.png" alt=""><b>PRO<i>Smile</i></b></div>' +
     '<div class="ps-me"><span>' + E((nama.replace(/^Dr /, '') || '?')[0]) + '</span><div><b>' + E(nama) + '</b><small>' + E(tajuk) + '</small></div></div>' +
     G.filter(g => g[1].length).map(g => '<div class="ps-g">' + (g[0] ? '<h6>' + g[0] + '</h6>' : '') + g[1].map(item).join('') + '</div>').join('') +
-    '<div class="ps-w">' + (W2 = (PS.qr() ? '<button data-qr="1" class="qr">Papar QR clock in</button>' : '') + (W.length || lab ? '<h6>TUKAR WINDOW</h6>' : '') + W.map(z => '<button data-w="' + z[0] + '">' + z[1] + '</button>').join('') + (lab ? '<button data-lab="1">Portal Lab (BDL)</button>' : '') +
+    '<div class="ps-w">' + (W2 = (PS.qr() ? '<button data-qr="1" class="qr">Papar QR clock in</button>' : '') + (W.length ? '<h6>TUKAR WINDOW</h6>' : '') + W.map(z => '<button data-w="' + z[0] + '">' + z[1] + '</button>').join('') + '' +
     '<button data-out="1" class="out">Log keluar</button>') + '</div>';
   side.scrollTop = y;
   PS.phone(G.reduce((a, g) => a.concat(g[1]), []).find(i => i[0] === at[0]), at[1], {nama: nama, tajuk: tajuk, win: 'Window ' + {owner: 'Owner', manager: 'Manager', dr: 'Dr', staf: 'Staf', pc: 'Laptop kaunter'}[w], gambar: s.picture, aksi: W2});
