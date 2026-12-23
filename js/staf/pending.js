@@ -28,7 +28,7 @@ function pdKad(x) {
   if (x.k === 'rsterbit' || x.k === 'rsmerah') x = Object.assign({}, x, {href: 'staf.html#calendar', d: 'Buka Calendar, simpan setiap hari, kemudian tekan Publish di column Minggu.'});   // V33.6e: roster lewat → terus ke Calendar
   const r = x.dari ? (x.k === 'tukar' ? pdNama(x.dari)[0] + ' dan ' + pdNama(x.hingga)[0] : dTk(x.dari) + (x.hingga && x.hingga !== x.dari ? ' hingga ' + dTk(x.hingga) : '')) : '', e = esc(x.id), B = PD_BTN[x.k] || ['Tolak', 'OK'];   // jenis baru tanpa butang khas: jangan rosakkan senarai
   const btn = x.href ? '<a class="btn ghost" href="' + x.href + '">Buka</a>' : x.k === 'todo' ? '<button class="btn" data-y="' + e + '">Dah siap</button>' : x.k === 'rosak' ? (x.urus ? '' : '<button class="btn ghost" data-n="' + e + '">Tengah urus</button>') + '<button class="btn" data-y="' + e + '">Selesai</button>'
-    : PU.tolak === x.id ? '' : '<button class="btn ghost" data-t="' + e + '">' + B[0] + '</button><button class="btn" data-y="' + e + '">' + B[1] + '</button>';
+    : PU.tolak === x.id ? '' : '<button class="btn ghost" data-t="' + e + '">' + B[0] + '</button>' + (x.k === 'cuti' && x.jenis === 'MC' ? '<button class="btn ghost" data-lk="' + e + '" title="MC luar Kuantan: jadi EL, atau unpaid kalau AL habis">Luar Kuantan</button>' : '') + '<button class="btn" data-y="' + e + '">' + B[1] + '</button>';
   return '<section><div class="cps"><i>' + esc(x.jenis) + '</i>' + (x.sek && x.sek !== x.jenis ? '<i>' + x.sek + '</i>' : '') + (x.urus ? '<i class="y">Tengah diurus</i>' : '') + '</div><b>' + esc(x.t) + '</b>' + (r ? '<div class="r">' + esc(r) + '</div>' : '') + rk + (x.dimohon && x.k === 'cuti' ? '<div class="small">Dimohon ' + esc(dTk(x.dimohon)) + '</div>' : '') + (x.d ? '<div>' + esc(x.d) + '</div>' : '') + (x.bukti ? '<button class="lnk" data-b="' + e + '">Tengok gambar</button>' : '') +
     (PU.tolak === x.id ? '<input class="in" id="pdN" maxlength="200" placeholder="Sebab (pilihan, staf akan nampak)" value="' + esc(PU.nota) + '"><div class="g2"><button class="btn ghost" data-t="">Batal</button><button class="btn mrh" data-n="' + e + '">Sahkan tolak</button></div>' : btn ? '<div class="g2">' + btn + '</div>' : '') + '</section>';
 }
@@ -42,7 +42,7 @@ function pdIkat() {
   const on = (q, f) => document.querySelectorAll('#root ' + q).forEach(b => b.onclick = () => f(b)), cari = id => pdSemua().find(x => x.id === id);
   on('[data-s]', b => { PU.sek = b.dataset.s; PU.ts = ''; pdLukis(); }); on('[data-w]', b => { PU.buka = PU.buka === b.dataset.w ? null : b.dataset.w; PU.tolak = ''; pdLukis(); }); on('[data-f]', b => { PU.ts = b.dataset.f; pdLukis(); });
   on('[data-t]', b => { PU.tolak = b.dataset.t; PU.nota = ''; pdLukis(); if ($('pdN')) $('pdN').focus(); }); if ($('pdN')) $('pdN').oninput = e => { PU.nota = e.target.value; };
-  on('[data-y]', b => pdPutus(cari(b.dataset.y), true)); on('[data-n]', b => pdPutus(cari(b.dataset.n), false)); on('[data-b]', b => pdGambar(b.dataset.b));
+  on('[data-y]', b => pdPutus(cari(b.dataset.y), true)); on('[data-lk]', b => { if (confirm('MC luar Kuantan: ditukar jadi EL (kalau AL ada) atau cuti tanpa gaji. Teruskan?')) pdPutus(cari(b.dataset.lk), 'luar'); }); on('[data-n]', b => pdPutus(cari(b.dataset.n), false)); on('[data-b]', b => pdGambar(b.dataset.b));
   $('pdT').onfocus = () => { if (!PU.borang) { PU.borang = true; pdLukis(); } }; $('pdT').oninput = e => { PU.t = e.target.value; }; if ($('pdD')) $('pdD').onchange = e => { PU.due = e.target.value; };
   $('pdF').onsubmit = async e => {
     e.preventDefault(); const t = PU.t.trim(), due = PU.due || LAJU.hari(); if (!t) return; $('busy').classList.add('on');
@@ -51,7 +51,7 @@ function pdIkat() {
 }
 /** Hilang dari skrin terus; dihantar selepas 5 saat supaya sempat Undo (staf terima makluman bila dihantar). */
 function pdPutus(x, ok) {
-  if (!x) return; const nota = !ok && PU.tolak === x.id ? PU.nota : '', kata = x.k === 'todo' ? 'Siap' : x.k === 'rosak' ? (ok ? 'Selesai' : 'Tengah diurus') : ok ? PD_BTN[x.k][1] : 'Ditolak';
+  if (!x) return; const nota = !ok && PU.tolak === x.id ? PU.nota : '', kata = x.k === 'todo' ? 'Siap' : x.k === 'rosak' ? (ok ? 'Selesai' : 'Tengah diurus') : ok === 'luar' ? 'MC luar Kuantan' : ok ? PD_BTN[x.k][1] : 'Ditolak';
   const id = GILIR.tambah('pusat', 'pendingPutus', [x.id, ok, nota], 5000); PU.tolak = ''; PU.nota = ''; pdKira(); pdLukis();
   const t = $('toast'); toast(kata + ': ' + x.t); t.innerHTML = '<span>' + esc(kata + ': ' + x.t) + '</span><button>Undo</button>'; t.classList.add('un'); clearTimeout(toast.h); toast.h = setTimeout(() => { t.className = 'toast'; }, 4700);
   t.querySelector('button').onclick = () => { t.className = 'toast'; if (GILIR.buang(id)) { pdKira(); pdLukis(); } else toast('Dah dihantar, tak sempat Undo', true); };
