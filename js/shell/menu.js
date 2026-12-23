@@ -3,7 +3,7 @@
 //   [kunci, nama, nama pendek (phone), link, [[sub, link, 'soon'?]…], {soon, b: bilangan, red: berkelip}]
 const PS = {base: document.currentScript.src.replace(/js\/shell\/menu\.js.*$/, '')};
 
-PS.ICON = {chat: 'M4 4h16v12H8l-4 4z',latih: 'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5M22 9v6',suratsaya: 'M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h6', surat: 'M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h6', aktiviti: 'M4 6h16M4 12h16M4 18h10M19 16l2 2-2 2', arahanstaf: 'M12 2a4 4 0 0 1 4 4v3l3 4H5l3-4V6a4 4 0 0 1 4-4zM12 13v9', resit: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h4',
+PS.ICON = {content: 'M4 5h16v14H4zM10 9l5 3-5 3z', chat: 'M4 4h16v12H8l-4 4z',latih: 'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5M22 9v6',suratsaya: 'M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h6', surat: 'M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h6', aktiviti: 'M4 6h16M4 12h16M4 18h10M19 16l2 2-2 2', arahanstaf: 'M12 2a4 4 0 0 1 4 4v3l3 4H5l3-4V6a4 4 0 0 1 4-4zM12 13v9', resit: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h4',
   utama: 'M3 11l9-7 9 7v9H3z', employee: 'M8 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 20c.5-4 3-6 6-6s5.5 2 6 6M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14.5c2.3.7 3.7 2.6 4 5.5',
   updates: 'M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9M10 20a2 2 0 0 0 4 0', saya: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6',
   cs: 'M4 5h16v11H9l-5 4z', arahan: 'M4 12l16-8-6 16-3-6zM11 14l9-10', stock: 'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8', roster: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4',
@@ -43,6 +43,8 @@ PS.menu = function (w, x) {
   const MN = {prestasi: 'Prestasi', planner: 'Planner', archive: 'Archive', setting: 'Setting'};
   const mk = own ? ['prestasi', 'planner', 'archive', 'setting'] : w === 'manager' ? ['prestasi'] : x.role.marketing === 'Marketing' && !x.contoh ? ['prestasi', 'planner', 'archive'] : [];
   const MK = has('marketing') && mk.length > 0 && ['marketing', 'Marketing', 'Marketing', 'marketing.html#' + mk[0], mk.length > 1 ? mk.map(k => [MN[k], 'marketing.html#' + k]) : []];
+  // Content: page Marketing Content dalam Claude (skrip, video Dr, slide, jadual). Owner sahaja, phone dan laptop. Tukar link di sini.
+  const CT = own && ['content', 'Content', 'Content', 'https://claude.ai/artifact/EnK5k7QSsNx3M92fVZvk1e', []];
   const BY = has('bayaran') && !(fon && w !== 'dr') && (own ? ['bayaran', 'Gaji Dr', 'Gaji Dr', 'bayaran.html#semak', keep([['Semakan harian', 'bayaran.html#semak'], ['Tutup bulan', 'bayaran.html#owner'], ['Payslip Dr', 'bayaran.html#slip'], ['Director fee', 'klinik.html#dirfee'], ['Settings', 'bayaran.html#setting|TETAPAN']])]
     : w === 'dr' ? (fon ? ['bayaran', 'Gaji saya', 'Gaji', 'bayaran.html#slip', [['Statement & payslip', 'bayaran.html#slip']]] : ['bayaran', 'Gaji saya', 'Gaji', 'bayaran.html#semak', [['Semakan harian', 'bayaran.html#semak'], ['Statement & payslip', 'bayaran.html#slip']]])
       : ['bayaran', 'Gaji Dr', 'Gaji Dr', 'bayaran.html#semak', []]);
@@ -68,12 +70,12 @@ PS.menu = function (w, x) {
   if (w === 'pc') return [g('', [UT]), g('BANTUAN', [SOP])];   // akaun klinik: daftar QR sahaja. Modul guna akaun sendiri.
   if (own && !pusat) return [
     g('', [UT, item('pending', 'Pending'), item('employee', 'Employee'), UP]), g('OPERATION', [CS, OR, ST, QU, RS([]), item('meeting', 'Meeting & poll', 'Meeting'), item('rosak', 'Kerosakan', 'Rosak'), item('lesen', 'Lesen & APC', 'Lesen')]),
-    g('ACCOUNTING', [GJ, BY, item('ledger', 'Ledger'), CG]), g('MARKETING', [MK]), g('LAPORAN', [item('laporan', 'Laporan')]), g('LAIN-LAIN', [SOP, item('setting', 'Setting')])];
+    g('ACCOUNTING', [GJ, BY, item('ledger', 'Ledger'), CG]), g('MARKETING', [CT, MK]), g('LAPORAN', [item('laporan', 'Laporan')]), g('LAIN-LAIN', [SOP, item('setting', 'Setting')])];
   if (own) return [
     g('', [UT, pusat ? ['pending', 'Pending', 'Pending', 'staf.html#pending', [], {b: x.pend || 0}] : item('pending', 'Pending'), L(pusat ? ['employee', 'Employee', 'Employee', 'employee.html', [['Senarai & akses', 'employee.html'], ['Surat & T&C', 'staf.html#surat']]] : item('employee', 'Employee')), UP, CHT]),
     g('OPERATION', [L(CS), L(OR), L(ST), L(QU), RS([['Kelulusan cuti', 'klinik.html#kelulusan']]), pusat && ['resit', 'Resit', 'Resit', 'staf.html#resit', [], {}], pusat && ['arahanstaf', 'Arahan staf', 'Arahan staf', 'staf.html#arahanstaf', [], {}], L(KS), MT, L(RK), L(LS)]),
     g('ACCOUNTING', [L(GJ), L(BY), L(LG || item('ledger', 'Ledger')), L(CG)]),
-    g('MARKETING', [L(MK)]), g('LAPORAN', [pusat ? ['laporan', 'Laporan', 'Laporan', 'klinik.html#laporan', []] : item('laporan', 'Laporan')]), g('LAIN-LAIN', [SOP, pusat && ['aktiviti', 'Log aktiviti', 'Log aktiviti', 'staf.html#aktiviti', [], {}], (pusat ? ['latih', 'Mode latihan', 'Latihan', 'staf.html#latih', []] : item('latih', 'Mode latihan', 'Latihan')), L(pusat ? ['setting', 'Setting', 'Setting', 'klinik.html#setting', [['Setting klinik', 'klinik.html#setting'], ['Kelajuan app', 'klinik.html#laju'], ['Master Reset', 'klinik.html#reset']]] : item('setting', 'Setting'))])];
+    g('MARKETING', [CT, L(MK)]), g('LAPORAN', [pusat ? ['laporan', 'Laporan', 'Laporan', 'klinik.html#laporan', []] : item('laporan', 'Laporan')]), g('LAIN-LAIN', [SOP, pusat && ['aktiviti', 'Log aktiviti', 'Log aktiviti', 'staf.html#aktiviti', [], {}], (pusat ? ['latih', 'Mode latihan', 'Latihan', 'staf.html#latih', []] : item('latih', 'Mode latihan', 'Latihan')), L(pusat ? ['setting', 'Setting', 'Setting', 'klinik.html#setting', [['Setting klinik', 'klinik.html#setting'], ['Kelajuan app', 'klinik.html#laju'], ['Master Reset', 'klinik.html#reset']]] : item('setting', 'Setting'))])];
   const CSf = fon ? false : CS, QUf = fon ? false : QU;
   if (w === 'dr') return [
     g('HARIAN', [UT, CHT, RS([]), UP, SY, MT]),
