@@ -44,3 +44,7 @@ table.t tr.me td{background:#fff8e1;font-weight:700}
 .pge{border:2px solid #d4af37}.pgn{background:#fff8e1}.pgr{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;border-top:1px dashed #e5c76b;padding-top:8px}.pgr.ok{color:#555}
 .st.ok{background:#d4af37;color:#111}
 @media(max-width:700px){.pga b{font-size:10px;padding:2px 5px}.pga i{font-size:9px;padding:2px 4px}.pgm{font-size:11px;padding:0 5px 3px}.pgj{font-size:9px;padding:0 5px 5px}.pgp s{font-size:9px;padding:1px 4px}.pgg{gap:3px}}
+.pgh{font:800 12px/1.2 inherit;text-align:center;padding:6px 2px;background:#111;color:#d4af37;border-radius:6px}
+.pgw{grid-column:1/-1;font-size:12px;font-weight:700;color:#555;padding:8px 2px 0}.pgcol{display:flex;flex-direction:column;gap:3px;min-width:0}.pgcol>.pgc{flex:1}
+.pgx{font-size:10.5px;color:#555;padding:0 2px}.pgx .lnk{font-size:10.5px;padding:0 2px}
+@media(max-width:700px){.pgh{font-size:10px;padding:5px 1px}.pgw{font-size:10.5px}}

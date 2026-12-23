@@ -86,7 +86,7 @@ function psLatihOn() { try { return localStorage.getItem('psLatih') === '1'; } c
 let psLatihMuat = null;
 function psLatihEnjin() {
   if (window.LATIH) return Promise.resolve(window.LATIH);
-  return psLatihMuat = psLatihMuat || new Promise((ok, no) => { const s = document.createElement('script'); s.src = (window.PS && PS.base || '') + 'js/latih/enjin.js?v=4'; s.onload = () => ok(window.LATIH); s.onerror = () => { psLatihMuat = null; no(new Error('Mode latihan tak dapat dimuatkan. Cuba lagi bila ada internet.')); }; document.head.appendChild(s); });
+  return psLatihMuat = psLatihMuat || new Promise((ok, no) => { const s = document.createElement('script'); s.src = (window.PS && PS.base || '') + 'js/latih/enjin.js?v=5'; s.onload = () => ok(window.LATIH); s.onerror = () => { psLatihMuat = null; no(new Error('Mode latihan tak dapat dimuatkan. Cuba lagi bila ada internet.')); }; document.head.appendChild(s); });
 }
 async function psLatihCall(mod, body) {
   const L = await psLatihEnjin(); await new Promise(r => setTimeout(r, 120));

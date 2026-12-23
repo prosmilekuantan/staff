@@ -10,7 +10,7 @@ const klHari = d => ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sab
 const KST = {g: 'sg', a: 'sa', r: 'sr', x: 'sx'};
 V.kalendar = {tab: 'roster', async render(ym) {
   const kb = sessionStorage.getItem('psKlButir'), m = ym || (kb ? kb.slice(0, 7) : '') || (KL && KL.ym) || HOME.date.slice(0, 7);   // psKlButir = dari roster minggu → buka butiran hari tu
-  if (!Sess.get().sids.pusat) return page(bar('Kalendar klinik') + '<div class="view"><div class="card">Log keluar dan log masuk semula untuk buka kalendar baru.</div></div>');
+  if (!Sess.get().sids.pusat) return page(bar('Kalendar klinik') + '<div class="view"><div class="card">Sambungan ke server Pusat belum ada.<br>Log keluar dan log masuk semula (phone atau laptop).' + (typeof psSebabLogin === 'function' && psSebabLogin('pusat') ? '<div class="small" style="margin-top:8px;color:#b42318">Sebab: ' + esc(psSebabLogin('pusat')) + '</div>' : '') + '</div></div>');
   RB = KL = await psApi('pusat', 'rosterBulan', [m]);
   if (klSel.slice(0, 7) !== KL.ym) klSel = RB.ini.slice(0, 7) === KL.ym ? RB.ini : KL.ym + '-01';
   if (kb && kb.slice(0, 7) === KL.ym) klSel = kb;

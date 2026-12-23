@@ -217,7 +217,7 @@ const API = {
   klinikFail: klinikFail_, klinikSetting: klinikSetting_, saveKlinikSet: saveKlinikSet_,
   kesSenarai: kesSenarai_, kesBuka: kesBuka_, kesSimpan: kesSimpan_, kesKomen: kesKomen_, kesStatus: kesStatus_, kesKomenPadam: kesKomenPadam_,
   lesenSenarai: lesenSenarai_, lesenSimpan: lesenSimpan_, lesenPadam: lesenPadam_, cpdSenarai: cpdSenarai_, cpdSimpan: cpdSimpan_, cpdPadam: cpdPadam_,
-  rosterBulan: rosterBulan_, rosterHari: rosterHari_, rosterMinggu: rosterMinggu_, rosterUbahHari: rosterUbahHari_, tugasHarianSimpan: tugasHarianSimpan_, rosterTerbitMinggu: rosterTerbitMinggu_, utamaSaya: utamaSaya_, cutiIngat: cutiIngat_, tugasHari: tugasHari_, tugasSiap: tugasSiap_, tugasOK: tugasOK_, tugasGambar: tugasGambar_, tugasPeriksaSimpan: tugasPeriksaSimpan_, eotmSaya: eotmSaya_, eotmUndi: eotmUndi_, eotmOwner: eotmOwner_, eotmUmum: eotmUmum_, tambahPartTimer: tambahPartTimer_, resitSenarai: resitSenarai_, resitHantar: resitHantar_, resitLihat: resitLihat_, resitProses: resitProses_, resitBuang: resitBuang_, arahanStafSenarai: arahanStafSenarai_, arahanStafHantar: arahanStafHantar_, arahanSaya: arahanSaya_, arahanSiap: arahanSiap_, arahanGambar: arahanGambar_, arahanStafBuang: arahanStafBuang_, aktiviti: aktiviti_, ringkasanSaya: ringkasanSaya_, suratSenarai: suratSenarai_, suratDraf: suratDraf_, suratPratonton: suratPratonton_, suratKeluar: suratKeluar_, suratSaya: suratSaya_, suratLihat: suratLihat_, suratAkui: suratAkui_, suratBuang: suratBuang_, suratSet: suratSet_, suratSetSimpan: suratSetSimpan_, tncSaya: tncSaya_, tncTerima: tncTerima_, tncOwner: tncOwner_, tncSimpan: tncSimpan_, probTugas: probTugas_, probNilai: probNilai_, probSaya: probSaya_, probOwner: probOwner_, probSahkan: probSahkan_, banyak: banyak_, failStaf: failStaf_, failSimpan: failSimpan_, asetTambah: asetTambah_, asetPulang: asetPulang_, letakSaya: letakSaya_, letakJumpa: letakJumpa_, letakHantar: letakHantar_, letakBatal: letakBatal_, logAkses: logAkses_, drCover: drCover_, chat: chat_, chatHantar: chatHantar_, chatSiap: chatSiap_, chatPadam: chatPadam_, chatBaca: chatBaca_, chatGambar: chatGambar_, ringkasanMingguSaya: ringkasanMingguSaya_, chatCari: chatCari_, drCoverLepas: drCoverLepas_, logAksesSaya: logAksesSaya_, semakCuti: semakCuti_, rosterRingkas: rosterRingkas_, rosterUbah: rosterUbah_, rosterCorak: rosterCorak_, rosterCorakSimpan: rosterCorakSimpan_, rosterCorakMinggu: rosterCorakMinggu_, lajuSimpan: lajuSimpan_, lajuRingkas: lajuRingkas_, rosterSetting: rosterSetting_, rosterSegar: rosterSegar_, rosterTerbitInfo: rosterTerbitInfo_, rosterTerbit: rosterTerbit_,
+  rosterBulan: rosterBulan_, rosterHari: rosterHari_, rosterMinggu: rosterMinggu_, rosterUbahHari: rosterUbahHari_, tugasHarianSimpan: tugasHarianSimpan_, rosterTerbitMinggu: rosterTerbitMinggu_, utamaSaya: utamaSaya_, cutiIngat: cutiIngat_, tugasHari: tugasHari_, tugasSiap: tugasSiap_, tugasOK: tugasOK_, tugasGambar: tugasGambar_, tugasPeriksaSimpan: tugasPeriksaSimpan_, eotmSaya: eotmSaya_, eotmUndi: eotmUndi_, eotmOwner: eotmOwner_, eotmUmum: eotmUmum_, tambahPartTimer: tambahPartTimer_, resitSenarai: resitSenarai_, resitHantar: resitHantar_, resitLihat: resitLihat_, resitProses: resitProses_, resitBuang: resitBuang_, arahanStafSenarai: arahanStafSenarai_, arahanStafHantar: arahanStafHantar_, arahanSaya: arahanSaya_, arahanSiap: arahanSiap_, arahanGambar: arahanGambar_, arahanStafBuang: arahanStafBuang_, aktiviti: aktiviti_, ringkasanSaya: ringkasanSaya_, suratSenarai: suratSenarai_, suratDraf: suratDraf_, suratPratonton: suratPratonton_, suratKeluar: suratKeluar_, suratSaya: suratSaya_, suratLihat: suratLihat_, suratAkui: suratAkui_, suratBuang: suratBuang_, suratSet: suratSet_, suratSetSimpan: suratSetSimpan_, tncSaya: tncSaya_, tncTerima: tncTerima_, tncOwner: tncOwner_, tncSimpan: tncSimpan_, probTugas: probTugas_, probNilai: probNilai_, probSaya: probSaya_, probOwner: probOwner_, probSahkan: probSahkan_, banyak: banyak_, failStaf: failStaf_, failSimpan: failSimpan_, asetTambah: asetTambah_, asetPulang: asetPulang_, letakSaya: letakSaya_, letakJumpa: letakJumpa_, letakHantar: letakHantar_, letakBatal: letakBatal_, logAkses: logAkses_, drCover: drCover_, chat: chat_, chatHantar: chatHantar_, chatSiap: chatSiap_, chatPadam: chatPadam_, chatBaca: chatBaca_, chatGambar: chatGambar_, ringkasanMingguSaya: ringkasanMingguSaya_, chatCari: chatCari_, mkAmbil: mkAmbil_, mkSimpan: mkSimpan_, drCoverLepas: drCoverLepas_, logAksesSaya: logAksesSaya_, semakCuti: semakCuti_, rosterRingkas: rosterRingkas_, rosterUbah: rosterUbah_, rosterCorak: rosterCorak_, rosterCorakSimpan: rosterCorakSimpan_, rosterCorakMinggu: rosterCorakMinggu_, lajuSimpan: lajuSimpan_, lajuRingkas: lajuRingkas_, rosterSetting: rosterSetting_, rosterSegar: rosterSegar_, rosterTerbitInfo: rosterTerbitInfo_, rosterTerbit: rosterTerbit_,
   gerak: gerak_, gerakSemak: gerakSemak_, gerakMohon: gerakMohon_, gerakPutus: gerakPutus_, gerakBatal: gerakBatal_, gerakBalik: gerakBalik_, tukarRD: tukarRD_, tukarRDMohon: tukarRDMohon_, tukarRDPutus: tukarRDPutus_, kelulusanRoster: kelulusanRoster_, masterReset: masterReset_, masterResetJalan: masterResetJalan_,
   drCuti: drCuti_, drCutiMohon: drCutiMohon_, drCutiJawab: drCutiJawab_, drCutiPutus: drCutiPutus_, drCutiBatal: drCutiBatal_,
   meeting: meeting_, meetingSimpan: meetingSimpan_, meetingHadir: meetingHadir_, meetingPadam: meetingPadam_, pollBuat: pollBuat_, pollUndi: pollUndi_, pollTutup: pollTutup_,
@@ -541,7 +541,7 @@ function nota_(me, pid, teks) {
 // Status: Baru → Diambil → Appt (appointment set) → Siap. Patient cancel → Cancel → Appt semula.
 
 /** Versi server Pusat. App tunjuk amaran kepada owner kalau server lebih lama dari app. Tukar setiap kali zip Pusat baru. */
-const PUSAT_VERSI = 'v44';
+const PUSAT_VERSI = 'v45';
 
 const catat_ = (me, aid, pid, jenis, aksi, teks) => add_('Log', {Masa: kini_(), ArahanID: aid, PID: pid, Email: me.email, Nama: me.nama, Jenis: jenis, Aksi: aksi, Teks: teks});
 const ringkas_ = a => ({id: a.ID, pid: a.PID, nama: a.Nama, dr: a.Dr, jenis: a.Jenis, urgent: a.Urgent === 'Ya', teks: a.Teks, status: a.Status, oleh: a.Oleh, appt: a.Appt, dibuat: a.Dibuat, kemas: a.Kemas, drBaru: Number(a.DrBaru || 0), csBaru: Number(a.CsBaru || 0)});
@@ -3099,7 +3099,7 @@ function arahanStafBuang_(me, kump) {
  * Owner sahaja boleh lihat (page Log aktiviti). Simpan 4000 baris terkini, yang lama dibuang automatik.
  * Ini rekod sahaja. Untuk batalkan sesuatu, guna butang dalam modul tu sendiri (contoh Buka semula, Batal).
  */
-const AKT_BACA = /^(get|list|senarai|lihat|cari|semak)|Senarai$|Lihat$|Saya$|Gambar$|Status$|^(kalendar|rosterBulan|rosterMinggu|laporan|skor|kelulusan|tugasHari|aktiviti|directorFee|pending|ping|kehadiran|logPesakit|gajiBulan|payslipPdf|ledgerHari|ledgerCsv|ledgerBulan|ledgerRecon|ledgerFail|klinikFail|klinikSetting|ledgerSetting|gajiSetting|kesBuka|rosterHari|rosterRingkas|lajuRingkas|rosterSetting|rosterTerbitInfo|rosterCorak|gerak|tukarRD|kelulusanRoster|drCuti|meeting|rosak|ledgerPanel|ledgerBil|ledgerRekod|ledgerResit|transfer|suratDraf|suratPratonton|suratSet|tncOwner|probTugas|probOwner|ringkasanSaya|failStaf|letakSaya|logAkses|logAksesSaya|chat|chatBaca|eotmOwner|banyak|utamaSaya|rosterMinggu|listEmployee|listArahan|listMohon|gajiSaya|listPesakit|logPesakit)$/i;
+const AKT_BACA = /^(get|list|senarai|lihat|cari|semak)|Senarai$|Lihat$|Saya$|Gambar$|Status$|^(kalendar|rosterBulan|rosterMinggu|laporan|skor|kelulusan|tugasHari|aktiviti|directorFee|pending|ping|kehadiran|logPesakit|gajiBulan|payslipPdf|ledgerHari|ledgerCsv|ledgerBulan|ledgerRecon|ledgerFail|klinikFail|klinikSetting|ledgerSetting|gajiSetting|kesBuka|rosterHari|rosterRingkas|lajuRingkas|rosterSetting|rosterTerbitInfo|rosterCorak|gerak|tukarRD|kelulusanRoster|drCuti|meeting|rosak|ledgerPanel|ledgerBil|ledgerRekod|ledgerResit|transfer|suratDraf|suratPratonton|suratSet|tncOwner|probTugas|probOwner|ringkasanSaya|failStaf|letakSaya|logAkses|logAksesSaya|chat|chatBaca|mkAmbil|eotmOwner|banyak|utamaSaya|rosterMinggu|listEmployee|listArahan|listMohon|gajiSaya|listPesakit|logPesakit)$/i;
 const AKT_MAKS = 4000;
 function aktTab_() {
   TAB.LogAktiviti = ['Masa', 'Oleh', 'Email', 'Aksi', 'Ringkas'];
@@ -3927,6 +3927,31 @@ function ringkasanMinggu_() {
 }
 /** Owner: tengok ringkasan minggu lepas sekarang. */
 function ringkasanMingguSaya_(me, isnin) { perlu_(me.owner, 'Ringkasan'); return rmTeks_(me, isnin || ''); }
+
+/**
+ * PROSmile Pusat · 54_MkPlanner.gs (V45) · Tetapan tambahan Marketing Planner
+ * Server Marketing tak terima kunci baru ("Tetapan tak dikenali"), jadi tetapan Planner yang baru disimpan di sini:
+ *   PostStat  = {idPost: 'jadual'}          → peringkat Scheduled
+ *   NotisCuti = {'2027-01-01': 'tutup'}     → keputusan notis cuti umum
+ *   CutiUmum  = [['2027-01-01','Tahun Baru'], …]  → senarai cuti (owner boleh ubah)
+ *   Import    = 'v1'                          → import sekali dari Metricool dah dibuat
+ * Siapa boleh: owner, manager, dan staf yang ada akses Marketing.
+ */
+const MK_KUNCI = ['PostStat', 'NotisCuti', 'CutiUmum', 'Import'];
+function mkTab_() {
+  TAB.MkTetap = ['Kunci', 'Nilai', 'Masa'];
+  const b = buku_(idPusat_ = idPusat_ || PropertiesService.getScriptProperties().getProperty('SHEET'));
+  if (!b.getSheetByName('MkTetap')) { const s = b.insertSheet('MkTetap'); s.getRange(1, 1, 1, 3).setValues([TAB.MkTetap]).setFontWeight('bold'); s.setFrozenRows(1); }
+}
+const mkBoleh_ = me => { if (me.owner || me.win === 'manager') return true; const a = akses_()[me.email] || {}; return !!(a.mod && a.mod.marketing && a.mod.marketing.on && a.mod.marketing.role === 'Marketing'); };
+function mkAmbil_(me) { perlu_(mkBoleh_(me), 'Marketing'); mkTab_(); const o = {}; rows_('MkTetap').forEach(r => { o[r.Kunci] = String(r.Nilai); }); return o; }
+function mkSimpan_(me, k, v) {
+  perlu_(mkBoleh_(me), 'Marketing'); if (MK_KUNCI.indexOf(k) < 0) throw new Error('Kunci tak dikenali');
+  if (k === 'CutiUmum') perlu_(me.owner, 'Tarikh cuti');
+  v = String(v || '').slice(0, 40000); mkTab_();
+  kunci_(() => { const r = rows_('MkTetap').find(x => x.Kunci === k); if (r) set_('MkTetap', r._r, {Nilai: v, Masa: kini_()}); else add_('MkTetap', {Kunci: k, Nilai: v, Masa: kini_()}); });
+  return mkAmbil_(me);
+}
 
 ;return {doPost: doPost, setup: setup, binaPesakit: typeof binaPesakit === 'function' ? binaPesakit : () => 0};
 };
