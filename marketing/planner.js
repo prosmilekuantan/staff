@@ -26,6 +26,7 @@ V['planner'] = () => { if (!PL.O) { plMuat(); return '<div class="empty">Memuatk
 const plLokal = () => { try { return JSON.parse(localStorage.getItem('psMkTetap') || '{}'); } catch (e) { return {}; } };
 async function plMuat() {
   if (PL.sedang) return; PL.sedang = 1;
+  const ss = Sess.get(); if (!ss || !ss.sids || !ss.sids.pusat) { PL.O = plLokal(); PL.pusat = false; PL.sedang = 0; draw(); return; }   // tiada sesi Pusat: jangan lompat ke Utama, guna simpanan phone
   try { PL.O = await psApi('pusat', 'mkAmbil', []); PL.pusat = true; const L = plLokal(); for (const k in L) if (!(k in PL.O)) { await psApi('pusat', 'mkSimpan', [k, L[k]]).catch(() => 0); PL.O[k] = L[k]; } }   // bawa naik yang tersimpan dalam phone
   catch (e) { PL.O = plLokal(); PL.pusat = false; }
   PL.sedang = 0; draw(); plImport();
