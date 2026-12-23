@@ -53,7 +53,7 @@ PS.menu = function (w, x) {
   const SOP = ['sop', 'SOP / Tutorial', 'SOP', 'sop/#p', [['Panduan app', 'sop/#p'], ['SOP klinik', 'sop/#s']]];
 
   // ---------- Harian ----------
-  const UT = ['utama', 'Utama', 'Utama', 'staf.html#utama', []], UP = ['updates', 'Updates', 'Updates', 'staf.html#updates', [], {b: x.me.unread || 0}], SY = ['saya', 'Saya', 'Saya', 'staf.html#saya', pusat && w !== 'dr' ? [['Profil', 'staf.html#saya'], ['Gaji & payslip', 'staf.html#gaji'], ['Advance & claim', 'staf.html#mohon']] : [], {b: x.slip || 0, sub: 'Gaji & payslip'}];
+  const UT = ['utama', 'Utama', 'Utama', 'staf.html#utama', []], UP = ['updates', 'Updates', 'Updates', 'staf.html#updates', [], {b: x.me.unread || 0}], SY = ['saya', 'Saya', 'Saya', 'staf.html#saya', pusat && w !== 'dr' ? [['Profil', 'staf.html#saya'], ['Fail saya', 'staf.html#failsaya'], ['Gaji & payslip', 'staf.html#gaji'], ['Advance & claim', 'staf.html#mohon']] : [], {b: x.slip || 0, sub: 'Gaji & payslip'}];
   const GJ = !pusat ? item('gaji', 'Gaji Staf', 'Gaji staf') : own ? ['gaji', 'Gaji Staf', 'Gaji staf', 'gaji.html#bulan', [['Gaji bulan ni', 'gaji.html#bulan'], ['Advance, OT & claim', 'gaji.html#mohon'], ['Gaji dibayar', 'gaji.html#dibayar'], ['Setting gaji', 'gaji.html#setting']], {b: x.mohon || 0, sub: 'Advance, OT & claim'}]
     : w === 'manager' && ['gaji', 'Gaji Staf', 'Gaji staf', 'gaji.html#mohon', keep([['Kelulusan advance', 'gaji.html#mohon'], (x.trfOn || x.contoh) && ['Transfer gaji', 'gaji.html#transfer']]), {b: x.trf || 0}];
   // V33.5: owner / Manager → satu menu Calendar (kalendar + roster + tugas harian) + Kelulusan cuti. Kehadiran, Pergerakan, Corak asal, Susun tugas harian disembunyi dari menu.

@@ -10,6 +10,7 @@ V.saya = {tab: 'saya', async render() {
     '<div class="muted">' + esc(h.me.bahagian || '—') + (h.me.pic ? ' · PIC' : '') + '</div></div>' +
     (h.me.peranan === 'Staf' ? '<div id="leave"></div>' : '') +
     (APP_CONFIG.API.pusat && h.me.peranan === 'Staf' ? '<div class="g2"><a class="btn ghost" style="text-align:center" href="#gaji">Gaji & payslip</a><a class="btn ghost" style="text-align:center" href="#mohon">Advance & claim</a></div>' : '') +
+    (APP_CONFIG.API.pusat && h.me.peranan !== 'Doktor' ? '<a class="btn ghost" style="text-align:center" href="#failsaya">📁 Fail saya (kontak kecemasan, aset, sejarah)</a>' : '') +
     '<button class="btn ghost" id="lockBtn" onclick="lockToggle()">' + (Lock.has() ? 'Buang kunci cap jari' : 'Aktifkan cap jari') + '</button>' +
     '<button class="btn ghost" onclick="logout()">Log keluar</button></div>');
   if (h.me.peranan === 'Staf') leaveCard();

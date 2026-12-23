@@ -19,7 +19,7 @@ function pdHari(g, ini) {
   const b = PU.buka === g.w, j = [...new Set(g.l.map(x => x.jenis))].join(', '), m = pdNama(g.w);
   return '<li class="' + (g.w < ini ? 'lalu' : g.w === ini ? 'ini' : 'nanti') + (b ? ' on' : '') + '"><button class="tl-h" data-w="' + g.w + '" aria-expanded="' + b + '"><span><b>' + esc(m[0]) + '</b><small>' + esc(m[1]) + '</small>' + (b ? '' : '<small>' + esc(j) + '</small>') + '</span><em>' + g.n + '</em></button>' + (b ? '<div class="tl-b">' + g.l.map(pdKad).join('') + '</div>' : '') + '</li>';
 }
-const PD_BTN = {lewat: ['Tolak', 'Terima'], cuti: ['Tolak', 'Lulus'], tukar: ['Tolak', 'Lulus'], mohon: ['Tolak', 'Lulus'], drcuti: ['Tolak', 'Lulus'], ortho: ['Kekal aktif', 'Terminate']};
+const PD_BTN = {lewat: ['Tolak', 'Terima'], cuti: ['Tolak', 'Lulus'], tukar: ['Tolak', 'Lulus'], mohon: ['Tolak', 'Lulus'], drcuti: ['Tolak', 'Lulus'], ortho: ['Kekal aktif', 'Terminate'], letak: ['Bincang dulu', 'Terima']};
 function pdKad(x) {
   const RK = {hijau: ['🟢 Selamat', 'Lepas cuti ni, operasi masih cukup orang.'], kuning: ['🟡 Ketat', 'Masih cukup, tapi tiada orang lebih.'], merah: ['🔴 Kacau operasi', 'Ada surgery atau counter yang tak cukup orang.']};
   const rk = x.risiko ? '<div class="pdr ' + x.risiko.warna + '"><b>' + RK[x.risiko.warna][0] + '</b><small>' + RK[x.risiko.warna][1] + '</small>' +

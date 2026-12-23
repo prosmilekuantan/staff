@@ -2,7 +2,7 @@
 function pnlHtml() {
   if (EM.buka === '+') return baruHtml();
   const id = EM.buka, e = EM.emp[id], k = kunci(e), E = esc(id);
-  const kepala = '<div class="ph"><button class="btl" data-do="tutup" aria-label="Tutup">' + (sempit() ? '‹' : '✕') + '</button><span class="av">' + esc(e.nama.replace(/^Dr /, '')[0] || '?') + '</span><div><b>' + esc(e.nama) + '</b><small>' + esc(id) + '</small></div>' + (EM.asal[e.email] && e.win !== 'dr' ? '<a class="btn ghost sm" style="margin-left:auto" href="staf.html#surat/' + encodeURIComponent(e.email) + '">📄 Surat</a>' : '') + '</div>';
+  const kepala = '<div class="ph"><button class="btl" data-do="tutup" aria-label="Tutup">' + (sempit() ? '‹' : '✕') + '</button><span class="av">' + esc(e.nama.replace(/^Dr /, '')[0] || '?') + '</span><div><b>' + esc(e.nama) + '</b><small>' + esc(id) + '</small></div>' + (EM.asal[e.email] && e.win !== 'dr' ? '<a class="btn ghost sm" href="staf.html#failsaya/' + encodeURIComponent(e.email) + '">📁 Fail</a> <a class="btn ghost sm" href="staf.html#surat/' + encodeURIComponent(e.email) + '">📄 Surat</a>' : '') + '</div>';
   if (k) return kepala + '<div class="card"><div class="muted" style="font-size:14px">Owner ada akses penuh dalam semua modul. Akaun ni dikunci supaya tak tertutup secara tak sengaja.</div></div>';
   const tab = '<div class="seg2">' + [['A', 'Akses'], ['M', 'Maklumat']].map(t => '<button class="' + (EM.tab === t[0] ? 'on' : '') + '" data-do="tab|' + t[0] + '">' + t[1] + '</button>').join('') + '</div>';
   return kepala + barSimpan() + tab + (EM.tab === 'A' ? aksesHtml(e, E) : maklumatHtml(e, E));
