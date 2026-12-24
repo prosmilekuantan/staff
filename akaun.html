@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PROSmile Accounting</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111111">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/laju.js"></script><script src="js/giliran.js"></script><script src="js/lock.js"></script>
+<script>// Belum login / tiada akses / app terkunci → ke skrin utama dulu.
+const _s = Sess.get();
+if (!_s || !_s.sids.pusat || !Lock.isOpen()) { sessionStorage.setItem('psReturn', 'akaun.html' + location.hash); location.replace('./'); }
+function onRelock() { sessionStorage.setItem('psReturn', 'akaun.html' + location.hash); location.replace('./'); }</script>
+<link rel="stylesheet" href="css/staf.css">
+<link rel="stylesheet" href="css/shell.css">
+<link rel="stylesheet" href="css/pusat.css">
+<link rel="stylesheet" href="css/gaji.css">
+<link rel="stylesheet" href="css/akaun.css">
+<script src="js/shell/menu.js"></script><script src="js/shell/user.js"></script><script src="js/shell/draw.js"></script><script src="js/shell/phone.js"></script><script src="js/shell/noti.js"></script>
+</head>
+<body><div class="app"><div id="root"><div class="view"><div class="empty">Memuatkan…</div></div></div></div>
+<div class="toast" id="toast" role="status"></div><div class="busy" id="busy"></div>
+<script src="js/pusat.js"></script>
+<script src="js/gaji/rm.js"></script>
+<script src="js/akaun/asas.js"></script>
+<script src="js/akaun/csv.js"></script>
+<script src="js/akaun/gajidr.js"></script>
+<script src="js/akaun/saya.js"></script>
+<script src="js/akaun/setting.js"></script>
+<script>PS.start("akaun", akNav); akMula();</script>
+</body></html>

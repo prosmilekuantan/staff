@@ -217,7 +217,7 @@ const API = {
   klinikFail: klinikFail_, klinikSetting: klinikSetting_, saveKlinikSet: saveKlinikSet_,
   kesSenarai: kesSenarai_, kesBuka: kesBuka_, kesSimpan: kesSimpan_, kesKomen: kesKomen_, kesStatus: kesStatus_, kesKomenPadam: kesKomenPadam_,
   lesenSenarai: lesenSenarai_, lesenSimpan: lesenSimpan_, lesenPadam: lesenPadam_, cpdSenarai: cpdSenarai_, cpdSimpan: cpdSimpan_, cpdPadam: cpdPadam_,
-  rosterBulan: rosterBulan_, rosterHari: rosterHari_, rosterMinggu: rosterMinggu_, rosterUbahHari: rosterUbahHari_, tugasHarianSimpan: tugasHarianSimpan_, rosterTerbitMinggu: rosterTerbitMinggu_, utamaSaya: utamaSaya_, cutiIngat: cutiIngat_, tugasHari: tugasHari_, tugasSiap: tugasSiap_, tugasOK: tugasOK_, tugasGambar: tugasGambar_, tugasPeriksaSimpan: tugasPeriksaSimpan_, eotmSaya: eotmSaya_, eotmUndi: eotmUndi_, eotmOwner: eotmOwner_, eotmUmum: eotmUmum_, tambahPartTimer: tambahPartTimer_, resitSenarai: resitSenarai_, resitHantar: resitHantar_, resitLihat: resitLihat_, resitProses: resitProses_, resitBuang: resitBuang_, arahanStafSenarai: arahanStafSenarai_, arahanStafHantar: arahanStafHantar_, arahanSaya: arahanSaya_, arahanSiap: arahanSiap_, arahanGambar: arahanGambar_, arahanStafBuang: arahanStafBuang_, aktiviti: aktiviti_, ringkasanSaya: ringkasanSaya_, suratSenarai: suratSenarai_, suratDraf: suratDraf_, suratPratonton: suratPratonton_, suratKeluar: suratKeluar_, suratSaya: suratSaya_, suratLihat: suratLihat_, suratAkui: suratAkui_, suratBuang: suratBuang_, suratSet: suratSet_, suratSetSimpan: suratSetSimpan_, tncSaya: tncSaya_, tncTerima: tncTerima_, tncOwner: tncOwner_, tncSimpan: tncSimpan_, probTugas: probTugas_, probNilai: probNilai_, probSaya: probSaya_, probOwner: probOwner_, probSahkan: probSahkan_, banyak: banyak_, failStaf: failStaf_, failSimpan: failSimpan_, asetTambah: asetTambah_, asetPulang: asetPulang_, letakSaya: letakSaya_, letakJumpa: letakJumpa_, letakHantar: letakHantar_, letakBatal: letakBatal_, logAkses: logAkses_, drCover: drCover_, chat: chat_, chatHantar: chatHantar_, chatSiap: chatSiap_, chatPadam: chatPadam_, chatBaca: chatBaca_, chatGambar: chatGambar_, ringkasanMingguSaya: ringkasanMingguSaya_, chatCari: chatCari_, mkAmbil: mkAmbil_, mkSimpan: mkSimpan_, drCoverLepas: drCoverLepas_, logAksesSaya: logAksesSaya_, semakCuti: semakCuti_, rosterRingkas: rosterRingkas_, rosterUbah: rosterUbah_, rosterCorak: rosterCorak_, rosterCorakSimpan: rosterCorakSimpan_, rosterCorakMinggu: rosterCorakMinggu_, lajuSimpan: lajuSimpan_, lajuRingkas: lajuRingkas_, rosterSetting: rosterSetting_, rosterSegar: rosterSegar_, rosterTerbitInfo: rosterTerbitInfo_, rosterTerbit: rosterTerbit_,
+  rosterBulan: rosterBulan_, rosterHari: rosterHari_, rosterMinggu: rosterMinggu_, rosterUbahHari: rosterUbahHari_, tugasHarianSimpan: tugasHarianSimpan_, rosterTerbitMinggu: rosterTerbitMinggu_, utamaSaya: utamaSaya_, cutiIngat: cutiIngat_, tugasHari: tugasHari_, tugasSiap: tugasSiap_, tugasOK: tugasOK_, tugasGambar: tugasGambar_, tugasPeriksaSimpan: tugasPeriksaSimpan_, eotmSaya: eotmSaya_, eotmUndi: eotmUndi_, eotmOwner: eotmOwner_, eotmUmum: eotmUmum_, tambahPartTimer: tambahPartTimer_, resitSenarai: resitSenarai_, resitHantar: resitHantar_, resitLihat: resitLihat_, resitProses: resitProses_, resitBuang: resitBuang_, arahanStafSenarai: arahanStafSenarai_, arahanStafHantar: arahanStafHantar_, arahanSaya: arahanSaya_, arahanSiap: arahanSiap_, arahanGambar: arahanGambar_, arahanStafBuang: arahanStafBuang_, aktiviti: aktiviti_, ringkasanSaya: ringkasanSaya_, suratSenarai: suratSenarai_, suratDraf: suratDraf_, suratPratonton: suratPratonton_, suratKeluar: suratKeluar_, suratSaya: suratSaya_, suratLihat: suratLihat_, suratAkui: suratAkui_, suratBuang: suratBuang_, suratSet: suratSet_, suratSetSimpan: suratSetSimpan_, tncSaya: tncSaya_, tncTerima: tncTerima_, tncOwner: tncOwner_, tncSimpan: tncSimpan_, probTugas: probTugas_, probNilai: probNilai_, probSaya: probSaya_, probOwner: probOwner_, probSahkan: probSahkan_, banyak: banyak_, failStaf: failStaf_, failSimpan: failSimpan_, asetTambah: asetTambah_, asetPulang: asetPulang_, letakSaya: letakSaya_, letakJumpa: letakJumpa_, letakHantar: letakHantar_, letakBatal: letakBatal_, logAkses: logAkses_, drCover: drCover_, chat: chat_, chatHantar: chatHantar_, chatSiap: chatSiap_, chatPadam: chatPadam_, chatBaca: chatBaca_, chatGambar: chatGambar_, ringkasanMingguSaya: ringkasanMingguSaya_, chatCari: chatCari_, mkAmbil: mkAmbil_, mkSimpan: mkSimpan_, drSetting: drSetting_, drSetSimpan: drSetSimpan_, drUpload: drUpload_, drBulan: drBulan_, drHari: drHari_, drTolakTambah: drTolakTambah_, drTolakBuang: drTolakBuang_, drJam: drJam_, drHantar: drHantar_, drJawab: drJawab_, drPutus: drPutus_, drBuka: drBuka_, drCoverLepas: drCoverLepas_, logAksesSaya: logAksesSaya_, semakCuti: semakCuti_, rosterRingkas: rosterRingkas_, rosterUbah: rosterUbah_, rosterCorak: rosterCorak_, rosterCorakSimpan: rosterCorakSimpan_, rosterCorakMinggu: rosterCorakMinggu_, lajuSimpan: lajuSimpan_, lajuRingkas: lajuRingkas_, rosterSetting: rosterSetting_, rosterSegar: rosterSegar_, rosterTerbitInfo: rosterTerbitInfo_, rosterTerbit: rosterTerbit_,
   gerak: gerak_, gerakSemak: gerakSemak_, gerakMohon: gerakMohon_, gerakPutus: gerakPutus_, gerakBatal: gerakBatal_, gerakBalik: gerakBalik_, tukarRD: tukarRD_, tukarRDMohon: tukarRDMohon_, tukarRDPutus: tukarRDPutus_, kelulusanRoster: kelulusanRoster_, masterReset: masterReset_, masterResetJalan: masterResetJalan_,
   drCuti: drCuti_, drCutiMohon: drCutiMohon_, drCutiJawab: drCutiJawab_, drCutiPutus: drCutiPutus_, drCutiBatal: drCutiBatal_,
   meeting: meeting_, meetingSimpan: meetingSimpan_, meetingHadir: meetingHadir_, meetingPadam: meetingPadam_, pollBuat: pollBuat_, pollUndi: pollUndi_, pollTutup: pollTutup_,
@@ -541,7 +541,7 @@ function nota_(me, pid, teks) {
 // Status: Baru → Diambil → Appt (appointment set) → Siap. Patient cancel → Cancel → Appt semula.
 
 /** Versi server Pusat. App tunjuk amaran kepada owner kalau server lebih lama dari app. Tukar setiap kali zip Pusat baru. */
-const PUSAT_VERSI = 'v45';
+const PUSAT_VERSI = 'v46';
 
 const catat_ = (me, aid, pid, jenis, aksi, teks) => add_('Log', {Masa: kini_(), ArahanID: aid, PID: pid, Email: me.email, Nama: me.nama, Jenis: jenis, Aksi: aksi, Teks: teks});
 const ringkas_ = a => ({id: a.ID, pid: a.PID, nama: a.Nama, dr: a.Dr, jenis: a.Jenis, urgent: a.Urgent === 'Ya', teks: a.Teks, status: a.Status, oleh: a.Oleh, appt: a.Appt, dibuat: a.Dibuat, kemas: a.Kemas, drBaru: Number(a.DrBaru || 0), csBaru: Number(a.CsBaru || 0)});
@@ -3099,7 +3099,7 @@ function arahanStafBuang_(me, kump) {
  * Owner sahaja boleh lihat (page Log aktiviti). Simpan 4000 baris terkini, yang lama dibuang automatik.
  * Ini rekod sahaja. Untuk batalkan sesuatu, guna butang dalam modul tu sendiri (contoh Buka semula, Batal).
  */
-const AKT_BACA = /^(get|list|senarai|lihat|cari|semak)|Senarai$|Lihat$|Saya$|Gambar$|Status$|^(kalendar|rosterBulan|rosterMinggu|laporan|skor|kelulusan|tugasHari|aktiviti|directorFee|pending|ping|kehadiran|logPesakit|gajiBulan|payslipPdf|ledgerHari|ledgerCsv|ledgerBulan|ledgerRecon|ledgerFail|klinikFail|klinikSetting|ledgerSetting|gajiSetting|kesBuka|rosterHari|rosterRingkas|lajuRingkas|rosterSetting|rosterTerbitInfo|rosterCorak|gerak|tukarRD|kelulusanRoster|drCuti|meeting|rosak|ledgerPanel|ledgerBil|ledgerRekod|ledgerResit|transfer|suratDraf|suratPratonton|suratSet|tncOwner|probTugas|probOwner|ringkasanSaya|failStaf|letakSaya|logAkses|logAksesSaya|chat|chatBaca|mkAmbil|eotmOwner|banyak|utamaSaya|rosterMinggu|listEmployee|listArahan|listMohon|gajiSaya|listPesakit|logPesakit)$/i;
+const AKT_BACA = /^(get|list|senarai|lihat|cari|semak)|Senarai$|Lihat$|Saya$|Gambar$|Status$|^(drBulan|drHari|drSetting|kalendar|rosterBulan|rosterMinggu|laporan|skor|kelulusan|tugasHari|aktiviti|directorFee|pending|ping|kehadiran|logPesakit|gajiBulan|payslipPdf|ledgerHari|ledgerCsv|ledgerBulan|ledgerRecon|ledgerFail|klinikFail|klinikSetting|ledgerSetting|gajiSetting|kesBuka|rosterHari|rosterRingkas|lajuRingkas|rosterSetting|rosterTerbitInfo|rosterCorak|gerak|tukarRD|kelulusanRoster|drCuti|meeting|rosak|ledgerPanel|ledgerBil|ledgerRekod|ledgerResit|transfer|suratDraf|suratPratonton|suratSet|tncOwner|probTugas|probOwner|ringkasanSaya|failStaf|letakSaya|logAkses|logAksesSaya|chat|chatBaca|mkAmbil|eotmOwner|banyak|utamaSaya|rosterMinggu|listEmployee|listArahan|listMohon|gajiSaya|listPesakit|logPesakit)$/i;
 const AKT_MAKS = 4000;
 function aktTab_() {
   TAB.LogAktiviti = ['Masa', 'Oleh', 'Email', 'Aksi', 'Ringkas'];
@@ -3952,6 +3952,159 @@ function mkSimpan_(me, k, v) {
   kunci_(() => { const r = rows_('MkTetap').find(x => x.Kunci === k); if (r) set_('MkTetap', r._r, {Nilai: v, Masa: kini_()}); else add_('MkTetap', {Kunci: k, Nilai: v, Masa: kini_()}); });
   return mkAmbil_(me);
 }
+
+/**
+ * PROSmile Pusat · 55_DrSet.gs (V46) · Setting Gaji Dr
+ * Semua angka di sini boleh diubah owner dalam app: Accounting › Gaji Dr › ⚙ Setting.
+ *   peta   = {'NAMA SALES PERSON KUMODENT': 'email Dr'}   → padankan Dr dari CSV
+ *   rate   = {'email Dr': 30}                              → % commission
+ *   basic  = 35                                            → RM sejam (Basic ikut jam kerja)
+ *   fee    = {'Debit Card': 0.5, 'Credit Card': 1.1, …}    → % caj cara bayar
+ *   panel  = {'PM CARE': [10, 0], 'ASP': [0, 8], …}        → [RM setiap pesakit, %]
+ *   wallet = [['RV BRACES', 250, 100]]                     → SKU + harga → tolak RM (cash wallet braces)
+ *   jenis  = ['Lab BDL', 'Lab luar', 'Ubat', 'Produk', 'X-ray', 'Esthetic', 'Lain-lain']   → pilihan deduction manual
+ */
+const DR_ASAL = {
+  peta: {}, rate: {}, basic: 35,
+  fee: {'Debit Card': 0.5, 'Credit Card': 1.1, 'ATOME': 6.48},
+  panel: {'PM CARE': [10, 0], 'COMPUMED': [5, 0], 'EBEN PANEL': [1.5, 0], 'EMAS PANEL': [2, 0], 'MI CARE': [0, 0], 'ASP PANEL': [0, 8], 'HEALTHMETRICS': [0, 10], 'AIA PANEL': [0, 5], 'MEDNEFITS': [0, 15]},
+  wallet: [['RV BRACES', 250, 100]],
+  jenis: ['Lab BDL', 'Lab luar', 'Ubat', 'Produk', 'X-ray', 'Esthetic', 'Lain-lain', 'Tambahan (+)']
+};
+function drTab_() {
+  if (TAB.DrJual) return;
+  TAB.DrSet = ['Kunci', 'Nilai', 'Masa'];
+  TAB.DrJual = ['ID', 'Tarikh', 'SO', 'Dr', 'Pesakit', 'Mode', 'Bayar', 'Produk', 'Item', 'Masa'];
+  TAB.DrTolak = ['ID', 'SO', 'Tarikh', 'Dr', 'Jenis', 'Perkara', 'RM', 'Oleh', 'Masa'];
+  TAB.DrHari = ['Kunci', 'Dr', 'Tarikh', 'Status', 'Jam', 'Hantar', 'Jawab', 'Dispute', 'Sebab', 'Putus', 'Oleh', 'Masa'];
+  const b = buku_(idPusat_ = idPusat_ || PropertiesService.getScriptProperties().getProperty('SHEET'));
+  ['DrSet', 'DrJual', 'DrTolak', 'DrHari'].forEach(n => { if (!b.getSheetByName(n)) { const s = b.insertSheet(n); s.getRange(1, 1, 1, TAB[n].length).setValues([TAB[n]]).setFontWeight('bold'); s.setFrozenRows(1); } });
+}
+let drS_ = null;
+function drSet_() {
+  if (drS_) return drS_; drTab_(); const o = JSON.parse(JSON.stringify(DR_ASAL));
+  rows_('DrSet').forEach(r => { try { o[r.Kunci] = JSON.parse(String(r.Nilai)); } catch (e) {} });
+  return drS_ = o;
+}
+const drUrus_ = me => me.owner || me.win === 'manager';
+const drEmailOf_ = sp => drSet_().peta[String(sp || '').trim().toUpperCase()] || '';
+function drSetting_(me) {
+  perlu_(drUrus_(me), 'Gaji Dr'); const s = drSet_(), A = akses_();
+  const dr = Object.keys(A).filter(e => A[e].win === 'dr' || A[e].win === 'owner').map(e => ({email: e, nama: A[e].nama}));
+  return {set: s, dr: dr, boleh: !!me.owner};
+}
+function drSetSimpan_(me, k, v) {
+  perlu_(me.owner, 'Setting Gaji Dr'); if (!(k in DR_ASAL)) throw new Error('Kunci tak dikenali');
+  if (typeof v === 'string') v = JSON.parse(v);
+  if (k === 'peta') { const o = {}; Object.keys(v || {}).forEach(x => { if (v[x]) o[String(x).trim().toUpperCase()] = String(v[x]).trim().toLowerCase(); }); v = o; }
+  const t = JSON.stringify(v).slice(0, 40000); drTab_();
+  kunci_(() => { const r = rows_('DrSet').find(x => x.Kunci === k); if (r) set_('DrSet', r._r, {Nilai: t, Masa: kini_()}); else add_('DrSet', {Kunci: k, Nilai: t, Masa: kini_()}); });
+  drS_ = null; return drSetting_(me);
+}
+
+/**
+ * PROSmile Pusat · 56_DrJual.gs (V46) · Upload CSV Kumodent → kira gaji Dr harian
+ * Browser baca 2 CSV (Payment Detailed + Service Sales), buang IC & telefon, hantar baris ringkas:
+ *   {t: tarikh, so: 'SO/1/…', sp: Sales Person, n: pesakit, m: mode, rm: dibayar, pr: produk, it: [[sku, servis, gross]]}
+ * Kiraan (sama macam Excel daily sales):
+ *   Nett payment = bayar − caj cara bayar (kad / Atome) − caj panel
+ *   Nett sales   = nett payment − produk − cash wallet − deduction manual (lab, ubat…) + tambahan
+ *   Commission   = nett sales × rate Dr;  Earning = mana lebih tinggi: commission atau basic (jam × RM)
+ */
+function drUpload_(me, L) {
+  perlu_(drUrus_(me), 'Gaji Dr'); drTab_();
+  if (!Array.isArray(L) || !L.length) throw new Error('Tiada bayaran dalam fail');
+  const T = {}, ini = kini_().slice(0, 10), tiada = {};
+  L.forEach(x => { const t = String(x.t || ''); if (!/^\d{4}-\d{2}-\d{2}$/.test(t)) throw new Error('Tarikh tak betul'); if (t > ini) throw new Error('Ada tarikh yang belum sampai: ' + t); T[t] = 1; if (!drEmailOf_(x.sp)) tiada[String(x.sp).trim().toUpperCase()] = 1; });
+  const hari = Object.keys(T).sort(); if (hari.length > 31) throw new Error('Fail ni lebih 31 hari. Export sebulan atau kurang.');
+  let baru = 0;
+  kunci_(() => {
+    const H = rows_('DrHari'), kunci = hari.filter(t => H.some(h => h.Tarikh === t && /Approved|Closed/.test(h.Status)));
+    if (kunci.length) throw new Error('Hari ' + kunci.join(', ') + ' dah Approved / Closed. Owner kena buka semula dulu.');
+    const lama = rows_('DrJual').filter(r => T[r.Tarikh]); buang_rows_('DrJual', lama);
+    L.forEach(x => { const sp = String(x.sp || '').trim().toUpperCase(); add_('DrJual', {ID: String(x.so) + '|' + x.t, Tarikh: x.t, SO: String(x.so || '').slice(0, 30), Dr: drEmailOf_(sp) || ('?' + sp), Pesakit: String(x.n || '').slice(0, 80), Mode: String(x.m || '').slice(0, 40), Bayar: r2_(num_(x.rm)), Produk: r2_(num_(x.pr)), Item: JSON.stringify((x.it || []).slice(0, 30).map(i => [String(i[0]).slice(0, 30), String(i[1]).slice(0, 60), r2_(num_(i[2]))])), Masa: kini_()}); baru++; });
+    hari.forEach(t => { const dr = {}; L.filter(x => x.t === t).forEach(x => { dr[drEmailOf_(x.sp) || ('?' + String(x.sp).trim().toUpperCase())] = 1; });
+      Object.keys(dr).forEach(d => { if (!H.some(h => h.Kunci === d + '|' + t)) add_('DrHari', {Kunci: d + '|' + t, Dr: d, Tarikh: t, Status: 'Calculating', Masa: kini_()}); }); });
+  });
+  return {baru: baru, hari: hari, tiada: Object.keys(tiada)};
+}
+function buang_rows_(n, L) { const s = tab_(n); L.map(x => x._r).sort((a, b) => b - a).forEach(r => s.deleteRow(r)); }
+
+/** Kira satu baris bayaran → {so, n, it, m, rm, tolak: [[perkara, rm, jenis]], nett} */
+function drKiraSO_(r, M) {
+  const s = drSet_(), rm = num_(r.Bayaran !== undefined ? r.Bayaran : r.Bayar), m = String(r.Mode), tolak = [];
+  const fee = Object.keys(s.fee).find(k => k.toUpperCase() === m.toUpperCase()); if (fee && s.fee[fee]) tolak.push(['Caj ' + fee + ' ' + s.fee[fee] + '%', -r2_(rm * s.fee[fee] / 100), 'bayar']);
+  const pn = Object.keys(s.panel).find(k => k.toUpperCase() === m.toUpperCase()); if (pn) { const p = s.panel[pn]; const v = num_(p[0]) + rm * num_(p[1]) / 100; if (v) tolak.push(['Panel ' + pn, -r2_(v), 'bayar']); }
+  let it = []; try { it = JSON.parse(r.Item || '[]'); } catch (e) {}
+  it.forEach(i => { const w = s.wallet.find(x => String(x[0]).toUpperCase() === String(i[0]).toUpperCase() && num_(x[1]) === num_(i[2])); if (w) tolak.push(['Braces cash wallet', -num_(w[2]), 'bahan']); });
+  if (num_(r.Produk)) tolak.push(['Produk', -num_(r.Produk), 'bahan']);
+  (M || []).forEach(x => { const v = num_(x.RM); tolak.push([x.Jenis + (x.Perkara ? ': ' + x.Perkara : ''), /Tambahan/.test(x.Jenis) ? Math.abs(v) : -Math.abs(v), 'manual', x.ID]); });
+  const nett = r2_(rm + tolak.reduce((a, x) => a + x[1], 0));
+  return {so: r.SO, n: r.Pesakit, it: it.map(i => i[1].replace(/^\d+\.\s*/, '')).join(' + '), m: m, rm: rm, tolak: tolak, nett: nett};
+}
+/** Satu hari satu Dr: senarai pesakit + staging */
+function drKiraHari_(dr, t) {
+  const s = drSet_(), J = rows_('DrJual').filter(r => r.Dr === dr && r.Tarikh === t), M = rows_('DrTolak').filter(r => r.Dr === dr && r.Tarikh === t);
+  const P = J.map(r => drKiraSO_(r, M.filter(x => x.SO === r.SO)));
+  const jum = k => r2_(P.reduce((a, p) => a + p.tolak.filter(x => k(x)).reduce((b, x) => b + x[1], 0), 0));
+  const sale = r2_(P.reduce((a, p) => a + p.rm, 0)), caj = jum(x => x[2] === 'bayar'), tolak = jum(x => x[2] !== 'bayar' && x[1] < 0), tambah = jum(x => x[2] !== 'bayar' && x[1] > 0);
+  const h = rows_('DrHari').find(x => x.Kunci === dr + '|' + t) || {}, rate = num_(s.rate[dr]) || 0, jam = num_(h.Jam);
+  const ns = r2_(sale + caj + tolak + tambah), kom = Math.round(Number((ns * rate).toFixed(6))) / 100, basic = r2_(jam * num_(s.basic));
+  return {dr: dr, t: t, P: P, status: h.Status || 'Calculating', hantar: h.Hantar || '', dispute: h.Dispute ? String(h.Dispute).split(',') : [], sebab: h.Sebab || '', putus: h.Putus || '',
+    K: {sale: sale, caj: caj, nettPay: r2_(sale + caj), tolak: tolak, tambah: tambah, ns: ns, rate: rate, kom: kom, jam: jam, basic: basic, earn: Math.max(kom, basic)}};
+}
+
+/**
+ * PROSmile Pusat · 57_DrSemak.gs (V46) · Semak, hantar, approve / dispute gaji Dr
+ * Aliran: Calculating (Ruby upload + isi deduction) → Hantar (Dr dapat noti, 48 jam) → Approved | Dispute → Closed (owner putus)
+ * Dr tick setiap pesakit: yang tak ditick = dispute (sebab wajib). Lepas 48 jam tanpa jawapan → auto Approved.
+ */
+const DR_JAM_AUTO = 48;
+function drAuto_() {   // auto-approve yang lepas 48 jam
+  const now = Date.now();
+  rows_('DrHari').filter(h => h.Status === 'Hantar' && h.Hantar && now - Date.parse(String(h.Hantar).replace(' ', 'T') + ':00+08:00') > DR_JAM_AUTO * 36e5)
+    .forEach(h => set_('DrHari', h._r, {Status: 'Approved', Jawab: kini_(), Sebab: 'Auto · 48 jam tiada jawapan', Masa: kini_()}));
+}
+const drBolehLihat_ = (me, dr) => drUrus_(me) || me.email === dr;
+function drBulan_(me, dr, bln) {
+  drTab_(); if (!dr) dr = drUrus_(me) ? (rows_('DrHari').map(h => h.Dr).filter(e => !/^\?/.test(e)).sort()[0] || me.email) : me.email; perlu_(drBolehLihat_(me, dr), 'Gaji Dr');
+  bln = /^\d{4}-\d{2}$/.test(String(bln)) ? bln : kini_().slice(0, 7); kunci_(drAuto_);
+  const H = rows_('DrHari').filter(h => h.Dr === dr && String(h.Tarikh).slice(0, 7) === bln && (drUrus_(me) || h.Status !== 'Calculating'));
+  const D = H.map(h => { const k = drKiraHari_(dr, h.Tarikh); return {t: h.Tarikh, status: h.Status, sale: k.K.sale, tolak: r2_(k.K.sale - k.K.ns), earn: k.K.earn, n: k.P.length}; }).sort((a, b) => b.t < a.t ? -1 : 1);
+  const s = drSet_(), A = akses_(), senarai = drUrus_(me) ? Array.from(new Set(rows_('DrHari').map(h => h.Dr))).map(e => ({email: e, nama: /^\?/.test(e) ? '⚠ ' + e.slice(1) + ' (belum padan)' : (A[e] || {}).nama || e})) : [];
+  return {dr: dr, nama: (A[dr] || {}).nama || dr, bln: bln, D: D, jum: {sale: r2_(D.reduce((a, x) => a + x.sale, 0)), tolak: r2_(D.reduce((a, x) => a + x.tolak, 0)), earn: r2_(D.reduce((a, x) => a + x.earn, 0))},
+    drs: senarai, urus: drUrus_(me), owner: !!me.owner, jenis: s.jenis, tiadaPeta: Array.from(new Set(rows_('DrJual').filter(r => /^\?/.test(r.Dr)).map(r => r.Dr.slice(1))))};
+}
+function drHari_(me, dr, t) { drTab_(); perlu_(drBolehLihat_(me, dr), 'Gaji Dr'); const k = drKiraHari_(dr, t); if (!drUrus_(me) && k.status === 'Calculating') throw new Error('Hari ni belum dihantar oleh Ruby'); k.urus = drUrus_(me); k.jenis = drSet_().jenis; return k; }
+const drH_ = (dr, t) => { const h = rows_('DrHari').find(x => x.Kunci === dr + '|' + t); if (!h) throw new Error('Hari tak dijumpai'); return h; };
+function drTolakTambah_(me, dr, t, so, jenis, perkara, rm) {
+  perlu_(drUrus_(me), 'Gaji Dr'); drTab_(); if (drSet_().jenis.indexOf(jenis) < 0) throw new Error('Pilih jenis'); const v = r2_(Math.abs(num_(rm))); if (!v) throw new Error('Masukkan amaun');
+  kunci_(() => { const h = drH_(dr, t); if (!/Calculating|Dispute/.test(h.Status)) throw new Error('Hari ni dah ' + h.Status + '. Buka semula dulu.');
+    add_('DrTolak', {ID: 'T' + Date.now(), SO: so, Tarikh: t, Dr: dr, Jenis: jenis, Perkara: String(perkara || '').slice(0, 80), RM: v, Oleh: me.nama, Masa: kini_()}); });
+  return drHari_(me, dr, t);
+}
+function drTolakBuang_(me, dr, t, id) { perlu_(drUrus_(me), 'Gaji Dr'); kunci_(() => { const h = drH_(dr, t); if (!/Calculating|Dispute/.test(h.Status)) throw new Error('Hari ni dah ' + h.Status); const r = rows_('DrTolak').find(x => x.ID === id); if (r) buang_rows_('DrTolak', [r]); }); return drHari_(me, dr, t); }
+function drJam_(me, dr, t, jam) { perlu_(drUrus_(me), 'Gaji Dr'); kunci_(() => { const h = drH_(dr, t); if (h.Status !== 'Calculating') throw new Error('Hari ni dah ' + h.Status); set_('DrHari', h._r, {Jam: r2_(Math.max(0, Math.min(16, num_(jam))))}); }); return drHari_(me, dr, t); }
+function drHantar_(me, dr, t) {
+  perlu_(drUrus_(me), 'Gaji Dr'); if (/^\?/.test(dr)) throw new Error('Dr ni belum dipadankan. Pergi ⚙ Setting › Padankan Dr dulu.');
+  kunci_(() => { const h = drH_(dr, t); if (h.Status !== 'Calculating') throw new Error('Hari ni dah ' + h.Status); set_('DrHari', h._r, {Status: 'Hantar', Hantar: kini_(), Oleh: me.nama, Masa: kini_()}); });
+  klKabar_([dr], '💰', 'Gaji harian untuk semakan', 'Sila semak ' + t + ' dalam Gaji saya dalam masa 48 jam. Tick pesakit yang betul.');
+  return drHari_(me, dr, t);
+}
+function drJawab_(me, t, dispute, sebab) {
+  const dr = me.email; drTab_(); dispute = (dispute || []).map(String).slice(0, 50);
+  if (dispute.length && String(sebab || '').trim().length < 3) throw new Error('Tulis sebab dispute');
+  kunci_(() => { drAuto_(); const h = drH_(dr, t); if (h.Status !== 'Hantar') throw new Error('Hari ni dah ' + h.Status);
+    set_('DrHari', h._r, {Status: dispute.length ? 'Dispute' : 'Approved', Jawab: kini_(), Dispute: dispute.join(','), Sebab: String(sebab || '').slice(0, 300), Masa: kini_()}); });
+  if (dispute.length) klKabar_(klOrang_(['owner', 'manager']).map(x => x.email), '⚠️', 'Dispute gaji Dr', me.nama + ' dispute ' + dispute.length + ' pesakit pada ' + t + ': ' + String(sebab).slice(0, 80));
+  return drHari_(me, dr, t);
+}
+function drPutus_(me, dr, t, nota) {   // owner: selesai dispute (lepas betulkan deduction) → Closed
+  perlu_(me.owner, 'Putus dispute'); kunci_(() => { const h = drH_(dr, t); if (!/Dispute|Approved/.test(h.Status)) throw new Error('Hari ni ' + h.Status); set_('DrHari', h._r, {Status: 'Closed', Putus: String(nota || 'OK').slice(0, 200) + ' · ' + me.nama, Masa: kini_()}); });
+  klKabar_([dr], '✅', 'Gaji ' + t + ' selesai', String(nota || 'Owner dah sahkan.'));
+  return drHari_(me, dr, t);
+}
+function drBuka_(me, dr, t) { perlu_(me.owner, 'Buka semula'); kunci_(() => { const h = drH_(dr, t); set_('DrHari', h._r, {Status: 'Calculating', Hantar: '', Jawab: '', Dispute: '', Sebab: '', Putus: '', Masa: kini_()}); }); return drHari_(me, dr, t); }
 
 ;return {doPost: doPost, setup: setup, binaPesakit: typeof binaPesakit === 'function' ? binaPesakit : () => 0};
 };
