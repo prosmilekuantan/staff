@@ -6,13 +6,15 @@
 <script>
 // Buka Admin app (Apps Script) guna sesi Pusat yang sama. Sesi dihantar dalam # (tak sampai ke log server).
 (function () {
-  let s = null; try { s = JSON.parse(localStorage.getItem('psSess') || 'null'); } catch (e) {}
-  const sid = s && s.sids && s.sids.pusat, w = s && s.role;
+  let s = null, i = {}; try { s = JSON.parse(localStorage.getItem('psSess') || 'null'); i = JSON.parse(localStorage.getItem('psInfo') || '{}') || {}; } catch (e) {}
+  const sid = s && s.sids && s.sids.pusat, up = v => String(v || '').toUpperCase(), hr = up((i.me || {}).peranan || (s && s.role));
+  // Peranan sebenar (sama macam PS.real dalam Staff app). Server Pusat tetap periksa semula.
+  const w = i.win || (hr === 'OWNER' ? 'owner' : hr === 'MANAGER' || Object.values(i.role || {}).some(v => up(v) === 'MANAGER') ? 'manager' : 'staf');
   const m = document.getElementById('m');
   if (!APP_CONFIG.ADMIN) { m.textContent = 'Admin app belum dipasang.'; return; }
   if (!sid) { m.textContent = 'Login Staff app dulu, kemudian buka Admin dari menu.'; return; }
-  if (w && /^(staf|dr)$/i.test(w)) { m.textContent = 'Admin untuk owner & Manager sahaja.'; return; }
-  location.replace(APP_CONFIG.ADMIN + '#sid=' + encodeURIComponent(sid));
+  if (w !== 'owner' && w !== 'manager') { m.textContent = 'Admin untuk owner & Manager sahaja.'; return; }
+  location.replace(APP_CONFIG.ADMIN + '#sid=' + encodeURIComponent(sid) + '&w=' + w);
 })();
 </script>
 </body></html>
