@@ -1,7 +1,7 @@
 // PROSmile Staf: tetapan awam (bukan rahsia). JANGAN letak Client secret di sini.
 const APP_CONFIG = {
   // Admin app (owner & Ruby): URL web app Apps Script "PROSmile Admin". Kosong = menu Admin tak keluar.
-  ADMIN: '',
+  ADMIN: 'https://script.google.com/macros/s/AKfycbyaR2srxuIcd0zVTTf3DoV3xJyk73urze9GaJ6sEeHBBVBtWXaHiffU8j42aX2g9OgKJQ/exec',
   CLIENT_ID: '940976996217-cjhpu453k0ra7ncj371o4lf57ja1f1lm.apps.googleusercontent.com',
   // Server (Apps Script, deployment "API app staf") bagi setiap modul
   API: {
