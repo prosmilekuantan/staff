@@ -30,7 +30,7 @@
     {
       "name": "Upload resit",
       "short_name": "Resit",
-      "url": "./admin.html?p=owner",
+      "url": "./staf.html#resit",
       "icons": [
         {
           "src": "icon-192.png",

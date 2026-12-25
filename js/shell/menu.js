@@ -65,7 +65,7 @@ PS.menu = function (w, x) {
   // V46: Gaji Dr baru (kira dari CSV Kumodent). Owner & Manager: semakan + setting. Dr: Gaji saya (approve / dispute). Phone & laptop.
   const AK = pusat && mgr && ['akaun', 'Gaji Dr (baru)', 'Gaji Dr baru', 'akaun.html#gajidr', keep([['Semakan harian', 'akaun.html#gajidr'], own && ['Setting Gaji Dr', 'akaun.html#setting']])];
   const ADM = pusat && mgr && typeof APP_CONFIG !== 'undefined' && APP_CONFIG.ADMIN && ['admin', 'Admin', 'Admin', 'admin.html', []];   // V47: buka Admin app (owner & Ruby)
-  const OWN = ADM && own && ['ownerapp', 'Upload resit', 'Resit', 'admin.html?p=owner', []];   // V48: Owner snap resit → Ruby kelaskan dalam Admin
+  const OWN = pusat && own && ['resit', 'Upload resit', 'Resit', 'staf.html#resit', []];   // V48: Owner snap resit (dalam Staff app, laju) → Ruby kelaskan dalam Admin
   const AKD = pusat && w === 'dr' && ['akaun', 'Gaji saya', 'Gaji saya', 'akaun.html#saya', []];
   const MT = own && pusat && ['meeting', 'Meeting & poll', 'Meeting', 'klinik.html#meeting', [], {b: x.undiB || 0, red: 1}];
   const CHT = pusat && ['chat', 'Chat', 'Chat', 'staf.html#chat', [], {b: x.chatT || x.chatB || 0, red: x.chatT > 0}];   // V43: Chat Dr ↔ Staf / CS. Merah = to-do belum siap
