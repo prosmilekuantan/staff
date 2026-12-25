@@ -42,8 +42,8 @@ PS.setStock = b => PS.setRole('stock', b.me.role, i => { const p = b.perms || {}
 PS.learn = function () {
   const s = Sess.get(); if (!s) return;
   const i = PS.info(), lama = m => s.sids[m] && Date.now() - (i.at[m] || 0) > 12 * 36e5, ask = (m, a) => apiPost(m, {action: a, args: [], sid: s.sids[m]});
-  if (lama('stock') && PS.page !== 'stock') ask('stock', 'getBoot').then(PS.setStock).catch(() => {});
-  if (lama('marketing') && PS.page !== 'marketing') ask('marketing', 'getBoot').then(b => PS.setRole('marketing', b.me.role)).catch(() => {});
+  if (lama('stock') && PS.page !== 'stock') LAJU.ambil('stock', 'getBoot', [], 6e5).then(PS.setStock).catch(() => {});   // V47: kongsi cache dengan prefetch (elak panggilan berganda)
+  if (lama('marketing') && PS.page !== 'marketing' && (PS.win() === 'owner' || PS.win() === 'manager')) ask('marketing', 'getBoot').then(b => PS.setRole('marketing', b.me.role)).catch(() => {});
 };
 PS.logout = async function () {
   if (!confirm('Log keluar dari app?')) return;

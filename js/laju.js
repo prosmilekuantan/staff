@@ -51,8 +51,10 @@ LAJU.panas = async function () {
   const s = Sess.get(); if (!s) return; const w = PS.win(); if (w === 'pc') return;
   const L = [['staf', 'getHome', []], ['cs', 'getState', []], ['stock', 'getBoot', []], ['pusat', 'listArahan', [w === 'dr']], ['bayaran', 'getBoot', []], ['marketing', 'getBoot', []]];
   if (w === 'owner') L.splice(1, 0, ['pusat', 'pending', []], ['pusat', 'listEmployee', []]);
+  // V47: staf & Dr hanya prefetch modul dalam menu mereka (kurang panggilan server = lebih laju)
+  const LUAR = {staf: ['bayaran', 'marketing'], dr: ['cs', 'marketing', 'stock']}[w] || [];
   for (const x of L) {
-    if (!s.sids[x[0]] || PS.page === x[0] || (x[1] === 'listArahan' && w !== 'dr' && !s.sids.cs)) continue;
+    if (!s.sids[x[0]] || LUAR.indexOf(x[0]) >= 0 || (w === 'dr' && x[1] === 'listArahan') || PS.page === x[0] || (x[1] === 'listArahan' && w !== 'dr' && !s.sids.cs)) continue;
     if (document.visibilityState !== 'visible' || !Sess.get()) return;
     try { const d = await LAJU.ambil(x[0], x[1], x[2], 6e5); if (x[0] === 'bayaran' && d.bulanIni) await LAJU.ambil('bayaran', 'getBulan', [d.bulanIni, ''], 6e5); } catch (e) {}
   }
