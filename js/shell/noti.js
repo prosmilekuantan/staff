@@ -18,7 +18,7 @@ PS.gotNoti = function (n) {
   if (n.win && n.win !== PS.info().win) PS.save(i => { i.win = n.win; });
   if (JSON.stringify(n) !== lama) { PS.draw(); PS.banner(); if (PS.onNoti) PS.onNoti(n); }
 };
-const PUSAT_PERLU = 'v46';   // versi server Pusat yang app ni perlukan. Owner nampak amaran kalau server lebih lama.
+const PUSAT_PERLU = 'v47';   // versi server Pusat yang app ni perlukan. Owner nampak amaran kalau server lebih lama.
 PS.banner = function () {
   const b = document.getElementById('psBan'); if (!b) return;
   const n = PS.noti || {}, f = n.first, w = PS.win();

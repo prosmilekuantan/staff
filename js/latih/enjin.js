@@ -137,7 +137,7 @@ const TAB = {
   Kes:       ['ID', 'No', 'Tajuk', 'Jenis', 'Bahagian', 'Teks', 'Link', 'Fail', 'Email', 'Nama', 'Dibuat', 'Status', 'Kemas'],
   KesKomen:  ['ID', 'KesID', 'Email', 'Nama', 'Teks', 'Fail', 'Masa'],
   KesBaca:   ['Email', 'Masa'],
-  Lesen:     ['ID', 'Jenis', 'Nama', 'Email', 'Rujukan', 'Mula', 'Tamat', 'Fail', 'Oleh', 'Masa', 'Aktif'],
+  Lesen:     ['ID', 'Jenis', 'Nama', 'Email', 'Rujukan', 'Mula', 'Tamat', 'Fail', 'Oleh', 'Masa', 'Aktif', 'Ingat'],
   Cpd:       ['ID', 'Email', 'Nama', 'Tarikh', 'Tajuk', 'Penganjur', 'Mata', 'Fail', 'Masa'],
   DrCuti:    ['ID', 'Email', 'Nama', 'Mula', 'Tamat', 'Sesi', 'Ganti', 'GantiNama', 'Status', 'Sebab', 'Nota', 'Dibuat', 'Putus'],
   Gerak:     ['ID', 'Email', 'Nama', 'Tarikh', 'Dari', 'Hingga', 'Jenis', 'Sebab', 'TanpaIn', 'TanpaOut', 'Status', 'Oleh', 'Dibuat', 'Putus', 'Balik', 'Gaji'],
@@ -541,7 +541,7 @@ function nota_(me, pid, teks) {
 // Status: Baru → Diambil → Appt (appointment set) → Siap. Patient cancel → Cancel → Appt semula.
 
 /** Versi server Pusat. App tunjuk amaran kepada owner kalau server lebih lama dari app. Tukar setiap kali zip Pusat baru. */
-const PUSAT_VERSI = 'v46';
+const PUSAT_VERSI = 'v47';
 
 const catat_ = (me, aid, pid, jenis, aksi, teks) => add_('Log', {Masa: kini_(), ArahanID: aid, PID: pid, Email: me.email, Nama: me.nama, Jenis: jenis, Aksi: aksi, Teks: teks});
 const ringkas_ = a => ({id: a.ID, pid: a.PID, nama: a.Nama, dr: a.Dr, jenis: a.Jenis, urgent: a.Urgent === 'Ya', teks: a.Teks, status: a.Status, oleh: a.Oleh, appt: a.Appt, dibuat: a.Dibuat, kemas: a.Kemas, drBaru: Number(a.DrBaru || 0), csBaru: Number(a.CsBaru || 0)});
@@ -1024,7 +1024,7 @@ function pending_(me) {
   hr_('Rosak').d.filter(r => r.Status !== 'Selesai' && r.Perkara).forEach(r => add({id: 'rosak|' + r.ID, k: 'rosak', sek: /lab/i.test(bah[kecil_(r.Email)]) ? 'Lab' : 'Klinik', jenis: 'Rosak', t: String(r.Perkara), d: r.Nama + (r.Tahap ? ' · ' + r.Tahap : ''), w: tkh_(r.Tarikh), bukti: !!r.Gambar, urus: r.Status === 'Dalam tindakan'}));
   hr_('Todo').d.filter(r => kecil_(r.Email) === me.email && !r.Siap && r.Tugasan).forEach(r => { const a = String(r.Tugasan).match(/^\[(Klinik|Lab|Staf|Gaji)\]\s*/); add({id: 'todo|' + r.ID, k: 'todo', sek: a ? a[1] : '', jenis: 'To-do', t: String(r.Tugasan).slice(a ? a[0].length : 0), d: '', w: tkh_(r['Tarikh akhir']) || tkh_(r.Dibuat) || ini}); });
   rows_('DrCuti').filter(r => r.Status === 'Menunggu owner').forEach(r => add({id: 'drcuti|' + r.ID, k: 'drcuti', sek: 'Klinik', jenis: 'Cuti Dr', t: r.Nama + ' cuti' + (r.Sesi ? ' (' + r.Sesi + ')' : '') + ', diganti ' + (r.GantiNama || 'tiada'), d: r.Sebab, dari: r.Mula, hingga: r.Tamat, w: r.Dibuat.slice(0, 10)}));
-  try { const h = klSet_().AMARAN_HARI; rows_('Lesen').filter(r => r.Aktif !== 'Tidak' && r.Tamat && klHari_(ini, r.Tamat) <= h).forEach(r => add({id: 'lesen|' + r.ID, k: 'lesen', sek: 'Klinik', jenis: r.Jenis === 'APC' ? 'APC' : 'Lesen', t: r.Nama + (r.Tamat < ini ? ' dah luput' : ' tamat ' + r.Tamat), d: 'Perbaharui, kemudian kemas kini dalam Lesen & APC', w: r.Tamat < ini ? r.Tamat : ini, href: 'klinik.html#lesen'})); } catch (e) {}
+  try { const h = klSet_().AMARAN_HARI; rows_('Lesen').filter(r => r.Aktif !== 'Tidak' && r.Tamat && klHari_(ini, r.Tamat) <= lsIngat_(r)).forEach(r => add({id: 'lesen|' + r.ID, k: 'lesen', sek: 'Klinik', jenis: r.Jenis === 'APC' ? 'APC' : 'Lesen', t: r.Nama + (r.Tamat < ini ? ' dah luput' : ' tamat ' + r.Tamat), d: 'Perbaharui, kemudian kemas kini dalam Lesen & APC', w: r.Tamat < ini ? r.Tamat : ini, href: 'klinik.html#lesen'})); } catch (e) {}
   rows_('Mohon').filter(r => r.Status === 'Menunggu').forEach(r => add({id: 'mohon|' + r.ID, k: 'mohon', sek: 'Gaji', jenis: r.Jenis === 'Claim' ? 'Claim' : r.Jenis, t: r.Nama + ' · ' + (r.Jenis === 'Claim' ? 'Claim medical' : r.Jenis) + ' RM ' + num_(r.Amaun).toFixed(2), d: [r.Sebab, r.Jenis === 'Advance' ? 'potong ' + r.Kali + ' bulan' : ''].filter(String).join(' · '), w: tkh_(r.Dibuat), bukti: !!r.Fail}));
   // OT bulan lepas sahaja: OT bulan ni masih bertambah.
   const b = blnTambah_(blnIni_(), -1), s = gajiSet_();
@@ -1764,7 +1764,7 @@ function notiKlinik_(me) {
   if (z) return JSON.parse(z); const o = {kesB: 0, lesenB: 0, gantiB: 0, undiB: 0, cutiDr: 0, gerakB: 0, balikB: 0};
   try {
     if (me.dr) { const b = (rows_('KesBaca').find(r => r.Email === me.email) || {}).Masa || ''; o.kesB = rows_('Kes').filter(r => r.Email !== me.email && r.Dibuat > b).length + rows_('KesKomen').filter(r => r.Email !== me.email && r.Masa > b).length; }
-    const ini = klIni_(), h = klSet_().AMARAN_HARI; o.lesenB = rows_('Lesen').filter(r => r.Aktif !== 'Tidak' && r.Tamat && klHari_(ini, r.Tamat) <= h && (me.owner || me.win === 'manager' && r.Jenis === 'Klinik' || r.Email === me.email)).length;
+    const ini = klIni_(), h = klSet_().AMARAN_HARI; o.lesenB = rows_('Lesen').filter(r => r.Aktif !== 'Tidak' && r.Tamat && klHari_(ini, r.Tamat) <= lsIngat_(r) && (me.owner || me.win === 'manager' && r.Jenis === 'Klinik' || r.Email === me.email)).length;
     o.gantiB = rows_('DrCuti').filter(r => r.Ganti === me.email && r.Status === 'Menunggu pengganti').length;
     if (me.owner) o.cutiDr = rows_('DrCuti').filter(r => r.Status === 'Menunggu owner').length;
     if (me.owner || me.win === 'manager') o.gerakB = rows_('Gerak').filter(r => r.Status === 'Menunggu').length + rows_('TukarRD').filter(r => r.Status === 'Menunggu').length;
@@ -1824,7 +1824,10 @@ function kesKomenPadam_(me, kid) {
 }
 
 // PROSmile PUSAT — 21. Lesen klinik (owner + manager) dan APC Dr. CPD Dr.
-const lsBentuk_ = (r, ini, h) => { const b = r.Tamat ? klHari_(ini, r.Tamat) : null; return {id: r.ID, j: r.Jenis, n: r.Nama, e: r.Email, ruj: r.Rujukan, mula: r.Mula, tamat: r.Tamat, f: !!r.Fail, o: r.Oleh, w: r.Masa, baki: b, merah: b !== null && b <= h, luput: b !== null && b < 0}; };
+/** V47: setiap lesen / APC ada hari peringatan sendiri (Dr pilih 30/60/90/180). Kosong = setting klinik AMARAN_HARI. */
+const lsIngat_ = r => num_(r.Ingat) || klSet_().AMARAN_HARI;
+function lsHdr_() { try { const s = tab_('Lesen'), h = s.getRange(1, 1, 1, Math.max(12, s.getLastColumn())).getValues()[0]; if (!h[11]) s.getRange(1, 12, 1, 1).setValues([['Ingat']]); } catch (e) {} }
+const lsBentuk_ = (r, ini, h) => { h = lsIngat_(r); const b = r.Tamat ? klHari_(ini, r.Tamat) : null; return {ingat: h, id: r.ID, j: r.Jenis, n: r.Nama, e: r.Email, ruj: r.Rujukan, mula: r.Mula, tamat: r.Tamat, f: !!r.Fail, o: r.Oleh, w: r.Masa, baki: b, merah: b !== null && b <= h, luput: b !== null && b < 0}; };
 function lesenSenarai_(me) {
   const bos = me.owner || me.win === 'manager'; perlu_(bos || me.win === 'dr', 'Lesen'); const ini = klIni_(), h = klSet_().AMARAN_HARI;
   const L = rows_('Lesen').filter(r => r.Aktif !== 'Tidak'), dr = klOrang_(['dr', 'owner']).filter(x => x.win === 'dr' || x.email === me.email || me.owner);
@@ -1837,8 +1840,8 @@ function lesenSimpan_(me, o) {
   const email = apc ? (me.owner && o.email ? kecil_(o.email) : me.email) : '', nama = apc ? 'APC ' + (akses_()[email] || {nama: email}).nama : klTeks_(o.nama, 80); if (!nama) throw new Error('Isi nama lesen');
   const tamat = klTkh_(o.tamat), mula = o.mula ? klTkh_(o.mula) : ''; if (mula && mula > tamat) throw new Error('Tarikh tamat sebelum tarikh mula');
   const fail = o.foto ? klSimpan_(o.foto, 'Lesen & APC', nama + ' ' + tamat) : '';
-  kunci_(() => {
-    const r = o.id && rows_('Lesen').find(x => x.ID === o.id), d = {Nama: nama, Rujukan: klTeks_(o.rujukan, 60), Mula: mula, Tamat: tamat, Oleh: me.nama, Masa: kini_()}; if (fail) d.Fail = fail;
+  kunci_(() => { lsHdr_();
+    const r = o.id && rows_('Lesen').find(x => x.ID === o.id), d = {Nama: nama, Rujukan: klTeks_(o.rujukan, 60), Mula: mula, Tamat: tamat, Ingat: [30, 60, 90, 180].indexOf(num_(o.ingat)) >= 0 ? num_(o.ingat) : '', Oleh: me.nama, Masa: kini_()}; if (fail) d.Fail = fail;
     if (r) { if (r.Jenis === 'APC' && r.Email !== me.email && !me.owner) throw new Error('APC orang lain'); set_('Lesen', r._r, d); }
     else { if (apc && !fail) throw new Error('Upload salinan APC'); add_('Lesen', Object.assign({ID: id_('L'), Jenis: apc ? 'APC' : 'Klinik', Email: email, Aktif: 'Ya'}, d)); }
   });
