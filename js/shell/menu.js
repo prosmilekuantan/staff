@@ -65,6 +65,7 @@ PS.menu = function (w, x) {
   // V46: Gaji Dr baru (kira dari CSV Kumodent). Owner & Manager: semakan + setting. Dr: Gaji saya (approve / dispute). Phone & laptop.
   const AK = pusat && mgr && ['akaun', 'Gaji Dr (baru)', 'Gaji Dr baru', 'akaun.html#gajidr', keep([['Semakan harian', 'akaun.html#gajidr'], own && ['Setting Gaji Dr', 'akaun.html#setting']])];
   const ADM = pusat && mgr && typeof APP_CONFIG !== 'undefined' && APP_CONFIG.ADMIN && ['admin', 'Admin', 'Admin', 'admin.html', []];   // V47: buka Admin app (owner & Ruby)
+  const OWN = ADM && own && ['ownerapp', 'Upload resit', 'Resit', 'admin.html?p=owner', []];   // V48: Owner snap resit → Ruby kelaskan dalam Admin
   const AKD = pusat && w === 'dr' && ['akaun', 'Gaji saya', 'Gaji saya', 'akaun.html#saya', []];
   const MT = own && pusat && ['meeting', 'Meeting & poll', 'Meeting', 'klinik.html#meeting', [], {b: x.undiB || 0, red: 1}];
   const CHT = pusat && ['chat', 'Chat', 'Chat', 'staf.html#chat', [], {b: x.chatT || x.chatB || 0, red: x.chatT > 0}];   // V43: Chat Dr ↔ Staf / CS. Merah = to-do belum siap
@@ -76,8 +77,8 @@ PS.menu = function (w, x) {
     g('ACCOUNTING', [GJ, BY, item('ledger', 'Ledger'), CG]), g('MARKETING', [MK]), g('LAPORAN', [item('laporan', 'Laporan')]), g('LAIN-LAIN', [SOP, item('setting', 'Setting')])];
   if (own) return [
     g('', [UT, pusat ? ['pending', 'Pending', 'Pending', 'staf.html#pending', [], {b: x.pend || 0}] : item('pending', 'Pending'), L(pusat ? ['employee', 'Employee', 'Employee', 'employee.html', [['Senarai & akses', 'employee.html'], ['Surat & T&C', 'staf.html#surat']]] : item('employee', 'Employee')), UP, CHT]),
-    g('OPERATION', [L(CS), L(OR), L(ST), L(QU), RS([['Kelulusan cuti', 'klinik.html#kelulusan']]), pusat && ['resit', 'Resit', 'Resit', 'staf.html#resit', [], {}], pusat && ['arahanstaf', 'Arahan staf', 'Arahan staf', 'staf.html#arahanstaf', [], {}], L(KS), MT, L(RK), L(LS)]),
-    g('ACCOUNTING', [ADM, AK, L(GJ), L(BY), L(LG || item('ledger', 'Ledger')), L(CG)]),
+    g('OPERATION', [L(CS), L(OR), L(ST), L(QU), RS([['Kelulusan cuti', 'klinik.html#kelulusan']]), pusat && ['arahanstaf', 'Arahan staf', 'Arahan staf', 'staf.html#arahanstaf', [], {}], L(KS), MT, L(RK), L(LS)]),
+    g('ACCOUNTING', [OWN, ADM, AK, L(GJ), L(BY), L(LG || item('ledger', 'Ledger')), L(CG)]),
     g('MARKETING', [MK]), g('LAPORAN', [pusat ? ['laporan', 'Laporan', 'Laporan', 'klinik.html#laporan', []] : item('laporan', 'Laporan')]), g('LAIN-LAIN', [SOP, pusat && ['aktiviti', 'Log aktiviti', 'Log aktiviti', 'staf.html#aktiviti', [], {}], (pusat ? ['latih', 'Mode latihan', 'Latihan', 'staf.html#latih', []] : item('latih', 'Mode latihan', 'Latihan')), L(pusat ? ['setting', 'Setting', 'Setting', 'klinik.html#setting', [['Setting klinik', 'klinik.html#setting'], ['Kelajuan app', 'klinik.html#laju'], ['Master Reset', 'klinik.html#reset']]] : item('setting', 'Setting'))])];
   const CSf = fon ? false : CS, QUf = fon ? false : QU;
   if (w === 'dr') return [
@@ -88,5 +89,5 @@ PS.menu = function (w, x) {
   return [
     g('HARIAN', [UT, CHT, RS([['Tukar RD', 'staf.html#tukar'], ['Mohon cuti / MC', 'staf.html#cuti'], ['Claim RL', 'staf.html#rl']]), UP, SY, pusat && ['suratsaya', 'Surat saya', 'Surat', 'staf.html#suratsaya', [], {}], MT]),
     g('MODUL', [CSf, w === 'manager' && L(OR), LG, L(ST), w === 'manager' && QUf, ADM, AK, GJ, BY,   // V47: staf tak nampak Ortho, Quotation, Marketing
-      w === 'manager' && pusat && ['resit', 'Resit', 'Resit', 'staf.html#resit', [], {}], w === 'manager' && pusat && ['arahanstaf', 'Arahan staf', 'Arahan staf', 'staf.html#arahanstaf', [], {}], L(CG), L(LS)]), g('BANTUAN', [SOP])];
+      w === 'manager' && pusat && ['arahanstaf', 'Arahan staf', 'Arahan staf', 'staf.html#arahanstaf', [], {}], L(CG), L(LS)]), g('BANTUAN', [SOP])];
 };

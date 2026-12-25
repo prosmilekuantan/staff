@@ -14,7 +14,8 @@
   if (!APP_CONFIG.ADMIN) { m.textContent = 'Admin app belum dipasang.'; return; }
   if (!sid) { m.textContent = 'Login Staff app dulu, kemudian buka Admin dari menu.'; return; }
   if (w !== 'owner' && w !== 'manager') { m.textContent = 'Admin untuk owner & Manager sahaja.'; return; }
-  location.replace(APP_CONFIG.ADMIN + '#sid=' + encodeURIComponent(sid) + '&w=' + w);
+  const pg = new URLSearchParams(location.search).get('p');
+  location.replace(APP_CONFIG.ADMIN + (/^(owner|gaji|ledger|akaun)$/.test(pg || '') ? '?p=' + pg : '') + '#sid=' + encodeURIComponent(sid) + '&w=' + w);
 })();
 </script>
 </body></html>
