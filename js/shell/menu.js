@@ -44,8 +44,8 @@ PS.menu = function (w, x) {
   const mk = own ? ['planner', 'prestasi'] : w === 'manager' ? ['prestasi'] : x.role.marketing === 'Marketing' && !x.contoh ? ['planner', 'prestasi'] : [];   // V45: Planner + Prestasi sahaja
   const MK = has('marketing') && mk.length > 0 && ['marketing', 'Marketing', 'Marketing', 'marketing.html#' + mk[0], mk.length > 1 ? mk.map(k => [MN[k], 'marketing.html#' + k]) : []];
   // V45: menu Content dibuang. Semua perancangan content di Marketing → Planner (grid gaya IG).
-  const BY = has('bayaran') && !(fon && w !== 'dr') && (own ? ['bayaran', 'Gaji Dr', 'Gaji Dr', 'bayaran.html#semak', keep([['Semakan harian', 'bayaran.html#semak'], ['Tutup bulan', 'bayaran.html#owner'], ['Payslip Dr', 'bayaran.html#slip'], ['Director fee', 'klinik.html#dirfee'], ['Settings', 'bayaran.html#setting|TETAPAN']])]
-    : w === 'dr' ? (fon ? ['bayaran', 'Gaji saya', 'Gaji', 'bayaran.html#slip', [['Statement & payslip', 'bayaran.html#slip']]] : ['bayaran', 'Gaji saya', 'Gaji', 'bayaran.html#semak', [['Semakan harian', 'bayaran.html#semak'], ['Statement & payslip', 'bayaran.html#slip']]])
+  const BY = has('bayaran') && w !== 'staf' && !(fon && w !== 'dr') &&   /* V47: staf kaunter tak lagi buat semakan Gaji Dr */ (own ? ['bayaran', 'Gaji Dr', 'Gaji Dr', 'bayaran.html#semak', keep([['Semakan harian', 'bayaran.html#semak'], ['Tutup bulan', 'bayaran.html#owner'], ['Payslip Dr', 'bayaran.html#slip'], ['Director fee', 'klinik.html#dirfee'], ['Settings', 'bayaran.html#setting|TETAPAN']])]
+    : w === 'dr' ? (fon ? ['bayaran', 'Payslip Dr', 'Payslip', 'bayaran.html#slip', [['Statement & payslip', 'bayaran.html#slip']]] : ['bayaran', 'Payslip Dr', 'Payslip', 'bayaran.html#semak', [['Semakan harian', 'bayaran.html#semak'], ['Statement & payslip', 'bayaran.html#slip']]])
       : ['bayaran', 'Gaji Dr', 'Gaji Dr', 'bayaran.html#semak', []]);
   // Ledger: Kaunter = Tutup Hari + Panel · Manager = tambah Bil · Owner = semua
   const lsub = {bulan: 'Ledger bulan', hari: 'Tutup Hari', bil: 'Bil & duit keluar', panel: 'Panel', recon: 'Reconcile', resit: 'Resit Shopee', setting: 'Setting'}, lk = own ? Object.keys(lsub) : x.ld === 'Manager' || x.contoh && w === 'manager' ? ['hari', 'bil', 'panel'] : x.ld || x.contoh && w === 'staf' ? ['hari', 'panel'] : [];
@@ -65,9 +65,9 @@ PS.menu = function (w, x) {
   // V46: Gaji Dr baru (kira dari CSV Kumodent). Owner & Manager: semakan + setting. Dr: Gaji saya (approve / dispute). Phone & laptop.
   const AK = pusat && mgr && ['akaun', 'Gaji Dr (baru)', 'Gaji Dr baru', 'akaun.html#gajidr', keep([['Semakan harian', 'akaun.html#gajidr'], own && ['Setting Gaji Dr', 'akaun.html#setting']])];
   const AKD = pusat && w === 'dr' && ['akaun', 'Gaji saya', 'Gaji saya', 'akaun.html#saya', []];
-  const MT = pusat && ['meeting', 'Meeting & poll', 'Meeting', 'klinik.html#meeting', [], {b: x.undiB || 0, red: 1}];
+  const MT = own && pusat && ['meeting', 'Meeting & poll', 'Meeting', 'klinik.html#meeting', [], {b: x.undiB || 0, red: 1}];
   const CHT = pusat && ['chat', 'Chat', 'Chat', 'staf.html#chat', [], {b: x.chatT || x.chatB || 0, red: x.chatT > 0}];   // V43: Chat Dr ↔ Staf / CS. Merah = to-do belum siap
-  const RK = pusat && (own || w === 'manager') && ['rosak', 'Kerosakan', 'Rosak', 'klinik.html#rosak', []];
+  const RK = false;   // V47: kerosakan dilapor melalui Chat (to-do)
   const LS = pusat && (own || w === 'manager' || w === 'dr') && ['lesen', 'Lesen & APC', 'Lesen', 'klinik.html#lesen', [], {b: x.lesenB || 0, red: 1}];
   if (w === 'pc') return [g('', [UT]), g('BANTUAN', [SOP])];   // akaun klinik: daftar QR sahaja. Modul guna akaun sendiri.
   if (own && !pusat) return [
@@ -80,10 +80,12 @@ PS.menu = function (w, x) {
     g('MARKETING', [MK]), g('LAPORAN', [pusat ? ['laporan', 'Laporan', 'Laporan', 'klinik.html#laporan', []] : item('laporan', 'Laporan')]), g('LAIN-LAIN', [SOP, pusat && ['aktiviti', 'Log aktiviti', 'Log aktiviti', 'staf.html#aktiviti', [], {}], (pusat ? ['latih', 'Mode latihan', 'Latihan', 'staf.html#latih', []] : item('latih', 'Mode latihan', 'Latihan')), L(pusat ? ['setting', 'Setting', 'Setting', 'klinik.html#setting', [['Setting klinik', 'klinik.html#setting'], ['Kelajuan app', 'klinik.html#laju'], ['Master Reset', 'klinik.html#reset']]] : item('setting', 'Setting'))])];
   const CSf = fon ? false : CS, QUf = fon ? false : QU;
   if (w === 'dr') return [
-    g('HARIAN', [UT, CHT, RS([]), UP, SY, AKD, MT]),
-    g('MODUL', [hp && KS ? ['kes', 'Cuti Dr', 'Cuti Dr', 'klinik.html#cutidr', [], KS[5]] : KS, L(LS), pusat && ['arahan', 'Arahan ke CS', 'Arahan', 'arahan.html#saya', [['Arahan baru', 'arahan.html#baru'], ['Arahan saya', 'arahan.html#saya'], ['Log patient', 'arahan.html#log']], {b: x.balas || 0, sub: 'Arahan saya'}], L(OR), BY, QUf, L(has('stock') && !x.contoh && ST)]),
+    g('HARIAN', [UT, CHT, RS([]), UP, SY, pusat && ['suratsaya', 'Surat saya', 'Surat', 'staf.html#suratsaya', [], {}], AKD, MT]),
+    g('MODUL', [KS ? ['kes', 'Cuti Dr', 'Cuti Dr', 'klinik.html#cutidr', [], KS[5]] : false,   // V47: kes, CPD, scorecard diketepikan
+      L(LS), pusat && ['arahan', 'Arahan ke CS', 'Arahan', 'arahan.html#saya', [['Arahan baru', 'arahan.html#baru'], ['Arahan saya', 'arahan.html#saya'], ['Log patient', 'arahan.html#log']], {b: x.balas || 0, sub: 'Arahan saya'}], BY, QUf, L(has('stock') && !x.contoh && ST)]),
     g('BANTUAN', [SOP])];
   return [
     g('HARIAN', [UT, CHT, RS([['Tukar RD', 'staf.html#tukar'], ['Mohon cuti / MC', 'staf.html#cuti'], ['Claim RL', 'staf.html#rl']]), UP, SY, pusat && ['suratsaya', 'Surat saya', 'Surat', 'staf.html#suratsaya', [], {}], MT]),
-    g('MODUL', [CSf, L(OR), LG, L(ST), QUf, AK, GJ, BY, w === 'manager' && pusat && ['resit', 'Resit', 'Resit', 'staf.html#resit', [], {}], w === 'manager' && pusat && ['arahanstaf', 'Arahan staf', 'Arahan staf', 'staf.html#arahanstaf', [], {}], L(CG), L(MK), L(RK), L(LS)]), g('BANTUAN', [SOP])];
+    g('MODUL', [CSf, w === 'manager' && L(OR), LG, L(ST), w === 'manager' && QUf, AK, GJ, BY,   // V47: staf tak nampak Ortho, Quotation, Marketing
+      w === 'manager' && pusat && ['resit', 'Resit', 'Resit', 'staf.html#resit', [], {}], w === 'manager' && pusat && ['arahanstaf', 'Arahan staf', 'Arahan staf', 'staf.html#arahanstaf', [], {}], L(CG), L(LS)]), g('BANTUAN', [SOP])];
 };

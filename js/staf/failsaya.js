@@ -48,9 +48,8 @@ function ljDraw() {
     page(bar('Letak jawatan') + '<div class="view lj"><div class="card"><b>Sebelum buat keputusan</b><div class="small" style="margin:6px 0">Kalau berhenti, ini yang berlaku:</div><ul class="ljl">' + hilang.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
       '<div class="small" style="margin-top:6px">Ada masalah di tempat kerja? Bincang dulu dengan Dr. Ramai masalah boleh diselesaikan.</div></div>' +
       '<div class="card"><input class="in" id="ljN" maxlength="200" placeholder="Nak bincang pasal apa? (pilihan)"><button class="btn gold" id="ljJ" style="width:100%;margin-top:6px;font-size:16px">🗣 Minta jumpa Dr dulu</button></div>' +
-      '<div style="text-align:center;margin-top:20px"><button class="lnk" id="ljT" style="color:#b42318;font-size:12px">Teruskan letak jawatan ›</button></div></div>');
+      '<div class="card small" style="text-align:center;color:#888">📄 Jana surat letak jawatan: <b>akan datang</b></div></div>');   // V47: skrin 2 (hantar permohonan) ditutup dulu
     $('ljJ').onclick = () => fsBusy(async () => { await psApi('pusat', 'letakJumpa', [$('ljN').value]); toast('Dr dah dimaklumkan. Dr akan hubungi anda.'); go('utama'); });
-    $('ljT').onclick = () => { LJ.langkah = 2; ljDraw(); };
     return;
   }
   page(bar('Letak jawatan', 'Notis ' + d.notis + ' hari') + '<div class="view lj"><div class="card"><b>Permohonan letak jawatan</b>' +

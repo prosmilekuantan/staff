@@ -11,11 +11,11 @@ V.utama = {tab: 'utama', async render() {
   page('<div class="view u"><div class="hello">' + ava + '<div class="t"><div class="d">' + esc(tarikh(h.date, h.hari)) + '</div><h1 class="n">Hai, ' + esc(me.nama) + '</h1><div class="u2">' + esc(duty) + '</div></div></div>' +
     '<div class="ug"><div>' + kiri + '</div><div>' + kanan + '</div></div></div>');
   // V37: semua bacaan Pusat untuk Utama dalam satu panggilan server (lebih laju)
-  LAJU.banyak('pusat', [['rosterRingkas'], w === 'owner' ? ['ringkasanSaya'] : null, w === 'owner' ? ['eotmOwner'] : ['eotmSaya'], w === 'owner' ? ['pending'] : null,
+  LAJU.banyak('pusat', [['rosterRingkas'], w === 'owner' ? ['ringkasanSaya'] : null, w === 'owner' ? ['pending'] : null,
     ...(w === 'staf' || w === 'manager' ? [['rosterMinggu', [US.d || h.date]], ['utamaSaya'], ['tugasHari'], ['arahanSaya'], ['tncSaya'], ['suratSaya'], ['probSaya'], ['probTugas']] : [])].filter(Boolean));
   if (Sess.get().sids.pusat) hnMuat();
-  if (w === 'owner') rpMuat(); if (w === 'owner') pdMuat(() => { if ($('pdBox')) $('pdBox').innerHTML = pdKadUtama(); }); else tdLoad(); if (w === 'manager') actLoad(); if (w === 'dr') drLoad(); if (w === 'staf' || w === 'manager') { usMuat(); aqMuat(); ssUtama(); } eoMuat();
-}};
+  if (w === 'owner') rpMuat(); if (w === 'owner') pdMuat(() => { if ($('pdBox')) $('pdBox').innerHTML = pdKadUtama(); }); else tdLoad(); if (w === 'manager') actLoad(); if (w === 'dr') drLoad(); if (w === 'staf' || w === 'manager') { usMuat(); aqMuat(); ssUtama(); }
+}};   // V47: EOTM dibuang dari Utama
 
 // ---------- Akaun klinik (PC) ----------
 function pcSkrin() {
@@ -61,7 +61,7 @@ function taskCard(h) {
   const chip = !t.length ? '' : all ? '<span class="chip ok">Semua siap ✓</span>' : '<span class="chip">' + done + ' / ' + t.length + ' · sebelum ' + esc(jam(h.deadline)).replace(' pagi', '') + '</span>';
   return '<div class="card"><h3>Tugas hari ni' + chip + '</h3>' + body +
     '<div class="row"><span class="small" style="flex:1">' + (h.duty && h.duty.rehat ? 'Rest ' + esc(h.duty.rehat) + ' · ' : '') + 'Seksyen ' + esc(h.duty && h.duty.seksyen || '—') + '</span>' +
-    '<button class="lnk" onclick="go(\'rosak\')">+ Lapor rosak / catatan</button></div></div>';
+    '<button class="lnk" onclick="go(\'chat\')">+ Lapor rosak / catatan (Chat)</button></div></div>';
 }
 async function tick(jenis) { HOME.tasks = await api('tickTask', jenis); V.utama.render(); }
 

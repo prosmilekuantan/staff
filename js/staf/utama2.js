@@ -48,12 +48,12 @@ function usTugas() {
   const p = s => { const q = String(s).split(' | '); return '<div class="utr"><b>Responsibility:</b> ' + esc(q[0] || '-') + '</div><div class="utr"><b>Cleaning:</b> ' + esc(q[1] || '-') + '</div>'; };
   let h = '';
   if (t.saya) {
-    const s = t.saya, st = s.ok ? '<i class="ub c">OK · ' + esc(s.ok) + '</i>' : s.siap ? '<i class="ub a">Menunggu semakan</i>' : '';
+    const s = t.saya, st = s.ok ? '<i class="ub c">OK · ' + esc(s.ok) + '</i>' : s.siap ? '<i class="ub c">Siap ✓</i>' : '';
     h += '<div class="card utg"><div class="usn"><b>Tugas saya hari ni</b>' + st + '</div>' + p(s.tugas) +
       (s.ok ? '' : '<div class="utf"><input type="file" id="utF" accept="image/*" capture="environment" hidden><div id="utFb"></div><button class="btn ghost sm" onclick="$(\'utF\').click()">' + (US.foto ? 'Tukar gambar' : '📷 Tambah gambar (pilihan)') + '</button><button class="btn gold" data-us="1">' + (s.siap ? 'Siap semula' : 'Siap') + '</button></div>') +
-      (t.pemeriksa ? '<div class="small" style="margin-top:4px">Pemeriksa hari ni: ' + esc(t.pemeriksa) + '</div>' : '') + '</div>';
+      '</div>';   // V47: pemeriksa dibuang
   }
-  if (t.semak && t.semak.length) {
+  if (false && t.semak && t.semak.length) {   // V47: semakan pemeriksa dibuang
     h += '<div class="card utg"><b>Semakan cleaning hari ni</b><div class="small" style="margin:2px 0 6px">Anda pemeriksa hari ni. Semak, kemudian tekan OK.</div>' + t.semak.map(x => '<div class="utk"><div><b>' + esc(x.n) + '</b>' + p(x.tugas) + '</div><div class="utb">' +
       (x.ok ? '<i class="ub c">OK</i>' : x.siap ? '<i class="ub a">Siap ' + esc(x.siap.slice(11, 16)) + '</i>' : '<i class="ub">Belum</i>') + (x.foto ? '<button class="btn ghost sm" data-ug="' + esc(x.e) + '">Gambar</button>' : '') + (x.ok ? '' : '<button class="btn sm gold" data-uo="' + esc(x.e) + '">OK</button>') + '</div></div>').join('') + '</div>';
   }
@@ -82,7 +82,7 @@ function usDraw() {
  * Owner: dedah markah dan umumkan hujung bulan.
  */
 let EO = null, EOO = null, eoDedah = false;
-function eoKotak() { return '<div id="eoBox"></div>'; }
+function eoKotak() { return ''; }   // V47: EOTM dibuang
 async function eoMuat() {
   if (!Sess.get().sids.pusat || !$('eoBox')) return;
   try { if (PS.win() === 'owner') EOO = await psApi('pusat', 'eotmOwner', []); else EO = await psApi('pusat', 'eotmSaya', []); eoDraw(); } catch (e) {}
