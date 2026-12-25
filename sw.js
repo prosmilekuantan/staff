@@ -1,5 +1,5 @@
 // PROSmile Staf: simpan fail app supaya buka laju. Tukar versi setiap kali fail app dikemas kini.
-const V = 'staf-v48-3';
+const V = 'staf-v48-4';
 const FILES = ['./', 'index.html', 'cs.html', 'manifest.json', 'icon-192.png', 'css/app.css',
   'js/config.js', 'js/api.js', 'js/laju.js', 'js/lock.js', 'js/home.js', 'js/cs-bridge.js', 'cs/style.css', 'cs/core.js',
   'cs/dashboard.js', 'cs/leads.js', 'cs/fta.js', 'cs/reminder.js', 'cs/queue.js', 'cs/settings.js', 'cs/start.js',
@@ -22,11 +22,17 @@ const FILES = ['./', 'index.html', 'cs.html', 'manifest.json', 'icon-192.png', '
   'marketing/archive.js', 'marketing/meeting.js'];
 const ADA = new Set(FILES.map(f => new URL(f, self.registration ? self.registration.scope : location.href).href));
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'}))))); });
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V && x !== 'kongsi').map(x => caches.delete(x)))).then(() => self.clients.claim())));
 // Fail app (senarai di atas): terus dari simpanan, laju. Versi baru masuk bila V di atas bertukar, jadi upload sw.js sekali setiap kali ada update.
 // Fail lain (SOP, gambar): internet dulu; tiada line → guna simpanan.
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
+  // V48: Share → PROSmile (resit dari WhatsApp / Gmail / gallery). Simpan fail, buka Upload resit.
+  if (e.request.method === 'POST' && u.pathname.endsWith('/kongsi-resit')) return e.respondWith((async () => {
+    try { const f = await e.request.formData(), c = await caches.open('kongsi'), L = f.getAll('resit').filter(x => x && x.size);
+      await Promise.all(L.map((x, i) => c.put('./kongsi/' + Date.now() + '-' + i, new Response(x, {headers: {'content-type': x.type || 'application/octet-stream', 'x-nama': encodeURIComponent(x.name || 'resit')}})))); } catch (x) {}
+    return Response.redirect(new URL('staf.html?kongsi=1#resit', self.registration.scope).href, 303);
+  })());
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   const net = () => fetch(e.request, {cache: 'no-cache'}).then(r => { if (r.ok && r.status === 200) { const c = r.clone(); caches.open(V).then(x => x.put(e.request, c)); } return r; });
   if (ADA.has(u.origin + u.pathname)) e.respondWith(caches.open(V).then(c => c.match(u.origin + u.pathname)).then(r => r || net()));
