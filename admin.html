@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PROSmile Admin</title></head>
+<body style="font-family:system-ui;background:#111;color:#d4af37;display:flex;align-items:center;justify-content:center;height:100vh;margin:0">
+<div id="m">Membuka Admin…</div>
+<script src="js/config.js"></script>
+<script>
+// Buka Admin app (Apps Script) guna sesi Pusat yang sama. Sesi dihantar dalam # (tak sampai ke log server).
+(function () {
+  let s = null; try { s = JSON.parse(localStorage.getItem('psSess') || 'null'); } catch (e) {}
+  const sid = s && s.sids && s.sids.pusat, w = s && s.role;
+  const m = document.getElementById('m');
+  if (!APP_CONFIG.ADMIN) { m.textContent = 'Admin app belum dipasang.'; return; }
+  if (!sid) { m.textContent = 'Login Staff app dulu, kemudian buka Admin dari menu.'; return; }
+  if (w && /^(staf|dr)$/i.test(w)) { m.textContent = 'Admin untuk owner & Manager sahaja.'; return; }
+  location.replace(APP_CONFIG.ADMIN + '#sid=' + encodeURIComponent(sid));
+})();
+</script>
+</body></html>
