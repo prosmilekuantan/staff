@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PROSmile Marketing</title>
+<link rel="manifest" href="manifest-mk.json">
+<link rel="apple-touch-icon" href="apple-touch-icon-mk.png">
+<link rel="icon" href="icon-mk-192.png">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PROSmile Marketing">
+<style>
+body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:#111;color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center}
+.k{max-width:360px;padding:28px 22px;text-align:center}.k img{width:120px;height:120px;border-radius:28px;background:#fff}
+h1{margin:16px 0 6px;font-size:24px}p{color:#ccc;font-size:14.5px;line-height:1.5;margin:6px 0}
+a,button{display:block;width:100%;margin-top:12px;min-height:50px;border:0;border-radius:14px;font:800 16px Inter,system-ui,sans-serif;text-decoration:none;line-height:50px;cursor:pointer}
+.g{background:#d4af37;color:#111}.h{background:#222;color:#fff;border:1px solid #444}
+</style></head>
+<body><div class="k">
+<img src="icon-mk-192.png" alt="PROSmile Marketing">
+<h1>PROSmile Marketing</h1>
+<p id="m">App marketing: planner, ads, prestasi, video.</p>
+<button class="g" id="ins" hidden>Install app di phone ni</button>
+<p id="ios" hidden>iPhone: tekan butang Share, kemudian <b>Add to Home Screen</b>.</p>
+<a class="h" href="index.html">Buka / log masuk</a>
+</div>
+<script>
+// Dibuka dari ikon PROSmile Marketing → terus masuk app. Dibuka dalam browser → tunjuk butang install.
+(function () {
+  const app = /[?&]app=1/.test(location.search) || matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  let s = null; try { s = JSON.parse(localStorage.getItem('psSess') || 'null'); } catch (e) {}
+  try { localStorage.setItem('psApp', 'mk'); } catch (e) {}
+  if (app && s) try { localStorage.setItem('psMkApp', '1'); } catch (e) {}
+  if (app) { location.replace(s ? 'marketing.html?app=mk#planner' : 'index.html'); return; }
+  if (/iPhone|iPad/.test(navigator.userAgent)) document.getElementById('ios').hidden = false;
+  let ev = null; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; document.getElementById('ins').hidden = false; });
+  document.getElementById('ins').onclick = async () => { if (!ev) return; ev.prompt(); await ev.userChoice; ev = null; document.getElementById('ins').hidden = true; document.getElementById('m').textContent = 'Siap. Buka ikon PROSmile Marketing di home screen.'; };
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body></html>

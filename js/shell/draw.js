@@ -51,7 +51,7 @@ PS.v2pref = () => { try { return localStorage.getItem('psV2') || ''; } catch (e)
 PS.click = function (e) {
   const a = e.target.closest('a,button'); if (!a) return;
   if (a.dataset.out) return PS.logout();
-  if (a.dataset.v2) { try { localStorage.setItem('psV2', PS.v2pref() === '1' ? '0' : '1'); } catch (x) {} document.getElementById('psAk').innerHTML = ''; PS.draw(); if (typeof toast === 'function') toast(PS.v2pref() === '1' ? 'Layout baru ON. Tukar ke Window Staf atau Dr untuk tengok.' : 'Layout lama'); return; }
+  if (a.dataset.v2) { try { localStorage.setItem('psV2', PS.v2pref() === '1' ? '0' : '1'); } catch (x) {} document.getElementById('psAk').innerHTML = ''; PS.draw(); if (typeof toast === 'function') toast(PS.v2pref() === '1' ? 'Layout baru ON (Owner, Staf, Dr, Marketing)' : 'Layout lama'); return; }
   if (a.dataset.qr) { window.open(PS.base + 'qr.html', 'psQrTab'); return; }
   if (a.dataset.w) return PS.setWin(a.dataset.w);
   if (a.dataset.lab) { const u = PS.info().labUrl || 'https://bobbydentallab.github.io/bdl-app/app/'; location.href = u; return; }   // LAB_URL dalam Config HR menang; kosong = link default portal BDL

@@ -1,5 +1,5 @@
 // PROSmile Staf: simpan fail app supaya buka laju. Tukar versi setiap kali fail app dikemas kini.
-const V = 'staf-v52-1';
+const V = 'staf-v53-1';
 const FILES = ['./', 'index.html', 'cs.html', 'icon-192.png', 'css/app.css',
   'js/config.js', 'js/api.js', 'js/laju.js', 'js/lock.js', 'js/home.js', 'js/cs-bridge.js', 'cs/style.css', 'cs/core.js',
   'cs/dashboard.js', 'cs/leads.js', 'cs/fta.js', 'cs/reminder.js', 'cs/queue.js', 'cs/settings.js', 'cs/start.js',
@@ -19,7 +19,7 @@ const FILES = ['./', 'index.html', 'cs.html', 'icon-192.png', 'css/app.css',
   'cogs.html', 'cogs/style.css', 'cogs/kira.js', 'cogs/events.js', 'cogs/sync.js', 'cogs/sambung.js',
   'marketing.html', 'marketing/style.css', 'marketing/core.js', 'marketing/live.js', 'marketing/review.js',
   'marketing/semak.js', 'marketing/ringkasan.js', 'marketing/setting.js', 'marketing/prestasi.js', 'marketing/planner.js', 'marketing/video.js',
-  'marketing/archive.js', 'marketing/meeting.js'];
+  'marketing/archive.js', 'marketing/meeting.js', 'marketing/app.js', 'js/staf/owner.js'];
 const ADA = new Set(FILES.map(f => new URL(f, self.registration ? self.registration.scope : location.href).href));
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'}))))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V && x !== 'kongsi').map(x => caches.delete(x)))).then(() => self.clients.claim())));

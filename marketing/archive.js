@@ -39,7 +39,7 @@ V['archive.footage'] = function () {
 V['archive.video'] = function () {
   const D = PT.video;
   if (D.perluUpgrade) return '<div class="empty">Tab Video belum wujud.</div>';
-  const L = D.list.filter(v => v.Status === 'Siap' || v.Status === 'Dah post');
+  const L = D.list.filter(v => VD.f ? v.Status === VD.f : v.Status === 'Siap' || v.Status === 'Dah post');   // V53: Marketing app tapis Dijadual / Arkib
   return L.map(v => {
     const posted = v.Status === 'Dah post';
     let h = '<div class="card" style="gap:6px;position:relative"><span class="vtick st ' + (posted ? 'ok' : 'run') + '">' + (posted ? '✓ Dah post' : '⏳ Tunggu post') + '</span>' +
