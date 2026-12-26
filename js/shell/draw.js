@@ -40,14 +40,18 @@ PS.draw = function () {
     '<div class="ps-me"><span>' + E((nama.replace(/^Dr /, '') || '?')[0]) + '</span><div><b>' + E(nama) + '</b><small>' + E(tajuk) + '</small></div></div>' +
     G.filter(g => g[1].length).map(g => '<div class="ps-g">' + (g[0] ? '<h6>' + g[0] + '</h6>' : '') + g[1].map(item).join('') + '</div>').join('') +
     '<div class="ps-w">' + (W2 = (PS.qr() ? '<button data-qr="1" class="qr">Papar QR clock in</button>' : '') + (W.length ? '<h6>TUKAR WINDOW</h6>' : '') + W.map(z => '<button data-w="' + z[0] + '">' + z[1] + '</button>').join('') + '' +
-    '<button data-out="1" class="out">Log keluar</button>') + '</div>';
+    (real === 'owner' ? '<button data-v2="1">Layout baru (Staff / Dr): ' + (PS.v2pref() === '1' ? 'ON' : 'OFF') + '</button>' : '') + '<button data-out="1" class="out">Log keluar</button>') + '</div>';
   side.scrollTop = y;
-  PS.phone(G.reduce((a, g) => a.concat(g[1]), []).find(i => i[0] === at[0]), at[1], {nama: nama, tajuk: tajuk, win: 'Window ' + {owner: 'Owner', manager: 'Manager', dr: 'Dr', staf: 'Staf', pc: 'Laptop kaunter'}[w], gambar: s.picture, aksi: W2});
+  const u = {nama: nama, tajuk: tajuk, win: 'Window ' + {owner: 'Owner', manager: 'Manager', dr: 'Dr', staf: 'Staf', pc: 'Laptop kaunter'}[w], gambar: s.picture, aksi: W2};
+  PS.phone(G.reduce((a, g) => a.concat(g[1]), []).find(i => i[0] === at[0]), at[1], u);
+  if (PS.v2 && PS.v2()) PS.bawah(x, u); else { document.body.classList.remove('v2'); const b = document.getElementById('psBot'); if (b) b.remove(); }   // V51: layout bottom menu
   document.getElementById('psCrumb').textContent = ('Window ' + {owner: 'Owner', manager: 'Manager', dr: 'Dr', staf: 'Staf', pc: 'Laptop kaunter'}[w] + (nm ? ' / ' + nm : '') + (sn ? ' / ' + sn : '')).toUpperCase();
 };
+PS.v2pref = () => { try { return localStorage.getItem('psV2') || ''; } catch (e) { return ''; } };
 PS.click = function (e) {
   const a = e.target.closest('a,button'); if (!a) return;
   if (a.dataset.out) return PS.logout();
+  if (a.dataset.v2) { try { localStorage.setItem('psV2', PS.v2pref() === '1' ? '0' : '1'); } catch (x) {} document.getElementById('psAk').innerHTML = ''; PS.draw(); if (typeof toast === 'function') toast(PS.v2pref() === '1' ? 'Layout baru ON. Tukar ke Window Staf atau Dr untuk tengok.' : 'Layout lama'); return; }
   if (a.dataset.qr) { window.open(PS.base + 'qr.html', 'psQrTab'); return; }
   if (a.dataset.w) return PS.setWin(a.dataset.w);
   if (a.dataset.lab) { const u = PS.info().labUrl || 'https://bobbydentallab.github.io/bdl-app/app/'; location.href = u; return; }   // LAB_URL dalam Config HR menang; kosong = link default portal BDL

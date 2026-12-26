@@ -21,3 +21,80 @@ PS.akaun = function (u) {
   k.innerHTML = '<div class="ps-ak"><button type="button" class="dim" aria-label="Tutup"></button><div role="dialog" aria-label="Akaun"><b>' + E(u.nama) + '</b><small>' + E(u.tajuk) + '</small><div class="ps-w2">' + u.aksi + '</div></div></div>';
   k.querySelector('.dim').onclick = () => { k.innerHTML = ''; };
 };
+
+// ================= V51: Layout baru (bottom menu 5 tab) untuk Staff app & Dr app =================
+// Preview: owner sahaja (Profil → "Layout baru"). Bila APP_CONFIG.V2 = true, semua staf & Dr guna layout ni.
+// Owner & Manager window kekal sidebar (Owner app & Admin app berasingan nanti).
+PS.v2 = function () {
+  const w = PS.win(); if (w !== 'staf' && w !== 'dr') return false;
+  let p = ''; try { p = localStorage.getItem('psV2') || ''; } catch (e) {}
+  return p === '1' || (p !== '0' && typeof APP_CONFIG !== 'undefined' && APP_CONFIG.V2 === true);
+};
+PS.TAB = function (w, x) {
+  const has = m => x.contoh || !!x.sid[m];
+  if (w === 'dr') return [
+    ['hari', 'Hari ini', 'M12 8v4l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', [['Hari ini', 'staf.html#utama'], ['Pending', 'staf.html#pending']]],
+    ['cuti', 'Cuti', 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4', [['Cuti & pengganti', 'klinik.html#cutidr'], ['Roster', 'staf.html#roster']]],
+    ['kes', 'Kes', 'M8 3v4a4 4 0 0 0 8 0V3M12 11v4a4 4 0 0 0 8 0v-1M20 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', [['Bincang kes', 'klinik.html#kes'], ['Arahan ke CS', 'arahan.html#saya']]],
+    ['gaji', 'Gaji Dr', 'M3 7h18v12H3zM16 13h2M3 7l3-4h12l3 4', [['Gaji saya', 'akaun.html#saya']].concat(has('bayaran') ? [['Payslip', 'bayaran.html#slip']] : [])],
+    ['saya', 'Saya', 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', [['Profil', 'staf.html#saya'], ['Surat saya', 'staf.html#suratsaya'], ['Lesen & APC', 'klinik.html#lesen']]]];
+  const st = has('stock') ? ['stock', 'Stock', 'M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8', [['Inventory', 'stock.html#inv']].concat(x.stock && x.stock.buy !== false ? [['Buying List', 'stock.html#buy']] : [])]
+    : ['chat', 'Chat', 'M4 4h16v12H8l-4 4z', [['Chat', 'staf.html#chat']]];
+  return [
+    ['hari', 'Hari ini', 'M12 8v4l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', [['Hari ini', 'staf.html#utama'], ['Pending', 'staf.html#pending']]],
+    ['cuti', 'Cuti', 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4', [['Mohon cuti / MC', 'staf.html#cuti'], ['Tukar RD', 'staf.html#tukar'], ['Claim RL', 'staf.html#rl'], ['Roster', 'staf.html#roster']]],
+    st,
+    ['gaji', 'Gaji', 'M3 7h18v12H3zM16 13h2M3 7l3-4h12l3 4', [['Gaji & payslip', 'staf.html#gaji'], ['Advance & claim', 'staf.html#mohon']]],
+    ['saya', 'Saya', 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', [['Profil', 'staf.html#saya'], ['Fail saya', 'staf.html#failsaya'], ['Surat saya', 'staf.html#suratsaya']]]];
+};
+/** Tab & sub yang sedang dibuka: padan dengan nama page + #laluan */
+PS.tabKini = function (T) {
+  const here = (location.pathname.split('/').pop() || 'staf.html') + (location.hash.split('/')[0] || '');
+  const sama = u => here === u || (u.indexOf('#') < 0 && here.indexOf(u) === 0);
+  for (const t of T) for (const z of t[3]) if (sama(z[1])) return [t, z[0]];
+  const pg = here.split('#')[0];
+  for (const t of T) for (const z of t[3]) if (z[1].split('#')[0] === pg && pg !== 'staf.html') return [t, ''];
+  return [T[0], here === 'staf.html' || here === 'staf.html#utama' ? 'Hari ini' : ''];
+};
+PS.bawah = function (x, u) {
+  const E = PS.esc, w = PS.win(), T = PS.TAB(w, x), k = PS.tabKini(T), t = k[0];
+  document.body.classList.add('v2');
+  let nav = document.getElementById('psBot');
+  if (!nav) { document.body.insertAdjacentHTML('beforeend', '<nav id="psBot" class="ps-bot" aria-label="Menu utama"></nav>'); nav = document.getElementById('psBot'); }
+  nav.innerHTML = T.map(z => '<a href="' + E(PS.base + z[3][0][1]) + '"' + (z === t ? ' class="on" aria-current="page"' : '') + '><span>' + PS.svg(z[2], 20) + '</span>' + E(z[1]) + '</a>').join('');
+  // Kepala: tengah = PROSmile Staff / Dr · kanan = Peti masuk, SOP, profil
+  const inbox = (x.me.unread || 0) + (x.chatB || 0) + (x.chatT || 0), cs = x.contoh || !!x.sid.marketing && w === 'staf' && /cs|kaunter/i.test(x.me.bahagian || '');
+  document.getElementById('psHd').innerHTML = '<div class="v2t"><small>PROSMILE</small><b>' + (w === 'dr' ? 'Dr' : 'Staff') + '</b></div><div class="v2b">' +
+    (cs ? '<a href="' + E(PS.base + 'marketing.html#lapor') + '" class="v2i gold" aria-label="Live &amp; review">' + PS.svg('M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10', 18) + '</a>' : '') +
+    '<button type="button" class="v2i" id="psIn" aria-label="Peti masuk">' + PS.svg('M21 12a8 8 0 0 1-12 7l-5 1 1-4a8 8 0 1 1 16-4z', 18) + (inbox ? '<i>' + inbox + '</i>' : '') + '</button>' +
+    '<a href="' + E(PS.base + 'sop/#p') + '" class="v2i sop" aria-label="SOP">SOP</a>' +
+    '<button type="button" id="psAva" aria-label="Akaun saya">' + (u.gambar ? '<img src="' + E(u.gambar) + '" alt="" referrerpolicy="no-referrer">' : '<span>' + E((u.nama.replace(/^Dr /, '') || '?')[0]) + '</span>') + '</button></div>';
+  document.getElementById('psAva').onclick = () => PS.akaun(u);
+  document.getElementById('psIn').onclick = () => {
+    const kk = document.getElementById('psAk');
+    kk.innerHTML = '<div class="ps-ak"><button type="button" class="dim" aria-label="Tutup"></button><div role="dialog" aria-label="Peti masuk"><b>Peti masuk</b><div class="ps-w2">' +
+      '<a class="v2r" href="' + E(PS.base + 'staf.html#chat') + '">Chat' + ((x.chatB || x.chatT) ? '<i>' + ((x.chatB || 0) + (x.chatT || 0)) + '</i>' : '') + '</a>' +
+      '<a class="v2r" href="' + E(PS.base + 'staf.html#updates') + '">Updates' + (x.me.unread ? '<i>' + x.me.unread + '</i>' : '') + '</a></div></div></div>';
+    kk.querySelector('.dim').onclick = () => { kk.innerHTML = ''; };
+    kk.querySelectorAll('a').forEach(a => a.onclick = () => { kk.innerHTML = ''; });
+  };
+  // Pills: sub-menu tab yang dibuka
+  const pl = document.getElementById('psPl');
+  pl.innerHTML = t[3].length < 2 ? '' : t[3].map(z => '<a href="' + E(PS.base + z[1]) + '"' + (z[0] === k[1] ? ' class="on" aria-current="page"' : '') + '><span>' + E(z[0]) + '</span></a>').join('');
+};
+(function () {
+  const s = document.createElement('style');
+  s.textContent = 'body.ps.v2{padding-left:0;padding-bottom:78px}body.v2 .ps-side{display:none!important}' +
+    'body.v2 .ps-top{display:flex;position:sticky;top:0;z-index:36;background:#111;border:0;min-height:58px;padding:6px 10px 6px 14px}body.v2 .ps-top>#psCrumb{display:none}body.v2 .ps-top::after{color:#d4af37;position:absolute;left:14px;bottom:4px;font-size:10px}' +
+    'body.v2 .ps-hd{display:flex!important;flex:1;align-items:center;gap:8px;color:#fff}body.v2 .v2t{flex:1;text-align:left}body.v2 .v2t small{display:block;font-size:10.5px;color:#d4af37;font-weight:800;letter-spacing:.12em}body.v2 .v2t b{display:block;font-size:18px;font-weight:900;color:#fff}' +
+    'body.v2 .v2b{display:flex;gap:6px;align-items:center}body.v2 .v2i{position:relative;width:38px;height:38px;border-radius:11px;border:1px solid #444;background:#1c1c1c;color:#d4af37;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:10px;font-weight:900;cursor:pointer;padding:0}' +
+    'body.v2 .v2i svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}body.v2 .v2i.gold{background:#d4af37;color:#111;border-color:#d4af37}body.v2 .v2i i{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;border-radius:99px;background:#dc2626;color:#fff;font-size:10px;font-style:normal;font-weight:900;line-height:17px;text-align:center;padding:0 3px}' +
+    'body.v2 #psAva{width:40px;height:40px;border:0;background:none;padding:0;cursor:pointer}body.v2 #psAva>*{width:36px;height:36px;border-radius:99px;border:2px solid #d4af37;display:flex;align-items:center;justify-content:center;background:#d4af37;color:#111;font-weight:900;object-fit:cover}' +
+    'body.v2 .ps-pl:not(:empty){display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;background:#fff;border-bottom:1px solid #e4e4e7;padding:8px 12px;position:sticky;top:58px;z-index:35;scrollbar-width:none}body.v2 .ps-pl a{flex:none;text-decoration:none}body.v2 .ps-pl span{display:block;border:1px solid #d4d4d8;border-radius:99px;padding:7px 13px;font-size:13px;font-weight:800;color:#111;background:#fff;white-space:nowrap}body.v2 .ps-pl a.on span{background:#111;color:#fff;border-color:#111}' +
+    '.ps-bot{display:none}body.v2 .ps-bot{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:45;background:#fff;border-top:1px solid #e5e5e5;padding:6px 4px calc(10px + env(safe-area-inset-bottom));font-family:Inter,system-ui,sans-serif}' +
+    'body.v2 .ps-bot a{display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:#6b6b6b;font-size:11px;font-weight:800;padding:4px 0;-webkit-tap-highlight-color:transparent}body.v2 .ps-bot a span{width:52px;height:30px;border-radius:99px;display:flex;align-items:center;justify-content:center}' +
+    'body.v2 .ps-bot svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}body.v2 .ps-bot a.on{color:#111}body.v2 .ps-bot a.on span{background:#111;color:#d4af37}' +
+    'body.v2 .v2r{display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 4px;border-top:1px solid #eee;text-decoration:none;color:#111;font-weight:800}body.v2 .v2r i{font-style:normal;background:#dc2626;color:#fff;border-radius:99px;padding:1px 8px;font-size:12px}' +
+    '@media print{.ps-bot{display:none!important}}';
+  document.head.appendChild(s);
+})();
