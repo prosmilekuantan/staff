@@ -13,7 +13,7 @@ PS.ICON = {content: 'M4 5h16v14H4zM10 9l5 3-5 3z', chat: 'M4 4h16v12H8l-4 4z',la
   setting: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM8 19.5a2.500 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
   pending: 'M10 6h10M10 12h10M10 18h10M4.500 5v2M4.500 11v2M4.500 17v2', meeting: 'M4 5h12v9H8l-4 3zM19 8v9M8 9h5', rosak: 'M14 4a5 5 0 0 0-4 7l-6 6 3 3 6-6a5 5 0 0 0 7-4l-3 1-3-3z',
   laporan: 'M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6', latih: 'M3 9l9-4 9 4-9 4zM7 11v5c3 2 7 2 10 0v-5', gaji: 'M4 7h16v12H4zM4 7l11-4 2 4M16 12h4v3h-4z',
-  kes: 'M4 4h12v9H8l-4 3zM10 16v1h6l4 3V9h-2', quotation: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6'
+  kes: 'M4 4h12v9H8l-4 3zM10 16v1h6l4 3V9h-2', denture: 'M7 3c-3 0-4 2-3.5 5 .4 2.500 1.600 4 2 6.500.4 2.800.9 6 2.600 6 2 0 1.400-6.500 3.900-6.500s1.900 6.500 3.900 6.500c1.700 0 2.200-3.200 2.600-6 .4-2.500 1.600-4 2-6.500C21 5 20 3 17 3c-2 0-3 1-5 1S9 3 7 3z', quotation: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6'
 };
 
 /** Menu untuk window w. x = keadaan user: {sid, role, me, stock, baru, balas, contoh}
@@ -83,7 +83,7 @@ PS.menu = function (w, x) {
   const CSf = fon ? false : CS, QUf = fon ? false : QU;
   if (w === 'dr') return [
     g('HARIAN', [UT, CHT, RS([]), UP, SY, pusat && ['suratsaya', 'Surat saya', 'Surat', 'staf.html#suratsaya', [], {}], AKD, MT]),
-    g('MODUL', [KS ? ['kes', 'Cuti Dr', 'Cuti Dr', 'klinik.html#cutidr', [], KS[5]] : false,   // V47: kes, CPD, scorecard diketepikan
+    g('MODUL', [KS ? ['kes', 'Cuti Dr', 'Cuti Dr', 'klinik.html#cutidr', [], KS[5]] : false, pusat && ['denture', 'Denture', 'Denture', 'klinik.html#denture', []],   // V52   // V47: kes, CPD, scorecard diketepikan
       L(LS), pusat && ['arahan', 'Arahan ke CS', 'Arahan', 'arahan.html#saya', [['Arahan baru', 'arahan.html#baru'], ['Arahan saya', 'arahan.html#saya'], ['Log patient', 'arahan.html#log']], {b: x.balas || 0, sub: 'Arahan saya'}], BY, QUf, L(has('stock') && !x.contoh && ST)]),
     g('BANTUAN', [SOP])];
   return [

@@ -35,13 +35,13 @@ PS.TAB = function (w, x) {
   if (w === 'dr') return [
     ['hari', 'Hari ini', 'M12 8v4l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', [['Hari ini', 'staf.html#utama'], ['Pending', 'staf.html#pending']]],
     ['cuti', 'Cuti', 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4', [['Cuti & pengganti', 'klinik.html#cutidr'], ['Roster', 'staf.html#roster']]],
-    ['kes', 'Kes', 'M8 3v4a4 4 0 0 0 8 0V3M12 11v4a4 4 0 0 0 8 0v-1M20 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', [['Bincang kes', 'klinik.html#kes'], ['Arahan ke CS', 'arahan.html#saya']]],
+    ['kes', 'Kes', 'M8 3v4a4 4 0 0 0 8 0V3M12 11v4a4 4 0 0 0 8 0v-1M20 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', [['Denture', 'klinik.html#denture'], ['Bincang kes', 'klinik.html#kes'], ['Arahan ke CS', 'arahan.html#saya']]],
     ['gaji', 'Gaji Dr', 'M3 7h18v12H3zM16 13h2M3 7l3-4h12l3 4', [['Gaji saya', 'akaun.html#saya']].concat(has('bayaran') ? [['Payslip', 'bayaran.html#slip']] : [])],
     ['saya', 'Saya', 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', [['Profil', 'staf.html#saya'], ['Surat saya', 'staf.html#suratsaya'], ['Lesen & APC', 'klinik.html#lesen']]]];
   const st = has('stock') ? ['stock', 'Stock', 'M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8', [['Inventory', 'stock.html#inv']].concat(x.stock && x.stock.buy !== false ? [['Buying List', 'stock.html#buy']] : [])]
     : ['chat', 'Chat', 'M4 4h16v12H8l-4 4z', [['Chat', 'staf.html#chat']]];
   return [
-    ['hari', 'Hari ini', 'M12 8v4l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', [['Hari ini', 'staf.html#utama'], ['Pending', 'staf.html#pending']]],
+    ['hari', 'Hari ini', 'M12 8v4l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', [['Hari ini', 'staf.html#utama'], ['Pending', 'staf.html#pending']].concat(/kaunter|counter|cs/i.test(x.me.bahagian || '') ? [['Denture', 'klinik.html#denture']] : [])],
     ['cuti', 'Cuti', 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4', [['Mohon cuti / MC', 'staf.html#cuti'], ['Tukar RD', 'staf.html#tukar'], ['Claim RL', 'staf.html#rl'], ['Roster', 'staf.html#roster']]],
     st,
     ['gaji', 'Gaji', 'M3 7h18v12H3zM16 13h2M3 7l3-4h12l3 4', [['Gaji & payslip', 'staf.html#gaji'], ['Advance & claim', 'staf.html#mohon']]],
