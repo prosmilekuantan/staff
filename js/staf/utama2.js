@@ -11,7 +11,7 @@ async function usMuat() {
   if (!Sess.get().sids.pusat) return;
   US.d = US.d || HOME.date;
   const [mg, me, cu, tg] = await Promise.all([psApi('pusat', 'rosterMinggu', [US.d]).catch(() => null), psApi('pusat', 'utamaSaya', []).catch(() => null), api('getCuti').catch(() => null), psApi('pusat', 'tugasHari', []).catch(() => null)]);
-  US.mg = mg; US.me = me; US.cu = cu; US.tg = tg; usDraw();
+  US.mg = mg; US.me = me; US.cu = cu; US.tg = tg; usDraw(); if (typeof v2Stat === 'function') v2Stat();
 }
 function usSiapa() {
   const mg = US.mg, h = mg && mg.hari.find(x => x.d === US.d), hari = h ? klHari(h.d) : '';

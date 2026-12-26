@@ -8,6 +8,13 @@ V.utama = {tab: 'utama', async render() {
     : h.duty && h.duty.status === 'RD' ? 'Hari ni: off (' + h.duty.label + ')' : '';
   const kiri = (w === 'owner' ? '' : clockCard(h)) + (w === 'dr' ? drCard() : '') + (w === 'owner' ? '<div id="pdBox">' + pdKadUtama() + '</div>' : w === 'manager' ? actCard() : '') + (w === 'staf' || w === 'manager' ? ssKotak() + aqKotak() + taskCard(h) + usKotak() : '');   // usKotak: Siapa kerja + My off day + Baki saya (utama2.js)
   const kanan = (w === 'owner' ? rpKotak() : '') + (w === 'staf' || w === 'manager' || w === 'dr' || w === 'owner' ? eoKotak() : '') + '<div id="hnBox"></div>' + (w === 'owner' ? '' : todoCard(h)) + (w === 'dr' ? bayarCard() : serahCard(h));
+  if (PS.v2 && PS.v2() && (w === 'staf' || w === 'dr')) {   // V51: layout baru (bottom menu) — satu kolum ikut mockup
+    page('<div class="view u v2u"><div class="hello">' + ava + '<div class="t"><div class="d">' + esc(tarikh(h.date, h.hari)) + '</div><h1 class="n">Hai, ' + esc(me.nama) + '</h1><div class="u2">' + esc(duty) + '</div></div></div>' +
+      clockCard(h) + (w === 'staf' ? '<div id="v2St"></div>' : '') + '<div id="hnBox"></div>' + (w === 'dr' ? drCard() : aqKotak()) + todoCard(h) + (w === 'staf' ? taskCard(h) + ssKotak() + '<div hidden>' + usKotak() + '</div>' : bayarCard()) + serahCard(h) + '</div>');
+    LAJU.banyak('pusat', [['rosterRingkas'], ...(w === 'staf' ? [['rosterMinggu', [US.d || h.date]], ['utamaSaya'], ['tugasHari'], ['arahanSaya'], ['tncSaya'], ['suratSaya'], ['probSaya'], ['probTugas']] : [])]);
+    if (Sess.get().sids.pusat) hnMuat(); tdLoad(); if (w === 'dr') drLoad(); else { usMuat(); aqMuat(); ssUtama(); }
+    return;
+  }
   page('<div class="view u"><div class="hello">' + ava + '<div class="t"><div class="d">' + esc(tarikh(h.date, h.hari)) + '</div><h1 class="n">Hai, ' + esc(me.nama) + '</h1><div class="u2">' + esc(duty) + '</div></div></div>' +
     '<div class="ug"><div>' + kiri + '</div><div>' + kanan + '</div></div></div>');
   // V37: semua bacaan Pusat untuk Utama dalam satu panggilan server (lebih laju)
@@ -92,6 +99,7 @@ function serahCard(h) {
 async function hnMuat() {
   try {
     const r = await psApi('pusat', 'rosterRingkas', []), b = $('hnBox'); if (!b) return;
+    if (r.sur && document.querySelector('.v2u')) return v2Bertugas(r, b);
     const c = {g: 'g', a: 'a', r: 'r', x: 'x'}, K = r.kira;
     b.innerHTML = '<div class="card hn"><h3>Klinik hari ni</h3>' + (r.tutup ? '<div class="muted">Klinik tutup.</div>' :
       '<div class="kp"><span class="' + c[r.st.C] + '">Counter ' + K.C.pagi + ' pagi · ' + K.C.petang + ' petang</span><span class="' + c[r.st.S] + '">Surgery ' + K.S.staf + '/' + K.S.dr + '</span><span class="' + c[r.st.L] + '">' + (K.L.tutup ? 'Lab tutup' : 'Lab ' + K.L.n + '/' + K.L.min) + '</span></div>' +
@@ -99,3 +107,27 @@ async function hnMuat() {
       (r.gerak ? '<div class="small">' + r.gerak + ' pergerakan diluluskan hari ni.</div>' : '')) + '<button class="btn ghost" onclick="go(\'kalendar\')">Lihat siapa bertugas ›</button></div>';
   } catch (e) {}
 }
+
+// ---------- V51: Bertugas hari ni (S1 / S2 pagi / S2 malam) + statistik saya ----------
+function v2Bertugas(r, b) {
+  const K = r.sur.kol || [], L = r.sur.lain || [], nm = a => a.length ? a.map(esc).join(', ') : '—';
+  b.innerHTML = '<div class="card v2bt"><h3>Bertugas hari ni</h3>' + (r.tutup ? '<div class="muted">Klinik tutup' + (r.phNama ? ' · ' + esc(r.phNama) : '') + '.</div>' :
+    (K.length ? '<div class="v2k" style="grid-template-columns:repeat(' + Math.min(K.length, 3) + ',minmax(0,1fr))">' + K.map(k => '<div><small>' + esc(k.s) + '</small><b>' + nm(k.dr) + '</b><span>' + nm(k.as) + '</span>' + (k.masa ? '<em>' + esc(k.masa) + '</em>' : '') + '</div>').join('') + '</div>' : '<div class="muted">Surgery belum diagih.</div>') +
+    L.map(z => '<div class="v2l"><span>' + esc(z.t) + '</span><span>' + nm(z.n) + (z.masa ? ' · ' + esc(z.masa) : '') + '</span></div>').join('') +
+    (r.amaran && r.amaran.length ? '<div class="am a">' + r.amaran.map(a => '<div>' + esc(a) + '</div>').join('') + '</div>' : '')) +
+    '<button class="btn ghost" onclick="go(\'kalendar\')">Roster penuh ›</button></div>';
+}
+function v2Stat() {
+  const b = $('v2St'); if (!b) return;
+  const z = US.me || {}, c = US.cu || {}, al = c.q && c.used ? c.q.al - c.used.al : null, mc = c.q && c.used ? c.q.mc - c.used.mc : null;
+  const kad = (v, l) => '<div><b>' + (v == null || v === '' ? '–' : esc(String(v))) + '</b><small>' + l + '</small></div>';
+  b.innerHTML = '<div class="v2s">' + kad(z.lewat ? z.lewat.guna + (z.lewat.had ? '/' + z.lewat.had : '') : null, 'Lewat bulan ni') + kad(al, 'Baki AL') + kad(mc, 'Baki MC') + '</div>';
+}
+(function () {
+  const s = document.createElement('style');
+  s.textContent = '.v2u{display:flex;flex-direction:column;gap:12px;max-width:640px}.v2u>.card,.v2u>div>.card{margin:0}' +
+    '.v2s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.v2s>div{background:#fff;border-radius:14px;padding:10px;text-align:center;border:1px solid #eee}.v2s b{display:block;font-size:20px;font-weight:900}.v2s small{font-size:11.5px;color:#555;font-weight:700}' +
+    '.v2bt .v2k{display:grid;gap:6px;margin:6px 0}.v2bt .v2k>div{background:#f6f6f6;border-radius:12px;padding:8px}.v2bt .v2k small{display:block;font-size:10.5px;font-weight:900;color:#b45309;letter-spacing:.04em}.v2bt .v2k b{display:block;font-size:13px;margin-top:3px}.v2bt .v2k span{display:block;font-size:12.5px;color:#555}.v2bt .v2k em{display:block;font-style:normal;font-size:11px;color:#777;margin-top:2px}' +
+    '.v2bt .v2l{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #f0f0f0;font-size:14px}.v2bt .v2l span:first-child{font-weight:800}.v2bt .v2l span:last-child{color:#555;text-align:right}';
+  document.head.appendChild(s);
+})();
