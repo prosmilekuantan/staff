@@ -49,7 +49,9 @@ let rtBulan = '', rtBuka = '';
 function rtDraw() {
   if (!document.querySelector('.view') || location.hash.slice(1).split('/')[0] !== 'resit') return;
   const own = PS.real() === 'owner', urus = own || PS.real() === 'manager', aku = (PS.info().me || {}).nama || '', hari = LAJU.hari(); if (!rtBulan) rtBulan = hari.slice(0, 7);
-  const tk = r => String(r.tarikh || r.masa || '').slice(0, 10), lewat = r => String(r.masa || '').slice(0, 7) === rtBulan && tk(r).slice(0, 7) < rtBulan, L = RT.list.filter(r => tk(r).slice(0, 7) === rtBulan || lewat(r)).sort((x, y) => tk(y).localeCompare(tk(x)) || String(y.masa).localeCompare(String(x.masa)));
+  const tk = r => String(r.tarikh || r.masa || '').slice(0, 10), lewat = r => String(r.masa || '').slice(0, 7) === rtBulan && tk(r).slice(0, 7) < rtBulan, L = RT.list.filter(r => tk(r).slice(0, 7) === rtBulan || lewat(r));
+  const sus = localStorage.getItem('psRtSort') || 'tarikh', ikutT = (x, y) => tk(y).localeCompare(tk(x)) || String(y.masa).localeCompare(String(x.masa));   // V50: susun ikut tarikh / item / folder
+  L.sort(sus === 'item' ? (x, y) => String(x.kedai || x.nota || 'Resit').localeCompare(String(y.kedai || y.nota || 'Resit')) || ikutT(x, y) : sus === 'folder' ? (x, y) => (x.status === 'Baru') - (y.status === 'Baru') || String(x.folder || '').localeCompare(String(y.folder || '')) || ikutT(x, y) : ikutT);
   const baru = RT.list.filter(r => r.status === 'Baru').length, kini = RT.list.filter(r => String(r.masa || '').slice(0, 10) === hari).length, q = rtQ || {n: 0, ok: 0, gagal: []}, siap = q.ok + q.gagal.length >= q.n;
   const jum = L.reduce((s, r) => s + (Number(r.amaun) || 0), 0), blm = L.filter(r => !r.bayar).reduce((s, r) => s + (Number(r.amaun) || 0), 0), [Y, M] = rtBulan.split('-').map(Number);
   const opt = v => '<option value="">Ruby kelaskan</option>' + (RT.folder || []).map(f => '<option' + (f === v ? ' selected' : '') + '>' + esc(f) + '</option>').join('');
@@ -61,6 +63,7 @@ function rtDraw() {
       '<div class="small rtk0"><span>Hari ni: <b>' + kini + '</b> · Belum diurus: <b>' + baru + '</b></span><label><input type="checkbox" id="rtAC"' + (localStorage.getItem('psRtCrop') === '0' ? '' : ' checked') + '> Auto crop</label></div></div>'
       : '<div class="card"><div class="small">Ruby: kelaskan dalam menu <b>Admin</b> → <b>Resit</b> → <b>Resit owner</b>.</div></div>') +
     '<div class="rtm"><button class="btn" id="rtP" aria-label="Bulan lepas">‹</button><div><b>' + RT_BLN[M - 1] + ' ' + Y + '</b><div class="small">' + L.length + ' resit · RM ' + jum.toFixed(2) + (blm ? ' · <b style="color:#b91c1c">Belum bayar RM ' + blm.toFixed(2) + '</b>' : '') + '</div></div><button class="btn" id="rtN" aria-label="Bulan depan">›</button></div>' +
+    '<div class="rts"><label>Susun <select id="rtSu">' + [['tarikh', 'Tarikh'], ['item', 'Item (kedai)'], ['folder', 'Folder']].map(o => '<option value="' + o[0] + '"' + (o[0] === sus ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label></div>' +
     (L.length ? '<div class="card rtl0">' + L.map(r => { const ur = r.status !== 'Baru', b = rtBuka === r.id;
       return '<div class="rtr' + (b ? ' on' : '') + '" data-id="' + esc(r.id) + '"><div class="rtd">' + Number(tk(r).slice(8, 10)) + (lewat(r) ? '<small>' + RT_BLN[Number(tk(r).slice(5, 7)) - 1].slice(0, 3) + '</small>' : '') + '</div>' +
         '<div class="rtn"><b>' + esc(r.kedai || r.nota || 'Resit') + '</b><div class="rtn2"><span class="rta">' + (r.amaun ? 'RM ' + Number(r.amaun).toFixed(2) : 'RM –') + '</span>' + (r.bayar ? '<span class="rtpaid">PAID</span>' : '') + '</div>' +
@@ -80,6 +83,7 @@ function rtDraw() {
   if ($('rtAC')) $('rtAC').onchange = e => localStorage.setItem('psRtCrop', e.target.checked ? '1' : '0');
   if ($('rtR')) $('rtR').onclick = () => { const g = q.gagal.map(x => x.f); rtQ = null; rtSimpan(g); };
   const geser = n => { const d = new Date(Y, M - 1 + n, 1); rtBulan = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); rtBuka = ''; rtDraw(); };
+  $('rtSu').onchange = e => { localStorage.setItem('psRtSort', e.target.value); rtDraw(); };
   $('rtP').onclick = () => geser(-1); $('rtN').onclick = () => geser(1);
   document.querySelectorAll('.rt [data-l]').forEach(b => b.onclick = () => rtLihat(b.dataset.l));
   document.querySelectorAll('.rt [data-k]').forEach(b => b.onclick = () => { const id = b.closest('[data-id]').dataset.id; rtBuka = rtBuka === id ? '' : id; rtDraw(); });
@@ -139,6 +143,7 @@ async function rtLihat(id) {
     '.rt .rtn{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.rt .rtn b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rt .rtn2{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.rt .rta{font-weight:800;font-size:13px;white-space:nowrap}' +
     '.rt .rti2{border:0;background:#f3f3f3;border-radius:10px;width:32px;height:32px;font-size:15px;display:inline-flex;align-items:center;justify-content:center;flex:none}.rt .rtc{color:#bbb;font-weight:900}.rt .rtc.ok{background:#dcfce7;color:#166534}' +
     '.rt .rtg{font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px;background:#fef3c7;color:#92400e;white-space:nowrap}.rt .rtg.ok{background:#dcfce7;color:#166534}' +
+    '.rt .rts{display:flex;justify-content:flex-end;margin:-4px 2px 8px}.rt .rts select{border:1px solid #ddd;border-radius:99px;padding:5px 10px;font-weight:700;background:#fff;margin-left:6px}' +
     '.rt .rtd small{display:block;font-size:10px;font-weight:800;color:#b45309}.rt .rtn3{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.rt .rtn3:empty{display:none}.rt .rtz{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none;max-width:118px}.rt .rtz1{display:flex;gap:5px}.rt .rtz .rtg{max-width:118px;overflow:hidden;text-overflow:ellipsis}' +
     '.rt .rtpaid{font-size:10.5px;font-weight:900;letter-spacing:.08em;color:#b91c1c;border:2px solid #b91c1c;border-radius:5px;padding:0 5px;transform:rotate(-8deg)}.rt .rtg.inv{background:#e0e7ff;color:#3730a3}.rt .rtg.lw{background:#ffedd5;color:#9a3412}' +
     '.rt .rtpb{border-top:1px dashed #ddd;padding-top:8px;display:flex;flex-direction:column;gap:6px}.rt .rtpd{font-weight:700;color:#166534;background:#dcfce7;border-radius:8px;padding:8px 10px}' +
