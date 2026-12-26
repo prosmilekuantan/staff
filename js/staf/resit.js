@@ -1,7 +1,7 @@
 // PROSmile: Upload resit (V48) · owner keluarkan resit dari beg, snap / pilih banyak → tersimpan terus (tiada butang Simpan).
 // Ruby kelaskan masuk folder dalam Admin › Resit › Resit owner.
 // Data: Pusat 37_Resit.gs (resitSenarai, resitHantar, resitLihat, resitBuang). Fail dalam Drive Claude › Resit.
-let RT = null, rtPil = 'Baru', rtQ = null;
+let RT = null, rtQ = null;
 if (/[?&]kongsi=1/.test(location.search) && location.hash.slice(1) !== 'resit') history.replaceState(null, '', location.pathname + '#resit');   // V48: datang dari Share
 V.resit = {tab: 'resit', async render() {
   if (!Sess.get().sids.pusat) return page(bar('Upload resit') + '<div class="view"><div class="card">Log keluar dan log masuk semula.</div></div>');
@@ -43,42 +43,62 @@ function rtPotong(i) {
     return [X0, Y0, Math.min(W, X1) - X0, Math.min(H, Y1) - Y0];
   } catch (e) { return asal; }
 }
+const RT_BLN = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
+let rtBulan = '', rtBuka = '';
+/** V49: senarai ikut bulan (tarikh pada resit), susun ikut tarikh. 👁 lihat · 📁 kelaskan / betulkan · ✓ dah diurus. */
 function rtDraw() {
   if (!document.querySelector('.view') || location.hash.slice(1).split('/')[0] !== 'resit') return;
-  const own = PS.real() === 'owner', L = RT.list.filter(r => rtPil === 'Semua' || (rtPil === 'Baru' ? r.status === 'Baru' : r.status !== 'Baru'));
-  const baru = RT.list.filter(r => r.status === 'Baru').length, hari = LAJU.hari(), kini = RT.list.filter(r => String(r.masa || '').slice(0, 10) === hari).length, q = rtQ || {n: 0, ok: 0, gagal: []};
-  const siap = q.ok + q.gagal.length >= q.n;
+  const own = PS.real() === 'owner', hari = LAJU.hari(); if (!rtBulan) rtBulan = hari.slice(0, 7);
+  const tk = r => String(r.tarikh || r.masa || '').slice(0, 10), L = RT.list.filter(r => tk(r).slice(0, 7) === rtBulan).sort((x, y) => tk(y).localeCompare(tk(x)) || String(y.masa).localeCompare(String(x.masa)));
+  const baru = RT.list.filter(r => r.status === 'Baru').length, kini = RT.list.filter(r => String(r.masa || '').slice(0, 10) === hari).length, q = rtQ || {n: 0, ok: 0, gagal: []}, siap = q.ok + q.gagal.length >= q.n;
+  const jum = L.reduce((s, r) => s + (Number(r.amaun) || 0), 0), [Y, M] = rtBulan.split('-').map(Number);
+  const opt = v => '<option value="">Ruby kelaskan</option>' + (RT.folder || []).map(f => '<option' + (f === v ? ' selected' : '') + '>' + esc(f) + '</option>').join('');
   page(bar('Upload resit', 'Snap, tersimpan terus') + '<div class="view rt">' +
     (own ? '<div class="card"><input type="file" id="rtCam" accept="image/*" capture="environment" hidden><input type="file" id="rtGal" accept="image/*,application/pdf" multiple hidden>' +
-      '<div class="small" style="margin-bottom:8px">Keluarkan semua resit dari beg. Snap satu-satu, atau pilih banyak sekali gus. Tak perlu tekan Simpan.</div>' +
       '<div class="rtb"><button class="btn gold" id="rtC">📷 Snap resit</button><button class="btn" id="rtG">📁 Pilih banyak</button></div>' +
       (q.n ? '<div class="rtq"><b>' + (siap ? '✓ ' + q.ok + ' resit disimpan' : 'Menyimpan ' + (q.ok + q.gagal.length + 1) + ' / ' + q.n + '…') + '</b>' +
-        (q.gagal.length ? '<div class="small" style="color:#b91c1c">' + q.gagal.length + ' gagal disimpan.</div>' + (siap ? '<button class="btn" id="rtR">Cuba semula yang gagal</button>' : '') : siap ? '<div class="small">Resit fizikal boleh dibuang. Snap lagi kalau ada.</div>' : '') + '</div>' : '') +
-      '<div class="small" style="margin-top:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>Hari ni: <b>' + kini + '</b> resit · Belum dikelaskan Ruby: <b>' + baru + '</b></span><label><input type="checkbox" id="rtAC"' + (localStorage.getItem('psRtCrop') === '0' ? '' : ' checked') + '> Auto crop</label></div></div>'
-      : '<div class="card"><b>Kelaskan resit owner</b><div class="small">Buka menu <b>Admin</b> → <b>Resit</b> → <b>Resit owner</b> untuk pilih folder.</div></div>') +
-    '<div class="pills">' + [['Baru', 'Belum dikelaskan' + (baru ? ' ' + baru : '')], ['Dah', 'Dah masuk folder'], ['Semua', 'Semua']].map(p => '<button class="pill' + (p[0] === rtPil ? ' on' : '') + '" data-pl="' + p[0] + '">' + p[1] + '</button>').join('') + '</div>' +
-    (L.length ? L.slice(0, 120).map(r => '<div class="card rti"><div class="rth"><b>' + esc(r.tarikh) + (r.amaun ? ' · RM ' + Number(r.amaun).toFixed(2) : '') + '</b><span class="rtg' + (r.status === 'Baru' ? '' : ' ok') + '">' + esc(r.status === 'Baru' ? 'Belum dikelaskan' : r.folder || 'Dah proses') + '</span></div>' +
-      (r.nota ? '<div class="small">' + esc(r.nota) + '</div>' : '') +
-      (own && r.status === 'Baru' ? '<div class="rtk" data-id="' + esc(r.id) + '"><select class="in" data-f><option value="">Ruby kelaskan</option>' + (RT.folder || []).map(f => '<option>' + esc(f) + '</option>').join('') + '</select><input class="in" data-a inputmode="decimal" placeholder="RM"><button class="btn gold" data-s>Simpan</button></div>' : '') +
-      '<div class="rtf"><button class="btn" data-l="' + esc(r.id) + '">Lihat</button>' + (own && r.status === 'Baru' ? '<button class="btn" data-b="' + esc(r.id) + '">Buang</button>' : own && r.status !== 'Baru' ? '<button class="btn" data-u="' + esc(r.id) + '">Buka semula</button>' : '') + '</div></div>').join('') : '<div class="card muted">Tiada resit.</div>') +
+        (q.gagal.length ? '<div class="small" style="color:#b91c1c">' + q.gagal.length + ' gagal disimpan.</div>' + (siap ? '<button class="btn" id="rtR">Cuba semula yang gagal</button>' : '') : siap ? '<div class="small">Resit fizikal boleh dibuang.</div>' : '') + '</div>' : '') +
+      '<div class="small rtk0"><span>Hari ni: <b>' + kini + '</b> · Belum diurus: <b>' + baru + '</b></span><label><input type="checkbox" id="rtAC"' + (localStorage.getItem('psRtCrop') === '0' ? '' : ' checked') + '> Auto crop</label></div></div>'
+      : '<div class="card"><div class="small">Ruby: kelaskan dalam menu <b>Admin</b> → <b>Resit</b> → <b>Resit owner</b>.</div></div>') +
+    '<div class="rtm"><button class="btn" id="rtP" aria-label="Bulan lepas">‹</button><div><b>' + RT_BLN[M - 1] + ' ' + Y + '</b><div class="small">' + L.length + ' resit · RM ' + jum.toFixed(2) + '</div></div><button class="btn" id="rtN" aria-label="Bulan depan">›</button></div>' +
+    (L.length ? '<div class="card rtl0">' + L.map(r => { const ur = r.status !== 'Baru', b = rtBuka === r.id;
+      return '<div class="rtr' + (b ? ' on' : '') + '" data-id="' + esc(r.id) + '"><div class="rtd">' + Number(tk(r).slice(8, 10)) + '</div>' +
+        '<div class="rtn"><b>' + esc(r.kedai || r.nota || 'Resit') + '</b><div class="rtn2"><span class="rta">' + (r.amaun ? 'RM ' + Number(r.amaun).toFixed(2) : 'RM –') + '</span>' + (ur ? '<span class="rtg ok">' + esc(r.folder || 'Dah proses') + '</span>' : '<span class="rtg">Belum</span>') + '</div></div>' +
+        '<button class="rti2" data-l="' + esc(r.id) + '" aria-label="Lihat">👁</button>' + (own ? '<button class="rti2" data-k aria-label="Kelaskan">📁</button>' : '') +
+        '<span class="rti2 rtc' + (ur ? ' ok' : '') + '" title="' + esc(ur ? 'Diurus oleh ' + (r.proses || '') : 'Belum diurus') + '">✓</span></div>' +
+        (b ? '<div class="rtp" data-id="' + esc(r.id) + '"><div class="rtp2"><label class="lb">Tarikh<input class="in" type="date" data-t value="' + esc(tk(r)) + '"></label><label class="lb">RM<input class="in" data-a inputmode="decimal" value="' + (r.amaun || '') + '"></label></div>' +
+          '<label class="lb">Kedai / perkara<input class="in" data-d maxlength="40" value="' + esc(r.kedai || '') + '"></label><label class="lb">Folder<select class="in" data-f>' + opt(ur ? r.folder : '') + '</select></label>' +
+          '<div class="rtf"><button class="btn gold" data-s>Simpan</button><button class="btn" data-o>🔍 Baca semula</button><button class="btn" data-b>Buang</button></div>' +
+          (r.baca === 'Gagal' ? '<div class="small">Resit ni tak dapat dibaca sendiri. Isi tarikh dan RM.</div>' : '') + '</div>' : '');
+    }).join('') + '</div>' : '<div class="card muted">Tiada resit bulan ni.</div>') +
     (own ? '<details class="card"><summary><b>⚙ Senarai folder</b></summary><div class="small" style="margin:6px 0">Satu baris satu folder. Folder Drive dibuat sendiri bila mula diguna.</div><textarea class="in" id="rtFL" rows="8" style="width:100%;padding:8px">' + esc((RT.folder || []).join('\n')) + '</textarea><button class="btn gold" id="rtFS" style="margin-top:8px">Simpan senarai folder</button></details>' : '') + '</div>');
   const ambil = e => { const F = Array.from(e.target.files || []); e.target.value = ''; rtSimpan(F); };
   if ($('rtC')) { $('rtC').onclick = () => $('rtCam').click(); $('rtG').onclick = () => $('rtGal').click(); $('rtCam').onchange = ambil; $('rtGal').onchange = ambil; }
   if ($('rtAC')) $('rtAC').onchange = e => localStorage.setItem('psRtCrop', e.target.checked ? '1' : '0');
   if ($('rtR')) $('rtR').onclick = () => { const g = q.gagal.map(x => x.f); rtQ = null; rtSimpan(g); };
-  document.querySelectorAll('.rt [data-s]').forEach(b => b.onclick = async () => { const c = b.closest('[data-id]'), f = c.querySelector('[data-f]').value; if (!f) return toast('Biar je, Ruby akan kelaskan. Atau pilih folder dulu.');
-    b.disabled = true; try { RT = await psApi('pusat', 'resitKelas', [c.dataset.id, f, c.querySelector('[data-a]').value, '']); toast('Masuk folder ' + f); } catch (e) { toast(e.message, true); } rtDraw(); });
-  document.querySelectorAll('.rt [data-u]').forEach(b => b.onclick = async () => { try { RT = await psApi('pusat', 'resitKelas', [b.dataset.u, '', '', '']); rtDraw(); } catch (e) { toast(e.message, true); } });
-  if ($('rtFS')) $('rtFS').onclick = async () => { try { RT = await psApi('pusat', 'resitFolderSet', [$('rtFL').value.split('\n')]); toast('Senarai folder disimpan'); rtDraw(); } catch (e) { toast(e.message, true); } };
-  document.querySelectorAll('.rt [data-pl]').forEach(b => b.onclick = () => { rtPil = b.dataset.pl; rtDraw(); });
+  const geser = n => { const d = new Date(Y, M - 1 + n, 1); rtBulan = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); rtBuka = ''; rtDraw(); };
+  $('rtP').onclick = () => geser(-1); $('rtN').onclick = () => geser(1);
   document.querySelectorAll('.rt [data-l]').forEach(b => b.onclick = () => rtLihat(b.dataset.l));
-  document.querySelectorAll('.rt [data-b]').forEach(b => b.onclick = async () => { if (!confirm('Buang resit ni? Fail dalam Drive pun dibuang.')) return; try { RT = await psApi('pusat', 'resitBuang', [b.dataset.b]); rtDraw(); } catch (e) { toast(e.message, true); } });
+  document.querySelectorAll('.rt [data-k]').forEach(b => b.onclick = () => { const id = b.closest('[data-id]').dataset.id; rtBuka = rtBuka === id ? '' : id; rtDraw(); });
+  const kerja = async (b, fn) => { b.disabled = true; try { RT = await fn(); return true; } catch (e) { toast(e.message, true); b.disabled = false; return false; } };
+  document.querySelectorAll('.rt [data-s]').forEach(b => b.onclick = async () => {
+    const c = b.closest('.rtp'), id = c.dataset.id, r = RT.list.find(x => x.id === id), f = c.querySelector('[data-f]').value, a = c.querySelector('[data-a]').value, tt = c.querySelector('[data-t]').value, d = c.querySelector('[data-d]').value;
+    const ok = await kerja(b, async () => {
+      if (f) return psApi('pusat', 'resitKelas', [id, f, a, '', tt, d]);
+      if (r && r.status !== 'Baru') await psApi('pusat', 'resitKelas', [id, '', '', '']);
+      return psApi('pusat', 'resitUbah', [id, {amaun: a, tarikh: tt, kedai: d}]);
+    });
+    if (ok) { toast(f ? 'Masuk folder ' + f : 'Disimpan. Ruby akan kelaskan.'); rtBuka = ''; if (tt) rtBulan = tt.slice(0, 7); rtDraw(); }
+  });
+  document.querySelectorAll('.rt [data-o]').forEach(b => b.onclick = async () => { b.textContent = 'Membaca…'; if (await kerja(b, () => psApi('pusat', 'resitBaca', [b.closest('.rtp').dataset.id]))) { toast('Resit dibaca'); rtDraw(); } else b.textContent = '🔍 Baca semula'; });
+  document.querySelectorAll('.rt .rtp [data-b]').forEach(b => b.onclick = async () => { if (!confirm('Buang resit ni? Fail dalam Drive pun dibuang.')) return; if (await kerja(b, () => psApi('pusat', 'resitBuang', [b.closest('.rtp').dataset.id]))) { rtBuka = ''; rtDraw(); } });
+  if ($('rtFS')) $('rtFS').onclick = async () => { try { RT = await psApi('pusat', 'resitFolderSet', [$('rtFL').value.split('\n')]); toast('Senarai folder disimpan'); rtDraw(); } catch (e) { toast(e.message, true); } };
 }
 /** Simpan terus satu-satu ikut giliran. Snap baru masa giliran berjalan → ditambah ke hujung. */
 async function rtSimpan(F) {
   if (!F.length) return;
   const q = rtQ && rtQ.ok + rtQ.gagal.length < rtQ.n ? rtQ : (rtQ = {n: 0, ok: 0, gagal: [], antri: []});
-  q.n += F.length; q.antri.push(...F); rtPil = 'Baru'; rtDraw();
+  q.n += F.length; q.antri.push(...F); rtBulan = ''; rtDraw();
   if (q.jalan) return; q.jalan = true;
   while (q.antri.length) {
     const f = q.antri.shift();
@@ -97,9 +117,12 @@ async function rtLihat(id) {
 (function () {
   const s = document.createElement('style');
   s.textContent = '.rt .rtb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rt .rtb .btn{min-height:52px;font-size:15px}.rt .rtq{margin-top:10px;padding:10px 12px;border-radius:10px;background:#f6f6f6;display:flex;flex-direction:column;gap:6px}' +
-    '.rt .rti{display:flex;flex-direction:column;gap:6px}.rt .rth{display:flex;justify-content:space-between;gap:8px;align-items:center}.rt .rtf{display:flex;gap:6px}.rt .rtf .btn{min-height:34px;font-size:12.5px;padding:0 12px}' +
-    '.rt .rtk{display:grid;grid-template-columns:1fr auto;gap:6px}.rt .rtk select{grid-column:1/-1}.rt .rtk .in{min-height:38px}.rt .rtk .btn{min-height:38px;padding:0 12px}' +
-    '.rt .rtg{font-size:11.5px;font-weight:800;border-radius:99px;padding:3px 9px;background:#fef3c7;color:#92400e;white-space:nowrap}.rt .rtg.ok{background:#dcfce7;color:#166534}' +
+    '.rt .rtk0{margin-top:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.rt .rtm{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 10px;text-align:center}.rt .rtm .btn{min-height:40px;width:44px;padding:0;font-size:20px}' +
+    '.rt .rtl0{padding:4px 10px}.rt .rtr{display:flex;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid #eee}.rt .rtr:last-of-type{border-bottom:0}.rt .rtd{width:30px;font-weight:900;font-size:18px;text-align:center}' +
+    '.rt .rtn{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.rt .rtn b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rt .rtn2{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.rt .rta{font-weight:800;font-size:13px;white-space:nowrap}' +
+    '.rt .rti2{border:0;background:#f3f3f3;border-radius:10px;width:32px;height:32px;font-size:15px;display:inline-flex;align-items:center;justify-content:center;flex:none}.rt .rtc{color:#bbb;font-weight:900}.rt .rtc.ok{background:#dcfce7;color:#166534}' +
+    '.rt .rtg{font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px;background:#fef3c7;color:#92400e;white-space:nowrap}.rt .rtg.ok{background:#dcfce7;color:#166534}' +
+    '.rt .rtp{background:#fafafa;border-radius:12px;padding:10px;margin:0 0 10px;display:flex;flex-direction:column;gap:8px}.rt .rtp2{display:grid;grid-template-columns:1fr 100px;gap:8px}.rt .rtp .in{width:100%}.rt .rtf{display:flex;flex-wrap:wrap;gap:6px}.rt .rtf .btn{min-height:38px;padding:0 12px}' +
     '.rtl{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}.rtl img{max-width:100%;max-height:80vh;border-radius:8px}';
   document.head.appendChild(s);
 })();
