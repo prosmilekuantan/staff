@@ -30,10 +30,17 @@ PS.v2 = function () {
   let p = ''; try { p = localStorage.getItem('psV2') || ''; } catch (e) {}
   return p === '1' || (p !== '0' && typeof APP_CONFIG !== 'undefined' && APP_CONFIG.V2 === true);
 };
+PS.labPg = () => PS.page === 'klinik' && /^#lab(?!prod)/.test(location.hash);   // V54: window Lab Dr
 PS.TAB = function (w, x) {
   const has = m => x.contoh || !!x.sid[m];
+  if (w === 'dr' && PS.labPg()) return [   // V54: Lab · kronologi kes
+    ['hantar', 'Hantar', 'M12 19V5M5 12l7-7 7 7', [['Hantar', 'klinik.html#lab']]],
+    ['status', 'Status', 'M12 8v4l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', [['Status', 'klinik.html#labstatus']]],
+    ['terima', 'Diterima', 'M3 7l9 5 9-5M3 7v10l9 5 9-5V7l-9-5z', [['Diterima', 'klinik.html#labterima']]],
+    ['bil', 'Billing', 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h4', [['Billing', 'klinik.html#labbil']]],
+    ['lagi', 'Lagi', 'M5 12h.01M12 12h.01M19 12h.01', [['Lagi', 'klinik.html#lablagi']]]];
   if (w === 'owner') return [   // V53: Owner app · Utama (kelulusan) · Resit · Planner · Laporan · Lagi
-    ['utama', 'Utama', 'M3 11l9-7 9 7v9H3z', [['Hari ini', 'staf.html#utama'], ['Pending', 'staf.html#pending'], ['Kelulusan cuti', 'klinik.html#kelulusan'], ['Advance & claim', 'gaji.html#mohon']]],
+    ['utama', 'Utama', 'M3 11l9-7 9 7v9H3z', [['Hari ini', 'staf.html#utama'], ['Pending', 'staf.html#pending'], ['Kelulusan cuti', 'klinik.html#kelulusan'], ['Advance & claim', 'gaji.html#mohon'], ['Lab QC', 'klinik.html#labprod']]],
     ['resit', 'Resit', 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h4', [['Resit & invois', 'staf.html#resit']]],
     ['planner', 'Planner', 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4', [['Planner', 'staf.html#planner'], ['Calendar', 'staf.html#calendar']].concat(has('marketing') ? [['Marketing', 'marketing.html#planner']] : [])],
     ['laporan', 'Laporan', 'M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6', [['Laporan', 'klinik.html#laporan'], ['Gaji Dr', 'akaun.html#gajidr'], ['Gaji staf', 'gaji.html#bulan']]],
@@ -47,7 +54,7 @@ PS.TAB = function (w, x) {
   const st = has('stock') ? ['stock', 'Stock', 'M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8', [['Inventory', 'stock.html#inv']].concat(x.stock && x.stock.buy !== false ? [['Buying List', 'stock.html#buy']] : [])]
     : ['chat', 'Chat', 'M4 4h16v12H8l-4 4z', [['Chat', 'staf.html#chat']]];
   return [
-    ['hari', 'Hari ini', 'M12 8v4l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', [['Hari ini', 'staf.html#utama'], ['Pending', 'staf.html#pending']].concat(/kaunter|counter|cs/i.test(x.me.bahagian || '') ? [['Denture', 'klinik.html#denture']] : [])],
+    ['hari', 'Hari ini', 'M12 8v4l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', [['Hari ini', 'staf.html#utama'], ['Pending', 'staf.html#pending']].concat(/kaunter|counter|cs/i.test(x.me.bahagian || '') ? [['Denture', 'klinik.html#denture']] : []).concat(/lab/i.test(x.me.bahagian || '') ? [['Kes lab', 'klinik.html#labprod']] : [])],
     ['cuti', 'Cuti', 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4', [['Mohon cuti / MC', 'staf.html#cuti'], ['Tukar RD', 'staf.html#tukar'], ['Claim RL', 'staf.html#rl'], ['Roster', 'staf.html#roster']]],
     st,
     ['gaji', 'Gaji', 'M3 7h18v12H3zM16 13h2M3 7l3-4h12l3 4', [['Gaji & payslip', 'staf.html#gaji'], ['Advance & claim', 'staf.html#mohon']]],
@@ -71,7 +78,8 @@ PS.bawah = function (x, u) {
   nav.innerHTML = T.map(z => '<a href="' + E(PS.base + z[3][0][1]) + '"' + (z === t ? ' class="on" aria-current="page"' : '') + '><span>' + PS.svg(z[2], 20) + '</span>' + E(z[1]) + '</a>').join('');
   // Kepala: tengah = PROSmile Staff / Dr · kanan = Peti masuk, SOP, profil
   const inbox = (x.me.unread || 0) + (x.chatB || 0) + (x.chatT || 0), cs = x.contoh || !!x.sid.marketing && w === 'staf' && /cs|kaunter/i.test(x.me.bahagian || '');
-  document.getElementById('psHd').innerHTML = '<div class="v2t"><small>PROSMILE</small><b>' + (w === 'dr' ? 'Dr' : w === 'owner' ? 'Owner' : 'Staff') + '</b></div><div class="v2b">' +
+  document.getElementById('psHd').innerHTML = '<div class="v2t"><small>PROSMILE</small><b>' + (w === 'dr' ? (PS.labPg() ? 'Lab' : 'Dr') : w === 'owner' ? 'Owner' : 'Staff') + '</b></div><div class="v2b">' +
+    (w === 'dr' ? '<a href="' + E(PS.base + (PS.labPg() ? 'staf.html#utama' : 'klinik.html#lab')) + '" class="v2i gold v2sw" aria-label="Tukar window">⇄ ' + (PS.labPg() ? 'Klinik' : 'Lab') + '</a>' : '') +
     (cs ? '<a href="' + E(PS.base + 'marketing.html#lapor') + '" class="v2i gold" aria-label="Live &amp; review">' + PS.svg('M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10', 18) + '</a>' : '') +
     '<button type="button" class="v2i" id="psIn" aria-label="Peti masuk">' + PS.svg('M21 12a8 8 0 0 1-12 7l-5 1 1-4a8 8 0 1 1 16-4z', 18) + (inbox ? '<i>' + inbox + '</i>' : '') + '</button>' +
     '<a href="' + E(PS.base + 'sop/#p') + '" class="v2i sop" aria-label="SOP">SOP</a>' +
@@ -95,7 +103,7 @@ PS.bawah = function (x, u) {
     'body.v2 .ps-top{display:flex;position:sticky;top:0;z-index:36;background:#111;border:0;min-height:58px;padding:6px 10px 6px 14px}body.v2 .ps-top>#psCrumb{display:none}body.v2 .ps-top::after{color:#d4af37;position:absolute;left:14px;bottom:4px;font-size:10px}' +
     'body.v2 .ps-hd{display:flex!important;flex:1;align-items:center;gap:8px;color:#fff}body.v2 .v2t{flex:1;text-align:left}body.v2 .v2t small{display:block;font-size:10.5px;color:#d4af37;font-weight:800;letter-spacing:.12em}body.v2 .v2t b{display:block;font-size:18px;font-weight:900;color:#fff}' +
     'body.v2 .v2b{display:flex;gap:6px;align-items:center}body.v2 .v2i{position:relative;width:38px;height:38px;border-radius:11px;border:1px solid #444;background:#1c1c1c;color:#d4af37;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:10px;font-weight:900;cursor:pointer;padding:0}' +
-    'body.v2 .v2i svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}body.v2 .v2i.gold{background:#d4af37;color:#111;border-color:#d4af37}body.v2 .v2i i{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;border-radius:99px;background:#dc2626;color:#fff;font-size:10px;font-style:normal;font-weight:900;line-height:17px;text-align:center;padding:0 3px}' +
+    'body.v2 .v2i svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}body.v2 .v2i.v2sw{width:auto;padding:0 9px;font-size:11px}body.v2 .v2i.gold{background:#d4af37;color:#111;border-color:#d4af37}body.v2 .v2i i{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;border-radius:99px;background:#dc2626;color:#fff;font-size:10px;font-style:normal;font-weight:900;line-height:17px;text-align:center;padding:0 3px}' +
     'body.v2 #psAva{width:40px;height:40px;border:0;background:none;padding:0;cursor:pointer}body.v2 #psAva>*{width:36px;height:36px;border-radius:99px;border:2px solid #d4af37;display:flex;align-items:center;justify-content:center;background:#d4af37;color:#111;font-weight:900;object-fit:cover}' +
     'body.v2 .ps-pl:not(:empty){display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;background:#fff;border-bottom:1px solid #e4e4e7;padding:8px 12px;position:sticky;top:58px;z-index:35;scrollbar-width:none}body.v2 .ps-pl a{flex:none;text-decoration:none}body.v2 .ps-pl span{display:block;border:1px solid #d4d4d8;border-radius:99px;padding:7px 13px;font-size:13px;font-weight:800;color:#111;background:#fff;white-space:nowrap}body.v2 .ps-pl a.on span{background:#111;color:#fff;border-color:#111}' +
     '.ps-bot{display:none}body.v2 .ps-bot{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:45;background:#fff;border-top:1px solid #e5e5e5;padding:6px 4px calc(10px + env(safe-area-inset-bottom));font-family:Inter,system-ui,sans-serif}' +
