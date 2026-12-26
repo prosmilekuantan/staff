@@ -1,6 +1,6 @@
 {
-  "name": "PROSmile Staf",
-  "short_name": "PROSmile",
+  "name": "PROSmile Staff",
+  "short_name": "Staff",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -62,5 +62,6 @@
         }
       ]
     }
-  }
+  },
+  "id": "./"
 }
