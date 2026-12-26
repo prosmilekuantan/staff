@@ -59,11 +59,17 @@ function rtDraw() {
     '<div class="pills">' + [['Baru', 'Belum dikelaskan' + (baru ? ' ' + baru : '')], ['Dah', 'Dah masuk folder'], ['Semua', 'Semua']].map(p => '<button class="pill' + (p[0] === rtPil ? ' on' : '') + '" data-pl="' + p[0] + '">' + p[1] + '</button>').join('') + '</div>' +
     (L.length ? L.slice(0, 120).map(r => '<div class="card rti"><div class="rth"><b>' + esc(r.tarikh) + (r.amaun ? ' · RM ' + Number(r.amaun).toFixed(2) : '') + '</b><span class="rtg' + (r.status === 'Baru' ? '' : ' ok') + '">' + esc(r.status === 'Baru' ? 'Belum dikelaskan' : r.folder || 'Dah proses') + '</span></div>' +
       (r.nota ? '<div class="small">' + esc(r.nota) + '</div>' : '') +
-      '<div class="rtf"><button class="btn" data-l="' + esc(r.id) + '">Lihat</button>' + (own && r.status === 'Baru' ? '<button class="btn" data-b="' + esc(r.id) + '">Buang</button>' : '') + '</div></div>').join('') : '<div class="card muted">Tiada resit.</div>') + '</div>');
+      (own && r.status === 'Baru' ? '<div class="rtk" data-id="' + esc(r.id) + '"><select class="in" data-f><option value="">Ruby kelaskan</option>' + (RT.folder || []).map(f => '<option>' + esc(f) + '</option>').join('') + '</select><input class="in" data-a inputmode="decimal" placeholder="RM"><button class="btn gold" data-s>Simpan</button></div>' : '') +
+      '<div class="rtf"><button class="btn" data-l="' + esc(r.id) + '">Lihat</button>' + (own && r.status === 'Baru' ? '<button class="btn" data-b="' + esc(r.id) + '">Buang</button>' : own && r.status !== 'Baru' ? '<button class="btn" data-u="' + esc(r.id) + '">Buka semula</button>' : '') + '</div></div>').join('') : '<div class="card muted">Tiada resit.</div>') +
+    (own ? '<details class="card"><summary><b>⚙ Senarai folder</b></summary><div class="small" style="margin:6px 0">Satu baris satu folder. Folder Drive dibuat sendiri bila mula diguna.</div><textarea class="in" id="rtFL" rows="8" style="width:100%;padding:8px">' + esc((RT.folder || []).join('\n')) + '</textarea><button class="btn gold" id="rtFS" style="margin-top:8px">Simpan senarai folder</button></details>' : '') + '</div>');
   const ambil = e => { const F = Array.from(e.target.files || []); e.target.value = ''; rtSimpan(F); };
   if ($('rtC')) { $('rtC').onclick = () => $('rtCam').click(); $('rtG').onclick = () => $('rtGal').click(); $('rtCam').onchange = ambil; $('rtGal').onchange = ambil; }
   if ($('rtAC')) $('rtAC').onchange = e => localStorage.setItem('psRtCrop', e.target.checked ? '1' : '0');
   if ($('rtR')) $('rtR').onclick = () => { const g = q.gagal.map(x => x.f); rtQ = null; rtSimpan(g); };
+  document.querySelectorAll('.rt [data-s]').forEach(b => b.onclick = async () => { const c = b.closest('[data-id]'), f = c.querySelector('[data-f]').value; if (!f) return toast('Biar je, Ruby akan kelaskan. Atau pilih folder dulu.');
+    b.disabled = true; try { RT = await psApi('pusat', 'resitKelas', [c.dataset.id, f, c.querySelector('[data-a]').value, '']); toast('Masuk folder ' + f); } catch (e) { toast(e.message, true); } rtDraw(); });
+  document.querySelectorAll('.rt [data-u]').forEach(b => b.onclick = async () => { try { RT = await psApi('pusat', 'resitKelas', [b.dataset.u, '', '', '']); rtDraw(); } catch (e) { toast(e.message, true); } });
+  if ($('rtFS')) $('rtFS').onclick = async () => { try { RT = await psApi('pusat', 'resitFolderSet', [$('rtFL').value.split('\n')]); toast('Senarai folder disimpan'); rtDraw(); } catch (e) { toast(e.message, true); } };
   document.querySelectorAll('.rt [data-pl]').forEach(b => b.onclick = () => { rtPil = b.dataset.pl; rtDraw(); });
   document.querySelectorAll('.rt [data-l]').forEach(b => b.onclick = () => rtLihat(b.dataset.l));
   document.querySelectorAll('.rt [data-b]').forEach(b => b.onclick = async () => { if (!confirm('Buang resit ni? Fail dalam Drive pun dibuang.')) return; try { RT = await psApi('pusat', 'resitBuang', [b.dataset.b]); rtDraw(); } catch (e) { toast(e.message, true); } });
@@ -92,6 +98,7 @@ async function rtLihat(id) {
   const s = document.createElement('style');
   s.textContent = '.rt .rtb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rt .rtb .btn{min-height:52px;font-size:15px}.rt .rtq{margin-top:10px;padding:10px 12px;border-radius:10px;background:#f6f6f6;display:flex;flex-direction:column;gap:6px}' +
     '.rt .rti{display:flex;flex-direction:column;gap:6px}.rt .rth{display:flex;justify-content:space-between;gap:8px;align-items:center}.rt .rtf{display:flex;gap:6px}.rt .rtf .btn{min-height:34px;font-size:12.5px;padding:0 12px}' +
+    '.rt .rtk{display:grid;grid-template-columns:1fr auto;gap:6px}.rt .rtk select{grid-column:1/-1}.rt .rtk .in{min-height:38px}.rt .rtk .btn{min-height:38px;padding:0 12px}' +
     '.rt .rtg{font-size:11.5px;font-weight:800;border-radius:99px;padding:3px 9px;background:#fef3c7;color:#92400e;white-space:nowrap}.rt .rtg.ok{background:#dcfce7;color:#166534}' +
     '.rtl{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}.rtl img{max-width:100%;max-height:80vh;border-radius:8px}';
   document.head.appendChild(s);
