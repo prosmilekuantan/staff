@@ -40,7 +40,7 @@ PS.TAB = function (w, x) {
     ['bil', 'Billing', 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h4', [['Billing', 'klinik.html#labbil']]],
     ['lagi', 'Lagi', 'M5 12h.01M12 12h.01M19 12h.01', [['Lagi', 'klinik.html#lablagi']]]];
   if (w === 'owner') return [   // V53: Owner app · Utama (kelulusan) · Resit · Planner · Laporan · Lagi
-    ['utama', 'Utama', 'M3 11l9-7 9 7v9H3z', [['Hari ini', 'staf.html#utama'], ['Pending', 'staf.html#pending'], ['Kelulusan cuti', 'klinik.html#kelulusan'], ['Advance & claim', 'gaji.html#mohon'], ['Lab QC', 'klinik.html#labprod']]],
+    ['utama', 'Utama', 'M3 11l9-7 9 7v9H3z', [['Hari ini', 'staf.html#utama'], ['Pending', 'staf.html#pending'], ['Kelulusan cuti', 'klinik.html#kelulusan'], ['Advance & claim', 'gaji.html#mohon'], ['Lab QC', 'lab.html']]],
     ['resit', 'Resit', 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h4', [['Resit & invois', 'staf.html#resit']]],
     ['planner', 'Planner', 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4', [['Planner', 'staf.html#planner'], ['Calendar', 'staf.html#calendar']].concat(has('marketing') ? [['Marketing', 'marketing.html#planner']] : [])],
     ['laporan', 'Laporan', 'M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6', [['Laporan', 'klinik.html#laporan'], ['Gaji Dr', 'akaun.html#gajidr'], ['Gaji staf', 'gaji.html#bulan']]],
@@ -54,7 +54,7 @@ PS.TAB = function (w, x) {
   const st = has('stock') ? ['stock', 'Stock', 'M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8', [['Inventory', 'stock.html#inv']].concat(x.stock && x.stock.buy !== false ? [['Buying List', 'stock.html#buy']] : [])]
     : ['chat', 'Chat', 'M4 4h16v12H8l-4 4z', [['Chat', 'staf.html#chat']]];
   return [
-    ['hari', 'Hari ini', 'M12 8v4l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', [['Hari ini', 'staf.html#utama'], ['Pending', 'staf.html#pending']].concat(/kaunter|counter|cs/i.test(x.me.bahagian || '') ? [['Denture', 'klinik.html#denture']] : []).concat(/lab/i.test(x.me.bahagian || '') ? [['Kes lab', 'klinik.html#labprod']] : [])],
+    ['hari', 'Hari ini', 'M12 8v4l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', [['Hari ini', 'staf.html#utama'], ['Pending', 'staf.html#pending']].concat(/kaunter|counter|cs/i.test(x.me.bahagian || '') ? [['Denture', 'klinik.html#denture']] : []).concat(/lab/i.test(x.me.bahagian || '') ? [['Kes lab', 'lab.html']] : [])],
     ['cuti', 'Cuti', 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4', [['Mohon cuti / MC', 'staf.html#cuti'], ['Tukar RD', 'staf.html#tukar'], ['Claim RL', 'staf.html#rl'], ['Roster', 'staf.html#roster']]],
     st,
     ['gaji', 'Gaji', 'M3 7h18v12H3zM16 13h2M3 7l3-4h12l3 4', [['Gaji & payslip', 'staf.html#gaji'], ['Advance & claim', 'staf.html#mohon']]],
@@ -79,7 +79,7 @@ PS.bawah = function (x, u) {
   // Kepala: tengah = PROSmile Staff / Dr · kanan = Peti masuk, SOP, profil
   const inbox = (x.me.unread || 0) + (x.chatB || 0) + (x.chatT || 0), cs = x.contoh || !!x.sid.marketing && w === 'staf' && /cs|kaunter/i.test(x.me.bahagian || '');
   document.getElementById('psHd').innerHTML = '<div class="v2t"><small>PROSMILE</small><b>' + (w === 'dr' ? (PS.labPg() ? 'Lab' : 'Dr') : w === 'owner' ? 'Owner' : 'Staff') + '</b></div><div class="v2b">' +
-    (w === 'dr' && (APP_CONFIG.LAB === true || PS.labPg()) ? '<a href="' + E(PS.base + (PS.labPg() ? 'staf.html#utama' : 'klinik.html#lab')) + '" class="v2i gold v2sw" aria-label="Tukar window">⇄ ' + (PS.labPg() ? 'Klinik' : 'Lab') + '</a>' : '') +
+    (w === 'dr' || w === 'owner' || /lab/i.test(x.me.bahagian || '') ? '<a href="' + E(PS.base + 'lab.html') + '" class="v2i gold v2sw" aria-label="Buka Lab">⇄ Lab</a>' : '') +   // V55: Lab app (lab.html)
     (cs ? '<a href="' + E(PS.base + 'marketing.html#lapor') + '" class="v2i gold" aria-label="Live &amp; review">' + PS.svg('M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10', 18) + '</a>' : '') +
     '<button type="button" class="v2i" id="psIn" aria-label="Peti masuk">' + PS.svg('M21 12a8 8 0 0 1-12 7l-5 1 1-4a8 8 0 1 1 16-4z', 18) + (inbox ? '<i>' + inbox + '</i>' : '') + '</button>' +
     '<a href="' + E(PS.base + 'sop/#p') + '" class="v2i sop" aria-label="SOP">SOP</a>' +

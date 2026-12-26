@@ -1,0 +1,113 @@
+// Lab app · sambung window mockup (dr.js / staf.js) ke Pusat, atau Practice mode (data contoh dalam phone ni sahaja).
+const LAB = { me: null, latih: false, win: '', awal: null };
+const labLS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
+const labLatihOn = () => (typeof psLatihOn === 'function' && psLatihOn()) || localStorage.getItem('psLabLatih') === '1';
+async function labApi(fn, ...args) { return psApi('pusat', fn, args); }
+const LAB_ST_DR = { in: 0, prod: 1, qc: 2, out: 2, shipped: 3, received: 4 };
+const labTkhP = d => { if (!d || !/^\d{4}-\d\d-\d\d/.test(d)) return d || ''; const x = new Date(d.slice(0, 10) + 'T12:00:00Z'); return x.getUTCDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][x.getUTCMonth()]; };
+// rekod server (format window staf) → format window Dr
+const labKeDr = c => Object.assign({}, c, { sum: (c.dept ? c.dept + ' · ' : '') + c.sum, st: LAB_ST_DR[c.st] !== undefined ? LAB_ST_DR[c.st] : 0, sg: c.st === 'prod' ? (c.aligner ? 1 : (c.sg || 0) + 1) : c.sg, tkh: c.tkh ? labTkhP(c.tkh) : c.tkh, _c: c });
+// kes baru dari borang Dr → rekod server
+function labDariDr(x) {
+  const F = x.f || {}, dept = F.dept || String(x.sum || '').split(' · ')[0];
+  return { kodSementara: x.kod, p: x.p, i: x.i, dept, sum: String(x.sum || '').split(' · ').slice(1).join(' · '), rm: x.rm, due: labTkhP(x.due), dueISO: x.due, urg: !!x.urg, pct: x.pct || 0,
+    sub: F.sub === 'cloud' ? 'cloud' : F.sub === 'stl' ? 'cloud' : 'model', file: F.sub !== 'model', redo: F.redo || '', f: F,
+    aligner: false };
+}
+const labNama = () => (LAB.me && LAB.me.nama) || 'Practice';
+const labPendek = () => labNama().replace(/^(dr\.?\s+)/i, 'Dr ').split(' ').slice(0, 2).join(' ');
+
+function labLive(Base, jenis) {
+  return class extends Base {
+    constructor(p) {
+      super(p);
+      this.isOwner = LAB.latih ? true : !!(LAB.me && LAB.me.owner);
+      const kunci = 'psLabLatih_' + jenis;
+      if (LAB.latih) { const sv = labLS(kunci); if (sv) this.state = Object.assign({}, this.state, sv); }
+      else { this.state = Object.assign({}, this.state, { kes: [], shp: jenis === 'staf' ? [] : this.state.shp }); if (LAB.awal) this._terima(LAB.awal, true); }
+      if (jenis === 'dr') { const dr = labLS('psLabDraf'); if (dr) this.state.drafts = dr; }
+    }
+    siapa() { return LAB.latih ? 'Daus' : labPendek(); }
+    setState(o) { const prev = this.state; super.setState(o); if (!this._diam) this._lepas(prev, this.state); }
+    _lepas(prev, now) {
+      if (jenis === 'dr' && prev.drafts !== now.drafts) labLS('psLabDraf', now.drafts || []);
+      if (prev.kes === now.kes && prev.shp === now.shp) return;
+      if (LAB.latih) { labLS('psLabLatih_' + jenis, { kes: now.kes, shp: now.shp, seq: now.seq }); return; }
+      const P = {}, ikut = (L) => { const m = {}; (L || []).forEach(x => m[x.kod || x.id] = x); return m; };
+      if (jenis === 'dr') {
+        const lama = ikut(prev.kes);
+        (now.kes || []).forEach(x => {
+          const a = lama[x.kod];
+          if (!a) (P.baru = P.baru || []).push(labDariDr(x));
+          else {
+            if (a.st !== 4 && x.st === 4) (P.terima = P.terima || []).push(x.kod);
+            if (x.bintang && x.bintang !== a.bintang) (P.rate = P.rate || []).push({ kod: x.kod, n: x.bintang, nota: x.ulasan || '' });
+          }
+        });
+      } else {
+        const lk = ikut(prev.kes), ls = ikut(prev.shp);
+        (now.kes || []).forEach(x => { if (JSON.stringify(x) !== JSON.stringify(lk[x.kod])) (P.kes = P.kes || []).push(x); });
+        (now.shp || []).forEach(x => { if (JSON.stringify(x) !== JSON.stringify(ls[x.id])) (P.shp = P.shp || []).push(x); });
+      }
+      if (Object.keys(P).length) this._hantar(P);
+    }
+    async _muat() { try { this._terima(await labApi('labMuat')); } catch (e) { this.say('Cannot load: ' + e.message); } }
+    async _hantar(P) {
+      this._q = (this._q || Promise.resolve()).then(async () => {
+        try { const d = await labApi('labSimpan', P); this._terima(d); (d.kodBaru || []).forEach(k => { if (k.lama && k.lama !== k.kod) this.say('Saved as ' + k.kod); }); }
+        catch (e) { this.say('Not saved: ' + e.message); this._muat(); }
+      });
+    }
+    _terima(d, awal) {
+      LAB.me = d.me; this.isOwner = !!d.me.owner;
+      const o = jenis === 'dr' ? { kes: d.kes.filter(c => c.saya).map(labKeDr), seq: d.seq } : { kes: d.kes, shp: d.shp || [] };
+      if (awal) { this.state = Object.assign({}, this.state, o); return; }
+      this._diam = true; super.setState(o); this._diam = false;
+    }
+    bukaChat(kod) { if (LAB.latih) return this.setState({ chat: kod, msgs: [] }); location.href = 'staf.html#chat'; }
+    jualBulan() {
+      if (LAB.latih) return 4120;
+      const bln = new Date(Date.now() + 288e5).toISOString().slice(0, 7);
+      return (this.state.kes || []).filter(k => k.tHantar && String(k.tHantar).slice(0, 7) === bln).reduce((a, k) => a + (Number(k.rm) || 0), 0);
+    }
+    renderVals() {
+      const v = super.renderVals(), lat = LAB.latih, nama = labNama();
+      Object.assign(v, {
+        stripOn: true, latihOn: lat, stripBg: lat ? '#fde68a' : '#dcfce7',
+        stripTeks: lat ? 'PRACTICE MODE · sample data, nothing is sent to the lab' : '● Live · ' + nama,
+        modeBtn: lat ? 'Go live' : 'Practice mode',
+        modeTukar: () => { if (typeof psLatihOn === 'function' && psLatihOn()) return this.say('Practice mode is on in the Staff app. Turn it off there first.'); localStorage.setItem('psLabLatih', lat ? '0' : '1'); location.reload(); },
+        latihReset: () => { labLS('psLabLatih_' + jenis, null); location.reload(); },
+        winOn: lat || !!(LAB.me && LAB.me.owner), winBtn: jenis === 'dr' ? 'Lab staff view' : 'Dr view',
+        tukarWin: () => { localStorage.setItem('psLabWin', jenis === 'dr' ? 'staf' : 'dr'); location.reload(); }
+      });
+      if (jenis === 'dr') Object.assign(v, { drNama: lat ? 'Dr Bobby' : nama, tukar: () => { location.href = 'staf.html#utama'; } });
+      else {
+        Object.assign(v, { namaSaya: (lat ? 'Daus' : labPendek()) + ' · Lab', tukar: () => { location.href = 'staf.html#utama'; }, bukaStok: () => { location.href = 'stock.html'; } });
+        if (!lat) {
+          const K = this.state.kes || [], bln = new Date(Date.now() + 288e5).toISOString().slice(0, 7), sy = labPendek();
+          const R = K.filter(k => k.bintang), avg = R.length ? (R.reduce((a, k) => a + k.bintang, 0) / R.length).toFixed(1) : '–';
+          const ini = K.filter(k => String(k.tHantar || k.masa || '').slice(0, 7) === bln && k.team);
+          Object.assign(v, { rating: avg, ratingN: R.length, ulasan: R.filter(k => k.ulasan).slice(0, 3).map(k => ({ s: '★★★★★'.slice(0, k.bintang) + '☆☆☆☆☆'.slice(k.bintang), k: k.kod + ' · ' + k.dr, t: k.ulasan })),
+            kerja: [['Designed', 'D'], ['Printed', 'P'], ['Finished', 'F']].map(x => ({ n: x[0], v: ini.filter(k => k.team[x[1]] === sy).length })).concat([{ n: 'Redo (lab-caused)', v: '–' }]),
+            boostTeks: 'Average 4.5★ or above this month: +10% on your bonus. (Owner sets these values.)' });
+        }
+      }
+      return v;
+    }
+  };
+}
+
+async function labMula() {
+  const akar = document.getElementById('lab');
+  LAB.latih = labLatihOn();
+  if (!LAB.latih) {
+    try { LAB.awal = await labApi('labMuat'); LAB.me = LAB.awal.me; labLS('psLabMe', LAB.me); }
+    catch (e) { akar.innerHTML = '<div class="lbmsg"><b>Cannot open the Lab</b><p>' + String(e.message || e).replace(/</g, '&lt;') + '</p><a href="index.html">Log in</a><button onclick="localStorage.setItem(\'psLabLatih\',\'1\');location.reload()">Try Practice mode</button></div>'; return; }
+  } else LAB.me = labLS('psLabMe');
+  const me = LAB.me || {}, pilih = localStorage.getItem('psLabWin');
+  let win = me.owner || LAB.latih ? (pilih || (me.lab && !me.dr ? 'staf' : me.dr && !me.lab ? 'dr' : 'staf')) : me.lab ? 'staf' : me.dr ? 'dr' : '';
+  if (!win) { akar.innerHTML = '<div class="lbmsg"><b>No Lab access</b><p>This account is not set as a doctor or lab staff. Ask the owner, or try Practice mode.</p><button onclick="localStorage.setItem(\'psLabLatih\',\'1\');location.reload()">Try Practice mode</button><a href="staf.html#utama">Back to Staff app</a></div>'; return; }
+  LAB.win = win; akar.innerHTML = '';
+  DC.pasang(akar, win === 'dr' ? LAB_TPL_DR : LAB_TPL_STAF, labLive(win === 'dr' ? LabDrBase : LabStafBase, win), {});
+}
