@@ -65,7 +65,7 @@ PS.menu = function (w, x) {
   // V46: Gaji Dr baru (kira dari CSV Kumodent). Owner & Manager: semakan + setting. Dr: Gaji saya (approve / dispute). Phone & laptop.
   const AK = pusat && mgr && ['akaun', 'Gaji Dr (baru)', 'Gaji Dr baru', 'akaun.html#gajidr', keep([['Semakan harian', 'akaun.html#gajidr'], own && ['Setting Gaji Dr', 'akaun.html#setting']])];
   const ADM = pusat && mgr && typeof APP_CONFIG !== 'undefined' && APP_CONFIG.ADMIN && ['admin', 'Admin', 'Admin', 'admin.html', []];   // V47: buka Admin app (owner & Ruby)
-  const OWN = pusat && own && ['resit', 'Upload resit', 'Resit', 'staf.html#resit', []];   // V48: Owner snap resit (dalam Staff app, laju) → Ruby kelaskan dalam Admin
+  const OWN = pusat && mgr && ['resit', own ? 'Upload resit' : 'Resit & invois', 'Resit', 'staf.html#resit', []];   // V50: Ruby pun boleh upload invois   // V48: Owner snap resit (dalam Staff app, laju) → Ruby kelaskan dalam Admin
   const AKD = pusat && w === 'dr' && ['akaun', 'Gaji saya', 'Gaji saya', 'akaun.html#saya', []];
   const MT = own && pusat && ['meeting', 'Meeting & poll', 'Meeting', 'klinik.html#meeting', [], {b: x.undiB || 0, red: 1}];
   const CHT = pusat && ['chat', 'Chat', 'Chat', 'staf.html#chat', [], {b: x.chatT || x.chatB || 0, red: x.chatT > 0}];   // V43: Chat Dr ↔ Staf / CS. Merah = to-do belum siap
@@ -88,6 +88,6 @@ PS.menu = function (w, x) {
     g('BANTUAN', [SOP])];
   return [
     g('HARIAN', [UT, CHT, RS([['Tukar RD', 'staf.html#tukar'], ['Mohon cuti / MC', 'staf.html#cuti'], ['Claim RL', 'staf.html#rl']]), UP, SY, pusat && ['suratsaya', 'Surat saya', 'Surat', 'staf.html#suratsaya', [], {}], MT]),
-    g('MODUL', [CSf, w === 'manager' && L(OR), LG, L(ST), w === 'manager' && QUf, ADM, AK, GJ, BY,   // V47: staf tak nampak Ortho, Quotation, Marketing
+    g('MODUL', [CSf, w === 'manager' && L(OR), LG, L(ST), w === 'manager' && QUf, w === 'manager' && OWN, ADM, AK, GJ, BY,   // V47: staf tak nampak Ortho, Quotation, Marketing
       w === 'manager' && pusat && ['arahanstaf', 'Arahan staf', 'Arahan staf', 'staf.html#arahanstaf', [], {}], L(CG), L(LS)]), g('BANTUAN', [SOP])];
 };
