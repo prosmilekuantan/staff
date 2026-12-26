@@ -64,6 +64,8 @@ function labLive(Base, jenis) {
       if (awal) { this.state = Object.assign({}, this.state, o); return; }
       this._diam = true; super.setState(o); this._diam = false;
     }
+    keDr() { labWin('dr'); }
+    keStaf() { labWin('staf'); }
     bukaChat(kod) { if (LAB.latih) return this.setState({ chat: kod, msgs: [] }); location.href = 'staf.html#chat'; }
     jualBulan() {
       if (LAB.latih) return 4120;
@@ -78,10 +80,11 @@ function labLive(Base, jenis) {
         modeBtn: lat ? 'Go live' : 'Practice mode',
         modeTukar: () => { if (typeof psLatihOn === 'function' && psLatihOn()) return this.say('Practice mode is on in the Staff app. Turn it off there first.'); localStorage.setItem('psLabLatih', lat ? '0' : '1'); location.reload(); },
         latihReset: () => { labLS('psLabLatih_' + jenis, null); location.reload(); },
-        winOn: lat || !!(LAB.me && LAB.me.owner), winBtn: jenis === 'dr' ? 'Lab staff view' : 'Dr view',
-        tukarWin: () => { localStorage.setItem('psLabWin', jenis === 'dr' ? 'staf' : 'dr'); location.reload(); }
+        winOn: lat || (!!(LAB.me && LAB.me.owner) && jenis !== 'owner'), winBtn: lat ? 'Switch view' : 'Owner view',
+        tukarWin: () => { const O = ['owner', 'dr', 'staf']; labWin(lat ? O[(O.indexOf(jenis) + 1) % 3] : 'owner'); }
       });
       if (jenis === 'dr') Object.assign(v, { drNama: lat ? 'Dr Bobby' : nama, tukar: () => { location.href = 'staf.html#utama'; } });
+      else if (jenis === 'owner') Object.assign(v, { tukar: () => { location.href = 'staf.html#utama'; } });
       else {
         Object.assign(v, { namaSaya: (lat ? 'Daus' : labPendek()) + ' · Lab', tukar: () => { location.href = 'staf.html#utama'; }, bukaStok: () => { location.href = 'stock.html'; } });
         if (!lat) {
@@ -98,6 +101,7 @@ function labLive(Base, jenis) {
   };
 }
 
+function labWin(w) { try { sessionStorage.setItem('psLabWin', w); } catch (e) {} location.href = 'lab.html'; }
 async function labMula() {
   const akar = document.getElementById('lab');
   LAB.latih = labLatihOn();
@@ -105,9 +109,13 @@ async function labMula() {
     try { LAB.awal = await labApi('labMuat'); LAB.me = LAB.awal.me; labLS('psLabMe', LAB.me); }
     catch (e) { akar.innerHTML = '<div class="lbmsg"><b>Cannot open the Lab</b><p>' + String(e.message || e).replace(/</g, '&lt;') + '</p><a href="index.html">Log in</a><button onclick="localStorage.setItem(\'psLabLatih\',\'1\');location.reload()">Try Practice mode</button></div>'; return; }
   } else LAB.me = labLS('psLabMe');
-  const me = LAB.me || {}, pilih = localStorage.getItem('psLabWin');
-  let win = me.owner || LAB.latih ? (pilih || (me.lab && !me.dr ? 'staf' : me.dr && !me.lab ? 'dr' : 'staf')) : me.lab ? 'staf' : me.dr ? 'dr' : '';
+  const me = LAB.me || {}, q = new URLSearchParams(location.search), pilih = q.get('win') || sessionStorage.getItem('psLabWin');
+  if (q.get('win')) sessionStorage.setItem('psLabWin', q.get('win'));
+  const asal = me.owner ? 'owner' : me.lab ? 'staf' : me.dr ? 'dr' : '';
+  let win = me.owner || LAB.latih ? (['owner', 'dr', 'staf'].indexOf(pilih) >= 0 ? pilih : asal || 'owner') : asal;
   if (!win) { akar.innerHTML = '<div class="lbmsg"><b>No Lab access</b><p>This account is not set as a doctor or lab staff. Ask the owner, or try Practice mode.</p><button onclick="localStorage.setItem(\'psLabLatih\',\'1\');location.reload()">Try Practice mode</button><a href="staf.html#utama">Back to Staff app</a></div>'; return; }
   LAB.win = win; akar.innerHTML = '';
-  DC.pasang(akar, win === 'dr' ? LAB_TPL_DR : LAB_TPL_STAF, labLive(win === 'dr' ? LabDrBase : LabStafBase, win), {});
+  const T = { dr: [LAB_TPL_DR, LabDrBase], staf: [LAB_TPL_STAF, LabStafBase], owner: [LAB_TPL_OWNER, LabOwnerBase] }[win];
+  const inst = DC.pasang(akar, T[0], labLive(T[1], win), {});
+  if (q.get('tab')) inst.setState({ tab: q.get('tab') });
 }

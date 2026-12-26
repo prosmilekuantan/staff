@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lab app (Owner)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+button,input,select,textarea{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #f4f4f4; display: flex; flex-direction: column; position: relative; overflow: hidden; color: #111">
+  <header style="background: #111; color: #fff; padding: 14px 14px 12px; display: grid; grid-template-columns: 90px 1fr 90px; align-items: center">
+    <span style="font-size: 11px; color: #d4af37; font-weight: 800">Owner · Lab</span>
+    <div style="text-align: center"><div style="font-size: 11px; color: #d4af37; font-weight: 800; letter-spacing: .1em">BDL</div><div style="font-size: 18px; font-weight: 900">Lab</div></div>
+    <div style="display: flex; gap: 5px; justify-content: flex-end"><button onClick="{{keDr}}" style="height: 34px; padding: 0 8px; border-radius: 10px; border: 1px solid #444; background: #1c1c1c; color: #d4af37; font-weight: 900; font-size: 10.5px">+ Case</button><button onClick="{{tukar}}" style="height: 34px; padding: 0 8px; border-radius: 10px; border: 1px solid #d4af37; background: #d4af37; color: #111; font-weight: 900; font-size: 10.5px">⇄ Clinic</button></div>
+  </header>
+  <main style="flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+    <sc-if value="{{pillOn}}" hint-placeholder-val="{{ false }}"><div style="display: flex; justify-content: center; gap: 6px; flex-wrap: wrap"><sc-for list="{{pills}}" as="x" hint-placeholder-count="3"><button onClick="{{x.go}}" style="min-height: 34px; padding: 0 12px; border-radius: 99px; border: 1px solid {{x.bd}}; background: {{x.bg}}; color: {{x.fg}}; font-weight: 900; font-size: 12.5px">{{x.n}}</button></sc-for></div></sc-if>
+    <sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
+      <div style="background: #111; color: #fff; border-radius: 16px; padding: 14px"><div style="font-size: 12px; color: #d4af37; font-weight: 800">LAB SALES · {{blnNama}}</div><div style="font-size: 28px; font-weight: 900">{{jualTeks}}</div><div style="font-size: 12.5px; color: #ccc">{{jualSub}}</div></div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px"><sc-for list="{{kira}}" as="c" hint-placeholder-count="6"><button onClick="{{c.go}}" style="background: #fff; border: 0; border-radius: 14px; padding: 9px 4px; text-align: center"><div style="font-size: 19px; font-weight: 900; color: {{c.c}}">{{c.n}}</div><div style="font-size: 10.5px; font-weight: 800; color: #555">{{c.l}}</div></button></sc-for></div>
+      <div style="background: #fff; border-radius: 16px; padding: 12px 14px"><div style="font-weight: 900; margin-bottom: 4px">Needs you today</div><sc-for list="{{perlu}}" as="x" hint-placeholder-count="3"><button onClick="{{x.go}}" style="width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border: 0; border-top: 1px solid #f0f0f0; background: none; text-align: left"><div><div style="font-weight: 800; font-size: 14px">{{x.n}}</div><div style="font-size: 12px; color: #666">{{x.d}}</div></div><span style="font-size: 18px; color: #999">›</span></button></sc-for></div>
+      <div style="background: #fff; border-radius: 16px; padding: 12px 14px"><div style="font-weight: 900; margin-bottom: 4px">Lab team</div><sc-for list="{{team}}" as="x" hint-placeholder-count="3"><div style="padding: 8px 0; border-top: 1px solid #f0f0f0"><div style="display: flex; justify-content: space-between; font-size: 13.5px"><b>{{x.n}}</b><span style="color: #555">★ {{x.r}} · {{x.k}} cases</span></div><div style="height: 6px; border-radius: 99px; background: #eee; margin-top: 5px; overflow: hidden"><div style="height: 100%; width: {{x.p}}; background: #d4af37"></div></div><div style="font-size: 11.5px; color: #666; margin-top: 3px">{{x.t}}</div></div></sc-for></div>
+    </sc-if>
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="0">
+      <div style="background: #fff; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 7px">
+        <div style="display: flex; justify-content: space-between; gap: 8px"><div style="min-width: 0"><div style="font-weight: 900; font-size: 14px">{{r.a}}</div><div style="font-size: 12px; color: #555">{{r.b}}</div><div style="font-size: 12.5px; margin-top: 2px">{{r.c}}</div></div><span style="font-size: 10.5px; font-weight: 800; border-radius: 99px; padding: 3px 8px; white-space: nowrap; height: fit-content; background: {{r.tbg}}; color: {{r.tfg}}">{{r.tag}}</span></div>
+        <sc-if value="{{r.fotoOn}}" hint-placeholder-val="{{ false }}"><div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px"><sc-for list="{{r.foto}}" as="f" hint-placeholder-count="3"><div style="aspect-ratio: 1; border-radius: 10px; background: #e9e4d4; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #6b5d2f">{{f}}</div></sc-for></div></sc-if>
+        <sc-if value="{{r.inOn}}" hint-placeholder-val="{{ false }}"><input value="{{r.inV}}" onChange="{{r.inSet}}" placeholder="{{r.inPh}}" style="min-height: 40px; border: 1px solid #ddd; border-radius: 10px; padding: 0 10px; font-size: 14px; width: 100%; box-sizing: border-box"></sc-if>
+        <div style="display: flex; gap: 6px"><sc-for list="{{r.btn}}" as="x" hint-placeholder-count="2"><button onClick="{{x.go}}" style="flex: {{x.fl}}; min-height: 40px; border: {{x.bd}}; border-radius: 11px; background: {{x.bg}}; color: {{x.fg}}; font-weight: 900; font-size: 13px">{{x.n}}</button></sc-for></div>
+      </div>
+    </sc-for>
+    <sc-if value="{{kosong}}" hint-placeholder-val="{{ false }}"><div style="background: #fff; border-radius: 16px; padding: 18px; text-align: center; color: #777; font-size: 13px">Nothing waiting. 👍</div></sc-if>
+    <sc-if value="{{isLagi}}" hint-placeholder-val="{{ false }}"><div style="background: #fff; border-radius: 16px; padding: 4px 14px"><sc-for list="{{lagi}}" as="x" hint-placeholder-count="5"><button onClick="{{x.go}}" style="width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border: 0; border-bottom: 1px solid #f0f0f0; background: none; text-align: left"><div><div style="font-weight: 800; font-size: 14.5px">{{x.n}}</div><div style="font-size: 12px; color: #666">{{x.d}}</div></div><span style="font-size: 18px; color: #999">›</span></button></sc-for></div></sc-if>
+  </main>
+  <nav style="background: #fff; border-top: 1px solid #e5e5e5; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 6px 4px 16px">
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="5">
+      <button onClick="{{n.go}}" style="border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0; color: {{n.fg}}; font-size: 11px; font-weight: 800; position: relative">
+        <span style="width: 50px; height: 30px; border-radius: 99px; background: {{n.bg}}; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{n.ic}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.icon}}"></path></svg></span>{{n.label}}<sc-if value="{{n.badge}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 0; right: 14px; min-width: 16px; height: 16px; border-radius: 99px; background: #dc2626; color: #fff; font-size: 10px; font-weight: 900; line-height: 16px">{{n.badge}}</span></sc-if>
+      </button>
+    </sc-for>
+  </nav>
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div role="status" style="position: absolute; left: 20px; right: 20px; bottom: 96px; background: #111; color: #fff; border-radius: 12px; padding: 12px 14px; font-weight: 700; font-size: 14px; text-align: center; border: 1px solid #d4af37">{{toast}}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(p) {
+  super(p);
+  const A = (kod, p, dr, batch, trays, due, arch) => ({ kod, p, dr, klinik: 'PROSmile', dal: true, dept: 'Ortho', aligner: true, batch, trays, due, arch: arch || 'UL', sum: 'Aligner · Batch ' + batch + ' · ' + (arch === 'U' ? 'Upper only' : arch === 'L' ? 'Lower only' : 'Upper + Lower'), st: 'prod', rm: 0 });
+  const X = (kod, p, dr, klinik, dept, sum, st, rm, o) => Object.assign({ kod, p, dr, klinik, dal: klinik === 'PROSmile', dept, sum, st, rm, due: '20 Dec' }, o || {});
+  this.state = { tab: 'home', pp: '', nota: {}, toast: '', alD: {}, tab: 'in', pp: 'non', bp: 'ready', sub: '', sort: 'clinic', sel: [], buka: '', undo: null, gab: {}, cTmp: {}, chat: '', draf: '', rec: false, msgs: [], toast: '',
+    kes: [
+      X('L1023', 'Patient K', 'Dr Yasrin', 'PROSmile', 'Fixed', 'Fabricate · Crown 36 · Zirconia · A2', 'in', 250, { due: '6 Jan', sub: 'cloud', file: true }),
+      X('L1024', 'Patient M', 'Dr Hana', 'Klinik Sinar', 'Removable', 'Denture · Acrylic 3D Print · 6 teeth', 'in', 480, { due: '29 Dec', urg: true, pct: 70, sub: 'model', file: false }),
+      X('L1012', 'Patient D', 'Dr Bobby', 'PROSmile', 'Fixed', 'Fabricate · Crown 36 · Zirconia · A2', 'prod', 250, { due: '6 Jan', sg: 1, team: { D: 'Hafiz', P: 'Daus', F: '' }, shade: true, foto: false }),
+      X('L1020', 'Patient N', 'Dr Lim', 'Klinik Ceria', 'Removable', 'Night guard 2.0 mm · Upper', 'prod', 120, { due: '2 Jan', sg: 0, team: { D: '', P: '', F: '' } }),
+      A('L1009', 'Patient P', 'Dr Bobby', 2, [3, 3, 3, 2, 2, 2, 2, 2, 2, 2], '3 Jan'),
+      A('L1015', 'Patient Q', 'Dr Bobby', 1, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], '5 Jan'),
+      A('L1016', 'Patient V', 'Dr Yasrin', 3, [2, 2, 2, 2, 2, 2, 2, 2], '4 Jan', 'U'),
+      A('L1018', 'Patient W', 'Dr Syida', 1, [0, 0, 0, 0, 0, 0], '8 Jan'),
+      A('L1019', 'Patient X', 'Dr Bobby', 4, [5, 5, 5, 5, 5, 5, 5, 5, 5, 5], '30 Dec'),
+      X('L1010', 'Patient A', 'Dr Bobby', 'PROSmile', 'Removable', 'Denture · Acrylic 3D Print · 14 teeth', 'qc', 600, { due: '30 Dec' }),
+      X('L1005', 'Patient E', 'Dr Syida', 'PROSmile', 'Ortho', 'Retainer · Essix · Upper + Lower', 'out', 160, { due: '27 Dec', chk: [] }),
+      Object.assign(A('L1008', 'Patient L', 'Dr Bobby', 1, [5, 5, 5, 5, 5, 5], '27 Dec'), { st: 'out', chk: [] }),
+      X('L1001', 'Patient R', 'Dr Amir', 'Klinik Mesra', 'Fixed', 'Fabricate · Crown 46 · PFM · A3', 'out', 200, { due: '26 Dec', chk: ['Label printed'], lbl: 'Sarah · 9:40am' }),
+      X('L1013', 'Patient Y', 'Dr Hana', 'Klinik Sinar', 'Fixed', 'Fabricate · Crown 21 · Emax · A1', 'out', 345, { due: '28 Dec', chk: [] }),
+      X('L1014', 'Patient Z', 'Dr Hana', 'Klinik Sinar', 'Removable', 'Night guard 3.0 mm · Lower', 'out', 120, { due: '28 Dec', chk: [] }),
+      X('L1002', 'Patient B', 'Dr Bobby', 'PROSmile', 'Removable', 'Denture · CoCr · Upper', 'shipped', 600, { cara: 'PROSmile box' }),
+      X('L0998', 'Patient S', 'Dr Hana', 'Klinik Sinar', 'Ortho', 'Retainer · Hawley · Upper', 'shipped', 150, { cara: 'Courier · J&T JT6300112' }),
+      X('L0995', 'Patient F', 'Dr Amir', 'Klinik Mesra', 'Fixed', 'Crown 14 · Zirconia · A3', 'received', 250),
+      X('L0996', 'Patient F', 'Dr Amir', 'Klinik Mesra', 'Fixed', 'Crown 15 · Zirconia · A3', 'received', 250),
+      X('L0993', 'Patient H', 'Dr Lim', 'Klinik Ceria', 'Removable', 'Night guard 2.0 mm · Upper', 'received', 120),
+      X('L0990', 'Patient T', 'Dr Amir', 'Klinik Mesra', 'Fixed', 'Crown 11 · Emax · A1', 'received', 345),
+      X('L0985', 'Patient U', 'Dr Hana', 'Klinik Sinar', 'Removable', 'Night guard 2.0 mm · Upper', 'received', 120),
+      X('L0975', 'Patient I', 'Dr Lim', 'Klinik Ceria', 'Fixed', 'Crown 26 · Zirconia · A2', 'received', 250),
+      X('L0970', 'Patient J', 'Dr Amir', 'Klinik Mesra', 'Fixed', 'Veneer 11 · Emax · BL2', 'received', 345),
+      X('L0980', 'Patient E', 'Dr Syida', 'PROSmile', 'Fixed', 'Crown 26 · Zirconia · A3', 'received', 250),
+      X('L0960', 'Patient G', 'Dr Yasrin', 'PROSmile', 'Fixed', 'Crown 47 · Zirconia · A3', 'received', 250, { bil: 'deducted' })],
+    shp: [
+      { id: 'S20', klinik: 'Klinik Sinar', dr: 'Dr Hana', kes: ['L0998'], cara: 'J&T JT6300112', kurier: '', st: 'ready', hari: 0 },
+      { id: 'S19', klinik: 'Klinik Mesra', dr: 'Dr Amir', kes: ['L0995', 'L0996'], cara: 'J&T JT6300098', kurier: '', st: 'ready', hari: 0 },
+      { id: 'S18', klinik: 'Klinik Ceria', dr: 'Dr Lim', kes: ['L0993'], cara: 'Runner', kurier: 0, st: 'billed', hari: 3 },
+      { id: 'S15', klinik: 'Klinik Mesra', dr: 'Dr Amir', kes: ['L0990'], cara: 'J&T JT6300041', kurier: 18, st: 'billed', hari: 20 },
+      { id: 'S14', klinik: 'Klinik Sinar', dr: 'Dr Hana', kes: ['L0985'], cara: 'J&T JT6300030', kurier: 12, st: 'billed', hari: 17, slip: true },
+      { id: 'S12', klinik: 'Klinik Ceria', dr: 'Dr Lim', kes: ['L0975'], cara: 'Runner', kurier: 10, st: 'paid', hari: 25 },
+      { id: 'S11', klinik: 'Klinik Mesra', dr: 'Dr Amir', kes: ['L0970'], cara: 'J&T JT6300012', kurier: 15, st: 'paid', hari: 30 }] };
+  this.state = Object.assign({}, this.state, { tab: 'home', pp: '', nota: {}, toast: '' });
+  const ini = new Date(Date.now() + 288e5).toISOString().slice(0, 7), dulu = new Date(Date.now() + 288e5 - 30 * 864e5).toISOString().slice(0, 7);
+  this.state.kes = this.state.kes.map((k, i) => (k.st === 'shipped' || k.st === 'received') && !k.tHantar ? Object.assign({}, k, { tHantar: (i % 3 ? ini : dulu) + '-10' }) : k);
+}
+say(t) { this.setState({ toast: t }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 2400); }
+renderVals() {
+const s = this.state, set = o => this.setState(o), tab = s.tab, TERMS = 14;
+const K = kod => s.kes.find(k => k.kod === kod);
+const upK = (kod, o) => set({ kes: s.kes.map(k => k.kod === kod ? Object.assign({}, k, o) : k) });
+const upSh = (id, o) => set({ shp: s.shp.map(x => x.id === id ? Object.assign({}, x, o) : x) });
+const shAmt = sh => sh.kes.reduce((a, kd) => a + (K(kd) ? Number(K(kd).rm) || 0 : 0), 0), shTot = sh => shAmt(sh) + (sh.kurier === '' ? 0 : Number(sh.kurier) || 0);
+const fmt = n => 'RM ' + n.toLocaleString('en-MY', { maximumFractionDigits: 2 });
+const QC = s.kes.filter(k => k.st === 'qc'), SLIP = s.shp.filter(x => x.st === 'billed' && x.slip), BIL = s.shp.filter(x => x.st === 'billed');
+const T = { home: 'Overview', qc: 'QC', bayar: 'Payments', kes: 'Cases', lagi: 'More' };
+const icon = { home: 'M3 12h4l3-8 4 16 3-8h4', qc: 'M9 12l2 2 4-4M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', bayar: 'M3 7h18v12H3zM3 11h18M7 15h3', kes: 'M4 6h16M4 12h16M4 18h10', lagi: 'M5 12h.01M12 12h.01M19 12h.01' };
+const badge = { qc: QC.length, bayar: SLIP.length };
+const nav = Object.keys(T).map(k => ({ label: T[k], icon: icon[k], badge: badge[k] ? String(badge[k]) : '', bg: k === tab ? '#111' : 'transparent', fg: k === tab ? '#111' : '#6b6b6b', ic: k === tab ? '#d4af37' : '#6b6b6b', go: () => set({ tab: k, pp: '' }) }));
+const B = (n, go, gaya, fl) => ({ n, go, fl: fl || '1', bg: gaya === 'gold' ? '#d4af37' : gaya === 'red' ? '#fee2e2' : '#fff', fg: gaya === 'red' ? '#991b1b' : '#111', bd: gaya ? '0' : '1px solid #ddd' });
+const row = o => Object.assign({ a: '', b: '', c: '', tag: '', tbg: '#f2f2f2', tfg: '#444', fotoOn: false, foto: [], inOn: false, inV: '', inSet: () => {}, inPh: '', btn: [] }, o);
+const pill = (id, n) => { const on = (s.pp || '') === id; return { n, bg: on ? '#111' : '#fff', fg: on ? '#d4af37' : '#111', bd: on ? '#111' : '#ddd', go: () => set({ pp: id }) }; };
+const PSTG = { Fixed: 3, Removable: 3, Ortho: 3 };
+let rows = [], pills = [];
+if (tab === 'qc') rows = QC.map(k => row({ a: k.kod + ' · ' + k.p, b: k.dr + ' · ' + k.klinik + ' · due ' + k.due, c: k.dept + ' · ' + k.sum + (k.team ? ' · by ' + ['D', 'P', 'F'].map(r => k.team[r]).filter(Boolean).join(', ') : ''), tag: 'Waiting QC', tbg: '#e0e7ff', tfg: '#3730a3',
+  fotoOn: true, foto: k.aligner ? ['Sets', 'Fit on model', 'Packing'] : ['Finished', 'Shade', 'Fit on model'],
+  inOn: true, inV: s.nota[k.kod] || '', inSet: e => set({ nota: Object.assign({}, s.nota, { [k.kod]: e.target.value }) }), inPh: 'Reason if returning',
+  btn: [B('↩ Return to lab', () => { const n = (s.nota[k.kod] || '').trim(); if (!n) return this.say('Write the reason first'); upK(k.kod, { st: 'prod', sg: k.aligner ? k.sg : Math.max(0, (PSTG[k.dept] || 3) - 1), foto: false, qcNota: n }); this.say(k.kod + ' returned to production with your note'); }, 'red'),
+    B('Pass QC ✓', () => { upK(k.kod, { st: 'out', chk: [] }); this.say(k.kod + ' passed. Moved to Case out.'); }, 'gold', '2')] }));
+if (tab === 'bayar') {
+  const grp = {}; BIL.forEach(x => { const g = grp[x.klinik] = grp[x.klinik] || { klinik: x.klinik, rm: 0, n: 0, hari: 0 }; g.rm += shTot(x); g.n++; g.hari = Math.max(g.hari, x.hari || 0); });
+  const H = Object.keys(grp).map(k => grp[k]).sort((a, b) => b.hari - a.hari);
+  pills = [pill('', 'Slips · ' + SLIP.length), pill('hutang', 'Outstanding · ' + H.length)];
+  rows = s.pp === 'hutang' ? H.map(h => row({ a: h.klinik, b: h.n + ' invoice' + (h.n > 1 ? 's' : '') + ' · oldest ' + h.hari + ' days', c: fmt(h.rm), tag: h.hari > TERMS ? 'Overdue' : 'Within terms', tbg: h.hari > TERMS ? '#fee2e2' : '#e0f2fe', tfg: h.hari > TERMS ? '#991b1b' : '#075985' }))
+    : SLIP.map(x => row({ a: x.klinik + ' · ' + fmt(shTot(x)), b: x.id + ' · ' + x.dr + ' · ' + x.kes.join(', '), c: 'Payment slip uploaded', tag: 'Day ' + x.hari, fotoOn: true, foto: ['Payment slip'],
+      btn: [B('Reject', () => { upSh(x.id, { slip: false }); this.say('Slip rejected. Lab staff notified.'); }, 'red'), B('Verify → Paid ✓', () => { upSh(x.id, { st: 'paid' }); this.say('Payment verified'); }, 'gold', '2')] }));
+}
+const STG = { in: ['Case in', '#fff7e0', '#92400e'], prod: ['Production', '#e0e7ff', '#3730a3'], qc: ['Production', '#e0e7ff', '#3730a3'], out: ['Case out', '#dcfce7', '#166534'], shipped: ['Case out', '#dcfce7', '#166534'] };
+if (tab === 'kes') { pills = [pill('', 'All'), pill('Case in', 'Case in'), pill('Production', 'Production'), pill('Case out', 'Case out')];
+  rows = s.kes.filter(k => STG[k.st] && (!s.pp || STG[k.st][0] === s.pp)).map(k => row({ a: k.kod + ' · ' + k.p, b: k.dr + ' · ' + k.klinik + (k.urg ? ' · URGENT ' : ' · due ') + k.due, c: k.dept + ' · ' + k.sum + (k.st === 'qc' ? ' · waiting QC' : k.st === 'shipped' ? ' · on the way' : ''), tag: STG[k.st][0], tbg: STG[k.st][1], tfg: STG[k.st][2] })); }
+const now = new Date(Date.now() + 288e5), ini = now.toISOString().slice(0, 7), dulu = new Date(now.getTime() - 30 * 864e5).toISOString().slice(0, 7);
+const jualOf = (b, f) => s.kes.filter(k => String(k.tHantar || '').slice(0, 7) === b && (!f || f(k))).reduce((a, k) => a + (Number(k.rm) || 0), 0);
+const jI = jualOf(ini), jD = jualOf(dulu), jE = jualOf(ini, k => !k.dal), jP = jualOf(ini, k => k.dal), BLN = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
+const BB = s.shp.filter(x => x.st !== 'ready'), cT = BB.reduce((a, x) => a + x.kes.length, 0), cP = BB.filter(x => x.st === 'paid').reduce((a, x) => a + x.kes.length, 0);
+const nama = {}; s.kes.filter(k => k.team && String(k.tHantar || k.masa || ini).slice(0, 7) === ini).forEach(k => ['D', 'P', 'F'].forEach(r => { const n = k.team[r]; if (!n) return; const x = nama[n] = nama[n] || { n, D: 0, P: 0, F: 0, b: [] }; x[r]++; if (k.bintang) x.b.push(k.bintang); }));
+const TM = Object.keys(nama).map(k => nama[k]), mx = Math.max(1, ...TM.map(x => x.D + x.P + x.F));
+const od = BIL.filter(x => (x.hari || 0) > TERMS).sort((a, b) => b.hari - a.hari)[0];
+const lagi = [['Price list', 'Edit price per service · shared with clinics'], ['Bonus tiers & quality booster', 'Sales tiers, rating target, % booster'], ['Payment terms', 'Days before an invoice is overdue (now ' + TERMS + ')'], ['Lab fees to Ruby', 'PROSmile cases going into Dr pay'], ['Lab staff view', 'See the board exactly as staff see it'], ['Reports', 'Sales by clinic, by service, remakes']].map(x => ({ n: x[0], d: x[1], go: () => x[0] === 'Lab staff view' && this.keStaf ? this.keStaf() : this.say(x[0] + ': coming next') }));
+return {
+  nav, pills, pillOn: pills.length > 0, rows, kosong: (tab === 'qc' || tab === 'bayar' || tab === 'kes') && !rows.length, isHome: tab === 'home', isLagi: tab === 'lagi', lagi,
+  blnNama: BLN[now.getUTCMonth()], jualTeks: fmt(jI), jualSub: 'Last month ' + fmt(jD) + (jD ? ' · ' + (jI >= jD ? '+' : '') + Math.round((jI - jD) / jD * 100) + '%' : '') + ' · External ' + fmt(jE) + ' · PROSmile ' + fmt(jP),
+  kira: [[QC.length, 'Waiting QC', '#3730a3', 'qc'], [SLIP.length, 'Slips to verify', '#b45309', 'bayar'], [s.kes.filter(k => k.urg && STG[k.st]).length, 'Urgent', '#b91c1c', 'kes'], [s.kes.filter(k => k.st === 'in').length, 'Case in', '#111', 'kes'], [s.kes.filter(k => k.st === 'prod').length, 'In production', '#111', 'kes'], [(cT ? Math.round(cP / cT * 100) : 0) + '%', 'Collected', '#16a34a', 'bayar']].map(x => ({ n: x[0], l: x[1], c: x[2], go: () => set({ tab: x[3], pp: x[3] === 'bayar' && x[1] === 'Collected' ? 'hutang' : '' }) })),
+  perlu: [[QC.length ? 'QC · ' + QC.length + ' case' + (QC.length > 1 ? 's' : '') : '', 'Pass or return to the lab', 'qc', ''], [SLIP.length ? 'Payment slips · ' + SLIP.length : '', 'Verify so invoices close', 'bayar', ''], [od ? 'Overdue · ' + od.klinik + ' ' + fmt(shTot(od)) : '', (od ? od.hari : 0) + ' days since invoice', 'bayar', 'hutang']].filter(x => x[0]).map(x => ({ n: x[0], d: x[1], go: () => set({ tab: x[2], pp: x[3] }) })).concat(QC.length || SLIP.length || od ? [] : [{ n: 'All clear 👍', d: 'Nothing needs you right now', go: () => {} }]),
+  team: TM.map(x => { const b = x.b.length ? (x.b.reduce((a, v) => a + v, 0) / x.b.length).toFixed(1) : '–'; return { n: x.n, r: b, k: x.D + x.P + x.F, p: Math.round((x.D + x.P + x.F) / mx * 100) + '%', t: 'Designed ' + x.D + ' · Printed ' + x.P + ' · Finished ' + x.F }; }),
+  keDr: () => this.keDr ? this.keDr() : this.say('Opens Dr view to submit a case'), tukar: () => this.say('Back to the Clinic window'), toast: s.toast };
+}
+}
+</script>
+</body>
+</html>

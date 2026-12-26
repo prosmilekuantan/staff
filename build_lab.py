@@ -59,3 +59,5 @@ bina('LabStaf.dc.html', 'LAB_TPL_STAF', 'LabStafBase', 'staf.js',
       ("'Invoices re-sent'", "'Marked as re-sent'"),
       ("'Reminders sent to ' + SELSH.length + ' clinic' + (SELSH.length > 1 ? 's' : '')", "'Reminder noted · ' + SELSH.length + ' clinic' + (SELSH.length > 1 ? 's' : '')"),
       ("const jual = 4120,", "const jual = this.jualBulan ? this.jualBulan() : 4120,")])
+
+bina('LabOwner.dc.html', 'LAB_TPL_OWNER', 'LabOwnerBase', 'owner.js', [], [])
