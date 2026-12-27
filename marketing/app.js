@@ -52,8 +52,8 @@ V['video.arkib'] = () => { VD.f = 'Dah post'; try { return V['archive.video']() 
 V.lagi = function () {
   const L = [['archive', 'Archive (bank soalan, footage, video)'], B.me.role === 'Owner' && ['setting', 'Setting Marketing'], B.me.role === 'Marketing' && ['lapor', 'Lapor live & review']].filter(Boolean);
   return '<div class="card mka-l">' + L.map(x => '<button onclick="tab(\'' + x[0] + '\')"><span>' + x[1] + '</span><i>›</i></button>').join('') +
-    '<a href="staf.html"><span>Buka Staff app</span><i>›</i></a>' + (B.me.role === 'Owner' ? '<a href="staf.html#utama"><span>Kembali ke Owner app</span><i>›</i></a>' : '') + '</div>' +
-    '<div class="card mka-l"><button onclick="mkLama()"><span>Guna paparan lama</span><i>›</i></button></div>';
+    (window.PS_DIR ? '' : '<a href="staf.html"><span>Buka Staff app</span><i>›</i></a>') + (!window.PS_DIR && B.me.role === 'Owner' ? '<a href="staf.html#utama"><span>Kembali ke Owner app</span><i>›</i></a>' : '') + '</div>' +
+    (window.PS_DIR ? '' : '<div class="card mka-l"><button onclick="mkLama()"><span>Guna paparan lama</span><i>›</i></button></div>');
 };
 function mkLama() { try { localStorage.setItem('psMkApp', '0'); if (localStorage.getItem('psV2') === '1') localStorage.setItem('psV2', '0'); } catch (e) {} T = 'planner'; draw(); }
 

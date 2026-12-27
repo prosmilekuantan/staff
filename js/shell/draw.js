@@ -6,7 +6,7 @@ PS.esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;'
 PS.svg = (d, z) => '<svg width="' + z + '" height="' + z + '" viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>';
 
 PS.bil = (o, n) => o.subs ? o.subs[n] || 0 : o.sub === n ? o.b || 0 : 0;   // nombor pada submenu
-PS.url = u => /^http/.test(u) ? u : PS.base + u;
+PS.url = u => /^(https?:|\.\.\/)/.test(u) ? u : PS.base + u;
 PS.state = function () {
   const s = Sess.get() || {sids: {}}, i = PS.info(), n = PS.noti || {};
   return {sid: s.sids, role: i.role, me: i.me, stock: i.stock, baru: n.baru || 0, quote: n.quote || 0, balas: n.balas || 0, mohon: n.mohon || 0, trf: n.trf || 0, trfOn: !!n.trfOn, ld: n.ld || '', ldT: n.ldT || 0, kesB: n.kesB || 0, gantiB: n.gantiB || 0, cutiDr: n.cutiDr || 0, undiB: n.undiB || 0, lesenB: n.lesenB || 0, gerakB: n.gerakB || 0, balikB: n.balikB || 0, chatT: n.chatT || 0, chatB: n.chatB || 0, pend: Number(localStorage.getItem('psPend') || 0), slip: n.slip && n.slip > (localStorage.getItem('psSlip') || '') ? 1 : 0, contoh: PS.real() === 'owner' && PS.win() !== 'owner'};
@@ -32,11 +32,11 @@ PS.draw = function () {
     if (cur) { nm = i[1]; sn = at[1] || ''; }
     return '<div class="ps-i' + (cur ? ' on' : '') + (op ? ' op' : '') + '"><a href="' + E(PS.url(i[3])) + '"' + (/^http/.test(i[3]) ? ' target="_blank" rel="noopener"' : '') + ' data-k="' + i[0] + '"' + (has ? ' data-sub="1"' : '') + (cur ? ' aria-current="page"' : '') + '>' +
       PS.svg(PS.ICON[i[0]] || PS.ICON.utama, 19) + '<span class="ps-l">' + E(i[1]) + ((PS.LAP || []).indexOf(i[0]) >= 0 ? '<i class="ps-lap" title="Lebih sesuai di laptop">' + PS.svg('M4 5h16v10H4zM2 19h20', 12) + '</i>' : '') + '</span><span class="ps-r">' + E(i[2]) + '</span>' + bdg(o.b, o.red) + (o.soon ? soon : '') + (has ? chev : '') + '</a>' +
-      (has ? '<div class="ps-s">' + i[4].map(z => '<a href="' + E(PS.base + z[1]) + '" data-z="1" class="' + (cur && at[1] === z[0] ? 'on' : '') + '"><span>' + E(z[0]) + '</span>' + (PS.bil(o, z[0]) ? bdg(PS.bil(o, z[0]), o.red) : '') + (z[2] ? soon : '') + '</a>').join('') + '</div>' : '') + '</div>';
+      (has ? '<div class="ps-s">' + i[4].map(z => '<a href="' + E(PS.url(z[1])) + '" data-z="1" class="' + (cur && at[1] === z[0] ? 'on' : '') + '"><span>' + E(z[0]) + '</span>' + (PS.bil(o, z[0]) ? bdg(PS.bil(o, z[0]), o.red) : '') + (z[2] ? soon : '') + '</a>').join('') + '</div>' : '') + '</div>';
   };
   const W = [['owner', 'Window Owner'], ['manager', 'Window Manager'], ['dr', 'Window Dr'], ['staf', 'Window Staf']].filter(z => real === 'owner' && z[0] !== w), lab = real === 'owner' || x.me.lab;
   const y = side.scrollTop;
-  side.innerHTML = '<div class="ps-logo"><img src="' + PS.base + 'icon-192.png" alt=""><b>PRO<i>Smile</i></b></div>' +
+  side.innerHTML = '<div class="ps-logo"><img src="' + PS.root + 'icon-192.png" alt=""><b>PRO<i>Smile</i></b></div>' +
     '<div class="ps-me"><span>' + E((nama.replace(/^Dr /, '') || '?')[0]) + '</span><div><b>' + E(nama) + '</b><small>' + E(tajuk) + '</small></div></div>' +
     G.filter(g => g[1].length).map(g => '<div class="ps-g">' + (g[0] ? '<h6>' + g[0] + '</h6>' : '') + g[1].map(item).join('') + '</div>').join('') +
     '<div class="ps-w">' + (W2 = (PS.qr() ? '<button data-qr="1" class="qr">Papar QR clock in</button>' : '') + (W.length ? '<h6>TUKAR WINDOW</h6>' : '') + W.map(z => '<button data-w="' + z[0] + '">' + z[1] + '</button>').join('') + '' +

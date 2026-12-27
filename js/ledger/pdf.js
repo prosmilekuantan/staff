@@ -1,6 +1,6 @@
 // Ledger: baca PDF dalam browser sendiri (bank statement, resit Shopee). Fail statement tak di-upload ke mana-mana.
 async function pdfBaris(fail) {
-  const lib = await import(PS.base + 'sop/pdfjs/pdf.min.mjs'); lib.GlobalWorkerOptions.workerSrc = PS.base + 'sop/pdfjs/pdf.worker.min.mjs';
+  const lib = await import(PS.root + 'sop/pdfjs/pdf.min.mjs'); lib.GlobalWorkerOptions.workerSrc = PS.root + 'sop/pdfjs/pdf.worker.min.mjs';
   const kerja = lib.getDocument({data: new Uint8Array(await fail.arrayBuffer())}); let cuba = 0;
   kerja.onPassword = cb => { const p = prompt(cuba++ ? 'Password salah. Cuba lagi:' : 'PDF ni ada password. Taip password statement:'); if (p === null) { kerja.destroy(); return; } cb(p); };
   const doc = await kerja.promise, L = [];

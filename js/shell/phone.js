@@ -6,7 +6,7 @@ PS.phone = function (i, sub, u) {
   const E = PS.esc, hd = document.getElementById('psHd'), pl = document.getElementById('psPl'), o = i && i[5] || {}, S = i ? i[4] : [];
   hd.innerHTML = '<div><b>' + E(i ? i[1] : 'PROSmile') + '</b><small>' + E(u.win) + '</small></div><button aria-label="Akaun saya" id="psAva">' + (u.gambar ? '<img src="' + E(u.gambar) + '" alt="" referrerpolicy="no-referrer">' : '<span>' + E((u.nama.replace(/^Dr /, '') || '?')[0]) + '</span>') + '</button>';
   document.getElementById('psAva').onclick = () => PS.akaun(u);
-  pl.innerHTML = S.length < 2 ? '' : S.map(z => '<a href="' + E(PS.base + z[1]) + '"' + (z[0] === sub ? ' class="on" aria-current="page"' : '') + '><span>' + E(PS.PENDEK[z[0]] || z[0]) + (PS.bil(o, z[0]) > 0 ? '<i class="ps-b' + (o.red ? ' red' : '') + '">' + PS.bil(o, z[0]) + '</i>' : '') + (z[2] ? '<small>nanti</small>' : '') + '</span></a>').join('') + '<button type="button"><span>' + (PS.lagi ? 'Tutup' : 'Lagi') + '</span></button>';
+  pl.innerHTML = S.length < 2 ? '' : S.map(z => '<a href="' + E(PS.url(z[1])) + '"' + (z[0] === sub ? ' class="on" aria-current="page"' : '') + '><span>' + E(PS.PENDEK[z[0]] || z[0]) + (PS.bil(o, z[0]) > 0 ? '<i class="ps-b' + (o.red ? ' red' : '') + '">' + PS.bil(o, z[0]) + '</i>' : '') + (z[2] ? '<small>nanti</small>' : '') + '</span></a>').join('') + '<button type="button"><span>' + (PS.lagi ? 'Tutup' : 'Lagi') + '</span></button>';
   const b = pl.querySelector('button'); if (!b) return;
   b.onclick = () => { PS.lagi = !PS.lagi; PS.draw(); };
   // Muat satu baris sahaja; selebihnya dalam "Lagi". Pill yang sedang dibuka sentiasa nampak.
@@ -81,7 +81,7 @@ PS.bawah = function (x, u) {
   document.body.classList.add('v2');
   let nav = document.getElementById('psBot');
   if (!nav) { document.body.insertAdjacentHTML('beforeend', '<nav id="psBot" class="ps-bot" aria-label="Menu utama"></nav>'); nav = document.getElementById('psBot'); }
-  nav.innerHTML = T.map(z => '<a href="' + E(PS.base + z[3][0][1]) + '"' + (z === t ? ' class="on" aria-current="page"' : '') + '><span>' + PS.svg(z[2], 20) + '</span>' + E(z[1]) + '</a>').join('');
+  nav.innerHTML = T.map(z => '<a href="' + E(PS.url(z[3][0][1])) + '"' + (z === t ? ' class="on" aria-current="page"' : '') + '><span>' + PS.svg(z[2], 20) + '</span>' + E(z[1]) + '</a>').join('');
   // Kepala: tengah = PROSmile Staff / Dr · kanan = Peti masuk, SOP, profil
   const inbox = (x.me.unread || 0) + (x.chatB || 0) + (x.chatT || 0), cs = x.contoh || !!x.sid.marketing && w === 'staf' && /cs|kaunter/i.test(x.me.bahagian || '');
   document.getElementById('psHd').innerHTML = '<div class="v2t"><small>PROSMILE</small><b>' + (w === 'dr' ? (PS.labPg() ? 'Lab' : 'Dr') : w === 'owner' ? 'Owner' : w === 'manager' ? 'Admin' : 'Staff') + '</b></div><div class="v2b">' +
@@ -89,7 +89,7 @@ PS.bawah = function (x, u) {
     (w === 'dr' || w === 'owner' || /lab/i.test(x.me.bahagian || '') ? '<a href="' + E(PS.base + 'lab.html') + '" class="v2i gold v2sw" aria-label="Buka Lab">⇄ Lab</a>' : '') +   // V55: Lab app (lab.html)
     (cs ? '<a href="' + E(PS.base + 'marketing.html#lapor') + '" class="v2i gold" aria-label="Live &amp; review">' + PS.svg('M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10', 18) + '</a>' : '') +
     '<button type="button" class="v2i" id="psIn" aria-label="Peti masuk">' + PS.svg('M21 12a8 8 0 0 1-12 7l-5 1 1-4a8 8 0 1 1 16-4z', 18) + (inbox ? '<i>' + inbox + '</i>' : '') + '</button>' +
-    '<a href="' + E(PS.base + 'sop/#p') + '" class="v2i sop" aria-label="SOP">SOP</a>' +
+    '<a href="' + E(PS.root + 'sop/#p') + '" class="v2i sop" aria-label="SOP">SOP</a>' +
     '<button type="button" id="psAva" aria-label="Akaun saya">' + (u.gambar ? '<img src="' + E(u.gambar) + '" alt="" referrerpolicy="no-referrer">' : '<span>' + E((u.nama.replace(/^Dr /, '') || '?')[0]) + '</span>') + '</button></div>';
   const mg = document.getElementById('psMgrSw'); if (mg) mg.onclick = () => PS.setWin(w === 'manager' ? 'staf' : 'manager');   // V62
   document.getElementById('psAva').onclick = () => PS.akaun(u);
@@ -103,7 +103,7 @@ PS.bawah = function (x, u) {
   };
   // Pills: sub-menu tab yang dibuka
   const pl = document.getElementById('psPl');
-  pl.innerHTML = t[3].length < 2 ? '' : t[3].map(z => '<a href="' + E(PS.base + z[1]) + '"' + (z[0] === k[1] ? ' class="on" aria-current="page"' : '') + '><span>' + E(z[0]) + '</span></a>').join('');
+  pl.innerHTML = t[3].length < 2 ? '' : t[3].map(z => '<a href="' + E(PS.url(z[1])) + '"' + (z[0] === k[1] ? ' class="on" aria-current="page"' : '') + '><span>' + E(z[0]) + '</span></a>').join('');
 };
 (function () {
   const s = document.createElement('style');

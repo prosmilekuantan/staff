@@ -8,7 +8,7 @@ async function next() {
   if (!Lock.isOpen()) return show('scrLock');
   if (!Lock.has() && !localStorage.getItem('psLockAsked') && await Lock.supported()) return show('scrSetup');
   // Menu utama sekarang = window staf (staf.html). CS / Stock buka dari situ.
-  let back = sessionStorage.getItem('psReturn') || 'staf.html';
+  let back = sessionStorage.getItem('psReturn') || window.PS_HOME || 'staf.html';   // V64: folder app → balik ke launcher app tu
   sessionStorage.removeItem('psReturn');
   if (back.indexOf('stock.html') === 0 && !s.sids.stock) back = 'staf.html';
   if (back.indexOf('cs.html') === 0 && !s.sids.cs) back = 'staf.html';
@@ -77,7 +77,7 @@ $('unlockBtn').onclick = async () => {
 function onRelock() { show('scrLock'); $('lockMsg').textContent = 'Dikunci selepas 1 minit tidak digunakan.'; }
 
 // ---------- Install + mula ----------
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+if ('serviceWorker' in navigator) navigator.serviceWorker.register((window.PS_DIR ? '../' : '') + 'sw.js');
 let ev; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; $('install').style.display = 'block'; });
 $('install').onclick = () => { if (ev) { ev.prompt(); ev = null; $('install').style.display = 'none'; } };
 next();

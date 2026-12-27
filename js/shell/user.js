@@ -52,5 +52,5 @@ PS.logout = async function () {
   if (s) await Promise.all(Object.keys(s.sids).map(m => apiPost(m, {action: 'logout', sid: s.sids[m]}).catch(() => {})));
   Sess.clear(); ['psInfo', 'psWin', 'psNoti', 'psLatih', 'psLatihDB'].forEach(k => localStorage.removeItem(k));
   sessionStorage.removeItem('psPt'); sessionStorage.removeItem('psNoti');
-  localStorage.setItem('psLoggedOut', '1'); location.replace(PS.base);
+  localStorage.setItem('psLoggedOut', '1'); location.replace(PS.base || './');
 };

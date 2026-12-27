@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ms"><head><script>window.PS_DIR="owner";window.PS_HOME="owner.html?app=1";</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PROSmile Staf</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111111">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<script src="../js/config.js"></script><script src="../js/api.js"></script><script src="../js/laju.js"></script><script src="../js/giliran.js"></script><script src="../js/lock.js"></script>
+<script>// Belum login / app terkunci → ke skrin login dulu, kemudian balik ke sini.
+// Sesi lama (sebelum ada Pusat): login semula sekali supaya Arahan Dr / Employee keluar
+if (Sess.get() && (!Sess.get().sids.staf || (APP_CONFIG.API.pusat && Sess.get().pusat !== APP_CONFIG.API.pusat))) Sess.clear();
+if (!Sess.get() || !Lock.isOpen()) { sessionStorage.setItem('psReturn', 'staf.html' + location.hash); location.replace('./'); }
+function onRelock() { sessionStorage.setItem('psReturn', 'staf.html' + location.hash); location.replace('./'); }</script>
+<link rel="stylesheet" href="../css/staf.css">
+<link rel="stylesheet" href="../css/shell.css">
+<link rel="stylesheet" href="../css/gaji.css">
+<link rel="stylesheet" href="../css/pending.css"><link rel="stylesheet" href="../css/kalendar.css"><link rel="stylesheet" href="../css/roster.css">
+<script src="../js/shell/menu.js"></script><script src="../js/shell/user.js"></script><script src="../js/shell/draw.js"></script><script src="../js/shell/phone.js"></script><script src="../js/shell/noti.js"></script>
+</head>
+<body><div class="app"><div id="root"></div></div>
+<div class="toast" id="toast"></div><div class="busy" id="busy"></div>
+<script src="../js/staf/core.js"></script>
+<script src="../js/staf/utama.js"></script><script src="../js/staf/utama2.js"></script>
+<script src="../js/staf/utama-mgr.js"></script>
+<script src="../js/staf/scan.js"></script>
+<script src="../js/staf/lewat.js"></script>
+<script src="../js/staf/susun.js"></script>
+<script src="../js/staf/todo.js"></script>
+<script src="../js/staf/updates.js"></script>
+<script src="../js/staf/rosak.js"></script>
+<script src="../js/staf/serah.js"></script>
+<script src="../js/staf/roster.js"></script>
+<script src="../js/staf/cuti.js"></script>
+<script src="../js/staf/pergerakan.js"></script>
+<script src="../js/staf/kalendar.js"></script>
+<script src="../js/staf/kaltanda.js"></script>
+<script src="../js/staf/kalubah.js"></script><script src="../js/staf/minggu.js"></script><script src="../js/staf/calendar.js"></script><script src="../js/staf/resit.js"></script><script src="../js/staf/owner.js"></script>
+<script src="../js/staf/arahanstaf.js"></script>
+<script src="../js/staf/aktiviti.js"></script>
+<script src="../js/staf/surat.js"></script>
+<script src="../js/staf/suratsaya.js"></script>
+<script src="../js/staf/ortho.js"></script>
+<script src="../js/staf/failsaya.js"></script>
+<script src="../js/staf/chat.js"></script>
+<script src="../js/staf/susunroster.js"></script>
+<script src="../js/staf/hadir.js"></script>
+<script src="../js/staf/saya.js"></script>
+<script src="../js/gaji/rm.js"></script>
+<script src="../js/staf/gaji.js"></script>
+<script src="../js/staf/pending-data.js"></script>
+<script src="../js/staf/pending.js"></script>
+<script>PS.start('staf', navAt); start();</script>
+</body></html>

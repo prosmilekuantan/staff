@@ -28,6 +28,7 @@ a,button{display:block;width:100%;margin-top:12px;min-height:50px;border:0;borde
   let s = null; try { s = JSON.parse(localStorage.getItem('psSess') || 'null'); } catch (e) {}
   try { localStorage.setItem('psApp', 'mk'); } catch (e) {}
   if (app && s) try { localStorage.setItem('psMkApp', '1'); } catch (e) {}
+  if (!app && !window.PS_DIR) { location.replace('mkt/mk.html' + location.hash); return; }   // V64: install dari folder app sendiri
   if (app) { location.replace(s ? 'marketing.html?app=mk#planner' : 'index.html'); return; }
   if (/iPhone|iPad/.test(navigator.userAgent)) document.getElementById('ios').hidden = false;
   let ev = null; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; document.getElementById('ins').hidden = false; });

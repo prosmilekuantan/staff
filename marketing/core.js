@@ -43,7 +43,7 @@ function draw() {
   if (S && !S.some(x => x[0] === SUB[T])) SUB[T] = S[0][0];
   const n = B.semak ? B.semak.live.length + B.semak.review.length : 0;
   const key = S ? T + '.' + SUB[T] : T;
-  $('root').innerHTML = '<div class="bar"><a class="back" href="staf.html" aria-label="Menu">‹</a><div><b>Marketing</b><small>' +
+  $('root').innerHTML = '<div class="bar">' + (window.PS_DIR ? '' : '<a class="back" href="staf.html" aria-label="Menu">‹</a>') + '<div><b>Marketing</b><small>' +
     esc(B.me.nama) + ' · ' + esc(B.me.role) + '</small></div></div>' +
     '<div class="tabs2">' + L.map(x => '<button class="' + (x === T ? 'on' : '') + '" onclick="tab(\'' + x + '\')">' + NAMA[x] +
       (x === 'semak' && n ? '<span class="n">' + n + '</span>' : '') + '</button>').join('') + '</div>' +

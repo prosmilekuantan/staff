@@ -1,7 +1,9 @@
 // PROSmile: isi sidebar bagi setiap window (Owner / Manager / Dr / Staf).
 // Nak tambah menu: tambah satu baris di sini sahaja. Format item:
 //   [kunci, nama, nama pendek (phone), link, [[sub, link, 'soon'?]…], {soon, b: bilangan, red: berkelip}]
-const PS = {base: document.currentScript.src.replace(/js\/shell\/menu\.js.*$/, '')};
+const PS = {root: document.currentScript.src.replace(/js\/shell\/menu\.js.*$/, '')};
+PS.base = window.PS_DIR ? '' : PS.root;   // V64: dalam folder app (owner/, mkt/…) link kekal dalam folder supaya app asing
+PS.url = u => /^(https?:|\.\.\/)/.test(u) ? u : PS.base + u;
 
 PS.ICON = {content: 'M4 5h16v14H4zM10 9l5 3-5 3z', chat: 'M4 4h16v12H8l-4 4z',latih: 'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5M22 9v6',suratsaya: 'M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h6', surat: 'M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h6', aktiviti: 'M4 6h16M4 12h16M4 18h10M19 16l2 2-2 2', arahanstaf: 'M12 2a4 4 0 0 1 4 4v3l3 4H5l3-4V6a4 4 0 0 1 4-4zM12 13v9', resit: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h4',
   utama: 'M3 11l9-7 9 7v9H3z', employee: 'M8 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 20c.5-4 3-6 6-6s5.5 2 6 6M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14.5c2.3.7 3.7 2.6 4 5.5',
@@ -51,7 +53,7 @@ PS.menu = function (w, x) {
   const lsub = {bulan: 'Ledger bulan', hari: 'Tutup Hari', bil: 'Bil & duit keluar', panel: 'Panel', recon: 'Reconcile', resit: 'Resit Shopee', setting: 'Setting'}, lk = own ? Object.keys(lsub) : x.ld === 'Manager' || x.contoh && w === 'manager' ? ['hari', 'bil', 'panel'] : x.ld || x.contoh && w === 'staf' ? ['hari', 'panel'] : [];
   const LG = pusat && w !== 'dr' && !fon && lk.length > 0 && ['ledger', lk.length > 2 ? 'Ledger' : 'Tutup Hari', lk.length > 2 ? 'Ledger' : 'Tutup Hari', 'ledger.html#' + lk[0], lk.map(k => [lsub[k], 'ledger.html#' + k]), {b: x.ldT || 0, red: 1}];
   const CG = mgr && has('cogs') && ['cogs', 'COGS', 'COGS', 'cogs.html', []];
-  const SOP = ['sop', 'SOP / Tutorial', 'SOP', 'sop/#p', [['Panduan app', 'sop/#p'], ['SOP klinik', 'sop/#s']]];
+  const SP = (window.PS_DIR ? '../' : '') + 'sop/', SOP = ['sop', 'SOP / Tutorial', 'SOP', SP + '#p', [['Panduan app', SP + '#p'], ['SOP klinik', SP + '#s']]];
 
   // ---------- Harian ----------
   const UT = ['utama', 'Utama', 'Utama', 'staf.html#utama', []], UP = ['updates', 'Updates', 'Updates', 'staf.html#updates', [], {b: x.me.unread || 0}], SY = ['saya', 'Saya', 'Saya', 'staf.html#saya', pusat && w !== 'dr' ? [['Profil', 'staf.html#saya'], ['Fail saya', 'staf.html#failsaya'], ['Gaji & payslip', 'staf.html#gaji'], ['Advance & claim', 'staf.html#mohon']] : [], {b: x.slip || 0, sub: 'Gaji & payslip'}];

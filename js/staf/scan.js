@@ -50,7 +50,7 @@ function loadJsQR() {
   return new Promise(ok => {
     if (window.jsQR) return ok();
     const s = document.createElement('script');
-    s.src = 'js/vendor/jsQR.js';   // simpan dalam app (dah ada dalam phone), tak perlu muat turun setiap kali s.onload = ok; s.onerror = ok;
+    s.src = (window.PS && PS.root || '') + 'js/vendor/jsQR.js';   // simpan dalam app (dah ada dalam phone), tak perlu muat turun setiap kali s.onload = ok; s.onerror = ok;
     document.head.appendChild(s);
   });
 }
