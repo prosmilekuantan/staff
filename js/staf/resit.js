@@ -46,7 +46,7 @@ function rtPotong(i) {
   } catch (e) { return asal; }
 }
 const RT_BLN = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
-let rtBulan = '', rtBuka = '';
+let rtBulan = '', rtBuka = '', rtSel = {};   // V75: rtSel = resit dipilih untuk buang sekali gus
 /** V49: senarai ikut bulan (tarikh pada resit), susun ikut tarikh. 👁 lihat · 📁 kelaskan / betulkan · ✓ dah diurus. */
 function rtDraw() {
   const RH = location.hash.slice(1).split('/')[0], HUT = RH === 'hutang';   // V62: #hutang = invois supplier belum bayar (semua bulan)
@@ -62,10 +62,10 @@ function rtDraw() {
   const jum = L.reduce((s, r) => s + (Number(r.amaun) || 0), 0), blm = L.filter(r => !r.bayar).reduce((s, r) => s + (Number(r.amaun) || 0) - ansDah(r), 0), [Y, M] = rtBulan.split('-').map(Number);
   const opt = v => '<option value="">Ruby kelaskan</option>' + (RT.folder || []).map(f => '<option' + (f === v ? ' selected' : '') + '>' + esc(f) + '</option>').join('');
   page(bar('Upload resit', 'Snap, tersimpan terus') + '<div class="view rt">' +
-    (urus ? '<div class="card"><input type="file" id="rtCam" accept="image/*" capture="environment" hidden><input type="file" id="rtGal" accept="image/*,application/pdf" multiple hidden>' +
+    (urus ? '<div class="card"><input type="file" id="rtCam" accept="image/*" capture="environment" hidden><input type="file" id="rtGal" accept="image/*" multiple hidden><input type="file" id="rtFil" accept="application/pdf,image/*" multiple hidden>' +
       '<div class="small" style="font-weight:800;margin-bottom:6px">Resit yang nak upload ni:</div><div class="rtby">' + [['', 'Unpaid'], ['dah', 'Paid']].map(o => '<button type="button" data-dah="' + o[0] + '" class="' + (rtDah() === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div>' +
       '<div class="small" style="margin:4px 0 8px">' + (rtDah() ? 'Terus dicop PAID. Ruby cuma kelaskan folder.' : 'Masuk senarai bayaran. ' + (own ? 'Bang luluskan, Ruby bayar.' : 'Owner luluskan, kemudian bayar.')) + '</div>' +
-      '<div class="rtb"><button class="btn gold" id="rtC">📷 Snap resit</button><button class="btn" id="rtG">📁 Pilih banyak</button></div>' +
+      '<div class="rtb"><button class="btn gold" id="rtC">📷 Snap</button><button class="btn" id="rtG">🖼 Photos</button><button class="btn" id="rtF">📄 Files</button></div>' +
       (q.n ? '<div class="rtq"><b>' + (siap ? '✓ ' + q.ok + ' resit disimpan' : 'Menyimpan ' + (q.ok + q.gagal.length + 1) + ' / ' + q.n + '…') + '</b>' +
         (q.gagal.length ? '<div class="small" style="color:#b91c1c">' + q.gagal.length + ' gagal disimpan.</div>' + (siap ? '<button class="btn" id="rtR">Cuba semula yang gagal</button>' : '') : siap ? '<div class="small">Resit fizikal boleh dibuang.</div>' : '') + '</div>' : '') +
       '<div class="small rtk0"><span>Hari ni: <b>' + kini + '</b> · Belum diurus: <b>' + baru + '</b></span><label><input type="checkbox" id="rtAC"' + (localStorage.getItem('psRtCrop') === '0' ? '' : ' checked') + '> Auto crop</label></div></div>'
@@ -76,23 +76,24 @@ function rtDraw() {
     (DUE.length ? '<div class="card" style="border:1.5px solid #d4af37"><b>Ansuran perlu bayar · ' + RT_BLN[M - 1] + '</b>' + DUE.map(r => { const a = r.ansuran, k = a.bayar.length, lw = ansBln(a, k) < rtBulan;
       return '<button class="akrow" data-due="' + esc(r.id) + '" style="display:flex;justify-content:space-between;width:100%;border:0;background:none;padding:8px 0;border-top:1px solid #eee;text-align:left"><span><b>' + esc(r.kedai || r.nota || 'Resit') + '</b><br><span class="small">Bayaran ' + (k + 1) + ' / ' + a.n + (lw ? ' · <b style="color:#b91c1c">tertunggak</b>' : '') + '</span></span><b>RM ' + ansBah(a, k).toFixed(2) + '</b></button>'; }).join('') + '</div>' : '') +
     (L.length ? '<div class="card rtl0">' + L.map(r => { const ur = r.status !== 'Baru', b = rtBuka === r.id;
-      return '<div class="rtr' + (b ? ' on' : '') + '" data-id="' + esc(r.id) + '"><div class="rtd">' + Number(tk(r).slice(8, 10)) + (lewat(r) ? '<small>' + RT_BLN[Number(tk(r).slice(5, 7)) - 1].slice(0, 3) + '</small>' : '') + '</div>' +
+      return '<div class="rtr' + (b ? ' on' : '') + '" data-id="' + esc(r.id) + '">' + (own && !r.bayar ? '<input type="checkbox" class="rtsel" data-sel="' + esc(r.id) + '"' + (rtSel[r.id] ? ' checked' : '') + ' aria-label="Pilih untuk buang">' : '') + '<div class="rtd">' + Number(tk(r).slice(8, 10)) + (lewat(r) ? '<small>' + RT_BLN[Number(tk(r).slice(5, 7)) - 1].slice(0, 3) + '</small>' : '') + '</div>' +
         '<div class="rtn"><b>' + esc(r.kedai || r.nota || 'Resit') + '</b><div class="rtn2"><span class="rta">' + (r.amaun ? 'RM ' + Number(r.amaun).toFixed(2) : 'RM –') + '</span>' + (r.bayar ? '<span class="rtpaid">PAID</span>' : r.lulus ? '<span class="rtg lul">Lulus bayar</span>' : '') + (r.ansuran && !r.bayar ? '<span class="rtg inv">Ansuran ' + r.ansuran.bayar.length + '/' + r.ansuran.n + '</span>' : '') + '</div>' +
           '<div class="rtn3">' + (r.jenis === 'Invois' ? '<span class="rtg inv">Invois</span>' : '') + (lewat(r) ? '<span class="rtg lw">Masuk lewat</span>' : '') + (r.oleh && r.oleh !== aku ? '<span class="small">oleh ' + esc(String(r.oleh).split(' ').slice(0, 2).join(' ')) + '</span>' : '') + '</div></div>' +
         '<div class="rtz"><div class="rtz1"><button class="rti2" data-l="' + esc(r.id) + '" aria-label="Lihat">👁</button>' + (urus ? '<button class="rti2" data-k aria-label="Kelaskan">📁</button>' : '') +
         '<span class="rti2 rtc' + (ur ? ' ok' : '') + '" title="' + esc(ur ? 'Diurus oleh ' + (r.proses || '') : 'Belum diurus') + '">✓</span></div>' + (ur ? '<span class="rtg ok">' + esc(r.folder || 'Dah proses') + '</span>' : '<span class="rtg">Belum</span>') + '</div></div>' +
         (b ? '<div class="rtp" data-id="' + esc(r.id) + '"><div class="rtp2"><label class="lb">Tarikh<input class="in" type="date" data-t value="' + esc(tk(r)) + '"></label><label class="lb">RM<input class="in" data-a inputmode="decimal" value="' + (r.amaun || '') + '"></label></div>' +
           '<label class="lb">Kedai / perkara<input class="in" data-d maxlength="40" value="' + esc(r.kedai || '') + '"></label><div class="rtp2"><label class="lb">Folder<select class="in" data-f>' + opt(ur ? r.folder : '') + '</select></label><label class="lb">Jenis<select class="in" data-j>' + ['Resit', 'Invois'].map(j => '<option' + ((r.jenis || 'Resit') === j ? ' selected' : '') + '>' + j + '</option>').join('') + '</select></label></div>' +
+          (!r.bayar && !(r.ansuran && r.ansuran.bayar.length) ? '<div class="rtan"><label class="rtat"><input type="checkbox" data-ao' + (r.ansuran ? ' checked' : '') + '> Ansuran</label><select class="in" data-an' + (r.ansuran ? '' : ' disabled') + '>' + [2, 3, 4, 5, 6, 12].map(n => '<option value="' + n + '"' + (r.ansuran && r.ansuran.n === n ? ' selected' : '') + '>Bayar ' + n + ' kali</option>').join('') + '</select></div>' : '') +
           '<div class="rtf"><button class="btn gold" data-s>Simpan</button><button class="btn" data-o>🔍 Baca semula</button>' + (own && !r.bayar ? '<button class="btn" data-b>Buang</button>' : '') + '</div>' +
           (r.bayar ? '<div class="rtpd">💵 Dibayar ' + esc(r.bayar) + ' · ' + esc(r.bayarCara || '') + ' · oleh ' + esc(r.bayarOleh || '') + '</div>'
             : (own && !r.lulus ? '<div class="rtpb"><b>Lulus bayar</b><div class="small">Ruby dimaklumkan untuk bayar.</div><button class="btn gold" data-lu>✓ Lulus bayar</button></div>' : r.lulus ? '<div class="rtpd">✓ Diluluskan ' + esc(r.lulus) + ' oleh ' + esc(r.lulusOleh || '') + '</div>' : '') + (r.ansuran ? '<div class="rtpb"><b>Ansuran ' + r.ansuran.n + ' kali · baki RM ' + ((Number(r.amaun) || 0) - ansDah(r)).toFixed(2) + '</b>' + Array.from({length: r.ansuran.n}, (_, k) => { const x = r.ansuran.bayar[k]; return '<div class="small">' + (k + 1) + '. ' + RT_BLN[Number(ansBln(r.ansuran, k).slice(5, 7)) - 1].slice(0, 3) + ' ' + ansBln(r.ansuran, k).slice(0, 4) + ' · RM ' + ansBah(r.ansuran, k).toFixed(2) + (x ? ' · ✓ dibayar ' + esc(x.t) + ' (' + esc(x.cara) + ')' : '') + '</div>'; }).join('') + (r.ansuran.bayar.length ? '' : '<button class="btn sm" data-ans="1" style="margin-top:6px">Batal ansuran</button>') + '</div>'
-              : '<div class="rtpb"><b>Bayar ansuran?</b><div class="rtp2"><select class="in" data-an>' + [2, 3, 4, 6, 12].map(n => '<option value="' + n + '">' + n + ' kali</option>').join('') + '</select><button class="btn" data-ans="set">Set ansuran</button></div><div class="small">Contoh RM 3,000 × 3: RM 1,000 sebulan. Bulan seterusnya keluar sebagai peringatan.</div></div>') +
+              : '') +
             '<div class="rtpb"><b>' + (r.ansuran ? 'Tanda bayaran ke-' + (r.ansuran.bayar.length + 1) + ' (RM ' + ansBah(r.ansuran, r.ansuran.bayar.length).toFixed(2) + ')' : 'Tanda dibayar') + '</b><div class="rtp2"><input class="in" type="date" data-bt value="' + hari + '"><select class="in" data-bc><option>Transfer</option><option>Tunai</option><option>Kad</option></select></div><button class="btn" data-by>💵 Tanda dibayar</button></div>') +
           (r.baca === 'Gagal' ? '<div class="small">Resit ni tak dapat dibaca sendiri. Isi tarikh dan RM.</div>' : '') + '</div>' : '');
     }).join('') + '</div>' : '<div class="card muted">Tiada resit bulan ni.</div>') +
     (own ? '<details class="card"><summary><b>⚙ Senarai folder</b></summary><div class="small" style="margin:6px 0">Satu baris satu folder. Folder Drive dibuat sendiri bila mula diguna.</div><textarea class="in" id="rtFL" rows="8" style="width:100%;padding:8px">' + esc((RT.folder || []).join('\n')) + '</textarea><button class="btn gold" id="rtFS" style="margin-top:8px">Simpan senarai folder</button></details>' : '') + '</div>');
   const ambil = e => { const F = Array.from(e.target.files || []); e.target.value = ''; rtSimpan(F); };
-  if ($('rtC')) { $('rtC').onclick = () => $('rtCam').click(); $('rtG').onclick = () => $('rtGal').click(); $('rtCam').onchange = ambil; $('rtGal').onchange = ambil; }
+  if ($('rtC')) { $('rtC').onclick = () => $('rtCam').click(); $('rtG').onclick = () => $('rtGal').click(); $('rtF').onclick = () => $('rtFil').click(); $('rtCam').onchange = ambil; $('rtGal').onchange = ambil; $('rtFil').onchange = ambil; }
   document.querySelectorAll('.rt [data-dah]').forEach(b => b.onclick = () => { localStorage.setItem('psRtBayar', b.dataset.dah); rtDraw(); });
   document.querySelectorAll('.rt [data-lu]').forEach(b => b.onclick = async () => { if (await kerja(b, () => psApi('pusat', 'resitLulus', [b.closest('.rtp').dataset.id]))) { toast('✓ Diluluskan. Ruby akan bayar.'); rtDraw(); } });
   if ($('rtAC')) $('rtAC').onchange = e => localStorage.setItem('psRtCrop', e.target.checked ? '1' : '0');
@@ -101,13 +102,17 @@ function rtDraw() {
   $('rtSu').onchange = e => { localStorage.setItem('psRtSort', e.target.value); rtDraw(); };
   $('rtP').onclick = () => geser(-1); $('rtN').onclick = () => geser(1);
   document.querySelectorAll('.rt [data-l]').forEach(b => b.onclick = () => rtLihat(b.dataset.l));
+  document.querySelectorAll('.rt [data-ao]').forEach(c => c.onchange = () => { c.closest('.rtp').querySelector('[data-an]').disabled = !c.checked; });
+  document.querySelectorAll('.rt [data-sel]').forEach(c => { c.onclick = e => e.stopPropagation(); c.onchange = () => { if (c.checked) rtSel[c.dataset.sel] = 1; else delete rtSel[c.dataset.sel]; rtSelBar(); }; }); rtSelBar();
   document.querySelectorAll('.rt [data-k]').forEach(b => b.onclick = () => { const id = b.closest('[data-id]').dataset.id; rtBuka = rtBuka === id ? '' : id; rtDraw(); });
   const kerja = async (b, fn) => { b.disabled = true; try { RT = await fn(); return true; } catch (e) { toast(e.message, true); b.disabled = false; return false; } };
   document.querySelectorAll('.rt [data-s]').forEach(b => b.onclick = async () => {
     const c = b.closest('.rtp'), id = c.dataset.id, r = RT.list.find(x => x.id === id), f = c.querySelector('[data-f]').value, a = c.querySelector('[data-a]').value, tt = c.querySelector('[data-t]').value, d = c.querySelector('[data-d]').value, j = c.querySelector('[data-j]').value;
     const ok = await kerja(b, async () => {
       if (r && r.status !== 'Baru' && !f) await psApi('pusat', 'resitKelas', [id, '', '', '']);
-      const x = await psApi('pusat', 'resitUbah', [id, {amaun: a, tarikh: tt, kedai: d, jenis: j}]);
+      let x = await psApi('pusat', 'resitUbah', [id, {amaun: a, tarikh: tt, kedai: d, jenis: j}]);
+      const ao = c.querySelector('[data-ao]'), n = ao && ao.checked ? Number(c.querySelector('[data-an]').value) : 0;   // V75: ansuran disimpan sekali dengan Simpan
+      if (ao && r && !r.bayar && (n ? !r.ansuran || r.ansuran.n !== n : !!r.ansuran)) { if (n && !(Number(a) > 0)) throw new Error('Isi RM dulu untuk ansuran'); x = await psApi('pusat', 'resitAnsuran', [id, n]); }
       return f ? psApi('pusat', 'resitKelas', [id, f, a, '', tt, d]) : x;
     });
     if (ok) { toast(f ? 'Masuk folder ' + f : 'Disimpan. Ruby akan kelaskan.'); rtBuka = ''; rtDraw(); }
@@ -156,9 +161,9 @@ async function rtLihat(id) {
 }
 (function () {
   const s = document.createElement('style');
-  s.textContent = '.rt .rtb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rt .rtb .btn{min-height:52px;font-size:15px}.rt .rtq{margin-top:10px;padding:10px 12px;border-radius:10px;background:#f6f6f6;display:flex;flex-direction:column;gap:6px}' +
+  s.textContent = '.rt .rtb{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px}.rt .rtb .btn{min-height:52px;font-size:15px}.rt .rtq{margin-top:10px;padding:10px 12px;border-radius:10px;background:#f6f6f6;display:flex;flex-direction:column;gap:6px}' +
     '.rt .rtk0{margin-top:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.rt .rtm{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 10px;text-align:center}.rt .rtm .btn{min-height:40px;width:44px;padding:0;font-size:20px}' +
-    '.rt .rtl0{padding:4px 10px}.rt .rtr{display:flex;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid #eee}.rt .rtr:last-of-type{border-bottom:0}.rt .rtd{width:30px;font-weight:900;font-size:18px;text-align:center}' +
+    '.rt .rtl0{padding:4px 10px}.rt .rtsel{width:20px;height:20px;flex:none;accent-color:#111;margin:0}.rt .rtan{display:flex;gap:8px;align-items:center;margin-top:8px}.rt .rtat{display:flex;gap:6px;align-items:center;font-weight:800;font-size:14px;flex:none}.rt .rtat input{width:20px;height:20px;accent-color:#111}.rt .rtan select{flex:1}.rt .rtan select:disabled{opacity:.45}.rt .rtr{display:flex;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid #eee}.rt .rtr:last-of-type{border-bottom:0}.rt .rtd{width:30px;font-weight:900;font-size:18px;text-align:center}' +
     '.rt .rtn{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.rt .rtn b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rt .rtn2{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.rt .rta{font-weight:800;font-size:13px;white-space:nowrap}' +
     '.rt .rti2{border:0;background:#f3f3f3;border-radius:10px;width:32px;height:32px;font-size:15px;display:inline-flex;align-items:center;justify-content:center;flex:none}.rt .rtc{color:#bbb;font-weight:900}.rt .rtc.ok{background:#dcfce7;color:#166534}' +
     '.rt .rtg{font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px;background:#fef3c7;color:#92400e;white-space:nowrap}.rt .rtg.ok{background:#dcfce7;color:#166534}' +
@@ -182,3 +187,18 @@ async function rtKongsi() {
     if (F.length) rtSimpan(F);
   } catch (e) {}
 }
+
+/* V75: buang banyak resit sekali gus (owner, resit belum dibayar sahaja) */
+function rtSelBar() {
+  let b = $('rtSelB'); const ids = Object.keys(rtSel).filter(id => document.querySelector('.rt [data-sel="' + id + '"]'));
+  if (!ids.length) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('div'); b.id = 'rtSelB'; b.style.cssText = 'position:fixed;left:12px;right:12px;bottom:92px;z-index:50;background:#111;color:#fff;border-radius:14px;padding:10px 12px;display:flex;gap:8px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.25)'; document.body.appendChild(b); }
+  b.innerHTML = '<b style="flex:1">' + ids.length + ' resit dipilih</b><button class="btn" id="rtSelX" style="width:auto;margin:0;min-height:38px">Batal</button><button class="btn mrh" id="rtSelD" style="width:auto;margin:0;min-height:38px;background:#dc2626;color:#fff">🗑 Buang</button>';
+  $('rtSelX').onclick = () => { rtSel = {}; rtDraw(); };
+  $('rtSelD').onclick = async () => {
+    if (!confirm('Buang ' + ids.length + ' resit? Fail dalam Drive pun dibuang.')) return; $('busy').classList.add('on'); let ok = 0, gagal = 0;
+    for (const id of ids) { try { RT = await psApi('pusat', 'resitBuang', [id]); ok++; } catch (e) { gagal++; } delete rtSel[id]; }
+    $('busy').classList.remove('on'); toast(ok + ' resit dibuang' + (gagal ? ' · ' + gagal + ' gagal' : '')); rtDraw();
+  };
+}
+window.addEventListener('hashchange', () => { const b = $('rtSelB'); if (b) b.remove(); rtSel = {}; });
