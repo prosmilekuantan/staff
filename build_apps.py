@@ -16,11 +16,11 @@ Jalankan semula SETIAP kali page *.html di root berubah:  python3 build_apps.py
 import json, os, re, shutil
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-APPS = {  # folder: (launcher di root, manifest asal)
-    'owner': ('owner.html', 'manifest-owner.json'),
-    'mkt': ('mk.html', 'manifest-mk.json'),
-    'plan': ('planner.html', 'manifest-planner.json'),
-    'admin': ('mgr.html', 'manifest-mgr.json'),
+APPS = {  # folder: (launcher di root, manifest asal, ikon, nama di skrin login)
+    'owner': ('owner.html', 'manifest-owner.json', 'owner', 'PRO<span>Smile</span> Owner'),
+    'mkt': ('mk.html', 'manifest-mk.json', 'mk', 'PRO<span>Smile</span> Marketing'),
+    'plan': ('planner.html', 'manifest-planner.json', 'planner', 'BDL <span>Planner</span>'),
+    'admin': ('mgr.html', 'manifest-mgr.json', 'mgr', 'PRO<span>Smile</span> Admin'),
 }
 PAGES = sorted(f for f in os.listdir(ROOT) if f.endswith('.html'))
 ATTR = re.compile(r'''(\b(?:src|href)=)(["'])([^"'#]*?)\2''')
@@ -59,13 +59,26 @@ def manifest(asal, launcher):
     return m
 
 
-for folder, (launcher, man) in APPS.items():
+for folder, (launcher, man, ik, jenama) in APPS.items():
     d = os.path.join(ROOT, folder)
     if os.path.isdir(d):
         shutil.rmtree(d)
     os.makedirs(d)
     for p in PAGES:
         t = open(os.path.join(ROOT, p), encoding='utf-8').read()
-        open(os.path.join(d, p), 'w', encoding='utf-8').write(ubah(t, folder, launcher))
-    json.dump(manifest(man, launcher), open(os.path.join(d, 'manifest.json'), 'w'), indent=2)
+        t = ubah(t, folder, launcher)
+        if p == 'index.html':  # skrin login / kunci ikut app tu, bukan logo Staf
+            nama = re.sub(r'<[^>]+>', '', jenama)
+            t = t.replace('../icon-192.png', '../icon-%s-192.png' % ik).replace('../apple-touch-icon.png', '../apple-touch-icon-%s.png' % ik)
+            t = t.replace('PRO<span>Smile</span> Staf', jenama).replace('<title>PROSmile Staf</title>', '<title>%s</title>' % nama)
+            t = t.replace('content="PROSmile Staf"', 'content="%s"' % nama)
+            if folder == 'plan':
+                t = t.replace('Klinik Pergigian PROSmile Kuantan', 'Bobby Dental Lab')
+        if p == 'marketing.html' and folder == 'mkt':  # terus rupa Marketing, tiada kilasan header Owner
+            t = t.replace('<body>', '<body class="mkapp"><style>body.mkapp .ps-side,body.mkapp .ps-top,body.mkapp .ps-pl,body.mkapp .ps-bot{display:none!important}</style>', 1)
+        open(os.path.join(d, p), 'w', encoding='utf-8').write(t)
+    m = manifest(man, launcher)
+    if folder == 'mkt':  # terus ke Marketing, langkau page launcher
+        m['start_url'] = './marketing.html?app=mk#planner'
+    json.dump(m, open(os.path.join(d, 'manifest.json'), 'w'), indent=2)
     print(folder, len(PAGES), 'pages')

@@ -2,7 +2,7 @@
   "id": "./",
   "name": "PROSmile Marketing",
   "short_name": "Marketing",
-  "start_url": "./mk.html?app=1",
+  "start_url": "./marketing.html?app=mk#planner",
   "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",
