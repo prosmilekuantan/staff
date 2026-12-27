@@ -60,7 +60,7 @@ function opLukis() {
 // ---------- Lagi: semua menu Window Owner yang tiada dalam 4 tab utama ----------
 V.lagi = {tab: 'lagi', render() {
   const x = PS.state(), G = PS.menu('owner', x), E = esc, dlm = ['utama', 'resit', 'laporan'];
-  const tambah = [['Buka Marketing app', 'marketing.html#planner', !!(Sess.get().sids || {}).marketing], ['Buka Admin app (laptop)', 'admin.html', !!APP_CONFIG.ADMIN]].filter(z => z[2]);
+  const tambah = [['Buka Marketing app', 'marketing.html#planner', !!(Sess.get().sids || {}).marketing], ['Buka Admin app (laptop)', 'admin.html', !!APP_CONFIG.ADMIN], ['⚙ Settings (laptop): invois, lab', 'tetapan.html', true], ['BDL Planner app', 'planner.html', true]].filter(z => z[2]);
   page(bar('Lagi', 'Semua menu') + '<div class="view ol">' +
     '<div class="card">' + tambah.map(z => '<a class="olr" href="' + E(z[1]) + '"><span>' + E(z[0]) + '</span><i>›</i></a>').join('') + '</div>' +
     G.filter(g => g[1].length).map(g => { const L = g[1].filter(i => dlm.indexOf(i[0]) < 0); if (!L.length) return '';

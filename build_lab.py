@@ -62,3 +62,4 @@ bina('LabStaf.dc.html', 'LAB_TPL_STAF', 'LabStafBase', 'staf.js',
 
 bina('LabOwner.dc.html', 'LAB_TPL_OWNER', 'LabOwnerBase', 'owner.js', [], [])
 bina('Planner.dc.html', 'LAB_TPL_PLAN', 'LabPlannerBase', 'planner.js', [], [])
+bina('Invoice.dc.html', 'LAB_TPL_INV', 'InvBase', 'invoice.js', [], [])
