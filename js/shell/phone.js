@@ -86,7 +86,7 @@ PS.bawah = function (x, u) {
   const inbox = (x.me.unread || 0) + (x.chatB || 0) + (x.chatT || 0), cs = x.contoh || !!x.sid.marketing && w === 'staf' && /cs|kaunter/i.test(x.me.bahagian || '');
   document.getElementById('psHd').innerHTML = '<div class="v2t"><small>PROSMILE</small><b>' + (w === 'dr' ? (PS.labPg() ? 'Lab' : 'Dr') : w === 'owner' ? 'Owner' : w === 'manager' ? 'Admin' : 'Staff') + '</b></div><div class="v2b">' +
     (PS.real() === 'manager' ? '<button type="button" class="v2i gold v2sw" id="psMgrSw" aria-label="Tukar window">⇄ ' + (w === 'manager' ? 'Staff' : 'Admin') + '</button>' : '') +
-    (w === 'dr' || w === 'owner' || /lab/i.test(x.me.bahagian || '') ? '<a href="' + E(PS.base + 'lab.html') + '" class="v2i gold v2sw" aria-label="Buka Lab">⇄ Lab</a>' : '') +   // V55: Lab app (lab.html)
+    (w === 'dr' || w === 'owner' || /lab/i.test(x.me.bahagian || '') ? '<a href="' + E(PS.base + 'lab.html?win=' + (w === 'owner' ? 'owner' : w === 'dr' ? 'dr' : 'staf')) + '" class="v2i gold v2sw" aria-label="Buka Lab">⇄ Lab</a>' : '') +   // V55: Lab app (lab.html)
     (cs ? '<a href="' + E(PS.base + 'marketing.html#lapor') + '" class="v2i gold" aria-label="Live &amp; review">' + PS.svg('M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10', 18) + '</a>' : '') +
     '<button type="button" class="v2i" id="psIn" aria-label="Peti masuk">' + PS.svg('M21 12a8 8 0 0 1-12 7l-5 1 1-4a8 8 0 1 1 16-4z', 18) + (inbox ? '<i>' + inbox + '</i>' : '') + '</button>' +
     '<a href="' + E(PS.root + 'sop/#p') + '" class="v2i sop" aria-label="SOP">SOP</a>' +

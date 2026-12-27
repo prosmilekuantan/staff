@@ -42,7 +42,7 @@
     {
       "name": "Submit lab case",
       "short_name": "Submit case",
-      "url": "./lab.html?win=dr",
+      "url": "./lab.html?win=dr&tab=hantar",
       "icons": [
         {
           "src": "../icon-lab-192.png",

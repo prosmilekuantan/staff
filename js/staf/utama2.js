@@ -156,3 +156,42 @@ async function mkMuatR() {
     if ($('mkBox')) $('mkBox').innerHTML = '<div class="card" style="padding:12px 14px"><b>📣 Marketing minggu ni: ' + n + '/3</b><div class="muted" style="margin-top:4px">' + t('vid') + ' Video · ' + t('kes') + ' Clinical case · ' + t('sim') + ' Simpan</div></div>';
   } catch (e) {}
 }
+
+/* ---------- V74: Ringkasan hari ni (Owner) ikut tempat kerja ----------
+ * Surgery · Counter · Lab · Manager · Off / cuti · Kerosakan · Content minggu ni. Data: rosterRingkas (Pusat), Pending (rosak), Marketing. */
+const OR = {r: null, mk: null, rosak: null};
+function orKotak() { return '<div id="orBox"><div class="card rpk"><b>☀️ Ringkasan hari ni</b><div class="muted">Memuat…</div></div></div>'; }
+function orLukis() {
+  if (!$('orBox')) return; const r = OR.r, nm = a => a && a.length ? a.map(esc).join(' / ') : '—', bar = (k, v, x) => '<div class="orl' + (x ? ' ' + x : '') + '"><span>' + k + '</span><b>' + v + '</b></div>';
+  let h = '<div class="card rpk"><b>☀️ Ringkasan hari ni</b><div class="orw">';
+  if (!r) h += '<div class="muted">Memuat roster…</div>';
+  else if (r.tutup) h += '<div class="muted">Klinik tutup' + (r.phNama ? ' · ' + esc(r.phNama) : '') + '.</div>';
+  else {
+    const S = r.sur || {};
+    (S.kol || []).forEach(k => { h += bar(esc(k.s.replace(/^S(\d)/, 'Surgery $1').replace('SURGERY', 'Surgery')), nm((k.dr || []).concat(k.as || []))); });
+    ['Counter', 'Lab'].forEach(k => { const z = (S.lain || []).find(y => y.t === k); h += bar(k, z ? nm(z.n) : '—'); });
+    h += bar('Manager', nm(S.mgr));
+    h += bar('Off / cuti', S.off && S.off.length ? S.off.map(esc).join(', ') : '—');
+  }
+  h += bar('Kerosakan', OR.rosak == null ? '…' : OR.rosak.length ? OR.rosak.map(esc).join(' · ') : 'Tiada', OR.rosak && OR.rosak.length ? 'r' : '');
+  if (OR.mk) h += bar('Post minggu ni', OR.mk);
+  if (r && r.amaran && r.amaran.length) h += '<div class="am a" style="margin-top:8px">' + r.amaran.map(a => '<div>' + esc(a) + '</div>').join('') + '</div>';
+  h += '</div><details class="rmk" id="rmBox"><summary>📊 Ringkasan minggu lepas</summary><div class="rpt" id="rmT">Memuat…</div></details></div>' +
+    '<style>.orw{margin-top:8px}.orl{display:flex;gap:10px;padding:7px 0;border-top:1px solid #f2f2f2;font-size:14px}.orl:first-child{border-top:0}.orl span{flex:0 0 112px;color:#666;font-weight:700}.orl b{flex:1;font-weight:700}.orl.r b{color:#b91c1c}</style>';
+  $('orBox').innerHTML = h;
+  $('rmBox').ontoggle = async () => { if (!$('rmBox').open || $('rmBox').dataset.ok) return; $('rmBox').dataset.ok = 1; const m = await psApi('pusat', 'ringkasanMingguSaya', []).catch(e => 'Tak dapat dimuat: ' + e.message); if ($('rmT')) $('rmT').innerHTML = esc(m).replace(/\n/g, '<br>'); };
+}
+async function orMuat() {
+  orLukis();
+  psApi('pusat', 'rosterRingkas', []).then(r => { OR.r = r; orLukis(); }).catch(() => {});
+  const s = Sess.get() || {sids: {}}; if (!s.sids.marketing) return;
+  const d = LAJU.hari(), x = new Date(d + 'T12:00:00Z'), m0 = new Date(x - ((x.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10), m1 = new Date(Date.parse(m0 + 'T12:00:00Z') + 6 * 864e5).toISOString().slice(0, 10);
+  try {
+    const B = [...new Set([m0.slice(0, 7), m1.slice(0, 7)])], P = await Promise.all(B.map(b => psApi('marketing', 'getPortal', [b]).catch(() => null))), seen = {}, K = {vid: 0, kes: 0, sim: 0};
+    P.filter(Boolean).forEach(p => ((p.planner || {}).slots || []).forEach(z => { if (!z.id || seen[z.id] || z.tarikh < m0 || z.tarikh > m1) return; seen[z.id] = 1;
+      K[/video|edukasi/i.test(z.jenis) ? 'vid' : /kes|before|after/i.test(z.jenis) ? 'kes' : 'sim']++; }));
+    const t = (k, n) => (K[k] ? '✓ ' : '✗ ') + n;
+    OR.mk = t('vid', 'Video') + ' · ' + t('kes', 'Clinical case') + ' · ' + t('sim', 'Simpan'); orLukis();
+  } catch (e) {}
+}
+function orRosak() { OR.rosak = ((PD.srv && PD.srv.list) || []).filter(x => x.k === 'rosak').map(x => x.t || 'Rosak'); orLukis(); }

@@ -7,11 +7,15 @@ V.pending = {async render() {
 }};
 function pdLukis() {
   if (!PD.srv && !PD.ralat) return page('<div class="view"><h1 class="h1">Pending</h1><div class="empty">Memuatkan…</div></div>');
-  const a = document.activeElement, fokus = a && a.id, ini = LAJU.hari(), L = pdTarikh(PU.sek), n = pdBil();
+  const a = document.activeElement, fokus = a && a.id, ini = LAJU.hari(), lebar = innerWidth >= 900; if (lebar && PU.sek === 'todo') PU.sek = '';
+  const L = pdTarikh(PU.sek), n = pdBil(), T = pdTarikh('todo'), nT = T.reduce((a, g) => a + g.n, 0);
+  const tl = (X, kosong) => X.length ? '<ol class="tl">' + X.map(g => pdHari(g, ini)).join('') + '</ol>' : '<div class="empty">' + kosong + '</div>';
+  const panelTodo = pdBorang() + tl(T, 'Tiada to-do. Tulis di atas dan tekan +.');
+  const panelPd = (PD.ralat ? '<div class="card"><div class="muted">' + esc(PD.ralat) + '</div></div>' : '') + tl(L, 'Tiada pending' + (PU.sek ? ' untuk ' + PU.sek : '') + '.');
   page('<div class="view pd"><div><h1 class="h1">Pending</h1><div class="muted" style="font-size:14.5px;margin-top:3px">' + (n ? n + ' perkara sampai hari ni' : 'Semua dah settle') + '</div></div>' +
-    '<div class="pills pd-p">' + ['', 'Klinik', 'Lab', 'Staf', 'Gaji'].map(s => { const b = pdBil(s, true); return '<button class="pill' + (PU.sek === s ? ' on' : '') + '" data-s="' + s + '">' + (s || 'Semua') + (s && b ? ' ' + b : '') + '</button>'; }).join('') + '</div>' + pdBorang() +
-    (PD.ralat ? '<div class="card"><div class="muted">' + esc(PD.ralat) + '</div></div>' : '') +
-    (L.length ? '<ol class="tl">' + L.map(g => pdHari(g, ini)).join('') + '</ol>' : '<div class="empty">Tiada pending' + (PU.sek ? ' untuk ' + PU.sek : '') + '.</div>') +
+    '<div class="pills pd-p">' + ['', 'Klinik', 'Lab', 'Staf', 'Gaji'].concat(lebar ? [] : ['todo']).map(s => { const b = s === 'todo' ? nT : pdBil(s, true); return '<button class="pill' + (PU.sek === s ? ' on' : '') + '" data-s="' + s + '">' + (s === 'todo' ? '✓ To-do' : s || 'Semua') + (s && b ? ' ' + b : '') + '</button>'; }).join('') + '</div>' +
+    (lebar ? '<div style="display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;align-items:start"><div>' + panelPd + '</div><div><h2 style="margin:0 0 8px;font-size:16px">To-do</h2>' + panelTodo + '</div></div>'
+      : PU.sek === 'todo' ? panelTodo : panelPd) +
     (PD.gagal.length ? '<div class="small">Tak dapat semak: ' + esc(PD.gagal.join(', ')) + '</div>' : '') + '</div>');
   pdIkat(); if (fokus && $(fokus)) { $(fokus).focus(); const v = $(fokus).value; try { $(fokus).setSelectionRange(v.length, v.length); } catch (e) {} }
 }
@@ -34,7 +38,7 @@ function pdKad(x) {
 }
 const dTk = w => Number(w.slice(8)) + ' ' + BULAN[Number(w.slice(5, 7)) - 1].slice(0, 3);
 function pdBorang() {
-  const s = PU.ts || PU.sek || 'Klinik';
+  const s = PU.ts || (['Klinik', 'Lab', 'Staf', 'Gaji'].indexOf(PU.sek) >= 0 ? PU.sek : 'Klinik');
   return '<form class="card pd-f" id="pdF"><div class="row"><input class="in" id="pdT" maxlength="180" placeholder="Tambah to-do" aria-label="Tambah to-do" autocomplete="off" value="' + esc(PU.t) + '" style="flex:1"><button class="btn" aria-label="Simpan to-do" style="width:48px;padding:0;color:#d4af37;font-size:22px">+</button></div>' +
     (PU.borang ? '<div class="pills">' + ['Klinik', 'Lab', 'Staf', 'Gaji'].map(k => '<button type="button" class="pill' + (s === k ? ' on' : '') + '" data-f="' + k + '">' + k + '</button>').join('') + '</div><label class="lb">Tarikh<input class="in" type="date" id="pdD" min="' + LAJU.hari() + '" value="' + (PU.due || LAJU.hari()) + '"></label>' : '') + '</form>';
 }
@@ -45,8 +49,12 @@ function pdIkat() {
   on('[data-y]', b => pdPutus(cari(b.dataset.y), true)); on('[data-lk]', b => { if (confirm('MC luar Kuantan: ditukar jadi EL (kalau AL ada) atau cuti tanpa gaji. Teruskan?')) pdPutus(cari(b.dataset.lk), 'luar'); }); on('[data-n]', b => pdPutus(cari(b.dataset.n), false)); on('[data-b]', b => pdGambar(b.dataset.b));
   $('pdT').onfocus = () => { if (!PU.borang) { PU.borang = true; pdLukis(); } }; $('pdT').oninput = e => { PU.t = e.target.value; }; if ($('pdD')) $('pdD').onchange = e => { PU.due = e.target.value; };
   $('pdF').onsubmit = async e => {
-    e.preventDefault(); const t = PU.t.trim(), due = PU.due || LAJU.hari(); if (!t) return; $('busy').classList.add('on');
-    try { await psApi('staf', 'addTodo', ['[' + (PU.ts || PU.sek || 'Klinik') + '] ' + t, due]); LAJU.buang('pusat'); PU.t = ''; PU.due = ''; PU.borang = false; document.activeElement.blur(); PD.srv = await psApi('pusat', 'pending', []); pdKira(); toast('Ditambah pada ' + pdNama(due)[0]); } catch (x) { toast(x.message, true); } finally { $('busy').classList.remove('on'); pdLukis(); }
+    e.preventDefault(); const t = PU.t.trim(), due = PU.due || LAJU.hari(), sek = PU.ts || (['Klinik', 'Lab', 'Staf', 'Gaji'].indexOf(PU.sek) >= 0 ? PU.sek : 'Klinik'); if (!t) return;
+    // V74: terus nampak (tak tunggu server), simpan di belakang
+    const tmp = {id: 'todo|tmp' + Date.now(), k: 'todo', sek: sek, jenis: 'To-do', t: t, d: '', w: due, n: 1};
+    PD.srv = PD.srv || {list: []}; PD.srv.list = [tmp].concat(PD.srv.list || []); PU.t = ''; PU.due = ''; PU.borang = false; document.activeElement.blur(); pdKira(); pdLukis(); toast('Ditambah pada ' + pdNama(due)[0]);
+    try { await psApi('staf', 'addTodo', ['[' + sek + '] ' + t, due]); LAJU.buang('pusat'); PD.srv = await psApi('pusat', 'pending', []); pdKira(); pdLukis(); }
+    catch (x) { PD.srv.list = PD.srv.list.filter(z => z !== tmp); pdKira(); pdLukis(); toast('To-do tak disimpan: ' + x.message, true); }
   };
 }
 /** Hilang dari skrin terus; dihantar selepas 5 saat supaya sempat Undo (staf terima makluman bila dihantar). */

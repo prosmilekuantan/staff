@@ -16,7 +16,7 @@ async function pdMuat(lukis) {
       pdKumpul('queue', 'Klinik', 'CS', l.filter(x => x.status === 'Engaging' && x.queue), x => x.updatedAt || x.updOn || x.next, 'lead tunggu keputusan', 'cs.html#queue');
       pdKumpul('fta', 'Klinik', 'CS', (d.fta || []).filter(x => x.status === 'Semak'), x => x.apptOrig, 'No Show belum disemak', 'cs.html#fta'); }),
     ask('stock', 'Stock', async f => { const b = await f('getBoot'), B = (b.data.buy || []).filter(x => x.Status === 'Pending'), lab = x => /lab/i.test(x.Lokasi || ((b.data.items || []).find(i => i.ID === x.ItemID) || {}).Lokasi || ''); PS.setStock(b);
-      pdKumpul('stock', 'Lab', 'Stock', B.filter(lab), x => x.Tarikh, 'barang untuk dibeli', 'stock.html#buy'); pdKumpul('stock', 'Klinik', 'Stock', B.filter(x => !lab(x)), x => x.Tarikh, 'barang untuk dibeli', 'stock.html#buy'); }),
+      pdKumpul('stock', 'Lab', 'Stock', B.filter(lab), x => x.Tarikh, 'barang untuk dibeli', 'staf.html#beli'); pdKumpul('stock', 'Klinik', 'Stock', B.filter(x => !lab(x)), x => x.Tarikh, 'barang untuk dibeli', 'staf.html#beli'); }),
     ask('bayaran', 'Gaji Dr', async f => { const b = await f('getBoot'), m = await f('getBulan', b.bulanIni, ''); pdKumpul('dispute', 'Gaji', 'Gaji Dr', m.hari.filter(x => x.status === 'DISPUTE'), x => x.tarikh, 'dispute gaji Dr', 'bayaran.html#semak'); }),
     ask('marketing', 'Live & review', async f => { const b = await f('getBoot'), q = b.semak || {live: [], review: []}; PS.setRole('marketing', b.me.role); pdKumpul('live', 'Staf', 'Claim', q.live.concat(q.review), x => x.Mula || x.Tarikh || x.Dibuat, 'live / review tunggu disahkan', 'marketing.html#semak'); })]);
 }
@@ -31,8 +31,10 @@ function pdSemua() {
   return Object.keys(PD.mod).reduce((a, k) => a.concat(PD.mod[k]), l);
 }
 /** [{w, n, l}] ikut tarikh, paling lama di atas. */
-function pdTarikh(sek) { const g = {}; pdSemua().filter(x => !sek || x.sek === sek).forEach(x => { (g[x.w] = g[x.w] || []).push(x); }); return Object.keys(g).sort().map(w => ({w: w, l: g[w], n: g[w].reduce((a, x) => a + x.n, 0)})); }
-const pdBil = (sek, nanti) => pdSemua().filter(x => (!sek || x.sek === sek) && (nanti || x.w <= LAJU.hari())).reduce((a, x) => a + x.n, 0);
+// V74: To-do ada tempat sendiri. To-do yang lepas tarikh (tak siap) masuk Pending juga.
+const pdLayak = (x, sek) => sek === 'todo' ? x.k === 'todo' : (!sek || x.sek === sek) && !(x.k === 'todo' && x.w >= LAJU.hari());
+function pdTarikh(sek) { const g = {}; pdSemua().filter(x => pdLayak(x, sek)).forEach(x => { (g[x.w] = g[x.w] || []).push(x); }); return Object.keys(g).sort().map(w => ({w: w, l: g[w], n: g[w].reduce((a, x) => a + x.n, 0)})); }
+const pdBil = (sek, nanti) => pdSemua().filter(x => pdLayak(x, sek) && (nanti || x.w <= LAJU.hari())).reduce((a, x) => a + x.n, 0);
 function pdKira() { const n = String(pdBil()); if (localStorage.getItem('psPend') !== n) { localStorage.setItem('psPend', n); PS.draw(); } }
 const PD_HARI = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
 function pdNama(w) {

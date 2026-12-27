@@ -6,7 +6,7 @@ V.utama = {tab: 'utama', async render() {
   const ava = s.picture ? '<img class="ava" src="' + esc(s.picture) + '" alt="" referrerpolicy="no-referrer">' : '<div class="ava">' + esc((me.nama || '?').replace(/^Dr /, '')[0]) + '</div>';
   const duty = w === 'owner' ? 'Window Owner' : w === 'dr' || me.peranan === 'Dr' ? 'Doktor' : h.duty && h.duty.status === 'Kerja' && h.duty.duty ? 'Duty hari ni: ' + h.duty.duty
     : h.duty && h.duty.status === 'RD' ? 'Hari ni: off (' + h.duty.label + ')' : '';
-  const kiri = (w === 'owner' ? '' : clockCard(h)) + (w === 'dr' ? drCard() : '') + (w === 'owner' ? rpKotak() + mkKotak() + lhKotak() : w === 'manager' ? actCard() : '') + (w === 'staf' || w === 'manager' ? ssKotak() + aqKotak() + taskCard(h) + usKotak() : '');   // usKotak: Siapa kerja + My off day + Baki saya (utama2.js)
+  const kiri = (w === 'owner' ? '' : clockCard(h)) + (w === 'dr' ? drCard() : '') + (w === 'owner' ? orKotak() + lhKotak() : w === 'manager' ? actCard() : '') + (w === 'staf' || w === 'manager' ? ssKotak() + aqKotak() + taskCard(h) + usKotak() : '');   // usKotak: Siapa kerja + My off day + Baki saya (utama2.js)
   const kanan = (w === 'staf' || w === 'manager' || w === 'dr' || w === 'owner' ? eoKotak() : '') + '<div id="hnBox"></div>' + (w === 'owner' ? '' : todoCard(h)) + (w === 'dr' ? bayarCard() : serahCard(h));
   if (PS.v2 && PS.v2() && (w === 'staf' || w === 'dr')) {   // V51: layout baru (bottom menu) — satu kolum ikut mockup
     page('<div class="view u v2u"><div class="hello">' + ava + '<div class="t"><div class="d">' + esc(tarikh(h.date, h.hari)) + '</div><h1 class="n">Hai, ' + esc(me.nama) + '</h1><div class="u2">' + esc(duty) + '</div></div></div>' +
@@ -21,7 +21,7 @@ V.utama = {tab: 'utama', async render() {
   LAJU.banyak('pusat', [['rosterRingkas'], w === 'owner' ? ['ringkasanSaya'] : null, w === 'owner' ? ['pending'] : null,
     ...(w === 'staf' || w === 'manager' ? [['rosterMinggu', [US.d || h.date]], ['utamaSaya'], ['tugasHari'], ['arahanSaya'], ['tncSaya'], ['suratSaya'], ['probSaya'], ['probTugas']] : [])].filter(Boolean));
   if (Sess.get().sids.pusat) hnMuat();
-  if (w === 'owner') { rpMuat(); mkMuatR(); lhMuat(); pdMuat(() => {}); } else tdLoad(); if (w === 'manager') actLoad(); if (w === 'dr') drLoad(); if (w === 'staf' || w === 'manager') { usMuat(); aqMuat(); ssUtama(); }
+  if (w === 'owner') { orMuat(); lhMuat(); pdMuat(orRosak); } else tdLoad(); if (w === 'manager') actLoad(); if (w === 'dr') drLoad(); if (w === 'staf' || w === 'manager') { usMuat(); aqMuat(); ssUtama(); }
 }};   // V47: EOTM dibuang dari Utama
 
 // ---------- Akaun klinik (PC) ----------
@@ -97,6 +97,7 @@ function serahCard(h) {
 
 // ---------- Hari ni (roster): siapa cukup, amaran, pergerakan ----------
 async function hnMuat() {
+  if (PS.win && PS.win() === 'owner') return;   // V74: Owner — Klinik hari ni dah masuk Ringkasan hari ni
   try {
     const r = await psApi('pusat', 'rosterRingkas', []), b = $('hnBox'); if (!b) return;
     if (r.sur && document.querySelector('.v2u')) return v2Bertugas(r, b);

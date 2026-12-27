@@ -24,9 +24,9 @@ button,input,select,textarea{font-family:inherit}button{cursor:pointer}
 <script>
 if (localStorage.getItem('psLabLatih') !== '1' && !(typeof psLatihOn === 'function' && psLatihOn())) {
   if (Sess.get() && (!Sess.get().sids.staf || (APP_CONFIG.API.pusat && Sess.get().pusat !== APP_CONFIG.API.pusat))) Sess.clear();
-  if (!Sess.get() || !Lock.isOpen()) { sessionStorage.setItem('psReturn', 'lab.html'); location.replace('./'); }
+  if (!Sess.get() || !Lock.isOpen()) { sessionStorage.setItem('psReturn', 'lab.html' + location.search + location.hash); location.replace('./'); }
 }
-function onRelock() { sessionStorage.setItem('psReturn', 'lab.html'); location.replace('./'); }
+function onRelock() { sessionStorage.setItem('psReturn', 'lab.html' + location.search + location.hash); location.replace('./'); }
 try { localStorage.setItem('psApp', 'lab'); } catch (e) {}
 </script>
 </head>
