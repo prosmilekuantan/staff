@@ -41,6 +41,7 @@ function labLive(Base, jenis) {
           if (!a) (P.baru = P.baru || []).push(labDariDr(x));
           else {
             if (a.st !== 4 && x.st === 4) (P.terima = P.terima || []).push(x.kod);
+            if (a.plan && x.plan && a.plan.st === 'review' && x.plan.st !== 'review') (P.plan = P.plan || []).push(x.plan.st === 'approved' ? { kod: x.kod, ok: true } : { kod: x.kod, komen: x.plan.komen || '' });
             if (x.bintang && x.bintang !== a.bintang) (P.rate = P.rate || []).push({ kod: x.kod, n: x.bintang, nota: x.ulasan || '' });
           }
         });
@@ -63,6 +64,21 @@ function labLive(Base, jenis) {
       const o = jenis === 'dr' ? { kes: d.kes.filter(c => c.saya).map(labKeDr), seq: d.seq } : { kes: d.kes, shp: d.shp || [] };
       if (awal) { this.state = Object.assign({}, this.state, o); return; }
       this._diam = true; super.setState(o); this._diam = false;
+    }
+    naikFail(kod, file) {
+      if (LAB.latih) { this._blob = this._blob || {}; const id = 'demo' + Date.now(); this._blob[id] = URL.createObjectURL(file);
+        return this.setState({ kes: this.state.kes.map(k => k.kod === kod ? Object.assign({}, k, { plan: Object.assign({}, k.plan, { fail: ((k.plan || {}).fail || []).concat([{ id, nama: file.name, jenis: file.type }]) }) }) : k) }); }
+      this.say('Uploading ' + file.name + '…');
+      const rd = new FileReader();
+      rd.onload = async () => { try { const d = await labApi('labFailNaik', kod, file.name, file.type, String(rd.result).split(',')[1]); this._terima(d); this.say('Uploaded ' + file.name); } catch (e) { this.say('Upload failed: ' + e.message); } };
+      rd.readAsDataURL(file);
+    }
+    async lihatFail(kod, f) {
+      let u = this._blob && this._blob[f.id];
+      if (!u) { if (LAB.latih) return this.say('Plays ' + f.nama + ' (example)'); this.say('Opening ' + f.nama + '…');
+        try { const du = await labApi('labFailAmbil', kod, f.id), b = await (await fetch(du)).blob(); u = URL.createObjectURL(b); (this._blob = this._blob || {})[f.id] = u; } catch (e) { return this.say('Cannot open: ' + e.message); } }
+      if (/pdf/.test(f.jenis)) { const w = window.open(u, '_blank'); if (!w) location.href = u; return; }
+      this.setState({ lihat: { nama: f.nama, src: u } });
     }
     keDr() { labWin('dr'); }
     keStaf() { labWin('staf'); }

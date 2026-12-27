@@ -59,6 +59,13 @@ button,input,select,textarea{font-family:inherit}
     </sc-if>
     <sc-if value="{{isStatus}}" hint-placeholder-val="{{ false }}">
       <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px"><sc-for list="{{kiraSt}}" as="c" hint-placeholder-count="3"><div style="background: #fff; border-radius: 14px; padding: 10px 4px; text-align: center"><div style="font-size: 20px; font-weight: 900">{{c.n}}</div><div style="font-size: 10.5px; font-weight: 800; color: #555">{{c.l}}</div></div></sc-for></div>
+      <sc-if value="{{planOn}}" hint-placeholder-val="{{ false }}"><div style="background: #fff; border-radius: 16px; padding: 12px 14px; border: 1.5px solid #d4af37"><div style="font-weight: 900">Aligner plans to review · {{planN}}</div><div style="font-size: 12px; color: #555">Watch the simulation, then approve or ask for changes.</div>
+        <sc-for list="{{planRev}}" as="k" hint-placeholder-count="1"><div style="border-top: 1px solid #f0f0f0; padding: 10px 0; display: flex; flex-direction: column; gap: 7px">
+          <div><div style="font-weight: 800; font-size: 14px">{{k.kod}} · {{k.p}}</div><div style="font-size: 12px; color: #555">{{k.d}}</div></div>
+          <sc-for list="{{k.fail}}" as="f" hint-placeholder-count="1"><button onClick="{{f.go}}" style="min-height: 40px; border: 0; border-radius: 11px; background: #111; color: #d4af37; font-weight: 900; font-size: 13px">▶ {{f.n}}</button></sc-for>
+          <input value="{{k.komen}}" onChange="{{k.setKomen}}" placeholder="Changes you want (for revision)" style="min-height: 40px; border: 1px solid #ddd; border-radius: 10px; padding: 0 10px; font-size: 14px; width: 100%; box-sizing: border-box">
+          <div style="display: flex; gap: 6px"><button onClick="{{k.rev}}" style="flex: 1; min-height: 40px; border: 0; border-radius: 11px; background: #fee2e2; color: #991b1b; font-weight: 900">↩ Ask for changes</button><button onClick="{{k.ok}}" style="flex: 1; min-height: 40px; border: 0; border-radius: 11px; background: #d4af37; font-weight: 900">Approve plan ✓</button></div>
+        </div></sc-for></div></sc-if>
       <div style="background: #fff; border-radius: 16px; padding: 12px 14px"><div style="font-weight: 900; margin-bottom: 2px">Cases in progress · {{stN}}</div>
         <sc-for list="{{jalan}}" as="k" hint-placeholder-count="3"><button onClick="{{k.go}}" style="display: block; width: 100%; text-align: left; border: 0; border-top: 1px solid #f0f0f0; background: none; padding: 10px 0">
           <div style="display: flex; justify-content: space-between; gap: 8px"><div><div style="font-weight: 800; font-size: 14px">{{k.kod}} · {{k.p}}</div><div style="font-size: 12px; color: #555">{{k.sum}}</div></div><span style="font-size: 10.5px; font-weight: 800; border-radius: 99px; padding: 3px 8px; white-space: nowrap; height: fit-content; background: {{k.bg}}; color: {{k.fg}}">{{k.st}}</span></div>
@@ -143,6 +150,10 @@ button,input,select,textarea{font-family:inherit}
   <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
     <div role="status" style="position: absolute; left: 20px; right: 20px; bottom: 96px; background: #111; color: #fff; border-radius: 12px; padding: 12px 14px; font-weight: 700; font-size: 14px; text-align: center">{{toast}}</div>
   </sc-if>
+  <sc-if value="{{lihatOn}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; background: rgba(0,0,0,.92); display: flex; flex-direction: column; z-index: 5">
+    <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; color: #fff"><b style="font-size: 14px">{{lihatNama}}</b><button onClick="{{tutupLihat}}" style="min-height: 34px; padding: 0 12px; border: 0; border-radius: 10px; background: #d4af37; font-weight: 900">Close</button></div>
+    <div style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 10px"><video src="{{lihatSrc}}" controls playsinline style="width: 100%; max-height: 100%; border-radius: 10px; background: #000"></video></div>
+  </div></sc-if>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
@@ -152,6 +163,7 @@ constructor(p) {
   this.state = { tab: 'hantar', f: this.kosong(), drafts: [], rate: null, rec: false, cari: '', buka: '', inbox: false, inTab: 'upd', draf: '', msgs: [], toast: '', sheet: '', seq: 1020,
     kes: [
       { kod: 'L1012', p: 'Patient D', i: '4471', sum: 'Fixed · Fabricate · Crown 36 · Zirconia · A2', st: 1, sg: 2, rm: 270, cfg: { dept: 'Fixed', fx: { svc: 'Fabricate', lw: 'Crown', teeth: {}, con: [], mat: 'Zirconia', guide: 'VITA Classical', shade: 'A2', foto: '' } } },
+      { kod: 'L1022', p: 'Patient AE', i: '2211', sum: 'Ortho · Aligner planning', st: 0, rm: 0, plan: { st: 'review', U: '18', L: '18', rev: 0, fail: [{ id: 'demo', nama: 'Simulation.mp4', jenis: 'video/mp4' }] } },
       { kod: 'L1010', p: 'Patient A', i: '2290', sum: 'Removable · Denture · Fabricate · Acrylic 3D Print · 14 teeth', st: 2, rm: 270 },
       { kod: 'L1005', p: 'Patient E', i: '8812', sum: 'Ortho · Essix · Upper + Lower · ends at 7', st: 3, rm: 100 },
       { kod: 'L0988', p: 'Patient A', i: '2290', sum: 'Removable · Repair · Add tooth, Reline', st: 4, rm: 62, tkh: '2 Dis' },
@@ -375,6 +387,12 @@ const seterus = () => {
 const PSTG = { Fixed: ['Design', 'Print / mill', 'Finishing'], Removable: ['Setup', 'Processing', 'Finishing'], Ortho: ['Model', 'Forming', 'Trim & polish'] };
 const stg = k => { const d = k.sum.split(' · ')[0], L = ['Accepted'].concat(PSTG[d] || PSTG.Fixed, ['QC', 'Dispatched']), pos = k.st === 0 ? -1 : k.st === 1 ? (k.sg || 1) : k.st === 2 ? L.length - 2 : L.length - 1;
   return L.map((n, j) => ({ n: (j < pos ? '✓ ' : j === pos ? '● ' : '') + n, bg: j < pos ? '#dcfce7' : j === pos ? '#111' : '#f2f2f2', fg: j < pos ? '#166534' : j === pos ? '#d4af37' : '#999' })); };
+const PRV = s.kes.filter(k => k.plan && k.plan.st === 'review'), komenP = s.komenP || {};
+const planRev = PRV.map(k => ({ kod: k.kod, p: k.p, d: 'U ' + (k.plan.U || 0) + ' · L ' + (k.plan.L || 0) + ' aligners' + (k.plan.rev ? ' · revision ' + k.plan.rev : '') + (k.plan.link ? ' · link: ' + k.plan.link : ''),
+  fail: (k.plan.fail || []).map(f => ({ n: (/pdf/.test(f.jenis) ? 'Open PDF · ' : 'Watch simulation · ') + f.nama, go: () => this.lihatFail ? this.lihatFail(k.kod, f) : this.say('Plays ' + f.nama + ' (example)') })),
+  komen: komenP[k.kod] || '', setKomen: e => set({ komenP: Object.assign({}, komenP, { [k.kod]: e.target.value }) }),
+  ok: () => { set({ kes: s.kes.map(x => x.kod === k.kod ? Object.assign({}, x, { plan: Object.assign({}, x.plan, { st: 'approved' }) }) : x) }); this.say('Plan approved. The lab starts production.'); },
+  rev: () => { const c = (komenP[k.kod] || '').trim(); if (!c) return this.say('Write the changes you want first'); set({ kes: s.kes.map(x => x.kod === k.kod ? Object.assign({}, x, { plan: Object.assign({}, x.plan, { st: 'doing', rev: (x.plan.rev || 0) + 1, komen: c }) }) : x) }); this.say('Sent back to the planner'); } }));
 const kad = k => ({ kod: k.kod, p: k.p, sum: k.sum, st: ST[k.st], sg: stg(k), bg: k.st >= 3 ? '#dcfce7' : k.st === 0 ? '#fef3c7' : '#e0e7ff', fg: k.st >= 3 ? '#166534' : k.st === 0 ? '#92400e' : '#3730a3', bar: ST.map((_, j) => ({ c: j <= k.st ? '#d4af37' : '#eee' })), go: () => set({ buka: k.kod }) });
 const aktif = s.kes.filter(k => k.st === 0).map(kad), jalan = s.kes.filter(k => k.st < 3).map(kad);
 const sahkan = k => { set({ kes: s.kes.map(x => x.kod === k.kod ? Object.assign({}, x, { st: 4, tkh: 'today' }) : x), buka: '', rate: { kod: k.kod, n: 0, nota: '' } }); this.say('Receipt confirmed. Counter staff notified to book the patient.'); };
@@ -396,6 +414,7 @@ const PL = [['Fixed (per unit)', [['3D Printed crown / veneer / onlay / bridge',
 const plRows = []; PL.forEach(g => { plRows.push({ k: g[0], v: '', fs: '13px', fw: 900, c: '#b45309' }); g[1].forEach(r => plRows.push({ k: r[0], v: 'RM ' + r[1], fs: '13px', fw: 600, c: '#111' })); });
 const pcRows = PR.map(r => ({ k: r[0], v: r[2] ? 'Not available' : r[1] ? 'RM ' + r[1].toFixed(2) : 'quote', fs: '13px', fw: 600, c: r[2] ? '#b91c1c' : '#111' })).concat([{ k: 'Estimated total', v: 'RM ' + jum.toFixed(2), fs: '14px', fw: 900, c: '#111' }]);
 return {
+  planOn: PRV.length > 0, planN: PRV.length, planRev, lihatOn: !!s.lihat, lihatNama: s.lihat ? s.lihat.nama : '', lihatSrc: s.lihat ? s.lihat.src : '', tutupLihat: () => set({ lihat: null }),
   nav, isHantar: tab === 'hantar', isStatus: tab === 'status', isTerima: tab === 'terima', isBil: tab === 'bil', isLagi: tab === 'lagi',
   formTajuk: F.redo ? 'Redo case' : 'Submit new case', redoOn: !!F.redo, redoKod: F.redo,
   langkah: ["Patient's info", 'Case submission', 'Case details', 'Review'].map((n, i) => ({ n, c: i < F.step ? '#d4af37' : i < (F.max || 1) ? '#f1d58a' : '#eee', f: i < (F.max || 1) ? '#111' : '#999', ol: i === F.step - 1 ? '2px solid #111' : 'none', ul: i < (F.max || 1) && i !== F.step - 1 ? 'underline' : 'none',

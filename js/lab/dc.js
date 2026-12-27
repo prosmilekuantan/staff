@@ -59,7 +59,7 @@ const DC = (() => {
     const cari = (e, jenis) => { let el = e.target; while (el && el !== akar) { if (el._h && el._h[jenis]) return el; el = el.parentNode; } return null; };
     akar.addEventListener('click', e => { const el = cari(e, 'click'); if (el) el._h.click(e); });
     const ubah = e => { const el = cari(e, 'change'); if (el) el._h.change(e); };
-    akar.addEventListener('input', e => { if (e.target.localName !== 'select') ubah(e); });
+    akar.addEventListener('input', e => { const y = e.target.type; if (e.target.localName !== 'select' && y !== 'file' && y !== 'date') ubah(e); });
     akar.addEventListener('change', e => { if (e.target.localName === 'select' || e.target.type === 'date' || e.target.type === 'file') ubah(e); });
     lukisSemua(); return inst;
   }
