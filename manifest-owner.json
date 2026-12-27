@@ -40,9 +40,9 @@
       ]
     },
     {
-      "name": "Submit lab case",
-      "short_name": "Submit case",
-      "url": "./lab.html?win=dr",
+      "name": "Lab QC",
+      "short_name": "Lab QC",
+      "url": "./lab.html?win=owner&tab=qc",
       "icons": [
         {
           "src": "icon-lab-192.png",
@@ -51,12 +51,23 @@
       ]
     },
     {
-      "name": "Lab QC",
-      "short_name": "Lab QC",
-      "url": "./lab.html?win=owner&tab=qc",
+      "name": "Marketing",
+      "short_name": "Marketing",
+      "url": "./marketing.html?app=mk#planner",
       "icons": [
         {
-          "src": "icon-lab-192.png",
+          "src": "icon-mk-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "BDL Planner",
+      "short_name": "Planner",
+      "url": "./planner.html",
+      "icons": [
+        {
+          "src": "icon-planner-192.png",
           "sizes": "192x192"
         }
       ]
