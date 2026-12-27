@@ -24,9 +24,11 @@ button,input,select,textarea{font-family:inherit}
         <div style="font-weight: 900">New invoice</div>
         <div style="font-size: 11.5px; font-weight: 800; color: #555">From</div>
         <div style="display: flex; gap: 6px"><sc-for list="{{dari}}" as="x" hint-placeholder-count="2"><button onClick="{{x.go}}" style="flex: 1; min-height: 38px; border-radius: 10px; border: 1.5px solid {{x.bd}}; background: {{x.bg}}; color: {{x.fg}}; font-weight: 900; font-size: 12.5px">{{x.n}}</button></sc-for></div>
-        <div style="font-size: 11.5px; font-weight: 800; color: #555">To · tap a favourite or type new</div>
+        <div style="font-size: 11.5px; font-weight: 800; color: #555">To · tap a favourite, paste client details, or type new</div>
+        <div style="background: #fffaf0; border: 1.5px dashed #d4af37; border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px"><textarea onChange="{{setTampal}}" placeholder="Paste what the client sent (name, clinic name, address, contact) and tap Auto-fill" rows="3" style="border: 1px solid #e5d6a8; border-radius: 9px; padding: 8px 10px; font-size: 13px; width: 100%; box-sizing: border-box; resize: vertical; background: #fff">{{tampal}}</textarea><button onClick="{{autoIsi}}" style="min-height: 36px; border: 0; border-radius: 10px; background: #111; color: #d4af37; font-weight: 900; font-size: 13px">✨ Auto-fill</button></div>
         <div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{fav}}" as="x" hint-placeholder-count="3"><button onClick="{{x.go}}" style="min-height: 32px; padding: 0 10px; border-radius: 99px; border: 1px solid {{x.bd}}; background: {{x.bg}}; font-weight: 800; font-size: 12px">⭐ {{x.n}}</button></sc-for></div>
-        <sc-for list="{{penerima}}" as="f" hint-placeholder-count="3"><input value="{{f.v}}" onChange="{{f.set}}" placeholder="{{f.ph}}" inputmode="{{f.im}}" style="min-height: 40px; border: 1px solid #ddd; border-radius: 10px; padding: 0 10px; font-size: 14px; width: 100%; box-sizing: border-box"></sc-for>
+        <sc-for list="{{penerima}}" as="f" hint-placeholder-count="2"><input value="{{f.v}}" onChange="{{f.set}}" placeholder="{{f.ph}}" inputmode="{{f.im}}" style="min-height: 40px; border: 1px solid #ddd; border-radius: 10px; padding: 0 10px; font-size: 14px; width: 100%; box-sizing: border-box"></sc-for>
+        <textarea onChange="{{setAlamat}}" placeholder="Address (optional)" rows="4" style="border: 1px solid #ddd; border-radius: 10px; padding: 8px 10px; font-size: 14px; width: 100%; box-sizing: border-box; resize: vertical">{{alamat}}</textarea>
         <button onClick="{{togFav}}" style="align-self: flex-start; min-height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: {{favBg}}; font-weight: 800; font-size: 12px">{{favTeks}}</button>
         <div style="font-size: 11.5px; font-weight: 800; color: #555; margin-top: 4px">Items</div>
         <sc-for list="{{item}}" as="x" hint-placeholder-count="2"><div style="display: grid; grid-template-columns: 1fr 52px 82px 28px; gap: 5px; align-items: center">
@@ -87,7 +89,9 @@ return {
   isInv: s.tab === 'inv', isResit: s.tab === 'resit',
   dari: ['BDL', 'FS'].map(k => ({ n: k === 'BDL' ? 'Bobby Dental Lab' : 'Freelance service', bg: s.dari === k ? '#111' : '#fff', fg: s.dari === k ? '#d4af37' : '#111', bd: s.dari === k ? '#111' : '#ddd', go: () => set({ dari: k }) })),
   fav: s.fav.map(f => ({ n: f.n, bg: P.n === f.n ? '#fffaf0' : '#fff', bd: P.n === f.n ? '#d4af37' : '#ddd', go: () => set({ pen: { n: f.n, tel: f.tel, a: f.a } }) })),
-  penerima: [['n', 'Recipient name', 'text'], ['tel', 'WhatsApp no. (optional)', 'tel'], ['a', 'Address (optional)', 'text']].map(x => ({ v: P[x[0]], ph: x[1], im: x[2], set: e => set({ pen: Object.assign({}, P, { [x[0]]: e.target.value }) }) })),
+  tampal: s.tampal || '', setTampal: e => set({ tampal: e.target.value }), alamat: P.a || '', setAlamat: e => set({ pen: Object.assign({}, P, { a: e.target.value }) }),
+  autoIsi: () => { const r = invHurai(s.tampal || ''); if (!r) return this.say('Paste the client details first'); set({ pen: Object.assign({}, P, r), tampal: '' }); this.say('Filled in · check and edit if needed'); },
+  penerima: [['n', 'Recipient name', 'text'], ['tel', 'WhatsApp no. (optional)', 'tel']].map(x => ({ v: P[x[0]], ph: x[1], im: x[2], set: e => set({ pen: Object.assign({}, P, { [x[0]]: e.target.value }) }) })),
   togFav: () => set({ simpanFav: !s.simpanFav }), favBg: isFav ? '#dcfce7' : s.simpanFav ? '#fff7e0' : '#f2f2f2', favTeks: isFav ? '⭐ In favourites' : s.simpanFav ? '⭐ Will be saved to favourites' : '☆ Save to favourites',
   item: IT.map((x, i) => ({ d: x.d, q: x.q, h: x.h, setD: e => upI(i, { d: e.target.value }), setQ: e => upI(i, { q: e.target.value }), setH: e => upI(i, { h: e.target.value }), del: () => set({ item: IT.length > 1 ? IT.filter((_, j) => j !== i) : [{ d: '', q: '1', h: '' }] }) })),
   tambah: () => set({ item: IT.concat([{ d: '', q: '1', h: '' }]) }),
@@ -104,6 +108,22 @@ return {
     tog: () => set({ inv: s.inv.map(y => y.no === x.no ? Object.assign({}, y, { bayar: !y.bayar }) : y) }), buka: () => x.item ? set({ lihat: x }) : this.say('Opens ' + x.no) })),
   toast: s.toast };
 }
+}
+// Huraikan butiran yang klien hantar (Name / Clinic name / Clinic address / Contact) → Kepada, WhatsApp, Alamat.
+function invHurai(txt) {
+  const L = String(txt || '').replace(/\r/g, '').split('\n'), F = {}; let k = '';
+  const KEY = [[/(address|alamat)/i, 'al'], [/^((clinic|company|syarikat|klinik)\s*(name|nama)?|nama (klinik|syarikat))$/i, 'kl'], [/^(contact|tel|phone|no\.? ?(tel|telefon|hp)|telefon)/i, 'tel'], [/^(name|nama|attn|attention)\b/i, 'nm'], [/^(email|e-mel)/i, 'em']];
+  L.forEach(raw => { const ln = raw.trim(); if (!ln) return; const m = ln.match(/^([^:]{2,30}):\s*(.*)$/);
+    const kk = m && (KEY.find(x => x[0].test(m[1].trim())) || [])[1];
+    if (kk) { k = kk; F[k] = F[k] || []; if (m[2].trim()) F[k].push(m[2].trim()); } else if (k) F[k].push(ln); else (F.lain = F.lain || []).push(ln); });
+  const nom = (F.tel || []).concat(F.lain || []).join(' \n ').match(/(\+?6?0\d[\d\s-]{6,12}\d)[^\n]*/g) || [];
+  const N = nom.map(x => ({ n: x.match(/\+?6?0\d[\d\s-]{6,12}\d/)[0].replace(/[\s-]/g, ''), t: x.toLowerCase() }));
+  const hp = N.find(x => /^(\+?60|0)1/.test(x.n) && /(my|saya|sendiri|personal|hp|whatsapp|wa)/.test(x.t)) || N.find(x => /^(\+?60|0)1/.test(x.n)) || N[0];
+  const lain = N.filter(x => x !== hp).map(x => x.n);
+  const kl = (F.kl || []).join(' '), nm = (F.nm || []).join(' '), al = (F.al || []).join('\n');
+  if (!kl && !nm && !al && !N.length) return null;
+  const a = [nm && kl ? 'Attn: ' + nm : '', al, lain.length ? 'Tel: ' + lain.join(' / ') : ''].filter(Boolean).join('\n');
+  return { n: kl || nm, tel: hp ? hp.n : '', a };
 }
 </script>
 </body>
