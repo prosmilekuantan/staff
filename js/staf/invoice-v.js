@@ -4,7 +4,7 @@ const INV_JS = ['js/lab/dc.js', 'js/lab/invoice.js', 'js/lab/inv-live.js'];
 function invMuatJs() {
   if (window._invJs) return window._invJs;
   return window._invJs = INV_JS.reduce((p, f) => p.then(() => new Promise((ok, no) => {
-    const s = document.createElement('script'); s.src = (window.PS && PS.root || '') + f; s.onload = ok; s.onerror = () => no(new Error('Gagal muat ' + f)); document.head.appendChild(s);
+    const s = document.createElement('script'); s.src = (typeof PS !== 'undefined' && PS.root || '') + f; s.onload = ok; s.onerror = () => no(new Error('Gagal muat ' + f)); document.head.appendChild(s);
   })), Promise.resolve());
 }
 V.invoice = {tab: 'resit', async render() {
