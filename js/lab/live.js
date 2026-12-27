@@ -23,7 +23,7 @@ function labLive(Base, jenis) {
       super(p);
       this.isOwner = LAB.latih ? true : !!(LAB.me && LAB.me.owner);
       const kunci = 'psLabLatih_' + jenis;
-      if (LAB.latih) { const sv = labLS(kunci); if (sv) this.state = Object.assign({}, this.state, sv); }
+      if (LAB.latih) { const sv = labLS(kunci); if (sv) this.state = Object.assign({}, this.state, sv); const ss = jenis === 'plan' && labLS('psLabLatih_plan_set'); if (ss) this.state.set = ss; }
       else { this.state = Object.assign({}, this.state, { kes: [], shp: jenis === 'staf' ? [] : this.state.shp }); if (LAB.awal) this._terima(LAB.awal, true); }
       if (jenis === 'dr') { const dr = labLS('psLabDraf'); if (dr) this.state.drafts = dr; }
     }
@@ -31,6 +31,7 @@ function labLive(Base, jenis) {
     setState(o) { const prev = this.state; super.setState(o); if (!this._diam) this._lepas(prev, this.state); }
     _lepas(prev, now) {
       if (jenis === 'dr' && prev.drafts !== now.drafts) labLS('psLabDraf', now.drafts || []);
+      if (jenis === 'plan' && prev.set !== now.set && now.set) { if (LAB.latih) labLS('psLabLatih_plan_set', now.set); else labApi('labSetSimpan', now.set).catch(e => this.say('Not saved: ' + e.message)); }
       if (prev.kes === now.kes && prev.shp === now.shp) return;
       if (LAB.latih) { labLS('psLabLatih_' + jenis, { kes: now.kes, shp: now.shp, seq: now.seq }); return; }
       const P = {}, ikut = (L) => { const m = {}; (L || []).forEach(x => m[x.kod || x.id] = x); return m; };
@@ -61,7 +62,7 @@ function labLive(Base, jenis) {
     }
     _terima(d, awal) {
       LAB.me = d.me; this.isOwner = !!d.me.owner;
-      const o = jenis === 'dr' ? { kes: d.kes.filter(c => c.saya).map(labKeDr), seq: d.seq } : { kes: d.kes, shp: d.shp || [] };
+      const o = jenis === 'dr' ? { kes: d.kes.filter(c => c.saya).map(labKeDr), seq: d.seq } : { kes: d.kes, shp: d.shp || [] }; if (jenis === 'plan' && d.set) o.set = d.set;
       if (awal) { this.state = Object.assign({}, this.state, o); return; }
       this._diam = true; super.setState(o); this._diam = false;
     }

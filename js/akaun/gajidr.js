@@ -1,6 +1,6 @@
 // Gaji Dr (Owner & Ruby): upload CSV → semak setiap hari → isi deduction manual & jam → Hantar ke Dr (48 jam) → putus dispute.
 const GD = {dr: '', bln: '', d: null, buka: '', h: null, fail: {}};
-AV.gajidr = async () => { GD.d = await api('drBulan', GD.dr, GD.bln); GD.dr = GD.d.dr; GD.bln = GD.d.bln; if (GD.buka) GD.h = await api('drHari', GD.dr, GD.buka); gdLukis(); };
+AV.gajidr = async () => { GD.d = await api('drBulan', GD.dr, GD.bln); GD.dr = GD.d.dr; GD.bln = GD.d.bln; if (GD.buka) { GD.h = await api('drHariLab', GD.dr, GD.buka); GD.lab = GD.h.labFee || []; } gdLukis(); };
 function gdLukis() {
   const d = GD.d, f = GD.fail;
   const up = '<section class="card bt"><h2 style="font-size:17px">Upload sales harian (Kumodent)</h2><div class="small">Pilih 2 fail CSV sekali gus: <b>Payment Detailed</b> dan <b>Service Sales</b> (tarikh sama).</div>' +
@@ -16,7 +16,7 @@ function gdLukis() {
   $('gdU').onclick = async () => { try { const L = akGabung(GD.fail.bayar, GD.fail.servis); const r = await api('drUpload', L); toast(r.baru + ' bayaran · ' + r.hari.join(', ')); GD.fail = {}; GD.bln = r.hari[r.hari.length - 1].slice(0, 7); GD.buka = ''; if (!GD.d.D.length) GD.dr = ''; GD.h = null; AV.gajidr(); } catch (er) { toast(er.message); } };
   akOn('[data-dr]', b => { GD.dr = b.dataset.dr; GD.buka = ''; GD.h = null; AV.gajidr(); });
   $('gdP').onclick = () => { GD.bln = akGeser(GD.bln, -1); GD.buka = ''; AV.gajidr(); }; $('gdN').onclick = () => { GD.bln = akGeser(GD.bln, 1); GD.buka = ''; AV.gajidr(); };
-  akOn('[data-t]', async b => { if (GD.buka === b.dataset.t) { GD.buka = ''; GD.h = null; return gdLukis(); } GD.buka = b.dataset.t; GD.h = await api('drHari', GD.dr, GD.buka); gdLukis(); });
+  akOn('[data-t]', async b => { if (GD.buka === b.dataset.t) { GD.buka = ''; GD.h = null; return gdLukis(); } GD.buka = b.dataset.t; GD.h = await api('drHariLab', GD.dr, GD.buka); GD.lab = GD.h.labFee || []; gdLukis(); });
   gdPasang();
 }
 function gdButir(h) {
@@ -29,10 +29,20 @@ function gdButir(h) {
     h.status === 'Hantar' ? '<div class="small">Dihantar ' + esc(h.hantar) + '. Menunggu Dr. Lepas 48 jam auto-Approved.</div>' :
     h.status === 'Dispute' ? '<div class="small" style="color:#b42318"><b>Sebab dispute:</b> ' + esc(h.sebab) + '</div><div class="small">Betulkan deduction di atas (kalau perlu), kemudian owner tekan Selesai.</div>' : h.putus ? '<div class="small">Owner: ' + esc(h.putus) + '</div>' : '';
   const own = GD.d.owner ? (/Dispute|Approved/.test(h.status) ? '<div class="akmini"><input class="in" id="gdNota" placeholder="nota untuk Dr (pilihan)"><button class="btn sm gold" id="gdPu">Selesai · Closed</button></div>' : '') + (h.status !== 'Calculating' ? '<button class="btn sm" id="gdBk" style="margin-top:6px">Buka semula (owner)</button>' : '') : '';
-  return '<div class="akdet">' + P + akStaging(h.K) + jam + '<div style="margin-top:8px">' + aksi + own + '</div></div>';
+  // V59: kos lab BDL (kes PROSmile) yang belum ditolak · pilih pesakit hari ni, tekan Tolak
+  const nmK = s => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
+  const lab = ubah && (GD.lab || []).length ? '<div class="card" style="border:1.5px solid #d4af37;margin-bottom:8px"><b>Kos lab BDL belum ditolak · ' + GD.lab.length + '</b><div class="small">Pilih pesakit hari ni, tekan Tolak. Ditolak sebelum kira komisen.</div>' +
+    GD.lab.map(f => { const cadang = h.P.find(p => nmK(p.n).indexOf(nmK(f.p).slice(0, 5)) >= 0 || nmK(f.p).indexOf(nmK(p.n).slice(0, 5)) >= 0);
+      return '<div class="akmini" data-lab="' + esc(f.kod) + '" style="flex-wrap:wrap"><div class="small" style="flex:1 1 100%"><b>' + esc(f.kod) + '</b> · ' + esc(f.p) + ' · ' + esc(f.sum) + ' · <b>' + akRM(f.rm) + '</b>' + (f.t ? ' · hantar ' + esc(f.t) : '') + '</div>' +
+        '<select class="in" data-labso>' + (h.P.length ? h.P.map(p => '<option value="' + esc(p.so) + '"' + (cadang && cadang.so === p.so ? ' selected' : '') + '>' + esc(p.n) + '</option>').join('') : '<option value="">Tiada pesakit hari ni</option>') + '</select>' +
+        '<button class="btn sm gold" data-labtolak="1">Tolak</button><button class="btn sm" data-lababai="1" title="Dah diurus cara lain">Dah urus</button></div>'; }).join('') + '</div>' : '';
+  return '<div class="akdet">' + lab + P + akStaging(h.K) + jam + '<div style="margin-top:8px">' + aksi + own + '</div></div>';
 }
 function gdPasang() {
   const h = GD.h; if (!h) return; const ulang = async p => { try { GD.h = await p; GD.d = await api('drBulan', GD.dr, GD.bln); gdLukis(); } catch (e) { toast(e.message); } };
+  const labUlang = async p => { try { GD.h = await p; GD.lab = GD.h.labFee || []; GD.d = await api('drBulan', GD.dr, GD.bln); gdLukis(); toast('Kos lab dikemas kini'); } catch (e) { toast(e.message); } };
+  akOn('[data-labtolak]', b => { const w = b.closest('[data-lab]'), so = w.querySelector('[data-labso]').value; if (!so) return toast('Tiada pesakit untuk ditolak hari ni'); labUlang(api('labFeeTolak', w.dataset.lab, GD.dr, h.t, so)); });
+  akOn('[data-lababai]', b => { const w = b.closest('[data-lab]'); if (confirm('Tanda kos lab ' + w.dataset.lab + ' sebagai dah diurus tanpa tolak di sini?')) labUlang(api('labFeeAbai', w.dataset.lab, GD.dr, h.t)); });
   akOn('[data-tambah]', b => { const w = b.closest('[data-so]'); ulang(api('drTolakTambah', GD.dr, h.t, w.dataset.so, w.querySelector('[data-j]').value, w.querySelector('[data-p]').value, w.querySelector('[data-rm]').value)); });
   akOn('[data-buang]', b => ulang(api('drTolakBuang', GD.dr, h.t, b.dataset.buang)));
   if ($('gdJS')) $('gdJS').onclick = () => ulang(api('drJam', GD.dr, h.t, $('gdJam').value));
