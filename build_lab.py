@@ -61,3 +61,4 @@ bina('LabStaf.dc.html', 'LAB_TPL_STAF', 'LabStafBase', 'staf.js',
       ("const jual = 4120,", "const jual = this.jualBulan ? this.jualBulan() : 4120,")])
 
 bina('LabOwner.dc.html', 'LAB_TPL_OWNER', 'LabOwnerBase', 'owner.js', [], [])
+bina('Planner.dc.html', 'LAB_TPL_PLAN', 'LabPlannerBase', 'planner.js', [], [])

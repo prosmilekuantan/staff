@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Planner app</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+button,input,select,textarea{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #f4f4f4; display: flex; flex-direction: column; position: relative; overflow: hidden; color: #111">
+  <header style="background: #111; color: #fff; padding: 14px 14px 12px; display: grid; grid-template-columns: 90px 1fr 90px; align-items: center">
+    <span style="font-size: 11px; color: #d4af37; font-weight: 800">{{nama}}</span>
+    <div style="text-align: center"><div style="font-size: 11px; color: #d4af37; font-weight: 800; letter-spacing: .1em">BDL ALIGNER</div><div style="font-size: 18px; font-weight: 900">Planner</div></div>
+    <div style="display: flex; justify-content: flex-end"><button onClick="{{bukaChat}}" aria-label="Chat" style="width: 34px; height: 34px; border-radius: 10px; border: 1px solid #444; background: #1c1c1c; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-12 7l-5 1 1-4a8 8 0 1 1 16-4z"></path></svg></button></div>
+  </header>
+  <main style="flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+    <sc-if value="{{pillOn}}" hint-placeholder-val="{{ false }}"><div style="display: flex; justify-content: center; gap: 6px; flex-wrap: wrap"><sc-for list="{{pills}}" as="x" hint-placeholder-count="2"><button onClick="{{x.go}}" style="min-height: 34px; padding: 0 12px; border-radius: 99px; border: 1px solid {{x.bd}}; background: {{x.bg}}; color: {{x.fg}}; font-weight: 900; font-size: 12.5px">{{x.n}}</button></sc-for></div></sc-if>
+    <sc-if value="{{tipOn}}" hint-placeholder-val="{{ true }}"><div style="font-size: 12px; color: #666; text-align: center">{{tip}}</div></sc-if>
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="2">
+      <div style="background: #fff; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 7px">
+        <div style="display: flex; justify-content: space-between; gap: 8px"><div style="min-width: 0"><div style="font-weight: 900; font-size: 14px">{{r.a}}</div><div style="font-size: 12px; color: #555">{{r.b}}</div><div style="font-size: 12.5px; margin-top: 2px">{{r.c}}</div></div><div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-end"><span style="font-size: 10.5px; font-weight: 800; border-radius: 99px; padding: 3px 8px; white-space: nowrap; background: {{r.tbg}}; color: {{r.tfg}}">{{r.tag}}</span><sc-if value="{{r.tag2}}" hint-placeholder-val="{{ false }}"><span style="font-size: 10.5px; font-weight: 800; border-radius: 99px; padding: 3px 8px; white-space: nowrap; background: {{r.t2bg}}; color: {{r.t2fg}}">{{r.tag2}}</span></sc-if></div></div>
+        <sc-if value="{{r.info}}" hint-placeholder-val="{{ false }}"><div style="font-size: 12px; background: {{r.ibg}}; color: {{r.ifg}}; border-radius: 9px; padding: 6px 9px">{{r.info}}</div></sc-if>
+        <sc-if value="{{r.duaOn}}" hint-placeholder-val="{{ false }}"><div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px"><sc-for list="{{r.dua}}" as="f" hint-placeholder-count="2"><label style="display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; font-weight: 800; color: #555">{{f.l}}<input value="{{f.v}}" onChange="{{f.set}}" placeholder="0" inputmode="numeric" style="min-height: 38px; border: 1px solid #ddd; border-radius: 10px; padding: 0 10px; font-size: 14px; font-weight: 400; color: #111; width: 100%; box-sizing: border-box"></label></sc-for></div></sc-if>
+        <sc-for list="{{r.in}}" as="f" hint-placeholder-count="0"><label style="display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; font-weight: 800; color: #555">{{f.l}}<input value="{{f.v}}" onChange="{{f.set}}" placeholder="{{f.ph}}" inputmode="{{f.im}}" style="min-height: 38px; border: 1px solid #ddd; border-radius: 10px; padding: 0 10px; font-size: 14px; font-weight: 400; color: #111; width: 100%; box-sizing: border-box"></label></sc-for>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{r.btn}}" as="x" hint-placeholder-count="2"><button onClick="{{x.go}}" style="flex: {{x.fl}}; min-height: 40px; padding: 0 10px; border: {{x.bd}}; border-radius: 11px; background: {{x.bg}}; color: {{x.fg}}; font-weight: 900; font-size: 13px">{{x.n}}</button></sc-for></div>
+      </div>
+    </sc-for>
+    <sc-if value="{{kosong}}" hint-placeholder-val="{{ false }}"><div style="background: #fff; border-radius: 16px; padding: 18px; text-align: center; color: #777; font-size: 13px">Nothing here.</div></sc-if>
+    <sc-if value="{{isLagi}}" hint-placeholder-val="{{ false }}">
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px"><sc-for list="{{stat}}" as="c" hint-placeholder-count="3"><div style="background: #fff; border-radius: 14px; padding: 9px 4px; text-align: center"><div style="font-size: 19px; font-weight: 900; color: {{c.c}}">{{c.n}}</div><div style="font-size: 10.5px; font-weight: 800; color: #555">{{c.l}}</div></div></sc-for></div>
+      <div style="background: #fff; border-radius: 16px; padding: 4px 14px"><sc-for list="{{lagi}}" as="x" hint-placeholder-count="4"><button onClick="{{x.go}}" style="width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border: 0; border-bottom: 1px solid #f0f0f0; background: none; text-align: left"><div><div style="font-weight: 800; font-size: 14.5px">{{x.n}}</div><div style="font-size: 12px; color: #666">{{x.d}}</div></div><span style="font-size: 18px; color: #999">›</span></button></sc-for></div>
+    </sc-if>
+  </main>
+  <nav style="background: #fff; border-top: 1px solid #e5e5e5; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 6px 4px 16px">
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="5">
+      <button onClick="{{n.go}}" style="border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0; color: {{n.fg}}; font-size: 11px; font-weight: 800; position: relative">
+        <span style="width: 50px; height: 30px; border-radius: 99px; background: {{n.bg}}; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{n.ic}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.icon}}"></path></svg></span>{{n.label}}<sc-if value="{{n.badge}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 0; right: 14px; min-width: 16px; height: 16px; border-radius: 99px; background: #dc2626; color: #fff; font-size: 10px; font-weight: 900; line-height: 16px">{{n.badge}}</span></sc-if>
+      </button>
+    </sc-for>
+  </nav>
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div role="status" style="position: absolute; left: 20px; right: 20px; bottom: 96px; background: #111; color: #fff; border-radius: 12px; padding: 12px 14px; font-weight: 700; font-size: 14px; text-align: center; border: 1px solid #d4af37">{{toast}}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(p) {
+  super(p);
+  const H = n => new Date(Date.now() + 288e5 - n * 864e5).toISOString().slice(0, 10);
+  const P = (kod, p, dr, klinik, plan) => ({ kod, p, dr, klinik, dal: klinik === 'PROSmile', dept: 'Ortho', sum: 'Aligner planning', st: 'plan', rm: plan.fee, plan: Object.assign({ fee: 300, slip: false, mula: '', U: '', L: '', ipr: '', att: '', link: '', nota: '', rev: 0, komen: '', hantar: '' }, plan) });
+  this.state = { tab: 'baru', pp: '', komen: {}, toast: '', set: { sla: 3, fee: 300, batch: 5 },
+    kes: [
+      P('L1030', 'Patient AA', 'Dr Hana', 'Klinik Sinar', { st: 'pay', slip: true }),
+      P('L1031', 'Patient AB', 'Dr Amir', 'Klinik Mesra', { st: 'pay' }),
+      P('L1027', 'Patient AC', 'Dr Yasrin', 'PROSmile', { st: 'new', mula: H(1), fee: 0 }),
+      P('L1025', 'Patient AD', 'Dr Lim', 'Klinik Ceria', { st: 'doing', mula: H(3), U: '14', L: '12' }),
+      P('L1022', 'Patient AE', 'Dr Hana', 'Klinik Sinar', { st: 'review', mula: H(6), U: '18', L: '18', link: 'https://example.com/plan', hantar: H(2), rev: 1, komen: 'Reduce lower incisor proclination' }),
+      P('L1018', 'Patient AF', 'Dr Bobby', 'PROSmile', { st: 'approved', mula: H(9), U: '10', L: '10', link: 'https://example.com/plan2', hantar: H(4), fee: 0 })] };
+}
+say(t) { this.setState({ toast: t }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 2400); }
+renderVals() {
+const s = this.state, set = o => this.setState(o), tab = s.tab, SET = s.set;
+const today = new Date(Date.now() + 288e5).toISOString().slice(0, 10);
+const hari = d => d ? Math.round((Date.parse(today) - Date.parse(d)) / 864e5) : 0;
+const PL = s.kes.filter(k => k.plan), by = st => PL.filter(k => k.plan.st === st);
+const upP = (kod, o, k2) => set({ kes: s.kes.map(k => k.kod === kod ? Object.assign({}, k, k2 || {}, { plan: Object.assign({}, k.plan, o) }) : k) });
+const T = { baru: 'New', doing: 'Planning', review: 'Dr review', approved: 'Approved', lagi: 'More' };
+const icon = { baru: 'M12 5v14M5 12h14', doing: 'M4 20l4-1 11-11-3-3L5 16l-1 4z', review: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', approved: 'M9 12l2 2 4-4M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', lagi: 'M5 12h.01M12 12h.01M19 12h.01' };
+const badge = { baru: by('pay').filter(k => k.plan.slip).length + by('new').length, doing: by('doing').length, approved: by('approved').length };
+const nav = Object.keys(T).map(k => ({ label: T[k], icon: icon[k], badge: badge[k] ? String(badge[k]) : '', bg: k === tab ? '#111' : 'transparent', fg: k === tab ? '#111' : '#6b6b6b', ic: k === tab ? '#d4af37' : '#6b6b6b', go: () => set({ tab: k, pp: '' }) }));
+const B = (n, go, gaya, fl) => ({ n, go, fl: fl || '1', bg: gaya === 'gold' ? '#d4af37' : gaya === 'dark' ? '#111' : gaya === 'red' ? '#fee2e2' : '#fff', fg: gaya === 'dark' ? '#fff' : gaya === 'red' ? '#991b1b' : '#111', bd: gaya ? '0' : '1px solid #ddd' });
+const row = (k, o) => Object.assign({ a: k.kod + ' · ' + k.p, b: k.dr + ' · ' + k.klinik, c: '', tag: '', tbg: '#f2f2f2', tfg: '#444', tag2: '', t2bg: '#f2f2f2', t2fg: '#444', info: '', ibg: '#f7f7f7', ifg: '#444', in: [], duaOn: false, dua: [], btn: [] }, o);
+const sla = k => { const left = SET.sla - hari(k.plan.mula); return left < 0 ? ['SLA · ' + (-left) + 'd late', '#fee2e2', '#991b1b'] : ['SLA · ' + left + 'd left', left <= 1 ? '#fff7e0' : '#e0f2fe', left <= 1 ? '#92400e' : '#075985']; };
+const fld = (k, f, l, ph, im) => ({ l, v: k.plan[f] || '', ph: ph || '', im: im || 'text', set: e => upP(k.kod, { [f]: e.target.value }) });
+let rows = [], pills = [], tip = '';
+if (tab === 'baru') {
+  const PAY = by('pay'), NEW = by('new');
+  pills = [{ id: '', n: 'Ready · ' + NEW.length }, { id: 'pay', n: 'Awaiting payment · ' + PAY.length }].map(x => ({ n: x.n, bg: s.pp === x.id ? '#111' : '#fff', fg: s.pp === x.id ? '#d4af37' : '#111', bd: s.pp === x.id ? '#111' : '#ddd', go: () => set({ pp: x.id }) }));
+  if (s.pp === 'pay') { tip = 'Planning starts only after the fee is verified.';
+    rows = PAY.map(k => row(k, { c: 'Planning fee RM ' + k.plan.fee, tag: k.plan.slip ? 'Slip uploaded' : 'Not paid', tbg: k.plan.slip ? '#e0e7ff' : '#fff7e0', tfg: k.plan.slip ? '#3730a3' : '#92400e',
+      btn: k.plan.slip ? [B('Reject slip', () => { upP(k.kod, { slip: false }); this.say('Slip rejected. Dr notified.'); }, 'red'), B('Verify → start SLA ✓', () => { upP(k.kod, { st: 'new', mula: today }); this.say(k.kod + ' paid. Moved to Ready.'); }, 'gold', '2')]
+        : [B('Remind Dr', () => this.say('Reminder noted for ' + k.dr)), B('Mark paid (cash / transfer)', () => { upP(k.kod, { st: 'new', mula: today, slip: true }); this.say(k.kod + ' marked paid. Moved to Ready.'); }, 'dark', '2')] })); }
+  else { tip = 'Paid cases. Open the STL, then start planning.';
+    rows = NEW.map(k => { const q = sla(k); return row(k, { c: (k.dal ? 'PROSmile case · no fee' : 'Fee paid RM ' + k.plan.fee) + ' · STL / scan from the form', tag: q[0], tbg: q[1], tfg: q[2], btn: [B('Open STL', () => this.say('Opens the scan link from the Dr form')), B('Start planning ›', () => { upP(k.kod, { st: 'doing' }); this.say(k.kod + ' moved to Planning'); }, 'gold', '2')] }); }); }
+}
+if (tab === 'doing') { tip = 'Fill in the plan, then send it to the doctor.';
+  rows = by('doing').map(k => { const q = sla(k); return row(k, { c: k.plan.rev ? 'Revision ' + k.plan.rev + ' · Dr: "' + k.plan.komen + '"' : 'New plan', tag: q[0], tbg: q[1], tfg: q[2], info: k.plan.rev ? 'Dr asked for changes. Update the plan and send again.' : '', ibg: '#fff7e0', ifg: '#92400e',
+    duaOn: true, dua: [fld(k, 'U', 'Upper aligners'), fld(k, 'L', 'Lower aligners')],
+    in: [fld(k, 'link', 'Plan link (setup / smile video)', 'https://…', 'url'), fld(k, 'ipr', 'IPR', 'e.g. 0.2 mm 13/12 at aligner 4'), fld(k, 'att', 'Attachments', 'e.g. 13, 23, 34, 44'), fld(k, 'nota', 'Note for Dr (optional)', '')],
+    btn: [B('Send to Dr ›', () => { const U = Number(k.plan.U) || 0, L = Number(k.plan.L) || 0; if (!U && !L) return this.say('Enter the number of aligners'); if (!/^https?:\/\//.test(k.plan.link || '')) return this.say('Paste the plan link'); upP(k.kod, { st: 'review', hantar: today }); this.say('Plan sent to ' + k.dr); }, 'gold')] }); }); }
+if (tab === 'review') { tip = 'Waiting for the doctor. Record the reply here if the Dr answered by WhatsApp.';
+  rows = by('review').map(k => row(k, { c: 'U ' + (k.plan.U || 0) + ' · L ' + (k.plan.L || 0) + ' aligners · sent ' + hari(k.plan.hantar) + ' day(s) ago', tag: k.plan.rev ? 'Revision ' + k.plan.rev : 'First plan', tbg: '#e0e7ff', tfg: '#3730a3',
+    in: [{ l: 'Dr comment (if revision)', v: s.komen[k.kod] || '', ph: 'What the Dr wants changed', im: 'text', set: e => set({ komen: Object.assign({}, s.komen, { [k.kod]: e.target.value }) }) }],
+    btn: [B('Remind', () => this.say('Reminder noted for ' + k.dr)), B('↩ Revision', () => { const c = (s.komen[k.kod] || '').trim(); if (!c) return this.say('Write the Dr comment first'); upP(k.kod, { st: 'doing', rev: (k.plan.rev || 0) + 1, komen: c }); this.say(k.kod + ' back to Planning'); }, 'red'), B('Dr approved ✓', () => { upP(k.kod, { st: 'approved' }); this.say(k.kod + ' approved'); }, 'gold')] })); }
+if (tab === 'approved') { tip = 'Send approved plans to the lab. Batch 1 is created for the lab staff.';
+  rows = by('approved').map(k => { const U = Number(k.plan.U) || 0, L = Number(k.plan.L) || 0, n = Math.max(U, L), b = Math.min(SET.batch, n);
+    return row(k, { c: 'U ' + U + ' · L ' + L + ' aligners · ' + Math.ceil(n / SET.batch) + ' batch(es) of ' + SET.batch, tag: 'Approved', tbg: '#dcfce7', tfg: '#166534',
+      btn: [B('Send batch 1 to production ›', () => { upP(k.kod, { st: 'prod' }, { aligner: true, st: 'prod', batch: 1, arch: U && L ? 'UL' : U ? 'U' : 'L', trays: Array(b).fill(0), due: (() => { const x = new Date(Date.now() + 288e5 + 7 * 864e5); return x.getUTCDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][x.getUTCMonth()]; })(), sum: 'Aligner · Batch 1 · ' + (U && L ? 'Upper + Lower' : U ? 'Upper only' : 'Lower only'), team: { D: '', P: '', F: '' }, chk: [] }); this.say('Batch 1 (' + b + ' sets) sent to the lab'); }, 'gold')] }); }); }
+const done = PL.filter(k => k.plan.st === 'approved' || k.plan.st === 'prod'), revAvg = done.length ? (done.reduce((a, k) => a + (k.plan.rev || 0), 0) / done.length).toFixed(1) : '0';
+const lagi = [['SLA', SET.sla + ' days after payment'], ['Planning fee', 'RM ' + SET.fee + ' (PROSmile cases free)'], ['Sets per batch', SET.batch + ' sets'], ['Sent to production', done.filter(k => k.plan.st === 'prod').length + ' plans · archive']].map(x => ({ n: x[0], d: x[1], go: () => this.say(x[0] + ': edit coming next') }));
+return { nama: this.namaPlanner ? this.namaPlanner() : 'Dr Bobby', nav, pills, pillOn: pills.length > 0, tip, tipOn: !!tip, rows, kosong: tab !== 'lagi' && !rows.length, isLagi: tab === 'lagi', lagi,
+  stat: [[PL.length, 'Plans', '#111'], [revAvg, 'Avg revisions', '#3730a3'], [by('doing').filter(k => SET.sla - hari(k.plan.mula) < 0).length, 'Late (SLA)', '#b91c1c']].map(x => ({ n: x[0], l: x[1], c: x[2] })),
+  bukaChat: () => this.bukaChat ? this.bukaChat() : this.say('Opens chat'), toast: s.toast };
+}
+}
+</script>
+</body>
+</html>
