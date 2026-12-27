@@ -31,7 +31,7 @@ function opLukis() {
   const G = {}, EV = {}, MK = {};
   OP.K.forEach(k => { Object.assign(G, k.gerak || {}); (k.ev || []).forEach(e => { (EV[e.d] = EV[e.d] || []).some(x => x.j === e.j && x.t === e.t) || EV[e.d].push(e); }); });
   OP.M.forEach(p => ((p.planner || {}).slots || []).filter(x => x.id).forEach(x => { const L = MK[x.tarikh] = MK[x.tarikh] || []; if (!L.some(y => y.id === x.id)) L.push(x); }));
-  const rows = [];
+  const rows = [], lepas = [];
   for (let d = OP.mula; d <= OP.tamat; d = opTambah(d, 1)) {
     const g = G[d] || {cuti: [], dr: [], kerja: [], off: []}, E = EV[d] || [], w = new Date(d + 'T12:00:00Z').getUTCDay();
     const ph = E.filter(e => /^Cuti umum/.test(e.j)), sh = E.some(e => /^Cuti sekolah/.test(e.j)), tutup = E.some(e => /^Klinik tutup/.test(e.j)), lain = E.filter(e => !/^(Cuti umum|Cuti sekolah|Klinik tutup)/.test(e.j));
@@ -39,20 +39,25 @@ function opLukis() {
     (g.dr || []).forEach(o => { const k = opTempat(o.j); (P[k] = P[k] || {dr: [], st: []}).dr.push(opNama(o.n) + (/^Ganti/.test(o.j || '') ? ' (ganti)' : '')); });
     (g.kerja || []).forEach(o => { const k = opTempat(o.j); (P[k] = P[k] || {dr: [], st: []}).st.push(opNama(o.n)); });
     const keys = Object.keys(P).sort((a, b) => (OP_SUSUN.indexOf(a) + 1 || 99) - (OP_SUSUN.indexOf(b) + 1 || 99) || a.localeCompare(b));
-    let r = tutup || (!keys.length && (ph.length || w === 0)) ? '<i class="opx">Klinik tutup</i>' : keys.map(k => '<div><b>' + esc(k) + '</b> ' + esc(P[k].dr.join(', ') + (P[k].dr.length && P[k].st.length ? ' · ' : '') + P[k].st.join(', ')) + '</div>').join('');
+    // V77: padat — satu baris surgery, satu baris Counter · Lab, satu baris lain (Manager / WFH)
+    const it = k => '<span class="opi"><b>' + esc(k.replace(/^Surgery$/, 'S')) + '</b> ' + esc(P[k].dr.concat(P[k].st).join(' / ')) + '</span>', gr = f => keys.filter(f);
+    const bs = [gr(k => /^S\d|^Surgery/.test(k)), gr(k => k === 'Counter' || k === 'Lab'), gr(k => !/^S\d|^Surgery/.test(k) && k !== 'Counter' && k !== 'Lab')].filter(a => a.length);
+    let r = tutup || (!keys.length && (ph.length || w === 0)) ? '<i class="opx">Klinik tutup</i>' : bs.map(a => '<div class="opb">' + a.map(it).join('') + '</div>').join('');
     if ((g.cuti || []).length) r += '<div class="opc">Cuti: ' + esc(g.cuti.map(c => opNama(c.n)).join(', ')) + '</div>';
     if (lain.length) r += '<div class="ope">' + esc(lain.map(e => e.t || e.j).join(' · ')) + '</div>';
     const m = (MK[d] || []).map(x => '<div class="opm' + (x.ig || x.fb || x.tt ? ' ok' : '') + '">' + (x.ig || x.fb || x.tt ? '✓ ' : '○ ') + esc(x.tajuk) + '</div>').join('');
     const kini = d === OP.hari;
-    rows.push('<div class="opr' + (kini ? ' now' : '') + (d < OP.hari ? ' past' : '') + (w === 0 ? ' ahd' : '') + '"' + (kini ? ' id="opKini"' : '') + '><div class="opd"><b>' + Number(d.slice(8)) + '</b><small>' + OP_HARI[w] + (d.slice(8) === '01' || d === OP.mula ? ' · ' + BULAN[Number(d.slice(5, 7)) - 1].slice(0, 3) : '') + '</small></div>' +
+    (d < OP.hari ? lepas : rows).push('<div class="opr' + (kini ? ' now' : '') + (d < OP.hari ? ' past' : '') + (w === 0 ? ' ahd' : '') + '"' + (kini ? ' id="opKini"' : '') + '><div class="opd"><b>' + Number(d.slice(8)) + '</b><small>' + OP_HARI[w] + (d.slice(8) === '01' || d === OP.mula ? ' · ' + BULAN[Number(d.slice(5, 7)) - 1].slice(0, 3) : '') + '</small></div>' +
       '<div class="opro">' + (ph.length ? '<span class="opt ph">PH ' + esc(ph.map(e => e.t).join(', ')) + '</span>' : '') + (sh ? '<span class="opt sh">SH</span>' : '') + r + '</div>' + (kini ? '<span class="opn">HARI NI</span>' : '') + '</div>');
   }
-  page(bar('Planner', '3 minggu lepas · 3 minggu depan') + '<div class="view op">' +
+  page(bar('Planner', 'Roster 3 minggu depan') + '<div class="view op">' +
     '<div class="opk"><span><b class="opt ph">PH</b> cuti umum</span><span><b class="opt sh">SH</b> cuti sekolah</span><span style="color:#dc2626">━ hari ni</span><button class="btn" id="opHi">Hari ni</button></div>' +
-    '<div class="card opg"><div class="oph"><span>Tarikh</span><span>Roster</span></div>' + rows.join('') + '</div>' +
-    '<div class="small">Ubah roster: Planner → Calendar.</div></div>');
-  const ke = () => { const e = $('opKini'); if (e) e.scrollIntoView({block: 'center'}); };
-  $('opHi').onclick = ke; setTimeout(ke, 30);
+    '<div class="card opg"><div class="oph"><span>Tarikh</span><span>Roster · hari ni & 3 minggu depan</span></div>' + rows.join('') + '</div>' +
+    '<details class="card opg"><summary class="oph" style="cursor:pointer"><span></span><span>▸ 3 minggu lepas</span></summary>' + lepas.reverse().join('') + '</details>' +
+    '<div class="small">Ubah roster: Lagi › Calendar.</div>' +
+    '<style>.op .opr{padding:5px 10px!important;min-height:0!important;grid-template-columns:62px minmax(0,1fr)!important;align-items:baseline}.op .opd{display:flex;gap:4px;align-items:baseline;white-space:nowrap}.op .opro{font-size:12.5px;line-height:1.35}.op .opb{display:flex;flex-wrap:wrap;gap:2px 10px}.op .opi{white-space:nowrap}.op .opi b{font-weight:900}.op .opd b{font-size:14px}.op .opd small{font-size:10.5px}.op .opc,.op .ope{font-size:11.5px}</style></div>');
+  const ke = () => { const e = $('opKini'); if (e) e.scrollIntoView({block: 'start', behavior: 'smooth'}); };
+  $('opHi').onclick = ke;   // V77: hari ni dah di atas, tak perlu auto-scroll
 }
 
 // ---------- Lagi: semua menu Window Owner yang tiada dalam 4 tab utama ----------
