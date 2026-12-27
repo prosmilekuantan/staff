@@ -123,3 +123,22 @@ async function rpMuat() {
     '<details class="rmk" id="rmBox"><summary>📊 Ringkasan minggu lepas</summary><div class="rpt" id="rmT">Memuat…</div></details></div>';
   $('rmBox').ontoggle = async () => { if (!$('rmBox').open || $('rmBox').dataset.ok) return; $('rmBox').dataset.ok = 1; const m = await psApi('pusat', 'ringkasanMingguSaya', []).catch(e => 'Tak dapat dimuat: ' + e.message); if ($('rmT')) $('rmT').innerHTML = esc(m).replace(/\n/g, '<br>'); };   // 53_RingkasanMinggu
 }
+
+/* ---------- Log hari ni (V64, 62_LogHari.gs) ----------
+ * Owner › Utama › Hari ini: catat apa yang berlaku hari tu (kastam datang, SSM datang, pembekal hantar…). */
+function lhKotak() { return '<div id="lhBox"><div class="card"><b>📝 Log hari ni</b><div class="muted">Memuat…</div></div></div>'; }
+function lhLukis(L, ralat) {
+  if (!$('lhBox')) return;
+  $('lhBox').innerHTML = '<div class="card lhk"><b>📝 Log hari ni</b>' +
+    '<form id="lhF" style="display:flex;gap:8px;margin-top:10px"><input class="in" id="lhT" maxlength="300" placeholder="Contoh: Kastam datang, SSM datang…" style="flex:1 1 auto;min-width:0;width:auto"><button class="btn gold" style="flex:0 0 56px;width:56px;margin:0">+</button></form>' +
+    (ralat ? '<div class="muted" style="margin-top:8px">' + esc(ralat) + '</div>' : !L.length ? '<div class="muted" style="margin-top:8px">Belum ada catatan hari ni.</div>' :
+      '<div style="margin-top:8px">' + L.map(x => '<div class="row" style="justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #eee"><span><b>' + esc(x.masa) + '</b> ' + esc(x.t) + '<br><small class="muted">' + esc(x.oleh) + '</small></span><button class="btn ghost" data-lhb="' + esc(x.id) + '" aria-label="Buang" style="min-height:32px;padding:0 10px">×</button></div>').join('') + '</div>') + '</div>';
+  $('lhF').onsubmit = async e => { e.preventDefault(); const t = $('lhT').value.trim(); if (!t) return; $('lhT').disabled = true;
+    try { lhLukis(await psApi('pusat', 'logTambah', [t])); toast('Dicatat'); } catch (er) { toast(er.message, true); $('lhT').disabled = false; } };
+  document.querySelectorAll('[data-lhb]').forEach(b => b.onclick = async () => { if (!confirm('Buang catatan ni?')) return;
+    try { lhLukis(await psApi('pusat', 'logBuang', [b.dataset.lhb])); } catch (er) { toast(er.message, true); } });
+}
+async function lhMuat() {
+  if (!Sess.get().sids.pusat || !$('lhBox')) return;
+  try { lhLukis(await psApi('pusat', 'logHari', [])); } catch (e) { lhLukis([], /tiada|Fungsi/i.test(e.message) ? 'Perlu Pusat v62 (deploy di laptop).' : e.message); }
+}
