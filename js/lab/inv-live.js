@@ -13,6 +13,8 @@ class InvLive extends InvBase {
       const ada = {}; prev.inv.forEach(x => { ada[x.no] = x; });
       const baru = now.inv.find(x => !ada[x.no]);
       if (baru) { psApi('pusat', 'invSimpan', [baru, now.fav]).then(d => { this._terima(d, d.no); this.say('Invoice ' + d.no + ' saved'); }).catch(e => { this.say('Not saved: ' + e.message); this._muat(); }); return; }
+      const kini = {}; now.inv.forEach(x => { kini[x.no] = 1; }); const buang = prev.inv.find(x => !kini[x.no]);
+      if (buang) { psApi('pusat', 'invPadam', [buang.no]).then(d => this._terima(d)).catch(e => { this.say('Not deleted: ' + e.message); this._muat(); }); return; }
       const ubah = now.inv.find(x => ada[x.no] && ada[x.no].bayar !== x.bayar);
       if (ubah) psApi('pusat', 'invBayar', [ubah.no, ubah.bayar]).then(d => this._terima(d)).catch(e => { this.say('Not saved: ' + e.message); this._muat(); });
     }

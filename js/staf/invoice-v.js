@@ -8,7 +8,7 @@ function invMuatJs() {
   })), Promise.resolve());
 }
 V.invoice = {tab: 'resit', async render() {
-  page('<style>#invMount>div{height:auto!important;max-width:none!important;overflow:visible!important}#invMount header{display:none!important}#invMount label{min-width:0}#invMount input,#invMount select{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}</style>' +
+  page('<style>#invMount>div{height:auto!important;max-width:none!important;overflow:visible!important}#invMount header{display:none!important}#invMount [style*="inset: 0"]{position:fixed!important;z-index:60!important}#invMount [role=status]{position:fixed!important;bottom:96px!important;z-index:61!important}#invMount label{min-width:0}#invMount input,#invMount select{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}</style>' +
     '<div class="view" style="padding:0"><div id="invMount"><div class="card muted" style="margin:14px">Memuat…</div></div></div>');
   try { await invMuatJs(); } catch (e) { return $('invMount').innerHTML = '<div class="card" style="margin:14px">' + esc(e.message) + '</div>'; }
   if (!$('invMount')) return;

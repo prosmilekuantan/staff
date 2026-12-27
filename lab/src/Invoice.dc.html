@@ -40,9 +40,10 @@ button,input,select,textarea{font-family:inherit}
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px"><label style="font-size: 11.5px; font-weight: 800; color: #555; display: flex; flex-direction: column; gap: 3px">Invoice date<input type="date" value="{{tkh}}" onChange="{{setTkh}}" style="min-height: 38px; border: 1px solid #ddd; border-radius: 9px; padding: 0 8px; font-size: 13.5px"></label><label style="font-size: 11.5px; font-weight: 800; color: #555; display: flex; flex-direction: column; gap: 3px">Pay within (days)<input value="{{terms}}" onChange="{{setTerms}}" inputmode="numeric" style="min-height: 38px; border: 1px solid #ddd; border-radius: 9px; padding: 0 8px; font-size: 13.5px"></label></div>
         <input value="{{nota}}" onChange="{{setNota}}" placeholder="Note (optional)" style="min-height: 40px; border: 1px solid #ddd; border-radius: 10px; padding: 0 10px; font-size: 14px; width: 100%; box-sizing: border-box">
         <div style="display: flex; justify-content: space-between; align-items: center; background: #111; color: #fff; border-radius: 12px; padding: 10px 14px"><span style="font-size: 12px; color: #d4af37; font-weight: 800">TOTAL</span><b style="font-size: 20px">{{jumlah}}</b></div>
+        <button onClick="{{togBayar}}" style="align-self: flex-start; min-height: 34px; padding: 0 12px; border: 1.5px solid {{byBd}}; border-radius: 10px; background: {{byBg}}; font-weight: 800; font-size: 13px">{{byTeks}}</button>
         <button onClick="{{jana}}" style="min-height: 46px; border: 0; border-radius: 12px; background: #d4af37; font-weight: 900; font-size: 15px">Generate invoice ›</button>
       </div>
-      <div style="background: #fff; border-radius: 16px; padding: 12px 14px"><div style="display: flex; justify-content: space-between; align-items: center"><b>Invoices sent</b><span style="font-size: 12px; color: #b91c1c; font-weight: 800">{{tertunggak}}</span></div>
+      <div style="background: #fff; border-radius: 16px; padding: 12px 14px"><div style="display: flex; justify-content: space-between; align-items: center"><b>Invoices sent</b><span style="font-size: 11px; color: #888; font-weight: 700">tap Unpaid / Paid to change</span><span style="font-size: 12px; color: #b91c1c; font-weight: 800">{{tertunggak}}</span></div>
         <sc-for list="{{senarai}}" as="x" hint-placeholder-count="3"><div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 0; border-top: 1px solid #f0f0f0"><button onClick="{{x.buka}}" style="flex: 1; min-width: 0; border: 0; background: none; padding: 0; text-align: left"><div style="font-weight: 800; font-size: 13.5px">{{x.no}} · {{x.n}}</div><div style="font-size: 12px; color: #666">{{x.d}}</div></button><button onClick="{{x.tog}}" style="min-height: 30px; padding: 0 10px; border: 0; border-radius: 99px; background: {{x.bg}}; color: {{x.fg}}; font-weight: 800; font-size: 11.5px">{{x.st}}</button></div></sc-for></div>
     </sc-if>
   </main>
@@ -53,10 +54,12 @@ button,input,select,textarea{font-family:inherit}
         <div style="margin-top: 10px"><span style="color: #888; font-size: 10.5px; font-weight: 800">BILL TO</span><div><b>{{v.n}}</b></div><div style="color: #666; white-space: pre-line">{{v.a}}</div></div>
         <div style="margin-top: 10px; border-top: 1.5px solid #111"><sc-for list="{{v.item}}" as="x" hint-placeholder-count="2"><div style="display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid #eee"><span>{{x.d}} <span style="color: #888">× {{x.q}}</span></span><b>{{x.rm}}</b></div></sc-for></div>
         <div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 14px"><b>Total</b><b>{{v.jum}}</b></div>
-        <div style="margin-top: 8px; color: #666">Please pay by {{v.due}} · {{v.bank}}</div><sc-if value="{{v.nota}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 4px; color: #666">{{v.nota}}</div></sc-if>
+        <div style="margin-top: 8px; color: #666">{{v.payLine}}</div><sc-if value="{{v.nota}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 4px; color: #666">{{v.nota}}</div></sc-if>
       </div>
+      <div style="display: flex; gap: 6px; align-items: center"><span style="flex: 1; font-weight: 900; font-size: 13px; color: {{v.stC}}">{{v.stT}}</span><button onClick="{{vTog}}" style="min-height: 36px; padding: 0 12px; border: 1px solid #ddd; border-radius: 10px; background: #fff; font-weight: 800; font-size: 12.5px">{{v.togT}}</button></div>
       <button onClick="{{kongsi}}" style="min-height: 46px; border: 0; border-radius: 12px; background: #25d366; color: #fff; font-weight: 900; font-size: 15px">Share to WhatsApp (PDF)</button>
       <div style="display: flex; gap: 6px"><button onClick="{{muat}}" style="flex: 1; min-height: 40px; border: 1px solid #ddd; border-radius: 11px; background: #fff; font-weight: 800">Download PDF</button><button onClick="{{tutup}}" style="flex: 1; min-height: 40px; border: 0; border-radius: 11px; background: #111; color: #d4af37; font-weight: 800">Close</button></div>
+      <button onClick="{{padam}}" style="min-height: 36px; border: 0; background: none; color: #b91c1c; font-weight: 800; font-size: 13px">🗑 Delete invoice</button>
     </div></div></sc-if>
   <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div role="status" style="position: absolute; left: 20px; right: 20px; bottom: 24px; background: #111; color: #fff; border-radius: 12px; padding: 12px 14px; font-weight: 700; font-size: 14px; text-align: center; border: 1px solid #d4af37; z-index: 6">{{toast}}</div></sc-if>
 </div>
@@ -82,7 +85,7 @@ const upI = (i, o) => set({ item: IT.map((x, j) => j === i ? Object.assign({}, x
 const nextNo = () => { const y = s.tkh.slice(0, 4), pre = s.dari + '-' + y + '-', n = s.inv.filter(x => x.no.indexOf(pre) === 0).reduce((m, x) => Math.max(m, Number(x.no.slice(pre.length)) || 0), 0) + 1; return pre + ('000' + n).slice(-4); };
 const isFav = s.fav.some(f => f.n.toLowerCase() === P.n.trim().toLowerCase());
 const C = s.syarikat[s.dari];
-const v = s.lihat ? Object.assign({ dariN: C.n, dariA: C.a, bank: C.bank }, s.lihat, { tkh: tkhP(s.lihat.tkh), due: tkhP(new Date(Date.parse(s.lihat.tkh) + (Number(s.lihat.terms) || 0) * 864e5).toISOString().slice(0, 10)), jum: rm(s.lihat.jum), item: s.lihat.item.map(x => ({ d: x.d, q: x.q, rm: rm(x.q * x.h) })) }) : {};
+const v = s.lihat ? Object.assign({ dariN: C.n, dariA: C.a, bank: C.bank }, s.lihat, { tkh: tkhP(s.lihat.tkh), due: tkhP(new Date(Date.parse(s.lihat.tkh) + (Number(s.lihat.terms) || 0) * 864e5).toISOString().slice(0, 10)), jum: rm(s.lihat.jum), item: s.lihat.item.map(x => ({ d: x.d, q: x.q, rm: rm(x.q * x.h) })), payLine: s.lihat.bayar ? 'PAID · thank you' : 'Please pay by ' + tkhP(new Date(Date.parse(s.lihat.tkh) + (Number(s.lihat.terms) || 0) * 864e5).toISOString().slice(0, 10)) + ' · ' + C.bank, stT: s.lihat.bayar ? '● Paid' : '● Unpaid', stC: s.lihat.bayar ? '#166534' : '#b91c1c', togT: s.lihat.bayar ? 'Mark as unpaid' : 'Mark as paid ✓' }) : {};
 const os = s.inv.filter(x => !x.bayar);
 return {
   pills: [['inv', 'Invoice'], ['resit', 'Resit']].map(x => ({ n: x[1], bg: s.tab === x[0] ? '#111' : '#fff', fg: s.tab === x[0] ? '#d4af37' : '#111', bd: s.tab === x[0] ? '#111' : '#ddd', go: () => x[0] === 'resit' && this.keResit ? this.keResit() : set({ tab: x[0] }) })),
@@ -98,9 +101,12 @@ return {
   tkh: s.tkh, setTkh: e => set({ tkh: e.target.value }), terms: s.terms, setTerms: e => set({ terms: e.target.value }), nota: s.nota, setNota: e => set({ nota: e.target.value }),
   jumlah: rm(jum),
   jana: () => { if (!P.n.trim()) return this.say('Enter the recipient name'); const L = IT.filter(x => x.d.trim() && Number(x.q) > 0); if (!L.length || !jum) return this.say('Add at least one item with a price');
-    const inv = { no: nextNo(), dari: s.dari, n: P.n.trim(), tel: P.tel, a: P.a, tkh: s.tkh, terms: s.terms, nota: s.nota, item: L.map(x => ({ d: x.d.trim(), q: Number(x.q), h: Number(x.h) })), jum, bayar: false };
+    const inv = { no: nextNo(), dari: s.dari, n: P.n.trim(), tel: P.tel, a: P.a, tkh: s.tkh, terms: s.terms, nota: s.nota, item: L.map(x => ({ d: x.d.trim(), q: Number(x.q), h: Number(x.h) })), jum, bayar: !!s.dahBayar };
     const fav = s.simpanFav && !isFav ? s.fav.concat([{ n: P.n.trim(), tel: P.tel, a: P.a }]) : s.fav;
-    set({ inv: [inv].concat(s.inv), fav, lihat: inv, item: [{ d: '', q: '1', h: '' }], nota: '', simpanFav: false }); },
+    set({ inv: [inv].concat(s.inv), fav, lihat: inv, item: [{ d: '', q: '1', h: '' }], nota: '', simpanFav: false, dahBayar: false }); },
+  togBayar: () => set({ dahBayar: !s.dahBayar }), byTeks: s.dahBayar ? '✅ Already paid (will be marked Paid)' : '☐ Already paid?', byBg: s.dahBayar ? '#dcfce7' : '#fff', byBd: s.dahBayar ? '#16a34a' : '#ddd',
+  vTog: () => { const L = s.lihat; if (!L) return; const b = !L.bayar; set({ inv: s.inv.map(y => y.no === L.no ? Object.assign({}, y, { bayar: b }) : y), lihat: Object.assign({}, L, { bayar: b }) }); this.say(b ? 'Marked Paid' : 'Marked Unpaid'); },
+  padam: () => { const L = s.lihat; if (!L || !confirm('Delete invoice ' + L.no + '? This cannot be undone.')) return; set({ inv: s.inv.filter(y => y.no !== L.no), lihat: null }); this.say('Invoice ' + L.no + ' deleted'); },
   lihatOn: !!s.lihat, v, tutup: () => set({ lihat: null }),
   kongsi: () => this.kongsi ? this.kongsi(s.lihat) : this.say('Opens WhatsApp share with the invoice PDF'), muat: () => this.muat ? this.muat(s.lihat) : this.say('Downloads the invoice PDF'),
   tertunggak: os.length ? os.length + ' unpaid · ' + rm(os.reduce((a, x) => a + x.jum, 0)) : '',
