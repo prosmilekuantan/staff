@@ -63,7 +63,7 @@ function rtDraw() {
   const opt = v => '<option value="">Ruby kelaskan</option>' + (RT.folder || []).map(f => '<option' + (f === v ? ' selected' : '') + '>' + esc(f) + '</option>').join('');
   page(bar('Upload resit', 'Snap, tersimpan terus') + '<div class="view rt">' +
     (urus ? '<div class="card"><input type="file" id="rtCam" accept="image/*" capture="environment" hidden><input type="file" id="rtGal" accept="image/*,application/pdf" multiple hidden>' +
-      '<div class="small" style="font-weight:800;margin-bottom:6px">Resit yang nak upload ni:</div><div class="rtby">' + [['', 'Belum bayar'], ['dah', 'Dah bayar (saya bayar)']].map(o => '<button type="button" data-dah="' + o[0] + '" class="' + (rtDah() === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div>' +
+      '<div class="small" style="font-weight:800;margin-bottom:6px">Resit yang nak upload ni:</div><div class="rtby">' + [['', 'Unpaid'], ['dah', 'Paid']].map(o => '<button type="button" data-dah="' + o[0] + '" class="' + (rtDah() === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div>' +
       '<div class="small" style="margin:4px 0 8px">' + (rtDah() ? 'Terus dicop PAID. Ruby cuma kelaskan folder.' : 'Masuk senarai bayaran. ' + (own ? 'Bang luluskan, Ruby bayar.' : 'Owner luluskan, kemudian bayar.')) + '</div>' +
       '<div class="rtb"><button class="btn gold" id="rtC">📷 Snap resit</button><button class="btn" id="rtG">📁 Pilih banyak</button></div>' +
       (q.n ? '<div class="rtq"><b>' + (siap ? '✓ ' + q.ok + ' resit disimpan' : 'Menyimpan ' + (q.ok + q.gagal.length + 1) + ' / ' + q.n + '…') + '</b>' +

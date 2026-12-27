@@ -47,7 +47,7 @@ PS.TAB = function (w, x) {
     ['lagi', 'Lagi', 'M5 12h.01M12 12h.01M19 12h.01', [['Semua menu', 'staf.html#lagi']]]];
   if (w === 'owner') return [   // V53: Owner app · Utama (kelulusan) · Resit · Planner · Laporan · Lagi
     ['utama', 'Utama', 'M3 11l9-7 9 7v9H3z', [['Hari ini', 'staf.html#utama'], ['Pending', 'staf.html#pending']]],
-    ['resit', 'Resit', 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h4', [['Resit', 'staf.html#resit'], ['Invoice', 'invoice.html']]],
+    ['resit', 'Resit', 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h4', [['Resit', 'staf.html#resit'], ['Invoice', 'staf.html#invoice']]],
     ['planner', 'Planner', 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4', [['Planner', 'staf.html#planner'], ['Calendar', 'staf.html#calendar']].concat(has('marketing') ? [['Marketing', 'marketing.html#planner']] : [])],
     ['laporan', 'Laporan', 'M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6', [['Laporan', 'klinik.html#laporan'], ['Gaji Dr', 'akaun.html#gajidr'], ['Gaji staf', 'gaji.html#bulan']]],
     ['lagi', 'Lagi', 'M5 12h.01M12 12h.01M19 12h.01', [['Semua menu', 'staf.html#lagi']]]];
