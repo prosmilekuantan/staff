@@ -20,6 +20,7 @@ PS.real = function () {
 /** Window yang sedang dilihat. Owner boleh tukar; orang lain tetap. */
 PS.win = function () {
   const r = PS.real(), v = localStorage.getItem('psWin');
+  if (r === 'manager' && v === 'staf') return 'staf';   // V62: PROSmile Admin · Ruby tukar ke window Staff sendiri
   return r === 'owner' && ['manager', 'dr', 'staf'].indexOf(v) >= 0 ? v : r;
 };
 /** PC klinik yang didaftar untuk papar QR clock in (sekali sahaja, guna akaun klinik). */

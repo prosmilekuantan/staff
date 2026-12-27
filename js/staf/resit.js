@@ -4,6 +4,7 @@
 let RT = null, rtQ = null;
 const rtDah = () => localStorage.getItem('psRtBayar') || '';   // V53: 'dah' = resit dah dibayar (terus PAID)
 if (/[?&]kongsi=1/.test(location.search) && location.hash.slice(1) !== 'resit') history.replaceState(null, '', location.pathname + '#resit');   // V48: datang dari Share
+V.hutang = {tab: 'resit', render() { return V.resit.render(); }};
 V.resit = {tab: 'resit', async render() {
   if (!Sess.get().sids.pusat) return page(bar('Upload resit') + '<div class="view"><div class="card">Log keluar dan log masuk semula.</div></div>');
   page(bar('Upload resit', 'Snap, tersimpan terus') + '<div class="view"><div class="card muted">Memuat…</div></div>');
@@ -48,9 +49,10 @@ const RT_BLN = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'O
 let rtBulan = '', rtBuka = '';
 /** V49: senarai ikut bulan (tarikh pada resit), susun ikut tarikh. 👁 lihat · 📁 kelaskan / betulkan · ✓ dah diurus. */
 function rtDraw() {
-  if (!document.querySelector('.view') || location.hash.slice(1).split('/')[0] !== 'resit') return;
+  const RH = location.hash.slice(1).split('/')[0], HUT = RH === 'hutang';   // V62: #hutang = invois supplier belum bayar (semua bulan)
+  if (!document.querySelector('.view') || (RH !== 'resit' && !HUT)) return;
   const own = PS.real() === 'owner', urus = own || PS.real() === 'manager', aku = (PS.info().me || {}).nama || '', hari = LAJU.hari(); if (!rtBulan) rtBulan = hari.slice(0, 7);
-  const tk = r => String(r.tarikh || r.masa || '').slice(0, 10), lewat = r => String(r.masa || '').slice(0, 7) === rtBulan && tk(r).slice(0, 7) < rtBulan, L = RT.list.filter(r => tk(r).slice(0, 7) === rtBulan || lewat(r));
+  const tk = r => String(r.tarikh || r.masa || '').slice(0, 10), lewat = r => !HUT && String(r.masa || '').slice(0, 7) === rtBulan && tk(r).slice(0, 7) < rtBulan, L = HUT ? RT.list.filter(r => r.jenis === 'Invois' && !r.bayar) : RT.list.filter(r => tk(r).slice(0, 7) === rtBulan || lewat(r));
   const sus = localStorage.getItem('psRtSort') || 'tarikh', ikutT = (x, y) => tk(y).localeCompare(tk(x)) || String(y.masa).localeCompare(String(x.masa));   // V50: susun ikut tarikh / item / folder
   L.sort(sus === 'item' ? (x, y) => String(x.kedai || x.nota || 'Resit').localeCompare(String(y.kedai || y.nota || 'Resit')) || ikutT(x, y) : sus === 'folder' ? (x, y) => (x.status === 'Baru') - (y.status === 'Baru') || String(x.folder || '').localeCompare(String(y.folder || '')) || ikutT(x, y) : ikutT);
   const baru = RT.list.filter(r => r.status === 'Baru').length, kini = RT.list.filter(r => String(r.masa || '').slice(0, 10) === hari).length, q = rtQ || {n: 0, ok: 0, gagal: []}, siap = q.ok + q.gagal.length >= q.n;
@@ -68,7 +70,8 @@ function rtDraw() {
         (q.gagal.length ? '<div class="small" style="color:#b91c1c">' + q.gagal.length + ' gagal disimpan.</div>' + (siap ? '<button class="btn" id="rtR">Cuba semula yang gagal</button>' : '') : siap ? '<div class="small">Resit fizikal boleh dibuang.</div>' : '') + '</div>' : '') +
       '<div class="small rtk0"><span>Hari ni: <b>' + kini + '</b> · Belum diurus: <b>' + baru + '</b></span><label><input type="checkbox" id="rtAC"' + (localStorage.getItem('psRtCrop') === '0' ? '' : ' checked') + '> Auto crop</label></div></div>'
       : '<div class="card"><div class="small">Ruby: kelaskan dalam menu <b>Admin</b> → <b>Resit</b> → <b>Resit owner</b>.</div></div>') +
-    '<div class="rtm"><button class="btn" id="rtP" aria-label="Bulan lepas">‹</button><div><b>' + RT_BLN[M - 1] + ' ' + Y + '</b><div class="small">' + L.length + ' resit · RM ' + jum.toFixed(2) + (blm ? ' · <b style="color:#b91c1c">Belum bayar RM ' + blm.toFixed(2) + '</b>' : '') + (L.filter(r => !r.bayar && r.lulus).length ? ' · ' + L.filter(r => !r.bayar && r.lulus).length + ' dah lulus, tunggu bayar' : '') + '</div></div><button class="btn" id="rtN" aria-label="Bulan depan">›</button></div>' +
+    (HUT ? '<div class="card"><b>Hutang supplier · RM ' + L.reduce((s, r) => s + (Number(r.amaun) || 0) - ansDah(r), 0).toFixed(2) + '</b><div class="small">' + L.length + ' invois belum bayar penuh (semua bulan). Ansuran tunjuk baki.</div></div>' : '') +
+    '<div class="rtm"' + (HUT ? ' hidden' : '') + '><button class="btn" id="rtP" aria-label="Bulan lepas">‹</button><div><b>' + RT_BLN[M - 1] + ' ' + Y + '</b><div class="small">' + L.length + ' resit · RM ' + jum.toFixed(2) + (blm ? ' · <b style="color:#b91c1c">Belum bayar RM ' + blm.toFixed(2) + '</b>' : '') + (L.filter(r => !r.bayar && r.lulus).length ? ' · ' + L.filter(r => !r.bayar && r.lulus).length + ' dah lulus, tunggu bayar' : '') + '</div></div><button class="btn" id="rtN" aria-label="Bulan depan">›</button></div>' +
     '<div class="rts"><label>Susun <select id="rtSu">' + [['tarikh', 'Tarikh'], ['item', 'Item (kedai)'], ['folder', 'Folder']].map(o => '<option value="' + o[0] + '"' + (o[0] === sus ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label></div>' +
     (DUE.length ? '<div class="card" style="border:1.5px solid #d4af37"><b>Ansuran perlu bayar · ' + RT_BLN[M - 1] + '</b>' + DUE.map(r => { const a = r.ansuran, k = a.bayar.length, lw = ansBln(a, k) < rtBulan;
       return '<button class="akrow" data-due="' + esc(r.id) + '" style="display:flex;justify-content:space-between;width:100%;border:0;background:none;padding:8px 0;border-top:1px solid #eee;text-align:left"><span><b>' + esc(r.kedai || r.nota || 'Resit') + '</b><br><span class="small">Bayaran ' + (k + 1) + ' / ' + a.n + (lw ? ' · <b style="color:#b91c1c">tertunggak</b>' : '') + '</span></span><b>RM ' + ansBah(a, k).toFixed(2) + '</b></button>'; }).join('') + '</div>' : '') +

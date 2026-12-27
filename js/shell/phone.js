@@ -26,7 +26,7 @@ PS.akaun = function (u) {
 // Preview: owner sahaja (Profil → "Layout baru"). Bila APP_CONFIG.V2 = true, semua staf & Dr guna layout ni.
 // Owner & Manager window kekal sidebar (Owner app & Admin app berasingan nanti).
 PS.v2 = function () {
-  const w = PS.win(); if (w !== 'staf' && w !== 'dr' && w !== 'owner') return false;   // V53: Owner app pun bottom menu
+  const w = PS.win(); if (w !== 'staf' && w !== 'dr' && w !== 'owner' && w !== 'manager') return false;   // V53: Owner app · V62: PROSmile Admin (manager)
   let p = ''; try { p = localStorage.getItem('psV2') || ''; } catch (e) {}
   return p === '1' || (p !== '0' && typeof APP_CONFIG !== 'undefined' && APP_CONFIG.V2 === true);
 };
@@ -39,6 +39,12 @@ PS.TAB = function (w, x) {
     ['terima', 'Diterima', 'M3 7l9 5 9-5M3 7v10l9 5 9-5V7l-9-5z', [['Diterima', 'klinik.html#labterima']]],
     ['bil', 'Billing', 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h4', [['Billing', 'klinik.html#labbil']]],
     ['lagi', 'Lagi', 'M5 12h.01M12 12h.01M19 12h.01', [['Lagi', 'klinik.html#lablagi']]]];
+  if (w === 'manager') return [   // V62: PROSmile Admin (Ruby) · ikut mockup Admin: Sales · Resit · Gaji · Supplier · Lagi
+    ['sales', 'Sales', 'M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6', [['Tutup hari', 'ledger.html#hari'], ['Panel', 'ledger.html#panel'], ['Reconcile', 'ledger.html#recon'], ['Ledger', 'ledger.html#bulan']]],
+    ['resit', 'Resit', 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h4', [['Resit', 'staf.html#resit']]],
+    ['gaji', 'Gaji', 'M3 7h18v12H3zM16 13h2M3 7l3-4h12l3 4', [['Gaji Dr', 'akaun.html#gajidr'], ['Gaji staf', 'gaji.html#bulan']]],
+    ['supplier', 'Supplier', 'M3 7h11v10H3zM14 10h4l3 3v4h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', [['Hutang supplier', 'staf.html#hutang']]],
+    ['lagi', 'Lagi', 'M5 12h.01M12 12h.01M19 12h.01', [['Semua menu', 'staf.html#lagi']]]];
   if (w === 'owner') return [   // V53: Owner app · Utama (kelulusan) · Resit · Planner · Laporan · Lagi
     ['utama', 'Utama', 'M3 11l9-7 9 7v9H3z', [['Hari ini', 'staf.html#utama'], ['Pending', 'staf.html#pending'], ['Kelulusan cuti', 'klinik.html#kelulusan'], ['Advance & claim', 'gaji.html#mohon'], ['Lab QC', 'lab.html']]],
     ['resit', 'Resit', 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h4', [['Resit', 'staf.html#resit'], ['Invoice', 'invoice.html']]],
@@ -78,12 +84,14 @@ PS.bawah = function (x, u) {
   nav.innerHTML = T.map(z => '<a href="' + E(PS.base + z[3][0][1]) + '"' + (z === t ? ' class="on" aria-current="page"' : '') + '><span>' + PS.svg(z[2], 20) + '</span>' + E(z[1]) + '</a>').join('');
   // Kepala: tengah = PROSmile Staff / Dr · kanan = Peti masuk, SOP, profil
   const inbox = (x.me.unread || 0) + (x.chatB || 0) + (x.chatT || 0), cs = x.contoh || !!x.sid.marketing && w === 'staf' && /cs|kaunter/i.test(x.me.bahagian || '');
-  document.getElementById('psHd').innerHTML = '<div class="v2t"><small>PROSMILE</small><b>' + (w === 'dr' ? (PS.labPg() ? 'Lab' : 'Dr') : w === 'owner' ? 'Owner' : 'Staff') + '</b></div><div class="v2b">' +
+  document.getElementById('psHd').innerHTML = '<div class="v2t"><small>PROSMILE</small><b>' + (w === 'dr' ? (PS.labPg() ? 'Lab' : 'Dr') : w === 'owner' ? 'Owner' : w === 'manager' ? 'Admin' : 'Staff') + '</b></div><div class="v2b">' +
+    (PS.real() === 'manager' ? '<button type="button" class="v2i gold v2sw" id="psMgrSw" aria-label="Tukar window">⇄ ' + (w === 'manager' ? 'Staff' : 'Admin') + '</button>' : '') +
     (w === 'dr' || w === 'owner' || /lab/i.test(x.me.bahagian || '') ? '<a href="' + E(PS.base + 'lab.html') + '" class="v2i gold v2sw" aria-label="Buka Lab">⇄ Lab</a>' : '') +   // V55: Lab app (lab.html)
     (cs ? '<a href="' + E(PS.base + 'marketing.html#lapor') + '" class="v2i gold" aria-label="Live &amp; review">' + PS.svg('M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10', 18) + '</a>' : '') +
     '<button type="button" class="v2i" id="psIn" aria-label="Peti masuk">' + PS.svg('M21 12a8 8 0 0 1-12 7l-5 1 1-4a8 8 0 1 1 16-4z', 18) + (inbox ? '<i>' + inbox + '</i>' : '') + '</button>' +
     '<a href="' + E(PS.base + 'sop/#p') + '" class="v2i sop" aria-label="SOP">SOP</a>' +
     '<button type="button" id="psAva" aria-label="Akaun saya">' + (u.gambar ? '<img src="' + E(u.gambar) + '" alt="" referrerpolicy="no-referrer">' : '<span>' + E((u.nama.replace(/^Dr /, '') || '?')[0]) + '</span>') + '</button></div>';
+  const mg = document.getElementById('psMgrSw'); if (mg) mg.onclick = () => PS.setWin(w === 'manager' ? 'staf' : 'manager');   // V62
   document.getElementById('psAva').onclick = () => PS.akaun(u);
   document.getElementById('psIn').onclick = () => {
     const kk = document.getElementById('psAk');
