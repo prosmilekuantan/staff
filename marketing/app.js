@@ -2,9 +2,9 @@
 // Hidup bila: dibuka dari app PROSmile Marketing (mk.html), atau Layout baru ON, atau APP_CONFIG.V2.
 // Kaunter / Manager (Live & review) kekal paparan lama.
 if (/[?&]app=mk/.test(location.search)) try { localStorage.setItem('psMkApp', '1'); } catch (e) {}
-const MKA_T = [['planner', 'Planner', 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'], ['ads', 'Ads', 'M4 10v4l11 5V5zM15 9a3 3 0 0 1 0 6'],
-  ['prestasi', 'Prestasi', 'M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6'], ['video', 'Video', 'M4 6h12v12H4zM16 10l5-3v10l-5-3'], ['lagi', 'Lagi', 'M5 12h.01M12 12h.01M19 12h.01']];
-const MKA_LAIN = ['archive', 'setting', 'lapor', 'semak'];
+const MKA_T = [['planner', 'Planner', 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'], ['shoot', 'Shoot', 'M4 8h3l2-3h6l2 3h3v11H4zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'],
+  ['video', 'Video', 'M4 6h12v12H4zM16 10l5-3v10l-5-3'], ['prestasi', 'Prestasi', 'M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6'], ['lagi', 'Lagi', 'M5 12h.01M12 12h.01M19 12h.01']];   // V70: ikut aliran kerja — plan, shoot, edit, prestasi
+const MKA_LAIN = ['archive', 'setting', 'lapor', 'semak', 'ads'];
 function mkApp() {
   if (!B || (B.me.role !== 'Owner' && B.me.role !== 'Marketing')) return false;
   let a = '', v = ''; try { a = localStorage.getItem('psMkApp') || ''; v = localStorage.getItem('psV2') || ''; } catch (e) {}
@@ -21,7 +21,7 @@ subs = function (t) {
 };
 const _mkTab = tab;
 tab = async function (t) {
-  if (mkApp() && ['video', 'prestasi', 'ads'].indexOf(t) >= 0 && !PT && B.me.portal) { try { PT = await api('getPortal', PM); PM = PT.bulan; } catch (e) { return; } }
+  if (mkApp() && ['video', 'prestasi', 'ads', 'shoot'].indexOf(t) >= 0 && !PT && B.me.portal) { try { PT = await api('getPortal', PM); PM = PT.bulan; } catch (e) { return; } }
   return _mkTab(t);
 };
 const _mkStart = start;
@@ -37,7 +37,7 @@ draw = function () {
   if (!T || !(MKA_T.some(x => x[0] === T) || MKA_LAIN.indexOf(T) >= 0)) T = 'planner';
   const S = subs(T); if (S && !S.some(x => x[0] === SUB[T])) SUB[T] = S[0][0];
   const key = S ? T + '.' + SUB[T] : T, aktif = MKA_LAIN.indexOf(T) >= 0 ? 'lagi' : T, nm = String(B.me.nama || '?');
-  $('root').innerHTML = '<div class="mka-hd"><div class="mka-t"><small>PROSMILE</small><b>Marketing</b></div><a class="mka-i" href="sop/#p" aria-label="SOP">SOP</a><span class="mka-a">' + esc(nm.replace(/^Dr /, '')[0] || '?') + '</span></div>' +
+  $('root').innerHTML = '<div class="mka-hd"><div class="mka-t"><small>PROSMILE</small><b>Marketing</b></div><a class="mka-i" href="' + (window.PS_DIR ? '../' : '') + 'sop/#p" aria-label="SOP">SOP</a><span class="mka-a">' + esc(nm.replace(/^Dr /, '')[0] || '?') + '</span></div>' +
     (S ? '<div class="sub2' + (S.length <= 3 ? ' c' : '') + '">' + S.map(x => '<button class="' + (x[0] === SUB[T] ? 'on' : '') + '" onclick="sub(\'' + x[0] + '\')">' + x[1] + '</button>').join('') + '</div>' : '') +
     '<div class="view">' + (MKA_LAIN.indexOf(T) >= 0 ? '<button class="lnk" onclick="tab(\'lagi\')">‹ Lagi</button>' : '') + (V[key] ? V[key]() : '<div class="empty">—</div>') + '</div>' +
     '<nav class="mka-bot" aria-label="Menu utama">' + MKA_T.map(x => '<button class="' + (x[0] === aktif ? 'on' : '') + '" onclick="tab(\'' + x[0] + '\')"><span><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="' + x[2] + '"/></svg></span>' + x[1] + '</button>').join('') + '</nav>';
@@ -50,7 +50,7 @@ V['video.arkib'] = () => { VD.f = 'Dah post'; try { return V['archive.video']() 
 
 // ---------- Lagi ----------
 V.lagi = function () {
-  const L = [['archive', 'Archive (bank soalan, footage, video)'], B.me.role === 'Owner' && ['setting', 'Setting Marketing'], B.me.role === 'Marketing' && ['lapor', 'Lapor live & review']].filter(Boolean);
+  const L = [['archive', 'Archive (bank soalan, footage, video)'], ['ads', 'Ads (rekod bulanan)'], B.me.role === 'Owner' && ['setting', 'Setting Marketing'], B.me.role === 'Marketing' && ['lapor', 'Lapor live & review']].filter(Boolean);
   return '<div class="card mka-l">' + L.map(x => '<button onclick="tab(\'' + x[0] + '\')"><span>' + x[1] + '</span><i>›</i></button>').join('') +
     (window.PS_DIR ? '' : '<a href="staf.html"><span>Buka Staff app</span><i>›</i></a>') + (!window.PS_DIR && B.me.role === 'Owner' ? '<a href="staf.html#utama"><span>Kembali ke Owner app</span><i>›</i></a>' : '') + '</div>' +
     (window.PS_DIR ? '' : '<div class="card mka-l"><button onclick="mkLama()"><span>Guna paparan lama</span><i>›</i></button></div>');

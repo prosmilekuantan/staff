@@ -13,8 +13,8 @@ function renderSetting() {
   h += '<div class="pad row-wrap" style="background:#F9FAFB"><label class="f" style="flex:2 1 220px">Item baru<input id="niName" placeholder="Nama item"></label>' +
     '<label class="f" style="flex:1 1 160px">Kategori' + catSelect('niCat', S.data.categories[0]) + '</label>' +
     '<label class="f" style="width:110px">Unit<input id="niUnit" list="units" placeholder="kotak"></label>' +
-    '<label class="f" style="width:110px">Rak' + rakSelect('niRak', S.loc, '') + '</label>' + photoField('ni') +
-    '<button class="btn" onclick="act(\'saveItem\',{Nama:val(\'niName\'),Kategori:val(\'niCat\'),Unit:val(\'niUnit\'),Min:\'\',Lokasi:S.loc,Rak:val(\'niRak\'),Foto:S.photo.ni}).then(()=>{delete S.photo.ni;render()})">+ Tambah item</button></div></div>';
+    '<label class="f" style="width:110px">Rak' + rakSelect('niRak', locBaru(), '') + '</label>' + photoField('ni') +
+    '<button class="btn" onclick="act(\'saveItem\',{Nama:val(\'niName\'),Kategori:val(\'niCat\'),Unit:val(\'niUnit\'),Min:\'\',Lokasi:locBaru(),Rak:val(\'niRak\'),Foto:S.photo.ni}).then(()=>{delete S.photo.ni;render()})">+ Tambah item</button></div></div>';
 
   h += '<div class="side"><div class="card pad" style="display:flex;flex-direction:column;gap:12px"><b style="font-size:16px">Kategori</b><div class="bar">' +
     S.data.categories.map(catChip).join('') + '</div><div class="row-wrap"><label class="f" style="flex:1">Kategori baru<input id="ncName" placeholder="cth. Infection control"></label>' +

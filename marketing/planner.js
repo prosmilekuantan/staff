@@ -75,9 +75,10 @@ function gridView() {
   return '<div class="card pgk"><div class="row" style="gap:6px;flex-wrap:wrap"><span class="st w">' + k0.ks + ' masih kosong</span><span class="st run">' + k0.bl + ' book for shooting</span><span class="st ok">' + k0.ok + ' scheduled</span><span class="st">' + k0.dh + ' dah naik</span></div>' +
       '<div class="small">Minggu ni + 3 minggu ke depan. Atas petak: tarikh dan peringkat. Bawah: platform (berwarna = dah post). Tekan petak untuk isi atau ubah.</div></div>' +
     editView() +
-    '<div class="pgg"><div class="pgh">1 · Video Dr</div><div class="pgh">2 · Kes sebenar</div><div class="pgh">3 · Untuk disimpan</div>' + rows + '</div>' +
+    '<div class="pgg"><div class="pgh">1 · Video</div><div class="pgh">2 · Clinical case</div><div class="pgh">3 · Simpan</div>' + rows + '</div>' +
     (B.me.role === 'Owner' ? '<details class="card"><summary style="font-weight:800;cursor:pointer">⚙ Tarikh cuti umum (untuk notis)</summary><div class="small">Satu baris satu cuti: tarikh, kemudian nama. Sahkan dengan kalendar klinik.</div><textarea class="in" id="ct_l" rows="8">' + esc(cutiL().map(c => c[0] + ' ' + c[1]).join('\n')) + '</textarea><button class="btn ghost" onclick="cutiSimpan()">Simpan tarikh cuti</button></details>' +
-      '<details class="card"><summary style="font-weight:800;cursor:pointer">⚙ Pola posting</summary><input class="in" id="px_pola" value="' + esc(((PT.tetapan || []).find(t => t.Kunci === 'PolaPost') || {}).Nilai || '') + '"><div class="small">Format: hari:jenis (1=Isnin … 7=Ahad), cth 3:Video Dr,5:Kes sebenar,7:Untuk disimpan</div><button class="btn ghost" onclick="pact(\'saveTetapan\',\'PolaPost\',$(\'px_pola\').value,PT.bulan)">Simpan pola</button></details>' +
+      // V70: Pola posting dibuang — 3 kolum tetap (Video · Clinical case · Simpan), sasaran 1 setiap kolum seminggu
+
       '<button class="lnk" onclick="tab(\'setting\')">⚙ Setting Marketing</button>' : '');
 }
 // Panel isi / ubah (atas grid)

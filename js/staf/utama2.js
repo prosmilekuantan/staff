@@ -142,3 +142,17 @@ async function lhMuat() {
   if (!Sess.get().sids.pusat || !$('lhBox')) return;
   try { lhLukis(await psApi('pusat', 'logHari', [])); } catch (e) { lhLukis([], /tiada|Fungsi/i.test(e.message) ? 'Perlu Pusat v62 (deploy di laptop).' : e.message); }
 }
+
+/* ---------- Marketing minggu ni (V70): satu baris maklumat, data dari app Marketing ---------- */
+function mkKotak() { return '<div id="mkBox"></div>'; }
+async function mkMuatR() {
+  const s = Sess.get() || {sids: {}}; if (!s.sids.marketing || !$('mkBox')) return;
+  const d = LAJU.hari(), x = new Date(d + 'T12:00:00Z'), m0 = new Date(x - ((x.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10), m1 = new Date(Date.parse(m0 + 'T12:00:00Z') + 6 * 864e5).toISOString().slice(0, 10);
+  try {
+    const B = [...new Set([m0.slice(0, 7), m1.slice(0, 7)])], P = await Promise.all(B.map(b => psApi('marketing', 'getPortal', [b]).catch(() => null))), seen = {}, K = {vid: 0, kes: 0, sim: 0};
+    P.filter(Boolean).forEach(p => ((p.planner || {}).slots || []).forEach(z => { if (!z.id || seen[z.id] || z.tarikh < m0 || z.tarikh > m1) return; seen[z.id] = 1;
+      K[/video|edukasi/i.test(z.jenis) ? 'vid' : /kes|before|after/i.test(z.jenis) ? 'kes' : 'sim']++; }));
+    const n = ['vid', 'kes', 'sim'].filter(k => K[k] >= 1).length, t = k => (K[k] >= 1 ? '✓' : '○');
+    if ($('mkBox')) $('mkBox').innerHTML = '<div class="card" style="padding:12px 14px"><b>📣 Marketing minggu ni: ' + n + '/3</b><div class="muted" style="margin-top:4px">' + t('vid') + ' Video · ' + t('kes') + ' Clinical case · ' + t('sim') + ' Simpan</div></div>';
+  } catch (e) {}
+}

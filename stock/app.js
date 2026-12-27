@@ -27,10 +27,14 @@ function catChip(c) { const p = (CAT[c] || '#F3F4F6;#374151').split(';'); return
 // ---- helper data (ikut seksyen Surgery / Kaunter / Lab) ----
 function locOf(it) { return it.Lokasi || 'Surgery'; }
 function myLocs() { return (S.me.lokasi && S.me.lokasi.length) ? S.me.lokasi : ['Surgery']; }
-function locSelect(id, cur) { return '<select id="' + id + '">' + myLocs().map(l => '<option ' + (l === cur ? 'selected' : '') + '>' + l + '</option>').join('') + '</select>'; }
-function itemsLoc() { return S.data.items.filter(i => locOf(i) === S.loc); }
+// V70: Owner nampak semua lokasi sekali (klinik + lab), sebab beli sekali jalan. Staf kekal ikut lokasi sendiri.
+function pillLocs() { return S.me.role === 'Owner' && myLocs().length > 1 ? ['Semua'].concat(myLocs()) : myLocs(); }
+const dlmLoc = it => S.loc === 'Semua' || locOf(it) === S.loc;
+const locBaru = () => S.loc === 'Semua' ? myLocs()[0] : S.loc;   // item baru masa 'Semua': lokasi pertama (boleh tukar dalam edit item)
+function locSelect(id, cur) { if (cur === 'Semua') cur = myLocs()[0]; return '<select id="' + id + '">' + myLocs().map(l => '<option ' + (l === cur ? 'selected' : '') + '>' + l + '</option>').join('') + '</select>'; }
+function itemsLoc() { return S.data.items.filter(dlmLoc); }
 function item(id) { return S.data.items.find(i => i.ID === id) || { Nama: '(item dipadam)', Kategori: '', Unit: '', Lokasi: S.loc }; }
-function buyLoc() { return S.data.buy.filter(b => locOf(item(b.ItemID)) === S.loc); }
+function buyLoc() { return S.data.buy.filter(b => dlmLoc(item(b.ItemID))); }
 function sellersOf(id) { return S.data.sellers.filter(s => s.ItemID === id); }
 function favOf(id) { const l = sellersOf(id); return l.find(s => s.Fav === true) || l[0]; }
 function buyOf(id) {
@@ -150,12 +154,12 @@ function renderSummary() {
 }
 
 function render() {
-  if (myLocs().indexOf(S.loc) < 0) S.loc = myLocs()[0];
-  document.getElementById('locPills').innerHTML = myLocs()
+  if (pillLocs().indexOf(S.loc) < 0) S.loc = pillLocs()[0];
+  document.getElementById('locPills').innerHTML = pillLocs()
     .map(l => '<button class="' + (S.loc === l ? 'pill-on' : 'muted-w') + '" style="border:0;' + (S.loc === l ? '' : 'background:transparent') + '" onclick="S.loc=\'' + l + '\';S.isel={};S.bsel={};S.rsel={};S.picked={};render()">' + l + '</button>').join('');
   const t = [];
   if (can('view')) t.push(['inv', 'Inventory']);
-  if (can('viewBuy') || can('checkout') || can('receive')) t.push(['buy', 'Buying List · ' + buyLoc().filter(b => b.Status === 'Pending').length]);
+  if (can('view') || can('viewBuy') || can('checkout') || can('receive')) t.push(['buy', 'Buying List · ' + buyLoc().filter(b => b.Status === 'Pending').length]);
   if (can('editItem')) t.push(['set', 'Setting']);
   if (!t.some(x => x[0] === S.tab)) S.tab = t[0] ? t[0][0] : 'inv';
   document.getElementById('tabs').innerHTML = t.map(x => '<button class="' + (S.tab === x[0] ? 'on' : '') + '" onclick="S.tab=\'' + x[0] + '\';render()">' + x[1] + '</button>').join('');

@@ -17,12 +17,11 @@ const OP_SUSUN = ['S1', 'S2', 'S2 malam', 'S3', 'S3 malam', 'Surgery', 'Counter'
 
 V.planner = {tab: 'planner', async render() {
   const hari = LAJU.hari(), mula = opTambah(hari, -21), tamat = opTambah(hari, 21);
-  page(bar('Planner', '3 minggu lepas · 3 minggu depan') + '<div class="view"><div class="card muted">Memuat roster dan marketing…</div></div>');
+  page(bar('Planner', '3 minggu lepas · 3 minggu depan') + '<div class="view"><div class="card muted">Memuat roster…</div></div>');
   const ym = [...new Set([mula.slice(0, 7), hari.slice(0, 7), tamat.slice(0, 7)])], s = Sess.get() || {sids: {}};
   try {
     const K = await Promise.all(ym.map(m => psApi('pusat', 'kalendar', [m])));
-    const M = s.sids.marketing ? await Promise.all(ym.map(m => psApi('marketing', 'getPortal', [m]).catch(() => null))) : [];
-    OP = {hari: hari, mula: mula, tamat: tamat, K: K, M: M.filter(Boolean)};
+    OP = {hari: hari, mula: mula, tamat: tamat, K: K, M: []};   // V70: Planner Owner = roster sahaja (jadual post dalam app Marketing)
   } catch (e) { return page(bar('Planner') + '<div class="view"><div class="card">' + esc(e.message) + '</div></div>'); }
   opLukis();
 }};
@@ -46,13 +45,12 @@ function opLukis() {
     const m = (MK[d] || []).map(x => '<div class="opm' + (x.ig || x.fb || x.tt ? ' ok' : '') + '">' + (x.ig || x.fb || x.tt ? '✓ ' : '○ ') + esc(x.tajuk) + '</div>').join('');
     const kini = d === OP.hari;
     rows.push('<div class="opr' + (kini ? ' now' : '') + (d < OP.hari ? ' past' : '') + (w === 0 ? ' ahd' : '') + '"' + (kini ? ' id="opKini"' : '') + '><div class="opd"><b>' + Number(d.slice(8)) + '</b><small>' + OP_HARI[w] + (d.slice(8) === '01' || d === OP.mula ? ' · ' + BULAN[Number(d.slice(5, 7)) - 1].slice(0, 3) : '') + '</small></div>' +
-      '<div class="opro">' + (ph.length ? '<span class="opt ph">PH ' + esc(ph.map(e => e.t).join(', ')) + '</span>' : '') + (sh ? '<span class="opt sh">SH</span>' : '') + r + '</div><div class="opmk">' + m + '</div>' + (kini ? '<span class="opn">HARI NI</span>' : '') + '</div>');
+      '<div class="opro">' + (ph.length ? '<span class="opt ph">PH ' + esc(ph.map(e => e.t).join(', ')) + '</span>' : '') + (sh ? '<span class="opt sh">SH</span>' : '') + r + '</div>' + (kini ? '<span class="opn">HARI NI</span>' : '') + '</div>');
   }
   page(bar('Planner', '3 minggu lepas · 3 minggu depan') + '<div class="view op">' +
     '<div class="opk"><span><b class="opt ph">PH</b> cuti umum</span><span><b class="opt sh">SH</b> cuti sekolah</span><span style="color:#dc2626">━ hari ni</span><button class="btn" id="opHi">Hari ni</button></div>' +
-    '<div class="card opg"><div class="oph"><span>Tarikh</span><span>Roster</span><span>Marketing</span></div>' + rows.join('') + '</div>' +
-    (OP.M.length ? '' : '<div class="small">Marketing tak dimuat (tiada akses Marketing dalam sesi ni).</div>') +
-    '<div class="small">Ubah roster: Planner → Calendar. Ubah content: Planner → Marketing.</div></div>');
+    '<div class="card opg"><div class="oph"><span>Tarikh</span><span>Roster</span></div>' + rows.join('') + '</div>' +
+    '<div class="small">Ubah roster: Planner → Calendar.</div></div>');
   const ke = () => { const e = $('opKini'); if (e) e.scrollIntoView({block: 'center'}); };
   $('opHi').onclick = ke; setTimeout(ke, 30);
 }
@@ -73,7 +71,7 @@ V.lagi = {tab: 'lagi', render() {
   const s = document.createElement('style');
   s.textContent = '.op .opk{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:11.5px;font-weight:800;color:#555;margin:0 2px 8px}.op .opk .btn{width:auto;flex:none;margin-left:auto;background:#dc2626;color:#fff;border-color:#dc2626;min-height:34px;padding:0 14px}' +
     '.op .opt{display:inline-block;font-size:10px;font-weight:900;border-radius:4px;padding:0 4px;margin-right:4px}.op .opt.ph{background:#fee2e2;color:#991b1b}.op .opt.sh{background:#e0e7ff;color:#3730a3}' +
-    '.op .opg{padding:0;overflow:hidden}.op .oph,.op .opr{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,.85fr);gap:0}.op .oph{font-size:11px;font-weight:900;color:#777;padding:8px 10px;border-bottom:1px solid #eee;position:sticky;top:0;background:#fff}' +
+    '.op .opg{padding:0;overflow:hidden}.op .oph,.op .opr{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0}.op .oph{font-size:11px;font-weight:900;color:#777;padding:8px 10px;border-bottom:1px solid #eee;position:sticky;top:0;background:#fff}' +
     '.op .opr{position:relative;padding:7px 10px;border-top:1px solid #f2f2f2;font-size:11.5px;line-height:1.35}.op .opr.past{opacity:.6}.op .opr.ahd{background:#fafafa}.op .opr.now{border-top:2px solid #dc2626;background:#fff5f5;opacity:1}' +
     '.op .opd b{display:block;font-size:15px;font-weight:900}.op .opd small{font-size:10px;color:#777;font-weight:800}.op .opro{padding-right:6px}.op .opro b{font-weight:900}.op .opx{color:#777}.op .opc{color:#b45309}.op .ope{color:#3730a3}' +
     '.op .opmk{border-left:1px solid #eee;padding-left:6px;color:#333}.op .opm.ok{color:#166534}.op .opn{position:absolute;right:8px;top:-9px;background:#dc2626;color:#fff;font-size:9.5px;font-weight:900;border-radius:99px;padding:1px 7px}' +

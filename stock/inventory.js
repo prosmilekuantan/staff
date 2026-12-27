@@ -11,7 +11,8 @@ function renderInventory() {
   const selIds = Object.keys(S.isel).filter(k => S.isel[k]);
 
   let h = '<div class="bar"><input id="invQ" value="' + esc(S.q) + '" oninput="invSearch(this)" placeholder="🔍 Cari nama item, kategori atau kod rak…" style="flex:1 1 260px;padding:10px 12px;border:1px solid #D1D5DB;border-radius:8px">' +
-    '<button class="chip ' + (S.lowOnly ? 'on' : '') + '" style="' + (S.lowOnly ? '' : 'border-color:#FCA5A5;color:#991B1B') + '" onclick="S.lowOnly=!S.lowOnly;render()">⚠️ Perlu restock (' + lowN + ')</button></div>';
+    '<button class="chip ' + (S.lowOnly ? 'on' : '') + '" style="' + (S.lowOnly ? '' : 'border-color:#FCA5A5;color:#991B1B') + '" onclick="S.lowOnly=!S.lowOnly;render()">⚠️ Perlu restock (' + lowN + ')</button>' +
+    '<button class="chip" onclick="S.tab=\'buy\';render()">📋 View buying list</button></div>';   // V70
   h += '<div class="bar">' + sortBar(true) + '<span class="small muted" style="margin-left:auto">Tekan nombor stok untuk taip jumlah sebenar · ⚠️ = stok sama atau bawah Min</span></div>';
   if (selIds.length) h += selPanel(selIds);
 
@@ -45,8 +46,8 @@ function renderInventory() {
       '<label class="f" style="width:110px">Unit<input id="saUnit" list="units" placeholder="kotak"></label>' +
       '<label class="f" style="width:100px">Stok sekarang<input id="saStok" inputmode="numeric" placeholder="0"></label>' +
       '<label class="f" style="width:90px">Min stok<input id="saMin" inputmode="numeric" placeholder="cth. 5"></label>' +
-      '<label class="f" style="width:110px">Rak' + rakSelect('saRak', S.loc, '') + '</label>' + photoField('sa') +
-      '<button class="btn" onclick="act(\'addItemStaff\',{Nama:val(\'saName\'),Kategori:val(\'saCat\'),Unit:val(\'saUnit\'),Stok:val(\'saStok\'),Min:val(\'saMin\'),Lokasi:S.loc,Rak:val(\'saRak\'),Foto:S.photo.sa}).then(()=>{delete S.photo.sa;render();toast(\'Item ditambah ✓\')})">+ Tambah</button></div>';
+      '<label class="f" style="width:110px">Rak' + rakSelect('saRak', locBaru(), '') + '</label>' + photoField('sa') +
+      '<button class="btn" onclick="act(\'addItemStaff\',{Nama:val(\'saName\'),Kategori:val(\'saCat\'),Unit:val(\'saUnit\'),Stok:val(\'saStok\'),Min:val(\'saMin\'),Lokasi:locBaru(),Rak:val(\'saRak\'),Foto:S.photo.sa}).then(()=>{delete S.photo.sa;render();toast(\'Item ditambah ✓\')})">+ Tambah</button></div>';
   }
   return h;
 }
