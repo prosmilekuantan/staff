@@ -44,7 +44,7 @@ constructor(p) {
 }
 say(t) { this.setState({ toast: t }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 2400); }
 renderVals() {
-const s = this.state, set = o => this.setState(o), tab = s.tab, TERMS = 14;
+const s = this.state, set = o => this.setState(o), tab = s.tab, TERMS = (this.labSet && this.labSet().terms) || 14;
 const upK = (kod, o) => set({ kes: s.kes.map(k => k.kod === kod ? Object.assign({}, k, o) : k) });
 const upSh = (id, o) => set({ shp: s.shp.map(x => x.id === id ? Object.assign({}, x, o) : x) });
 const K = kod => s.kes.find(k => k.kod === kod);
@@ -177,7 +177,7 @@ if (tab === 'bil') {
   if (bp === 'paid') { const A = shSort(PA); lists.push(lst('Paid · December', 'Verified by owner.', [], A.map(x => shRow(x, 'paid')))); }
 }
 
-const jual = this.jualBulan ? this.jualBulan() : 4120, target = [[5000, 500], [8000, 800], [10000, 1000]], nx = target.find(x => x[0] > jual);
+const jual = this.jualBulan ? this.jualBulan() : 4120, target = (this.labSet && this.labSet().tier) || [[5000, 500], [8000, 800], [10000, 1000]], nx = target.find(x => x[0] > jual);
 const BIL = s.shp.filter(x => x.st !== 'ready'), PAID = BIL.filter(x => x.st === 'paid');
 const cT = BIL.reduce((a, x) => a + x.kes.length, 0), cP = PAID.reduce((a, x) => a + x.kes.length, 0), rT = BIL.reduce((a, x) => a + shTot(x), 0), rP = PAID.reduce((a, x) => a + shTot(x), 0);
 const colN = cT ? Math.round(cP / cT * 100) : 0;
@@ -186,7 +186,7 @@ return {
   lists, sek: sek.map(g => Object.assign({ d: '' }, g)), isMe: tab === 'me',
   bulkOn: !!bulk, bulkT: bulk ? bulk.t : '', bulkPOn: !!(bulk && bulk.p.length), bulkP: bulk ? bulk.p : [], bulkB: bulk ? bulk.b : [], bulkX: () => set({ sel: [] }),
   padB: bulk ? (bulk.p.length ? '230px' : '130px') : '14px', toastB: bulk ? (bulk.p.length ? '250px' : '160px') : '96px',
-  jual: jual.toLocaleString('en-MY'), pct: Math.min(100, Math.round(jual / 5000 * 100)) + '%', lagiTeks: nx ? 'RM ' + (nx[0] - jual).toLocaleString('en-MY') + ' more to unlock the RM ' + nx[1] + ' bonus.' : 'Top tier reached!',
+  jual: jual.toLocaleString('en-MY'), pct: Math.min(100, Math.round(jual / target[0][0] * 100)) + '%', lagiTeks: nx ? 'RM ' + (nx[0] - jual).toLocaleString('en-MY') + ' more to unlock the RM ' + nx[1] + ' bonus.' : 'Top tier reached!',
   tier: target.map(x => ({ a: x[0].toLocaleString('en-MY'), b: x[1], ic: jual >= x[0] ? '✓' : '○', c: jual >= x[0] ? '#166534' : '#111' })),
   colPct: colN + '%', colC: colN >= 80 ? '#16a34a' : colN >= 50 ? '#d4af37' : '#dc2626', colTeks: cP + ' of ' + cT + ' cases paid', colRm: 'RM ' + fmt(rP) + ' collected of RM ' + fmt(rT) + ' billed',
   colOver: PD.length ? 'Overdue: ' + PD.length + ' invoice' + (PD.length > 1 ? 's' : '') + ' · RM ' + PD.reduce((a, x) => a + shTot(x), 0) + ' → Billing › Pending' : 'Nothing overdue 👍',

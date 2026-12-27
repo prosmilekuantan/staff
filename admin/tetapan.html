@@ -18,7 +18,12 @@ button{margin-top:12px;min-height:40px;padding:0 18px;border:0;border-radius:10p
 <div class="wrap">
   <div class="card"><h2>Invoice: company details</h2><div class="g">Shown on every invoice PDF from Owner app › Resit › Invoice.</div>
     <div class="grid" id="sy"></div><button id="simpan">Save</button><span id="msg"></span></div>
-  <div class="card"><h2>Coming next here</h2><div class="g">Lab price list · bonus tiers & quality booster · payment terms. (Planner settings are in Planner app › More.)</div></div>
+  <div class="card"><h2>Lab: payment terms</h2><div class="g">Days a clinic has to pay after the invoice. After this, Lab billing shows the invoice as Overdue.</div>
+    <label style="max-width:220px">Payment terms (days)<input id="lbTerms" type="number" min="1" max="365"></label></div>
+  <div class="card"><h2>Lab: bonus tiers</h2><div class="g">Monthly lab sales target and the bonus for reaching it. Shown in Lab staff app › Me. Leave a row empty to remove it.</div>
+    <table style="border-collapse:collapse;width:100%;max-width:460px"><thead><tr><th style="text-align:left;font-size:12px;color:#555;padding:4px">Sales reach (RM)</th><th style="text-align:left;font-size:12px;color:#555;padding:4px">Bonus (RM)</th></tr></thead><tbody id="lbTier"></tbody></table>
+    <button id="lbSimpan">Save lab settings</button><span id="lbMsg" style="font-weight:700;margin-left:10px"></span></div>
+  <div class="card"><h2>Coming next</h2><div class="g">Lab price list (per service) and quality booster. Planner settings are in Planner app › More.</div></div>
 </div>
 <script>
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -35,6 +40,18 @@ document.getElementById('simpan').onclick = async () => {
   const o = {}; document.querySelectorAll('[data-k]').forEach(w => { const x = {}; w.querySelectorAll('[data-f]').forEach(i => x[i.dataset.f] = i.value); o[w.dataset.k] = x; });
   const m = document.getElementById('msg'); m.textContent = 'Saving…';
   try { const d = await psApi('pusat', 'invSyarikatSimpan', [o]); lukis(d.syarikat); m.textContent = '✓ Saved'; } catch (e) { m.textContent = e.message; }
+};
+// ---------- Lab: terms & tiers (V73) ----------
+function lukisLab(s) {
+  document.getElementById('lbTerms').value = s.terms || 14;
+  const T = (s.tier || []).concat([['', ''], ['', '']]).slice(0, 6);
+  document.getElementById('lbTier').innerHTML = T.map(x => '<tr><td style="padding:4px"><input class="tA" type="number" min="0" value="' + esc(x[0]) + '"></td><td style="padding:4px"><input class="tB" type="number" min="0" value="' + esc(x[1]) + '"></td></tr>').join('');
+}
+psApi('pusat', 'labMuat', []).then(d => lukisLab(d.set || {})).catch(e => { document.getElementById('lbMsg').textContent = e.message; });
+document.getElementById('lbSimpan').onclick = async () => {
+  const A = [...document.querySelectorAll('.tA')], tier = A.map((a, i) => [Number(a.value), Number(document.querySelectorAll('.tB')[i].value)]).filter(x => x[0] > 0);
+  const m = document.getElementById('lbMsg'); m.textContent = 'Saving…';
+  try { const d = await psApi('pusat', 'labSetSimpan', [{ terms: Number(document.getElementById('lbTerms').value), tier: tier }]); lukisLab(d.set || {}); m.textContent = '✓ Saved'; } catch (e) { m.textContent = e.message; }
 };
 </script>
 </body></html>

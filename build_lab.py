@@ -58,8 +58,12 @@ bina('LabStaf.dc.html', 'LAB_TPL_STAF', 'LabStafBase', 'staf.js',
       ("'Invoice re-sent by email'", "'Marked as re-sent'"),
       ("'Invoices re-sent'", "'Marked as re-sent'"),
       ("'Reminders sent to ' + SELSH.length + ' clinic' + (SELSH.length > 1 ? 's' : '')", "'Reminder noted · ' + SELSH.length + ' clinic' + (SELSH.length > 1 ? 's' : '')"),
-      ("const jual = 4120,", "const jual = this.jualBulan ? this.jualBulan() : 4120,")])
+      ("const jual = 4120,", "const jual = this.jualBulan ? this.jualBulan() : 4120,"),
+      # V73: terms & tier dari Settings laptop (tetapan.html › Lab)
+      ("TERMS = 14;", "TERMS = (this.labSet && this.labSet().terms) || 14;"),
+      ("target = [[5000, 500], [8000, 800], [10000, 1000]]", "target = (this.labSet && this.labSet().tier) || [[5000, 500], [8000, 800], [10000, 1000]]"),
+      ("Math.round(jual / 5000 * 100)", "Math.round(jual / target[0][0] * 100)")])
 
-bina('LabOwner.dc.html', 'LAB_TPL_OWNER', 'LabOwnerBase', 'owner.js', [], [])
+bina('LabOwner.dc.html', 'LAB_TPL_OWNER', 'LabOwnerBase', 'owner.js', [], [("TERMS = 14;", "TERMS = (this.labSet && this.labSet().terms) || 14;")])
 bina('Planner.dc.html', 'LAB_TPL_PLAN', 'LabPlannerBase', 'planner.js', [], [])
 bina('Invoice.dc.html', 'LAB_TPL_INV', 'InvBase', 'invoice.js', [], [])

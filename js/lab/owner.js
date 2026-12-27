@@ -47,7 +47,7 @@ constructor(p) {
 }
 say(t) { this.setState({ toast: t }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 2400); }
 renderVals() {
-const s = this.state, set = o => this.setState(o), tab = s.tab, TERMS = 14;
+const s = this.state, set = o => this.setState(o), tab = s.tab, TERMS = (this.labSet && this.labSet().terms) || 14;
 const K = kod => s.kes.find(k => k.kod === kod);
 const upK = (kod, o) => set({ kes: s.kes.map(k => k.kod === kod ? Object.assign({}, k, o) : k) });
 const upSh = (id, o) => set({ shp: s.shp.map(x => x.id === id ? Object.assign({}, x, o) : x) });

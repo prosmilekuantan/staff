@@ -61,7 +61,7 @@ function labLive(Base, jenis) {
       });
     }
     _terima(d, awal) {
-      LAB.me = d.me; this.isOwner = !!d.me.owner;
+      LAB.me = d.me; this.isOwner = !!d.me.owner; if (d.set) LAB.set = d.set;   // V73: settings (terms, tier) dari Pusat
       const o = jenis === 'dr' ? { kes: d.kes.filter(c => c.saya).map(labKeDr), seq: d.seq } : { kes: d.kes, shp: d.shp || [] }; if (jenis === 'plan' && d.set) o.set = d.set;
       if (awal) { this.state = Object.assign({}, this.state, o); return; }
       this._diam = true; super.setState(o); this._diam = false;
@@ -84,6 +84,7 @@ function labLive(Base, jenis) {
     keDr() { labWin('dr'); }
     keStaf() { labWin('staf'); }
     bukaChat(kod) { if (LAB.latih) return this.setState({ chat: kod, msgs: [] }); location.href = 'staf.html#chat'; }
+    labSet() { return LAB.set || {}; }
     jualBulan() {
       if (LAB.latih) return 4120;
       const bln = new Date(Date.now() + 288e5).toISOString().slice(0, 7);
