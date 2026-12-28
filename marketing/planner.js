@@ -67,21 +67,26 @@ function gridView() {
     const th = s && s.id && PL.th && PL.th[s.id];
     return '<div class="pgc' + (PL.edit === key ? ' sel' : '') + '"><button class="pgt ' + p.k + (th ? ' th" style="background-size:cover;background-position:center;background-image:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.05) 40%,rgba(0,0,0,.75)),url(' + th + ')' : '') + '"' + (canEd ? ' onclick="PL.edit=\'' + key + '\';draw();setTimeout(()=>$(\'pgEd\')&&$(\'pgEd\').scrollIntoView({block:\'center\'}),30)"' : '') + '>' +
       '<span class="pga"><b>' + tkhP(cd) + '</b><i class="' + p.k + '">' + p.t + '</i></span>' +
-      '<span class="pgm">' + (s && s.id ? esc(s.tajuk) : '<em>+</em>' + ({vid: 'Video', kes: 'Clinical case', sim: 'Simpan'})[kol]) + '</span></button>' +
+      '<span class="pgm">' + (s && s.id ? esc(s.tajuk) : '<em>+</em>' + ({vid: 'Video', kes: 'Clinical case', sim: 'Simpan'})[kol]) + '</span>' + (s && s.id ? '<span class="pgj">' + ({vid: 'Video', kes: 'Clinical case', sim: 'Simpan'})[kol] + '</span>' : '') + '</button>' +
       '<span class="pgp">' + ['ig', 'fb', 'tt'].map(k => '<s class="' + (s && s[k] ? 'on' : '') + '" style="--c:' + PCOL[k] + '">' + (s && s[k] ? '✓' : '') + PNAMA[k] + '</s>').join('') + '</span></div>';
   };
   // V82: muat thumbnail semua post dalam grid (sekali, kemudian lukis semula)
   if (!PL.thMuat) { const ids = S.filter(s => s.id).map(s => s.id); PL.thMuat = 1; psApi('pusat', 'mkThumbMuat', [ids]).then(o => { PL.th = Object.assign(PL.th || {}, o || {}); if (Object.keys(o || {}).length) draw(); }).catch(() => {}); }
-  // V85: slot kosong dari jadual (cth Kha 1/1 Simpan) tetap nampak walaupun minggu tu dah ada post lain
-  const rows = W.map(m => {
-    const L = S.filter(s => dlm(s, m) && (s.id || s.tarikh >= today)), out = [];
-    KOL.forEach(([kol]) => { const X = L.filter(s => kolOf(s.jenis) === kol).sort((a, b) => (b.id ? 1 : 0) - (a.id ? 1 : 0) || a.tarikh.localeCompare(b.tarikh)); const ada = X.filter(s => s.id), kos = X.filter(s => !s.id && !ada.some(a => a.tarikh === s.tarikh)), T = ada.concat(kos).sort((a, b) => a.tarikh.localeCompare(b.tarikh)); out.push((T.length ? T : [null]).map(s => tile(s, kol, m)).join('')); });   // V81: semua post minggu tu ditunjuk sebagai petak (tiada lagi "+N lagi")
-    return '<div class="pgw">Minggu ' + tkhP(m).slice(4) + ' – ' + tkhP(tambahHr(m, 6)).slice(4) + (m === m0 ? ' · minggu ni' : '') + '</div>' + out.map(x => '<div class="pgcol">' + x + '</div>').join('');
-  }).join('');
+  // V86: timeline macam IG grid — semua petak (post + slot kosong) disusun ikut tarikh, paling jauh di kiri atas, turun ke hari ni (sama susunan dengan Owner Planner)
+  const IT = [];
+  W.forEach(m => {
+    const L = S.filter(s => dlm(s, m) && (s.id || s.tarikh >= today));
+    KOL.forEach(([kol], ki) => {
+      const X = L.filter(s => kolOf(s.jenis) === kol), ada = X.filter(s => s.id), kos = X.filter(s => !s.id && !ada.some(a => a.tarikh === s.tarikh)), T = ada.concat(kos);
+      (T.length ? T : [null]).forEach(s => IT.push({d: s ? s.tarikh : hariCadang(m, kol), ki: ki, s: s, kol: kol, m: m}));
+    });
+  });
+  IT.sort((a, b) => b.d.localeCompare(a.d) || b.ki - a.ki);
+  const rows = IT.map(x => tile(x.s, x.kol, x.m)).join('');
   return '<div class="card pgk"><div class="row" style="gap:6px;flex-wrap:wrap"><span class="st w">' + k0.ks + ' masih kosong</span><span class="st run">' + k0.bl + ' book for shooting</span><span class="st ok">' + k0.ok + ' scheduled</span><span class="st">' + k0.dh + ' dah naik</span></div>' +
-      '<div class="small">Minggu ni + 3 minggu ke depan. Setiap post satu petak (lebih dari satu seminggu = petak bertindih ke bawah). Atas petak: tarikh dan peringkat. Bawah: platform (berwarna = dah post). Tekan petak untuk isi atau ubah.</div></div>' +
+      '<div class="small">Macam grid IG: tarikh paling jauh di kiri atas, turun ke hari ni. Petak putus-putus = masih kosong. Petak hitam = dah ada tajuk (tunggu shoot/edit). Bawah: platform (berwarna = dah post). Tekan petak untuk isi atau ubah.</div></div>' +
     editView() +
-    '<div class="pgg"><div class="pgh">1 · Video</div><div class="pgh">2 · Clinical case</div><div class="pgh">3 · Simpan</div>' + rows + '</div>' +
+    '<div class="pgg">' + rows + '</div>' +
     (B.me.role === 'Owner' ? '<details class="card"><summary style="font-weight:800;cursor:pointer">⚙ Tarikh cuti umum (untuk notis)</summary><div class="small">Satu baris satu cuti: tarikh, kemudian nama. Sahkan dengan kalendar klinik.</div><textarea class="in" id="ct_l" rows="8">' + esc(cutiL().map(c => c[0] + ' ' + c[1]).join('\n')) + '</textarea><button class="btn ghost" onclick="cutiSimpan()">Simpan tarikh cuti</button></details>' +
       // V70: Pola posting dibuang — 3 kolum tetap (Video · Clinical case · Simpan), sasaran 1 setiap kolum seminggu
 
