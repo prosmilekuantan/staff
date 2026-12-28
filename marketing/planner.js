@@ -93,7 +93,7 @@ function gridView() {
       '<button class="lnk" onclick="tab(\'setting\')">⚙ Setting Marketing</button>' : '');
 }
 // Panel isi / ubah (atas grid)
-function editView() {
+function editViewLama() {   // V87: diganti oleh marketing/langkah.js
   if (!PL.edit) return ''; const [d, id, kol] = PL.edit.split('|'), owner = B.me.role === 'Owner', canTick = owner || B.me.role === 'Marketing';
   const s = d ? semuaSlot().find(x => x.tarikh === d && (x.id || '') === id) : null, p = peringkat(s), dd = d || id;   // slot tanpa pola: id = isnin minggu tu
   return '<div class="card pge" id="pgEd"><div class="kv"><b>' + tkhP(s ? s.tarikh : dd) + ' · ' + JNS[kol] + '</b><button class="lnk" onclick="PL.edit=\'\';draw()">Tutup</button></div>' +
@@ -112,7 +112,7 @@ async function savePostE(tarikh, id, kol) {
   const t = $('pe_t').value.trim(), d = tarikh || ($('pe_d') || {}).value; if (!t) return toast('Tulis tajuk dulu', true); if (!d) return toast('Pilih tarikh', true);
   await pact('savePost', {tarikh: d, id: id, tajuk: t, jenis: JNS[kol]}); PL.nxB = '';
   const n = semuaSlot().find(x => x.id && x.tarikh === d && x.tajuk === t); PL.edit = n ? d + '|' + n.id + '|' + kol : ''; draw();   // V85: panel kekal terbuka pada post baru (boleh terus 📋 Prompt)
-  toast(id ? 'Disimpan' : 'Disimpan · tekan 📋 Prompt untuk generate dalam Claude');
+  toast(id ? 'Disimpan' : 'Idea disimpan · langkah 2: tekan 📋 Prompt');
 }
 
 async function tukarKol(id, kol) {
