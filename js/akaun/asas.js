@@ -1,5 +1,5 @@
 // Accounting (v46): laluan. Owner & Ruby: #gajidr · #setting. Dr: #saya (Gaji saya: approve / dispute).
-const AN = {sale: 'Daily sale', pending: 'Pending terima', x: 'Expenses', tahun: 'Laporan tahunan', analisa: 'Analisa', gajidr: 'Gaji Dr', setting: 'Setting Gaji Dr', saya: 'Gaji saya'};
+const AN = {sale: 'Daily sale', pending: 'Pending terima', x: 'Expenses', gaji: 'Gaji', tahun: 'Laporan tahunan', analisa: 'Analisa', gajidr: 'Gaji Dr', setting: 'Setting Gaji Dr', saya: 'Gaji saya'};
 const akUrus = () => PS.win() === 'owner' || PS.win() === 'manager';
 const akApa = () => { const p = laluan()[0]; if (!akUrus()) return 'saya'; return AN[p] ? p : 'sale'; };
 function akNav() { return ['akaun', AN[akApa()] || '']; }

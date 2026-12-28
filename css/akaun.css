@@ -47,3 +47,5 @@
 .ds-flw{display:flex;flex-wrap:wrap;align-items:center;gap:2px}.ds-flw i{color:#bbb;margin:0 2px;font-style:normal}.ds-flw small{flex-basis:100%;font-size:10.5px;color:#888}
 .ds-bar{display:block;background:#eee;border-radius:99px;height:7px;overflow:hidden;margin-top:4px;max-width:220px}.ds-bar i{display:block;height:7px;background:#16a34a}
 .ds-cr{width:auto;padding:4px;font-size:12px}.ds-bdl{border-top:5px solid #a16207}.ds .pills a.pill{text-decoration:none}
+
+.ds-gj{grid-template-columns:1.2fr 200px 80px 120px 2fr 220px}.ds-gj small{display:block;font-size:11.5px;color:#888}.ds .btn:disabled{opacity:.4}
