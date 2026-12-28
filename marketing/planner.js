@@ -62,11 +62,14 @@ function gridView() {
   const cells = []; let k0 = {ks: 0, bl: 0, ok: 0, dh: 0};
   const tile = (s, kol, m) => {
     const p = peringkat(s); k0[p.k]++; const key = s ? s.tarikh + '|' + (s.id || '') + '|' + kol : '|' + m + '|' + kol;
-    return '<div class="pgc' + (PL.edit === key ? ' sel' : '') + '"><button class="pgt ' + p.k + '"' + (canEd ? ' onclick="PL.edit=\'' + key + '\';draw();setTimeout(()=>$(\'pgEd\')&&$(\'pgEd\').scrollIntoView({block:\'center\'}),30)"' : '') + '>' +
+    const th = s && s.id && PL.th && PL.th[s.id];
+    return '<div class="pgc' + (PL.edit === key ? ' sel' : '') + '"><button class="pgt ' + p.k + (th ? ' th" style="background-size:cover;background-position:center;background-image:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.05) 40%,rgba(0,0,0,.75)),url(' + th + ')' : '') + '"' + (canEd ? ' onclick="PL.edit=\'' + key + '\';draw();setTimeout(()=>$(\'pgEd\')&&$(\'pgEd\').scrollIntoView({block:\'center\'}),30)"' : '') + '>' +
       '<span class="pga"><b>' + (s ? tkhP(s.tarikh) : 'Minggu ' + tkhP(m).slice(4)) + '</b><i class="' + p.k + '">' + p.t + '</i></span>' +
       '<span class="pgm">' + (s && s.id ? esc(s.tajuk) : '<em>+</em>' + ({vid: 'Video', kes: 'Clinical case', sim: 'Simpan'})[kol]) + '</span></button>' +
       '<span class="pgp">' + ['ig', 'fb', 'tt'].map(k => '<s class="' + (s && s[k] ? 'on' : '') + '" style="--c:' + PCOL[k] + '">' + (s && s[k] ? '✓' : '') + PNAMA[k] + '</s>').join('') + '</span></div>';
   };
+  // V82: muat thumbnail semua post dalam grid (sekali, kemudian lukis semula)
+  if (!PL.thMuat) { const ids = S.filter(s => s.id).map(s => s.id); PL.thMuat = 1; psApi('pusat', 'mkThumbMuat', [ids]).then(o => { PL.th = Object.assign(PL.th || {}, o || {}); if (Object.keys(o || {}).length) draw(); }).catch(() => {}); }
   const rows = W.map(m => {
     const L = S.filter(s => dlm(s, m) && (s.id || s.tarikh >= today)), out = [];
     KOL.forEach(([kol]) => { const X = L.filter(s => kolOf(s.jenis) === kol).sort((a, b) => (b.id ? 1 : 0) - (a.id ? 1 : 0) || a.tarikh.localeCompare(b.tarikh)); const ada = X.filter(s => s.id); out.push((ada.length ? ada : [X[0] || null]).map(s => tile(s, kol, m)).join('')); });   // V81: semua post minggu tu ditunjuk sebagai petak (tiada lagi "+N lagi")
@@ -90,6 +93,7 @@ function editView() {
     (owner || B.me.role === 'Marketing' ? '<input class="in" id="pe_t" value="' + esc(s ? s.tajuk : '') + '" placeholder="Tajuk content">' + (s ? '' : '<input class="in" type="date" id="pe_d" value="' + dd + '">') +
       '<div class="acts"><button class="btn gold" onclick="savePostE(\'' + (s ? s.tarikh : '') + '\',\'' + (s ? s.id : '') + '\',\'' + kol + '\')">Simpan</button>' + (s && s.id ? '<button class="btn ghost" onclick="if(confirm(\'Padam content ni?\'))pact(\'delPost\',\'' + s.id + '\')">Padam</button>' : '') + '</div>' : '') +
     (s && s.id ? '<div class="lb">Peringkat</div><div class="pills">' + [['bl', 'Book for shooting'], ['ok', 'Scheduled']].map(x => '<button class="pill' + (p.k === x[0] ? ' on' : '') + '"' + (canTick ? ' onclick="setPeringkat(\'' + s.id + '\',\'' + x[0] + '\')"' : ' disabled') + '>' + x[1] + '</button>').join('') + '</div>' +
+      '<div class="lb">Thumbnail</div><div class="row" style="gap:8px;align-items:center">' + (PL.th && PL.th[s.id] ? '<img src="' + PL.th[s.id] + '" alt="" style="width:56px;height:70px;object-fit:cover;border-radius:8px">' : '') + '<button class="btn" style="width:auto;margin:0" onclick="shThumb(\'' + s.id + '\')">🖼 ' + (PL.th && PL.th[s.id] ? 'Tukar thumbnail' : 'Pilih thumbnail') + '</button></div>' +
       '<div class="lb">Dah post di (tick bila dah naik)</div><div class="row" style="gap:6px">' + ['ig', 'fb', 'tt'].map(k => '<button class="pill' + (s[k] ? ' on' : '') + '" style="' + (s[k] ? 'background:' + PCOL[k] + ';color:#fff;border-color:transparent' : '') + '"' + (canTick ? ' onclick="plTick(\'' + s.id + '\',\'' + k + '\',' + !s[k] + ')"' : ' disabled') + '>' + (s[k] ? '✓ ' : '') + PNAMA[k] + '</button>').join('') + '</div>' : '<div class="small">Tulis tajuk dan tekan Simpan. Slot jadi <b>Book for shooting</b>.</div>') + '</div>';
 }
 async function plTick(id, k, v) { await pact('tickPost', id, k, v); PL.nxB = ''; }

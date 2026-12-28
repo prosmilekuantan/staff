@@ -53,7 +53,7 @@ V['shoot'] = function () {
     const ket = (st === 'book' ? (k === 'vid' ? 'Shoot ' : k === 'kes' ? 'Ambil gambar ' : 'Post ') : st === 'siap' ? 'Post ' : 'Post ') + tkhP(s.tarikh) + (i.tg && i.tg.length ? ' · ' + i.tg.join(', ') : '') + (i.gy ? ' · ' + i.gy : '');
     return '<div class="shr"><span class="shi">' + SH_J[k][0] + '</span><div class="sht"><b>' + esc(s.tajuk) + '</b><div class="small">' + esc(ket) + '</div></div><div class="sha">' +
       (dlmC ? '<button class="btn" onclick="shSalin(\'' + s.id + '\')">📋 Prompt</button><button class="btn dark" onclick="shSiap(\'' + s.id + '\')">Siap ✓</button>' :
-        st === 'book' ? '<button class="btn dark" onclick="shDah(\'' + s.id + '\')">Dah shoot ›</button>' : '<button class="btn" onclick="shBalik(\'' + s.id + '\')">Buka semula</button>') + '</div></div>'; };
+        st === 'book' ? '<button class="btn dark" onclick="shDah(\'' + s.id + '\')">Dah shoot ›</button>' : '<button class="btn" onclick="shThumb(\'' + s.id + '\')">🖼 ' + (PL.th && PL.th[s.id] ? 'Tukar' : 'Thumbnail') + '</button><button class="btn" onclick="shBalik(\'' + s.id + '\')">Buka semula</button>') + '</div></div>'; };
   return '<div class="shg">' + sas + '</div><div class="small" style="text-align:center;margin:-4px 0 8px">Minggu ni · sasaran 1 setiap kolum (TikTok Ayu tak dikira)</div>' + borang + pills +
     '<div class="card shl">' + (X.length ? X.map(row).join('') : '<div class="small" style="padding:12px 0;text-align:center">Kosong</div>') + '</div>' + SH_CSS;
 };
@@ -72,8 +72,18 @@ async function shHantar() {
 }
 async function shSetSt(id, st) { const I = shInfo(); I[id] = Object.assign({}, I[id] || {}, {st: st}); await plSet('Shoot', I); }
 async function shDah(id) { shSalin(id); await shSetSt(id, 'edit'); SH.lp = 'edit'; draw(); }   // salin dulu (perlu sentuhan jari)
+// V82: thumbnail — gambar kecil untuk petak grid Planner (dikecilkan di phone, ~240px)
+function shThumb(id) {
+  const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*';
+  i.onchange = () => { const f = i.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = async () => {
+    const w = 240, h = Math.round(im.height * w / im.width), c = document.createElement('canvas'); c.width = w; c.height = Math.min(h, 400); c.getContext('2d').drawImage(im, 0, 0, w, h);
+    let q = .7, d = c.toDataURL('image/jpeg', q); while (d.length > 40000 && q > .3) { q -= .1; d = c.toDataURL('image/jpeg', q); }
+    try { await psApi('pusat', 'mkThumbSimpan', [id, d]); PL.th = PL.th || {}; PL.th[id] = d; draw(); toast('Thumbnail disimpan'); } catch (e) { toast(e.message, true); } }; im.src = r.result; }; r.readAsDataURL(f); };
+  i.click();
+}
 async function shSiap(id) {
-  const M = plJ('PostStat', {}); M[id] = 'jadual'; await plSet('PostStat', M); await shSetSt(id, 'siap'); SH.lp = 'siap'; draw(); toast('Siap · petak Planner jadi Scheduled');
+  shThumb(id);   // buka galeri dulu (perlu sentuhan jari); kalau batal, boleh tambah kemudian dalam pill Siap
+  const M = plJ('PostStat', {}); M[id] = 'jadual'; await plSet('PostStat', M); await shSetSt(id, 'siap'); SH.lp = 'siap'; draw(); toast('Siap · pilih gambar untuk thumbnail (pilihan)');
 }
 async function shBalik(id) { const M = plJ('PostStat', {}); delete M[id]; await plSet('PostStat', M); await shSetSt(id, 'edit'); SH.lp = 'edit'; draw(); }
 const SH_CSS = '<style>.shg{display:flex;gap:6px}.shs{flex:1;background:#fff;border-radius:12px;padding:8px 6px;text-align:center;border:1.5px solid #fde68a}.shs.ok{border-color:#bbf7d0}.shs small{display:block;font-size:10.5px;font-weight:800;color:#666}.shs b{font-size:15px;color:#b45309}.shs.ok b{color:#166534}' +
