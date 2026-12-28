@@ -152,6 +152,7 @@ async function cutiSimpan() {
 async function plImport() {
   if (B.me.role !== 'Owner' || (PL.O || {}).Import === 'v1' || PL.importing) return; PL.importing = 1;
   try {
+    await plSet('Import', 'v1');   // V87: tanda dulu supaya import tak berulang (punca post bertindih)
     const M = plJ('PostStat', {});
     for (const x of IMPORT1) {
       if (semuaSlot().some(s => s.id && s.tarikh === x.d && s.tajuk === x.t)) continue;
