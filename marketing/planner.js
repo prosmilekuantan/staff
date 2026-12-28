@@ -65,7 +65,7 @@ function gridView() {
   const tile = (s, kol, m) => {
     const p = peringkat(s); k0[p.k]++; const cd = s ? s.tarikh : hariCadang(m, kol), key = s ? s.tarikh + '|' + (s.id || '') + '|' + kol : '|' + cd + '|' + kol;
     const th = s && s.id && PL.th && PL.th[s.id];
-    return '<div class="pgc' + (PL.edit === key ? ' sel' : '') + '"><button class="pgt ' + p.k + (th ? ' th" style="background-size:cover;background-position:center;background-image:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.05) 40%,rgba(0,0,0,.75)),url(' + th + ')' : '') + '"' + (canEd ? ' onclick="PL.edit=\'' + key + '\';draw();setTimeout(()=>$(\'pgEd\')&&$(\'pgEd\').scrollIntoView({block:\'center\'}),30)"' : '') + '>' +
+    return '<div class="pgc' + (PL.edit === key ? ' sel' : '') + '"><button class="pgt ' + p.k + (th ? ' th" style="background-size:cover;background-position:center;background-image:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.05) 40%,rgba(0,0,0,.75)),url(' + th + ')' : '') + '"' + (canEd ? (s && s.id ? ' onclick="PL.edit=\'' + key + '\';draw();setTimeout(()=>$(\'pgEd\')&&$(\'pgEd\').scrollIntoView({block:\'center\'}),30)"' : ' onclick="ktDariPlan(\'' + kol + '\',\'' + cd + '\')"') : '') + '>' +
       '<span class="pga"><b>' + tkhP(cd) + '</b><i class="' + p.k + '">' + p.t + '</i></span>' +
       '<span class="pgm">' + (s && s.id ? esc(s.tajuk) : '<em>+</em>' + ({vid: 'Video', kes: 'Clinical case', sim: 'Simpan'})[kol]) + '</span>' + (s && s.id ? '<span class="pgj">' + ({vid: 'Video', kes: 'Clinical case', sim: 'Simpan'})[kol] + '</span>' : '') + '</button>' +
       '<span class="pgp">' + ['ig', 'fb', 'tt'].map(k => '<s class="' + (s && s[k] ? 'on' : '') + '" style="--c:' + PCOL[k] + '">' + (s && s[k] ? '✓' : '') + PNAMA[k] + '</s>').join('') + '</span></div>';
@@ -84,7 +84,7 @@ function gridView() {
   IT.sort((a, b) => b.d.localeCompare(a.d) || b.ki - a.ki);
   const rows = IT.map(x => tile(x.s, x.kol, x.m)).join('');
   return '<div class="card pgk"><div class="row" style="gap:6px;flex-wrap:wrap"><span class="st w">' + k0.ks + ' masih kosong</span><span class="st run">' + k0.bl + ' book for shooting</span><span class="st ok">' + k0.ok + ' scheduled</span><span class="st">' + k0.dh + ' dah naik</span></div>' +
-      '<div class="small">Macam grid IG: tarikh paling jauh di kiri atas, turun ke hari ni. Petak putus-putus = masih kosong. Petak hitam = dah ada tajuk (tunggu shoot/edit). Bawah: platform (berwarna = dah post). Tekan petak untuk isi atau ubah.</div></div>' +
+      ktIngat() + '<div class="small">Macam grid IG: tarikh paling jauh di kiri atas, turun ke hari ni. Petak putus-putus = masih kosong. Petak hitam = dah ada tajuk (tunggu shoot/edit). Bawah: platform (berwarna = dah post). Tekan petak untuk isi atau ubah.</div></div>' +
     editView() +
     '<div class="pgg">' + rows + '</div>' +
     (B.me.role === 'Owner' ? '<details class="card"><summary style="font-weight:800;cursor:pointer">⚙ Tarikh cuti umum (untuk notis)</summary><div class="small">Satu baris satu cuti: tarikh, kemudian nama. Sahkan dengan kalendar klinik.</div><textarea class="in" id="ct_l" rows="8">' + esc(cutiL().map(c => c[0] + ' ' + c[1]).join('\n')) + '</textarea><button class="btn ghost" onclick="cutiSimpan()">Simpan tarikh cuti</button></details>' +

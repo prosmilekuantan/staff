@@ -81,11 +81,25 @@ function editView() {
   const top = '<div class="card pge" id="pgEd"><div class="kv"><b>' + tkhP(tk) + ' · ' + LK_NAMA[kol] + '</b><button class="lnk" onclick="PL.edit=\'\';draw()">Tutup</button></div>' +
     '<div class="small">' + KOL.find(x => x[0] === kol)[2] + (cuti ? ' · <b>' + esc(cuti) + '</b>' : '') + '</div>';
   if (!boleh) return top + (ada ? '<div class="lb">' + esc(s.tajuk) + '</div><div class="small">Peringkat: ' + p.t + '</div>' : '<div class="small">Masih kosong.</div>') + '</div>';
-  if (!ada) return top + lk(1, '💡 Idea', true, false,
+  if (false) return top + lk(1, '💡 Idea', true, false,
       '<div class="small">Tekan 💡 untuk minta idea dari Claude, atau tulis terus idea bang.</div><input class="in" id="pe_t" placeholder="Idea / tajuk (cth: Azam tahun baru: jaga gigi)">' +
       (s ? '' : '<input class="in" type="date" id="pe_d" value="' + dd + '">') +
       '<div class="acts"><button class="btn" onclick="lkIdea(\'' + tk + '\',\'' + kol + '\')">💡 Prompt idea</button><button class="btn gold" onclick="savePostE(\'' + (s ? s.tarikh : '') + '\',\'\',\'' + kol + '\')">✓ Setuju idea ni</button></div>') +
     lk(2, '📋 Buat dalam Claude', false) + lk(3, '⬆ Upload hasil', false) + lk(4, '📅 Schedule', false) + '</div>';
+  if (!ada) { PL.edit = ''; return ''; }
+  if (!(p.k === 'ok' || p.k === 'dh')) return top + '<div class="lkt" style="margin-top:6px">' + esc(s.tajuk) + '</div><div class="small">' + p.t + '. Upload hasil dan Schedule dibuat di menu <b>Hasil</b>.</div>' +
+    '<button class="btn gold" onclick="PL.edit=\'\';KT.lp=\'tunggu\';tab(\'hasil\')">Teruskan di Hasil ›</button>' + lkLagi(s) + '</div>';
+  return top + (PL.th && PL.th[s.id] ? '<img src="' + PL.th[s.id] + '" alt="" style="width:90px;height:112px;object-fit:cover;border-radius:10px;margin-top:6px">' : '') + '<div class="lkt">' + esc(s.tajuk) + '</div>' +
+    '<div class="small"><b style="color:#166534">Scheduled ' + tkhP(s.tarikh) + '</b>. Tick platform bila dah naik:</div><div class="row" style="gap:6px">' + ['ig', 'fb', 'tt'].map(k => '<button class="pill' + (s[k] ? ' on' : '') + '" style="' + (s[k] ? 'background:' + PCOL[k] + ';color:#fff;border-color:transparent' : '') + '" onclick="plTick(\'' + s.id + '\',\'' + k + '\',' + !s[k] + ')">' + (s[k] ? '✓ ' : '') + PNAMA[k] + '</button>').join('') + '</div>' +
+    '<button class="lnk" onclick="lkJadual(\'' + s.id + '\',false)">Batal schedule</button>' + lkLagi(s) + '</div>';
+}
+function lkLagi(s) {
+  return '<details class="lkx"><summary>Lagi</summary><div class="lb">Kolum (jenis content)</div><div class="pills">' + KOL.map(x => '<button class="pill' + (kolOf(s.jenis) === x[0] ? ' on' : '') + '" onclick="tukarKol(\'' + s.id + '\',\'' + x[0] + '\')">' + LK_NAMA[x[0]] + '</button>').join('') + '</div>' +
+    '<div class="lb">Thumbnail</div><div class="row" style="gap:8px;align-items:center">' + (PL.th && PL.th[s.id] ? '<img src="' + PL.th[s.id] + '" alt="" style="width:56px;height:70px;object-fit:cover;border-radius:8px">' : '') + '<button class="btn" style="width:auto;margin:0" onclick="shThumb(\'' + s.id + '\')">🖼 ' + (PL.th && PL.th[s.id] ? 'Tukar thumbnail' : 'Pilih thumbnail') + '</button></div>' +
+    '<button class="btn ghost" onclick="if(confirm(\'Padam content ni?\'))pact(\'delPost\',\'' + s.id + '\').then(()=>{PL.edit=\'\';draw()})">Padam content ni</button></details>';
+}
+function editViewLangkahLama() {   // V90: tidak digunakan (langkah kini di Buat content + Hasil)
+  const s = null, kol = 'sim', p = {}; if (!s) return '';
   lkMuatFail(s.id); const F = PL.fl[s.id], nF = (F || []).length, jad = p.k === 'ok' || p.k === 'dh', st = (shInfo()[s.id] || {}).st;
   const l1 = PL.ubahT === s.id ? '<input class="in" id="pe_t" value="' + esc(s.tajuk) + '"><div class="acts"><button class="btn gold" onclick="lkTajuk(semuaSlot().find(x=>x.id===\'' + s.id + '\'),\'' + kol + '\')">Simpan tajuk</button><button class="btn ghost" onclick="PL.ubahT=\'\';draw()">Batal</button></div>'
     : '<div class="lkt">' + esc(s.tajuk) + '</div><button class="lnk" onclick="PL.ubahT=\'' + s.id + '\';draw()">Ubah tajuk</button>';

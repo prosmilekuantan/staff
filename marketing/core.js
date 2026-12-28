@@ -21,7 +21,7 @@ function subs(t) {
   if (t === 'archive') return [['soalan', 'Bank soalan'], ['footage', 'Footage'], ['video', 'Video']];
   return null;
 }
-const needPT = t => B.me.portal && ['prestasi', 'planner', 'archive'].indexOf(t) >= 0;
+const needPT = t => B.me.portal && ['prestasi', 'planner', 'archive', 'buat', 'hasil', 'shoot'].indexOf(t) >= 0;
 
 async function api(action, ...args) {
   $('busy').classList.add('on');
