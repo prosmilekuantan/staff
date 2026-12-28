@@ -37,14 +37,14 @@ const AK_MENU = [['1', 'Daily sale', 'duit masuk', 'sale'], ['2', 'Pending terim
 const AK_LAB = [['1', 'Billing', 'invois luar & BDL'], ['2', 'Pending terima', 'klien belum bayar'], ['3', 'Expenses', 'bahan, courier'], ['4', 'Gaji lab', 'komisen'], ['5', 'Ledger bulanan', '0244'], ['6', 'Laporan tahunan', 'arkib'], ['7', 'Setting', 'harga · terma']];
 function akSisi() {
   const lp = akUrus() && !(PS.akHp && PS.akHp()) && window.innerWidth >= 1000;
-  document.body.classList.toggle('ak-lp', lp); let s = $('akSide'); if (!lp) { if (s) s.remove(); return; }
+  document.body.classList.toggle('ak-lp', lp); document.body.classList.toggle('ak-lab', lp && AK_BIZ() === 'lab'); let s = $('akSide'); if (!lp) { if (s) s.remove(); return; }
   if (!s) { document.body.insertAdjacentHTML('afterbegin', '<aside id="akSide" class="ak-side"></aside>'); s = $('akSide'); }
   const biz = AK_BIZ(), h = location.hash.slice(1), k = h.split('/')[0] || 'sale';
   const sw = '<div class="ak-sw">' + [['klinik', 'Klinik'], ['lab', 'Lab']].map(z => '<button data-biz="' + z[0] + '"' + (biz === z[0] ? ' class="on"' : '') + '>' + z[1] + '</button>').join('') + '</div>';
   const M = biz === 'lab' ? AK_LAB.map(m => '<a class="ak-m" data-lab="' + esc(m[1]) + '"><span>' + m[0] + '</span><b>' + esc(m[1]) + '</b><small>' + esc(m[2]) + '</small></a>').join('')
     : AK_MENU.map(m => { const on = k === m[3] || (m[4] && m[4].some(z => z[0].split('/')[0] === k)); return '<a class="ak-m' + (on ? ' on' : '') + '" href="#' + (m[4] ? m[4][0][0] : m[3]) + '"><span>' + m[0] + '</span><b>' + esc(m[1]) + (m[4] ? ' ▾' : '') + '</b><small>' + esc(m[2]) + '</small></a>' +
       (m[4] && on ? m[4].map(z => '<a class="ak-s' + (h === z[0] || (z[0] === 'x/inbox' && h === 'x') ? ' on' : '') + '" href="#' + z[0] + '">' + esc(z[1]) + '</a>').join('') : ''); }).join('');
-  s.innerHTML = '<div class="ak-lg"><small>PROSMILE</small><b>Accounting</b></div>' + sw + '<nav>' + M + '</nav><div class="ak-ft">' + (biz === 'lab' ? 'Menu Lab: isi akan disalin dari Klinik bila Klinik final.' : 'Susunan ikut kerja harian. Ledger bulanan paling hujung.') + '</div>';
+  s.innerHTML = '<div class="ak-lg"><small>' + (biz === 'lab' ? 'BOBBY DENTAL LAB' : 'PROSMILE KLINIK') + '</small><b>Accounting</b></div>' + sw + '<nav>' + M + '</nav><div class="ak-ft">' + (biz === 'lab' ? 'Menu Lab: isi akan disalin dari Klinik bila Klinik final.' : 'Susunan ikut kerja harian. Ledger bulanan paling hujung.') + '</div>';
   s.querySelectorAll('[data-biz]').forEach(b => b.onclick = () => { try { localStorage.setItem('akBiz', b.dataset.biz); } catch (e) {} akSisi(); if (b.dataset.biz === 'lab') akLab('Billing'); else akLaluan(); });
   s.querySelectorAll('[data-lab]').forEach(b => b.onclick = () => akLab(b.dataset.lab));
 }
