@@ -10,7 +10,7 @@ async function akLaluan() {
   page('<div class="view"><div class="empty">Memuatkan…</div></div>');
   try { await AV[akApa()](); } catch (e) { page('<div class="view"><div class="card"><b>Tak dapat dibuka</b><div class="muted">' + esc(/Fungsi tiada|tidak dikenali|Unknown/i.test(e.message) ? 'Server Pusat belum v46. Paste fail Apps Script baru dan deploy New version.' : e.message) + '</div></div></div>'); }
 }
-const akRM = v => (v < 0 ? '− ' : '') + 'RM ' + Math.abs(Number(v) || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const akRM = v => (v < 0 ? '− ' : '') + Math.abs(Number(v) || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const akKp = (t, d, x) => '<div class="row kp"><div><h1 class="h1">' + t + '</h1>' + (d ? '<div class="sb">' + d + '</div>' : '') + '</div>' + (x || '') + '</div>';
 const akOn = (sel, fn) => document.querySelectorAll('#root ' + sel).forEach(x => x.onclick = ev => fn(x, ev));
 const AK_ST = {Calculating: ['Calculating', 'y'], Hantar: ['Menunggu Dr', 'y'], Approved: ['Approved', 'g'], Dispute: ['Dispute', 'r'], Closed: ['Closed', 'g']};

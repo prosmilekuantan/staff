@@ -81,3 +81,8 @@ body.ak-lp #psBot,body.ak-lp #psPl,body.ak-lp #psSide{display:none!important}bod
 .sd .lb{flex:1;font-size:12px;font-weight:700;display:flex;flex-direction:column;gap:3px}
 .ds-dr{grid-template-columns:minmax(0,120px) minmax(0,1.5fr) 88px minmax(0,100px) 88px 92px minmax(0,1.3fr) 88px;column-gap:10px;padding:9px 10px}.ds-dr>*{min-width:0;overflow-wrap:anywhere}.ds-dr.ds-h span{font-size:10.5px}
 .ds .view,.view.ds{max-width:1320px}
+
+/* V99 lebar penuh & jadual Dr kemas */
+.view.ds{max-width:none!important}
+.ds-dr{grid-template-columns:minmax(150px,1.1fr) minmax(300px,2.6fr) 100px 140px 110px 110px minmax(200px,1.6fr) 100px!important;column-gap:22px!important;padding:9px 14px!important}
+.ds-dr>:nth-child(4){padding-left:10px}.ds-ln span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ds-ln{gap:14px}.ds-dr.ds-h span{line-height:1.3}
