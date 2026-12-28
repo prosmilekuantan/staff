@@ -19,6 +19,10 @@ function lkIdea(d, kol) {
     v.trim() && 'Idea awal saya: ' + v.trim(), 'Bagi 5 idea tajuk ringkas dalam BM untuk slot ni. Satu baris satu idea.'].filter(Boolean).join('\n'), 'Prompt idea disalin · paste dalam Claude, pilih satu, tulis di sini');
 }
 async function lkBuat(id) { await shSalin(id); const I = shInfo(); if (!(I[id] && I[id].st)) await shSetSt(id, 'edit'); }
+function lkMuatBanyak(ids) {   // V89: satu panggilan untuk semua post dalam senarai Shoot
+  const B2 = ids.filter(i => !PL.fl[i] && !PL.fl['_' + i]); if (!B2.length) return; B2.forEach(i => { PL.fl['_' + i] = 1; });
+  psApi('pusat', 'mkFailSenarai', [B2]).then(o => { B2.forEach(i => { PL.fl[i] = (o || {})[i] || []; }); draw(); }).catch(() => { B2.forEach(i => { PL.fl[i] = []; }); });
+}
 function lkMuatFail(id) {
   if (PL.fl[id] || PL.fl['_' + id]) return; PL.fl['_' + id] = 1;
   psApi('pusat', 'mkFailSenarai', [[id]]).then(o => { PL.fl[id] = (o || {})[id] || []; draw(); }).catch(() => { PL.fl[id] = []; draw(); });
@@ -67,6 +71,9 @@ function lkTajuk(s, kol) {
 }
 
 function editView() {
+  // V89: panel yang terbuka diingat — buka app semula, terus sambung langkah yang sama
+  if (!PL.pulih) { PL.pulih = 1; if (!PL.edit) try { PL.edit = localStorage.getItem('mkEdit') || ''; } catch (e) {} }
+  try { localStorage.setItem('mkEdit', PL.edit || ''); } catch (e) {}
   if (!PL.edit) return ''; const [d, id, kol] = PL.edit.split('|'), owner = B.me.role === 'Owner', boleh = owner || B.me.role === 'Marketing';
   const s = d ? semuaSlot().find(x => x.tarikh === d && (x.id || '') === id) : null, p = peringkat(s), dd = d || id, ada = s && s.id;
   const tk = s ? s.tarikh : dd, cuti = lkCuti(tk);

@@ -45,15 +45,23 @@ V['shoot'] = function () {
     '<button class="btn gold" onclick="shHantar()">' + (sim ? 'Simpan brief' : vid ? 'Book shoot' : 'Book ambil gambar') + '</button>' +
     '<div class="small" style="text-align:center">' + (sim ? 'Masuk Planner kolum 3. Tekan 📋 Prompt, paste dalam Claude untuk generate carousel.' : 'Masuk Planner kolum ' + (vid ? 1 : 2) + ' sebagai "Book for shooting". Lepas shoot, tekan Dah shoot.') + '</div></div>';
   // Senarai
-  const dari = tambahHr(m0, -14), L = S.filter(s => s.tarikh >= dari || shSt(s) === 'edit');
-  const kump = {book: L.filter(s => shSt(s) === 'book' && kolOf(s.jenis) !== 'sim'), edit: L.filter(s => shSt(s) === 'edit' || (shSt(s) === 'book' && kolOf(s.jenis) === 'sim')), siap: L.filter(s => shSt(s) === 'siap')};
+  // V89: senarai ikut peringkat — setiap tajuk ada butang langkah sendiri (Idea ✓ · Prompt · Upload hasil · Schedule)
+  const dari = tambahHr(m0, -14), Ls = S.filter(s => s.tarikh >= dari || shSt(s) === 'edit');
+  if (typeof lkMuatBanyak === 'function') lkMuatBanyak(Ls.map(s => s.id));
+  const jad = s => { const p = peringkat(s); return p.k === 'ok' || p.k === 'dh'; };
+  const kump = {proses: Ls.filter(s => !jad(s)), jadual: Ls.filter(s => jad(s))};
+  if (!kump[SH.lp]) SH.lp = 'proses';
   const X = kump[SH.lp].sort((a, b) => a.tarikh.localeCompare(b.tarikh));
-  const pills = '<div class="shp">' + [['book', 'Book shoot'], ['edit', 'Dalam Claude'], ['siap', 'Siap']].map(x => '<button class="' + (SH.lp === x[0] ? 'on' : '') + '" onclick="SH.lp=\'' + x[0] + '\';draw()">' + x[1] + ' ' + kump[x[0]].length + '</button>').join('') + '</div>';
-  const row = s => { const k = kolOf(s.jenis), st = shSt(s), i = I[s.id] || {}, dlmC = SH.lp === 'edit';
-    const ket = (st === 'book' ? (k === 'vid' ? 'Shoot ' : k === 'kes' ? 'Ambil gambar ' : 'Post ') : st === 'siap' ? 'Post ' : 'Post ') + tkhP(s.tarikh) + (i.tg && i.tg.length ? ' · ' + i.tg.join(', ') : '') + (i.gy ? ' · ' + i.gy : '');
-    return '<div class="shr"><span class="shi">' + SH_J[k][0] + '</span><div class="sht"><b>' + esc(s.tajuk) + '</b><div class="small">' + esc(ket) + '</div></div><div class="sha">' +
-      (dlmC ? '<button class="btn" onclick="shSalin(\'' + s.id + '\')">📋 Prompt</button><button class="btn dark" onclick="shSiap(\'' + s.id + '\')">Siap ✓</button>' :
-        st === 'book' ? '<button class="btn dark" onclick="shDah(\'' + s.id + '\')">Dah shoot ›</button>' : '<button class="btn" onclick="shThumb(\'' + s.id + '\')">🖼 ' + (PL.th && PL.th[s.id] ? 'Tukar' : 'Thumbnail') + '</button><button class="btn" onclick="shBalik(\'' + s.id + '\')">Buka semula</button>') + '</div></div>'; };
+  const pills = '<div class="shp">' + [['proses', 'Dalam proses'], ['jadual', 'Scheduled']].map(x => '<button class="' + (SH.lp === x[0] ? 'on' : '') + '" onclick="SH.lp=\'' + x[0] + '\';draw()">' + x[1] + ' ' + kump[x[0]].length + '</button>').join('') + '</div>';
+  const row = s => { const k = kolOf(s.jenis), i = I[s.id] || {}, F = PL.fl[s.id], nF = (F || []).length, j = jad(s), pr = !!(i.st === 'edit' || i.st === 'siap' || nF || j);
+    const st = (ok, t) => '<span class="shk' + (ok ? ' ok' : '') + '">' + (ok ? '✓ ' : '') + t + '</span>';
+    const th = PL.th && PL.th[s.id];
+    return '<div class="shr">' + (th ? '<img class="shim" src="' + th + '" alt="">' : '<span class="shi">' + SH_J[k][0] + '</span>') + '<div class="sht"><b>' + esc(s.tajuk) + '</b><div class="small">' + SH_J[k][1] + ' · ' + (j ? '<b style="color:#166534">Scheduled ' + tkhP(s.tarikh) + '</b>' : 'Post ' + tkhP(s.tarikh)) + '</div>' +
+      '<div class="shks">' + st(true, 'Idea') + st(pr, 'Prompt') + st(nF > 0, 'Upload' + (nF ? ' (' + nF + ')' : '')) + st(j, 'Schedule') + '</div>' +
+      (j ? '<div class="sha"><button class="btn" onclick="lkJadual(\'' + s.id + '\',false)">Batal schedule</button></div>' :
+        '<div class="sha"><button class="btn' + (pr ? '' : ' gold') + '" onclick="lkBuat(\'' + s.id + '\')">📋 Prompt</button>' +
+        '<button class="btn' + (pr && !nF ? ' gold' : '') + '" onclick="lkUpload(\'' + s.id + '\')"' + (PL.naik === s.id ? ' disabled' : '') + '>' + (PL.naik === s.id ? 'Upload…' : '⬆ Upload hasil') + '</button>' +
+        '<button class="btn dark" onclick="lkJadual(\'' + s.id + '\',true)"' + (nF ? '' : ' disabled') + '>📅 Schedule</button></div>') + '</div></div>'; };
   return '<div class="shg">' + sas + '</div><div class="small" style="text-align:center;margin:-4px 0 8px">Minggu ni · sasaran 1 setiap kolum (TikTok Ayu tak dikira)</div>' + borang + pills +
     '<div class="card shl">' + (X.length ? X.map(row).join('') : '<div class="small" style="padding:12px 0;text-align:center">Kosong</div>') + '</div>' + SH_CSS;
 };
@@ -86,7 +94,7 @@ async function shSiap(id) {
   const M = plJ('PostStat', {}); M[id] = 'jadual'; await plSet('PostStat', M); await shSetSt(id, 'siap'); SH.lp = 'siap'; draw(); toast('Siap · pilih gambar untuk thumbnail (pilihan)');
 }
 async function shBalik(id) { const M = plJ('PostStat', {}); delete M[id]; await plSet('PostStat', M); await shSetSt(id, 'edit'); SH.lp = 'edit'; draw(); }
-const SH_CSS = '<style>.shg{display:flex;gap:6px}.shs{flex:1;background:#fff;border-radius:12px;padding:8px 6px;text-align:center;border:1.5px solid #fde68a}.shs.ok{border-color:#bbf7d0}.shs small{display:block;font-size:10.5px;font-weight:800;color:#666}.shs b{font-size:15px;color:#b45309}.shs.ok b{color:#166534}' +
+const SH_CSS = '<style>.shg{display:flex;gap:6px}.sht .sha{flex-direction:row;flex-wrap:wrap;margin-top:2px}.sht .sha .btn{flex:1;margin:0;padding:8px 6px;font-size:12.5px;min-width:0}.shl .shr{align-items:flex-start}.shk{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:99px;background:#eee;color:#888}.shk.ok{background:#dcfce7;color:#166534}.shks{display:flex;gap:4px;flex-wrap:wrap;margin:5px 0}.shim{width:44px;height:56px;object-fit:cover;border-radius:8px;flex:none}.shs{flex:1;background:#fff;border-radius:12px;padding:8px 6px;text-align:center;border:1.5px solid #fde68a}.shs.ok{border-color:#bbf7d0}.shs small{display:block;font-size:10.5px;font-weight:800;color:#666}.shs b{font-size:15px;color:#b45309}.shs.ok b{color:#166534}' +
   '.shb{display:flex;flex-direction:column;gap:9px}.shj{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.shj button{min-height:58px;border-radius:12px;border:1.5px solid #e5e5e5;background:#fff;font-weight:900;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;font-family:inherit}.shj button span{font-size:18px}.shj button.on{border-color:#111;background:#fffaf0}' +
   '.shc{display:flex;flex-wrap:wrap;gap:6px}.shc button{min-height:30px;padding:0 11px;border-radius:99px;border:1px solid #ddd;background:#fff;font-weight:800;font-size:12px;cursor:pointer;font-family:inherit}.shc button.on{background:#111;color:#fff;border-color:#111}' +
   '.shd{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#555}.shd input{width:auto;margin:0}.shp{display:flex;justify-content:center;gap:6px;margin:10px 0}.shp button{min-height:34px;padding:0 12px;border-radius:99px;border:1px solid #ddd;background:#fff;font-weight:900;font-size:12.5px;cursor:pointer;font-family:inherit}.shp button.on{background:#111;color:#d4af37;border-color:#111}' +
