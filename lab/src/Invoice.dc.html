@@ -93,7 +93,7 @@ return {
   dari: ['BDL', 'FS'].map(k => ({ n: k === 'BDL' ? 'Bobby Dental Lab' : 'Freelance service', bg: s.dari === k ? '#111' : '#fff', fg: s.dari === k ? '#d4af37' : '#111', bd: s.dari === k ? '#111' : '#ddd', go: () => set({ dari: k }) })),
   fav: s.fav.map(f => ({ n: f.n, bg: P.n === f.n ? '#fffaf0' : '#fff', bd: P.n === f.n ? '#d4af37' : '#ddd', go: () => set({ pen: { n: f.n, tel: f.tel, a: f.a } }) })),
   tampal: s.tampal || '', setTampal: e => set({ tampal: e.target.value }), alamat: P.a || '', setAlamat: e => set({ pen: Object.assign({}, P, { a: e.target.value }) }),
-  autoIsi: () => { const r = invHurai(s.tampal || ''); if (!r) return this.say('Paste the client details first'); set({ pen: Object.assign({}, P, r), tampal: '' }); this.say('Filled in · check and edit if needed'); },
+  autoIsi: () => { const r = invHurai(this.state.tampal || ''); if (!r) return this.say('Paste the client details first'); set({ pen: Object.assign({}, this.state.pen || P, r), tampal: '' }); this.say('Filled in · check and edit if needed'); },
   penerima: [['n', 'Recipient name', 'text', 'Bill to (clinic / company name)'], ['tel', 'WhatsApp no. (optional)', 'tel', 'WhatsApp (client personal no.)']].map(x => ({ lb: x[3], v: P[x[0]], ph: x[1], im: x[2], set: e => set({ pen: Object.assign({}, P, { [x[0]]: e.target.value }) }) })),
   togFav: () => set({ simpanFav: !s.simpanFav }), favBg: isFav ? '#dcfce7' : s.simpanFav ? '#fff7e0' : '#f2f2f2', favTeks: isFav ? '⭐ In favourites' : s.simpanFav ? '⭐ Will be saved to favourites' : '☆ Save to favourites',
   item: IT.map((x, i) => ({ d: x.d, q: x.q, h: x.h, setD: e => upI(i, { d: e.target.value }), setQ: e => upI(i, { q: e.target.value }), setH: e => upI(i, { h: e.target.value }), del: () => set({ item: IT.length > 1 ? IT.filter((_, j) => j !== i) : [{ d: '', q: '1', h: '' }] }) })),
@@ -126,6 +126,8 @@ function invHurai(txt) {
   const N = nom.map(x => ({ n: x.match(/\+?6?0\d[\d\s-]{6,12}\d/)[0].replace(/[\s-]/g, ''), t: x.toLowerCase() }));
   const hp = N.find(x => /^(\+?60|0)1/.test(x.n) && /(my|saya|sendiri|personal|hp|whatsapp|wa)/.test(x.t)) || N.find(x => /^(\+?60|0)1/.test(x.n)) || N[0];
   const lain = N.filter(x => x !== hp).map(x => x.n);
+  // V79: tiada label (contoh baris 1 nama klinik, baris lain alamat) → baris pertama = Bill to, selebihnya alamat
+  if (!F.kl && !F.nm && !F.al && F.lain) { const B = F.lain.filter(x => !/^(tel|phone|contact|h\/?p|no\.? ?tel)\b/i.test(x) && !/^\+?6?0\d[\d\s-]{6,12}\d\b/.test(x)); F.kl = B.slice(0, 1); F.al = B.slice(1); }
   const kl = (F.kl || []).join(' '), nm = (F.nm || []).join(' '), al = (F.al || []).join('\n');
   if (!kl && !nm && !al && !N.length) return null;
   const a = [nm && kl ? 'Attn: ' + nm : '', al, lain.length ? 'Tel: ' + lain.join(' / ') : ''].filter(Boolean).join('\n');
