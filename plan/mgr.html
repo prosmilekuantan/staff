@@ -29,7 +29,7 @@ a,button{display:block;width:100%;margin-top:12px;min-height:50px;border:0;borde
   try { localStorage.setItem('psApp', 'mgr'); } catch (e) {}
   if (app && s) try { localStorage.setItem('psWin', 'manager'); } catch (e) {}   // V62: buka terus window Admin (Ruby boleh ⇄ Staff)
   if (!app && !window.PS_DIR) { location.replace('admin/mgr.html' + location.hash); return; }   // V64: install dari folder app sendiri
-  if (app) { location.replace(s ? 'staf.html#utama' : 'index.html'); return; }
+  if (app) { const lp = innerWidth >= 1000 && !/Mobi|Android/i.test(navigator.userAgent); if (!s && lp) sessionStorage.setItem('psReturn', 'akaun.html#sale'); location.replace(s ? (lp ? 'akaun.html#sale' : 'staf.html#utama') : 'index.html'); return; }   // V92: laptop terus ke Accounting
   if (/iPhone|iPad/.test(navigator.userAgent)) document.getElementById('ios').hidden = false;
   let ev = null; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; document.getElementById('ins').hidden = false; });
   document.getElementById('ins').onclick = async () => { if (!ev) return; ev.prompt(); await ev.userChoice; ev = null; document.getElementById('ins').hidden = true; document.getElementById('m').textContent = 'Siap. Buka ikon PROSmile Admin di home screen.'; };

@@ -29,6 +29,17 @@
   ],
   "shortcuts": [
     {
+      "name": "Accounting",
+      "short_name": "Accounting",
+      "url": "./akaun.html#sale",
+      "icons": [
+        {
+          "src": "../icon-mgr-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
       "name": "Upload receipt",
       "short_name": "Receipt",
       "url": "./staf.html#resit",
