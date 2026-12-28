@@ -41,3 +41,9 @@
 .ds-tr{cursor:pointer}.ds-tr.on{background:#fffaf0}
 
 .ds .btn{width:auto;flex:none}.ds .row{flex-wrap:wrap}
+
+.ds-xi{grid-template-columns:80px 1.5fr 100px 90px 190px 170px}.ds-xi small,.ds-xc small,.ds-xs small{display:block;font-size:11.5px;color:#888}.ds-rm{width:90px;padding:4px 6px;text-align:right}.ds-lh{cursor:pointer;color:#7a5a00;font-weight:700}
+.ds-xc{grid-template-columns:80px 110px 1.4fr 100px 2fr 170px}.ds-xs{grid-template-columns:80px 1.5fr 110px 2fr 230px}.ds-xp{grid-template-columns:90px 90px 1.6fr 120px 80px}
+.ds-flw{display:flex;flex-wrap:wrap;align-items:center;gap:2px}.ds-flw i{color:#bbb;margin:0 2px;font-style:normal}.ds-flw small{flex-basis:100%;font-size:10.5px;color:#888}
+.ds-bar{display:block;background:#eee;border-radius:99px;height:7px;overflow:hidden;margin-top:4px;max-width:220px}.ds-bar i{display:block;height:7px;background:#16a34a}
+.ds-cr{width:auto;padding:4px;font-size:12px}.ds-bdl{border-top:5px solid #a16207}.ds .pills a.pill{text-decoration:none}
