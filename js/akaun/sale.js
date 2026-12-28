@@ -6,6 +6,8 @@ const SL_WARNA = ['#0f766e', '#7c3aed', '#c2410c', '#1d4ed8', '#a16207', '#be185
 const SL_KUMP = {'Cash': /CASH ?DEP|CDM|DEPOSIT MESIN|CASH/i, 'Kad debit': /DEBIT|MEPS|MYDEBIT/i, 'Kad kredit': /MERCHANT|CARD|VISA|MASTER|SETTLE|CC /i, 'QR / DuitNow': /DUITNOW|QR|INSTANT|IBG|FPX|TRANSFER|TRF/i};
 AV.sale = async () => { SL.d = await api('saleHari', SL.t); SL.t = SL.d.t; slLukis(); };
 
+const SL_JW = {approved: ['✓ Approved', 'ok'], publish: ['Menunggu Dr', 'on'], upload: ['Belum publish', 'on'], tutup: ['Tutup', 'kl'], belum: ['Belum upload', 'r'], akan: ['', ''], pra: ['', '']};
+const slJalur = d => '<div class="ds-jl">' + (d.jalur || []).map(x => '<button data-jt="' + x.t + '" class="' + (SL_JW[x.st] || ['', ''])[1] + (x.t === d.t ? ' sel' : '') + '"><b>' + akHari(x.t) + '</b><small>' + (x.t === d.ini ? 'Hari ni' : (SL_JW[x.st] || [''])[0] || '—') + '</small></button>').join('') + '<a class="btn sm ghost" href="#kalendar">📅 Kalendar</a></div>';
 const slHari = t => akHari(t) + '/' + t.slice(2, 4);
 const slTkh = (t, n) => new Date(Date.parse(t + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 /** Baris statement Masuk → kumpulan cara bayar (Ruby boleh tukar; disimpan dalam Remark '#id'). */
@@ -15,7 +17,7 @@ function slPadan(d) {
   return P;
 }
 function slLukis() {
-  const d = SL.d, P = slPadan(d), jual = d.drs.length > 0, tutup = d.status === 'Tutup', f = SL.fail;
+  const d = SL.d, P = slPadan(d), jual = d.drs.length > 0, jt = (d.jalur || []).find(x => x.t === d.t) || {}, tutup = d.status === 'Tutup' || jt.st === 'tutup', depan = d.t >= d.ini, f = SL.fail;
   const pub = d.drs.filter(x => x.status !== 'Calculating').length, nTunggu = d.pub.filter(x => x.status === 'Hantar' || x.status === 'Dispute').length;
   // Reconcile
   const R = d.mods.map(m => { const fee = m.fee, patut = Math.round((m.rm - fee) * 100) / 100, bank = Math.round(d.stmt.filter(s => P[s.id] === m.m).reduce((a, s) => a + s.rm, 0) * 100) / 100, beza = Math.round((bank - patut) * 100) / 100, rk = d.remark[m.m] || '', pd = d.pending[m.m];
@@ -24,14 +26,14 @@ function slLukis() {
   const lk = [['Upload', (f.bayar || jual ? 1 : 0) + (f.servis || jual ? 1 : 0) + (d.stmt.length ? 1 : 0) + '/3 fail', jual && d.stmt.length > 0], ['Reconcile', jual ? (siapR ? 'tally' : 'ada beza') : '—', jual && siapR], ['Kiraan Dr', pub + '/' + d.drs.length + ' dipublish', jual && pub === d.drs.length], ['Ledger', d.drs.filter(x => /Approved|Closed/.test(x.status)).length + '/' + d.drs.length + ' approved', jual && d.drs.every(x => /Approved|Closed/.test(x.status))]];
   const cur = tutup ? -1 : lk.findIndex(x => !x[2]);
   const langkah = '<div class="ds-lk">' + lk.map((l, i) => '<div class="' + (i === cur ? 'on' : '') + '"><span class="' + (l[2] ? 'ok' : '') + '">' + (l[2] ? '✓' : i + 1) + '</span><b>' + l[0] + '</b><small>' + l[1] + '</small></div>').join('') + '</div>';
-  const kepala = '<div class="ds-kp"><div><h1 class="h1">Daily sale</h1><div class="sb">Kerja sehari selepas: jualan semalam disemak dengan bank statement hari ni.</div></div><div class="ds-tkh"><button class="btn sm" id="slP">‹</button><b>' + slHari(d.t) + '</b><button class="btn sm" id="slN"' + (d.t >= slTkh(d.ini, -1) ? ' disabled' : '') + '>›</button></div></div>' +
+  const kepala = '<div class="ds-kp"><div><h1 class="h1">Daily sale</h1><div class="sb">Kerja sehari selepas: jualan semalam disemak dengan bank statement hari ni.</div></div><div class="ds-tkh"><button class="btn sm" id="slP">‹</button><b>' + slHari(d.t) + '</b><button class="btn sm" id="slN"' + (d.t >= slTkh(d.ini, 31) ? ' disabled' : '') + '>›</button></div></div>' + slJalur(d) +
     '<div class="pills"><button class="pill dk' + (SL.tab === 'kerja' ? ' on' : '') + '" data-tab="kerja">Kira & semak</button><button class="pill dk' + (SL.tab === 'pub' ? ' on' : '') + '" data-tab="pub">Published · ' + nTunggu + ' belum approve</button></div>';
   if (SL.tab === 'pub') return slPub(kepala);
   // 1 Upload
   const kad = (id, ikon, n, ds, ada, hasil, acc, multi) => '<label class="ds-up' + (ada ? ' ada' : '') + '"><div class="row"><b>' + ikon + ' ' + n + '</b><span class="akst ' + (ada ? 'g' : '') + '">' + (ada ? 'Uploaded' : 'Belum') + '</span></div><small>' + ds + '</small>' + (hasil ? '<div class="ds-hs">✓ ' + hasil + '</div>' : '') + '<span class="btn ' + (ada ? 'ghost' : 'gold') + ' sm">' + (ada ? 'Tukar fail' : '📤 Pilih fail') + '</span><input type="file" id="' + id + '" accept="' + acc + '"' + (multi ? ' multiple' : '') + ' hidden></label>';
   const nPes = d.drs.reduce((a, x) => a + x.P.length, 0);
   const U = '<section class="card ds-s"><div class="row"><h2 style="flex:1">1 · Upload 3 fail untuk ' + slHari(d.t) + '</h2>' + (jual ? '' : '<button class="btn sm ghost" id="slTt">' + (tutup ? '↩ Ada jualan' : 'Tandakan: tiada jualan / tutup') + '</button>') + '</div>' +
-    (tutup ? '<div class="ds-tutup"><b>Tiada jualan ' + slHari(d.t) + '</b> · klinik tutup. Tak perlu upload.</div>' :
+    (tutup ? '<div class="ds-tutup"><b>Tiada jualan ' + slHari(d.t) + '</b> · klinik tutup. Tak perlu upload.</div>' : depan ? '<div class="ds-tutup">' + slHari(d.t) + ' belum sampai. Upload dibuat esok selepas tarikh ni. Kalau klinik tutup hari ni, tekan <b>Tandakan: tiada jualan / tutup</b>.</div>' :
     '<div class="small">CSV dibaca dalam browser. IC dan telefon pesakit dibuang sebelum dihantar. Pilih 2 fail Kumodent sekali gus.</div><div class="ds-ups">' +
     kad('slS', '🧾', 'Service Sales (Kumodent)', 'Servis & produk ikut Salesperson.', f.servis || jual, f.servis ? Object.keys(f.servis).length + ' SO dibaca' : jual ? nPes + ' pesakit · ' + d.drs.length + ' Dr' : '', '.csv,text/csv', true) +
     kad('slB', '💳', 'Payment Detailed (Kumodent)', 'Duit masuk ikut cara bayar.', f.bayar || jual, f.bayar ? f.bayar.length + ' bayaran dibaca' : jual ? d.mods.reduce((a, m) => a + m.n, 0) + ' bayaran' : '', '.csv,text/csv', true) +
@@ -83,10 +85,11 @@ function slModal() {
     '<div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn ghost" id="slMx">Batal</button><button class="btn gold" id="slMy"' + (n ? '' : ' disabled') + '>Ya, ' + n + ' Dr · teruskan</button></div></div></div>';
 }
 function slPasang(P) {
-  const d = SL.d, ulang = async p => { try { SL.d = await p; slLukis(); } catch (e) { toast(e.message, true); } };
+  const tutupKini = SL.d.status === 'Tutup'; const d = SL.d, ulang = async p => { try { SL.d = await p; slLukis(); } catch (e) { toast(e.message, true); } };
   akOn('[data-tab]', b => { SL.tab = b.dataset.tab; slLukis(); });
+  akOn('[data-jt]', b => { SL.t = b.dataset.jt; SL.fail = {}; AV.sale(); });
   $('slP').onclick = () => { SL.t = slTkh(d.t, -1); SL.fail = {}; AV.sale(); }; $('slN').onclick = () => { SL.t = slTkh(d.t, 1); SL.fail = {}; AV.sale(); };
-  if ($('slTt')) $('slTt').onclick = () => ulang(api('saleTutup', d.t, d.status !== 'Tutup'));
+  if ($('slTt')) $('slTt').onclick = () => ulang(api('saleTutup', d.t, !tutupKini));
   const kum = async e => { try { for (const fl of e.target.files) { const r = akBacaFail(await fl.text()); SL.fail[r.jenis] = r.baris; } if (!SL.fail.bayar) toast('Pilih Payment Detailed juga'); } catch (er) { toast(er.message, true); } slLukis(); };
   if ($('slS')) $('slS').onchange = kum; if ($('slB')) $('slB').onchange = kum;
   if ($('slT')) $('slT').onchange = async e => { const fl = e.target.files[0]; if (!fl) return; try { const rows = /\.pdf$/i.test(fl.name) || fl.type === 'application/pdf' ? bacaStatement(await pdfBaris(fl), d.ini) : bacaStatementCsv(await fl.text(), d.ini); if (!rows.length) throw new Error('Tiada transaksi dijumpai dalam statement'); ulang(api('saleStatement', d.a, rows.map(r => ({d: r.d, t: r.t, arah: r.arah, rm: r.rm, b: r.b})), d.t)); } catch (er) { toast(er.message, true); } };

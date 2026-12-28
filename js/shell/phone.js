@@ -45,7 +45,7 @@ PS.TAB = function (w, x) {
     ['supplier', 'Supplier', 'M3 7h11v10H3zM14 10h4l3 3v4h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', [['Hutang', 'staf.html#hutang']]],
     ['lagi', 'Lagi', 'M5 12h.01M12 12h.01M19 12h.01', [['Semua menu', 'staf.html#lagi']]]];
   if (w === 'manager') return [   // V62: PROSmile Admin (Ruby) · ikut mockup Admin: Sales · Resit · Gaji · Supplier · Lagi
-    ['sales', 'Sales', 'M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6', [['Daily sale', 'akaun.html#sale'], ['Pending terima', 'akaun.html#pending'], ['Ledger bulanan', 'akaun.html#ledger'], ['Laporan tahunan', 'akaun.html#tahun'], ['Analisa', 'akaun.html#analisa']]],   // V94: ikut mockup Accounting
+    ['sales', 'Sales', 'M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6', [['Daily sale', 'akaun.html#sale'], ['Pending terima', 'akaun.html#pending'], ['Ledger bulanan', 'akaun.html#ledger'], ['Laporan tahunan', 'akaun.html#tahun'], ['Analisa', 'akaun.html#analisa'], ['Kalendar', 'akaun.html#kalendar']]],   // V94: ikut mockup Accounting
     ['resit', 'Expenses', 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h4', [['Resit masuk', 'akaun.html#x/inbox'], ['Claim', 'akaun.html#x/claim'], ['Shopee', 'akaun.html#x/shopee'], ['Petty cash', 'akaun.html#x/petty']]],
     ['gaji', 'Gaji', 'M3 7h18v12H3zM16 13h2M3 7l3-4h12l3 4', [['Gaji', 'akaun.html#gaji'], ['Gaji Dr harian', 'akaun.html#gajidr'], ['Gaji staf', 'gaji.html#bulan']]],
     ['supplier', 'Supplier', 'M3 7h11v10H3zM14 10h4l3 3v4h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', [['Supplier', 'akaun.html#x/supp'], ['Lab', 'akaun.html#x/lab'], ['Hutang', 'staf.html#hutang']]],

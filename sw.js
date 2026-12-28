@@ -1,5 +1,5 @@
 // PROSmile Staf: simpan fail app supaya buka laju. Tukar versi setiap kali fail app dikemas kini.
-const V = 'staf-v95';
+const V = 'staf-v96';
 const FILES = ['./', 'index.html', 'cs.html', 'icon-192.png', 'css/app.css',
   'js/config.js', 'js/api.js', 'js/laju.js', 'js/lock.js', 'js/home.js', 'js/cs-bridge.js', 'cs/style.css', 'cs/core.js',
   'cs/dashboard.js', 'cs/leads.js', 'cs/fta.js', 'cs/reminder.js', 'cs/queue.js', 'cs/settings.js', 'cs/start.js',
@@ -13,7 +13,7 @@ const FILES = ['./', 'index.html', 'cs.html', 'icon-192.png', 'css/app.css',
   'quotation.html', 'js/quotation/skrin.js', 'js/cs-quote.js', 'css/cs-quote.css', 'css/kalendar.css', 'js/giliran.js', 'js/shell/phone.js', 'js/cs-simpan.js', 'js/cs-phone.js', 'css/cs-phone.css', 'js/staf/pending-data.js', 'js/staf/pending.js', 'css/pending.css',
   'klinik.html', 'css/klinik.css', 'js/klinik/asas.js', 'js/klinik/reset.js', 'js/klinik/laju.js', 'js/vendor/jsQR.js', 'js/klinik/kes.js', 'js/klinik/lesen.js', 'js/klinik/cutidr.js', 'js/klinik/skor.js', 'js/klinik/meeting.js', 'js/klinik/urus.js', 'js/klinik/laporan.js',
   'ledger.html', 'css/ledger.css', 'js/ledger/asas.js', 'js/ledger/csv.js', 'js/ledger/pdf.js', 'js/ledger/hari.js', 'js/ledger/panel.js', 'js/ledger/bil.js', 'js/ledger/bulan.js', 'js/ledger/recon.js', 'js/ledger/resit.js', 'js/ledger/setting.js',
-  'akaun.html', 'css/akaun.css', 'js/akaun/asas.js', 'js/akaun/csv.js', 'js/akaun/gajidr.js', 'js/akaun/saya.js', 'js/akaun/setting.js', 'js/akaun/sale.js', 'js/akaun/laporan.js', 'js/akaun/expenses.js', 'js/akaun/gaji.js', 'js/akaun/ledger.js',
+  'akaun.html', 'css/akaun.css', 'js/akaun/asas.js', 'js/akaun/csv.js', 'js/akaun/gajidr.js', 'js/akaun/saya.js', 'js/akaun/setting.js', 'js/akaun/sale.js', 'js/akaun/laporan.js', 'js/akaun/expenses.js', 'js/akaun/gaji.js', 'js/akaun/ledger.js', 'js/akaun/kalendar.js',
   'gaji.html', 'css/gaji.css', 'js/gaji/rm.js', 'js/gaji/asas.js', 'js/gaji/bulan.js', 'js/gaji/mohon.js', 'js/gaji/transfer.js', 'js/gaji/setting.js', 'js/staf/gaji.js',
   'bayaran.html', 'bayaran/style.css', 'bayaran/core.js', 'bayaran/kaunter.js', 'bayaran/doktor.js', 'bayaran/owner.js', 'bayaran/setting.js',
   'cogs.html', 'cogs/style.css', 'cogs/kira.js', 'cogs/events.js', 'cogs/sync.js', 'cogs/sambung.js',
