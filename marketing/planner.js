@@ -51,6 +51,8 @@ const semuaSlot = () => { const A = (PT.planner.slots || []).concat(PL.nx && PL.
 const tkhP = d => HARI[(new Date(d + 'T12:00:00').getDay() || 7)] + ' ' + Number(d.slice(8)) + '/' + Number(d.slice(5, 7));
 const tambahHr = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 const isnin = d => { const x = new Date(d + 'T12:00:00Z'); return tambahHr(d, -((x.getUTCDay() + 6) % 7)); };
+// V84: petak kosong tunjuk tarikh cadangan (Video = Isnin, Clinical case = Rabu, Simpan = Jumaat). Minggu ni: kalau hari tu dah lepas, guna hari ni.
+const hariCadang = (m, kol) => { const d = tambahHr(m, ({vid: 0, kes: 2, sim: 4})[kol]); return d < B.today && tambahHr(m, 6) >= B.today ? B.today : d; };
 function peringkat(s) {
   if (!s || !s.id) return {t: 'Masih kosong', k: 'ks'};
   if (s.ig || s.fb || s.tt) return {t: '✓ Dah naik', k: 'dh'};
@@ -61,10 +63,10 @@ function gridView() {
   const dlm = (s, m) => s.tarikh >= m && s.tarikh <= tambahHr(m, 6);
   const cells = []; let k0 = {ks: 0, bl: 0, ok: 0, dh: 0};
   const tile = (s, kol, m) => {
-    const p = peringkat(s); k0[p.k]++; const key = s ? s.tarikh + '|' + (s.id || '') + '|' + kol : '|' + m + '|' + kol;
+    const p = peringkat(s); k0[p.k]++; const cd = s ? s.tarikh : hariCadang(m, kol), key = s ? s.tarikh + '|' + (s.id || '') + '|' + kol : '|' + cd + '|' + kol;
     const th = s && s.id && PL.th && PL.th[s.id];
     return '<div class="pgc' + (PL.edit === key ? ' sel' : '') + '"><button class="pgt ' + p.k + (th ? ' th" style="background-size:cover;background-position:center;background-image:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.05) 40%,rgba(0,0,0,.75)),url(' + th + ')' : '') + '"' + (canEd ? ' onclick="PL.edit=\'' + key + '\';draw();setTimeout(()=>$(\'pgEd\')&&$(\'pgEd\').scrollIntoView({block:\'center\'}),30)"' : '') + '>' +
-      '<span class="pga"><b>' + (s ? tkhP(s.tarikh) : 'Minggu ' + tkhP(m).slice(4)) + '</b><i class="' + p.k + '">' + p.t + '</i></span>' +
+      '<span class="pga"><b>' + tkhP(cd) + '</b><i class="' + p.k + '">' + p.t + '</i></span>' +
       '<span class="pgm">' + (s && s.id ? esc(s.tajuk) : '<em>+</em>' + ({vid: 'Video', kes: 'Clinical case', sim: 'Simpan'})[kol]) + '</span></button>' +
       '<span class="pgp">' + ['ig', 'fb', 'tt'].map(k => '<s class="' + (s && s[k] ? 'on' : '') + '" style="--c:' + PCOL[k] + '">' + (s && s[k] ? '✓' : '') + PNAMA[k] + '</s>').join('') + '</span></div>';
   };
@@ -88,10 +90,11 @@ function gridView() {
 function editView() {
   if (!PL.edit) return ''; const [d, id, kol] = PL.edit.split('|'), owner = B.me.role === 'Owner', canTick = owner || B.me.role === 'Marketing';
   const s = d ? semuaSlot().find(x => x.tarikh === d && (x.id || '') === id) : null, p = peringkat(s), dd = d || id;   // slot tanpa pola: id = isnin minggu tu
-  return '<div class="card pge" id="pgEd"><div class="kv"><b>' + (s ? tkhP(s.tarikh) : 'Minggu ' + tkhP(dd)) + ' · ' + JNS[kol] + '</b><button class="lnk" onclick="PL.edit=\'\';draw()">Tutup</button></div>' +
+  return '<div class="card pge" id="pgEd"><div class="kv"><b>' + tkhP(s ? s.tarikh : dd) + ' · ' + JNS[kol] + '</b><button class="lnk" onclick="PL.edit=\'\';draw()">Tutup</button></div>' +
     '<div class="small">' + KOL.find(x => x[0] === kol)[2] + '</div>' +
     (owner || B.me.role === 'Marketing' ? '<input class="in" id="pe_t" value="' + esc(s ? s.tajuk : '') + '" placeholder="Tajuk content">' + (s ? '' : '<input class="in" type="date" id="pe_d" value="' + dd + '">') +
       '<div class="acts"><button class="btn gold" onclick="savePostE(\'' + (s ? s.tarikh : '') + '\',\'' + (s ? s.id : '') + '\',\'' + kol + '\')">Simpan</button>' + (s && s.id ? '<button class="btn ghost" onclick="if(confirm(\'Padam content ni?\'))pact(\'delPost\',\'' + s.id + '\')">Padam</button>' : '') + '</div>' : '') +
+    (s && s.id && canTick ? '<div class="lb">Kolum (jenis content)</div><div class="pills">' + KOL.map(x => '<button class="pill' + (kolOf(s.jenis) === x[0] ? ' on' : '') + '" onclick="tukarKol(\'' + s.id + '\',\'' + x[0] + '\')">' + ({vid: 'Video', kes: 'Clinical case', sim: 'Simpan'})[x[0]] + '</button>').join('') + '</div>' : '') +
     (s && s.id ? '<div class="lb">Peringkat</div><div class="pills">' + [['bl', 'Book for shooting'], ['ok', 'Scheduled']].map(x => '<button class="pill' + (p.k === x[0] ? ' on' : '') + '"' + (canTick ? ' onclick="setPeringkat(\'' + s.id + '\',\'' + x[0] + '\')"' : ' disabled') + '>' + x[1] + '</button>').join('') + '</div>' +
       '<div class="lb">Thumbnail</div><div class="row" style="gap:8px;align-items:center">' + (PL.th && PL.th[s.id] ? '<img src="' + PL.th[s.id] + '" alt="" style="width:56px;height:70px;object-fit:cover;border-radius:8px">' : '') + '<button class="btn" style="width:auto;margin:0" onclick="shThumb(\'' + s.id + '\')">🖼 ' + (PL.th && PL.th[s.id] ? 'Tukar thumbnail' : 'Pilih thumbnail') + '</button></div>' +
       '<div class="lb">Dah post di (tick bila dah naik)</div><div class="row" style="gap:6px">' + ['ig', 'fb', 'tt'].map(k => '<button class="pill' + (s[k] ? ' on' : '') + '" style="' + (s[k] ? 'background:' + PCOL[k] + ';color:#fff;border-color:transparent' : '') + '"' + (canTick ? ' onclick="plTick(\'' + s.id + '\',\'' + k + '\',' + !s[k] + ')"' : ' disabled') + '>' + (s[k] ? '✓ ' : '') + PNAMA[k] + '</button>').join('') + '</div>' : '<div class="small">Tulis tajuk dan tekan Simpan. Slot jadi <b>Book for shooting</b>.</div>') + '</div>';
@@ -103,6 +106,10 @@ async function savePostE(tarikh, id, kol) {
   await pact('savePost', {tarikh: d, id: id, tajuk: t, jenis: JNS[kol]}); PL.edit = ''; PL.nxB = ''; draw(); toast('Disimpan');
 }
 
+async function tukarKol(id, kol) {
+  const s = semuaSlot().find(x => x.id === id); if (!s || kolOf(s.jenis) === kol) return;
+  await pact('savePost', {tarikh: s.tarikh, id: id, tajuk: s.tajuk, jenis: JNS[kol]}); PL.edit = s.tarikh + '|' + id + '|' + kol; PL.nxB = ''; draw(); toast('Dipindah ke ' + ({vid: 'Video', kes: 'Clinical case', sim: 'Simpan'})[kol]);
+}
 // ---------- Notis cuti umum (hari berturut dengan nama sama digabung, cth Tahun Baru 1–2 Jan) ----------
 const cutiL = () => plJ('CutiUmum', CUTI_ASAL);
 function cutiKump() {
