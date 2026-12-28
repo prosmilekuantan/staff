@@ -21,7 +21,9 @@ V.planner = {tab: 'planner', async render() {
   const ym = [...new Set([mula.slice(0, 7), hari.slice(0, 7), tamat.slice(0, 7)])], s = Sess.get() || {sids: {}};
   try {
     const K = await Promise.all(ym.map(m => psApi('pusat', 'kalendar', [m])));
-    OP = {hari: hari, mula: mula, tamat: tamat, K: K, M: []};   // V70: Planner Owner = roster sahaja (jadual post dalam app Marketing)
+    // V80: kolum kanan = jadual post (baca sahaja). Slot kosong = ‼ berkelip, tekan buka app Marketing.
+    const M = s.sids.marketing ? await Promise.all(ym.map(m => psApi('marketing', 'getPortal', [m]).catch(() => null))) : [];
+    OP = {hari: hari, mula: mula, tamat: tamat, K: K, M: M.filter(Boolean)};
   } catch (e) { return page(bar('Planner') + '<div class="view"><div class="card">' + esc(e.message) + '</div></div>'); }
   opLukis();
 }};
@@ -30,7 +32,8 @@ function opLukis() {
   if (location.hash.slice(1).split('/')[0] !== 'planner' || !OP) return;
   const G = {}, EV = {}, MK = {};
   OP.K.forEach(k => { Object.assign(G, k.gerak || {}); (k.ev || []).forEach(e => { (EV[e.d] = EV[e.d] || []).some(x => x.j === e.j && x.t === e.t) || EV[e.d].push(e); }); });
-  OP.M.forEach(p => ((p.planner || {}).slots || []).filter(x => x.id).forEach(x => { const L = MK[x.tarikh] = MK[x.tarikh] || []; if (!L.some(y => y.id === x.id)) L.push(x); }));
+  OP.M.forEach(p => ((p.planner || {}).slots || []).forEach(x => { const L = MK[x.tarikh] = MK[x.tarikh] || []; if (!L.some(y => (x.id ? y.id === x.id : !y.id && y.jenis === x.jenis))) L.push(x); }));
+  const mkUrl = (window.PS_DIR ? '../mkt/' : '') + 'marketing.html?app=mk#planner', jn = j => /video|edukasi/i.test(j) ? 'Video' : /kes|before|after/i.test(j) ? 'Kes' : 'Simpan';
   const rows = [], lepas = [];
   for (let d = OP.mula; d <= OP.tamat; d = opTambah(d, 1)) {
     const g = G[d] || {cuti: [], dr: [], kerja: [], off: []}, E = EV[d] || [], w = new Date(d + 'T12:00:00Z').getUTCDay();
@@ -45,17 +48,17 @@ function opLukis() {
     let r = tutup || (!keys.length && (ph.length || w === 0)) ? '<i class="opx">Klinik tutup</i>' : bs.map(a => '<div class="opb">' + a.map(it).join('') + '</div>').join('');
     if ((g.cuti || []).length) r += '<div class="opc">Cuti: ' + esc(g.cuti.map(c => opNama(c.n)).join(', ')) + '</div>';
     if (lain.length) r += '<div class="ope">' + esc(lain.map(e => e.t || e.j).join(' · ')) + '</div>';
-    const m = (MK[d] || []).map(x => '<div class="opm' + (x.ig || x.fb || x.tt ? ' ok' : '') + '">' + (x.ig || x.fb || x.tt ? '✓ ' : '○ ') + esc(x.tajuk) + '</div>').join('');
+    const m = (MK[d] || []).map(x => x.id && x.tajuk ? '<div class="opm ok"><b>✓ ' + jn(x.jenis) + '</b> ' + esc(x.tajuk) + '</div>' : '<a class="opm no" href="' + mkUrl + '"><b class="opbk">‼</b> ' + jn(x.jenis) + ' · tiada content</a>').join('');
     const kini = d === OP.hari;
-    (d < OP.hari ? lepas : rows).push('<div class="opr' + (kini ? ' now' : '') + (d < OP.hari ? ' past' : '') + (w === 0 ? ' ahd' : '') + '"' + (kini ? ' id="opKini"' : '') + '><div class="opd"><b>' + Number(d.slice(8)) + '</b><small>' + OP_HARI[w] + (d.slice(8) === '01' || d === OP.mula ? ' · ' + BULAN[Number(d.slice(5, 7)) - 1].slice(0, 3) : '') + '</small></div>' +
-      '<div class="opro">' + (ph.length ? '<span class="opt ph">PH ' + esc(ph.map(e => e.t).join(', ')) + '</span>' : '') + (sh ? '<span class="opt sh">SH</span>' : '') + r + '</div>' + (kini ? '<span class="opn">HARI NI</span>' : '') + '</div>');
+    (d < OP.hari ? lepas : rows).push('<div class="opr' + (kini ? ' now' : '') + (d < OP.hari ? ' past' : '') + (w === 0 ? ' ahd' : '') + '"' + (kini ? ' id="opKini"' : '') + '><div class="opd"><b>' + Number(d.slice(8)) + '</b><small>' + (d.slice(8) === '01' ? BULAN[Number(d.slice(5, 7)) - 1].slice(0, 3) : OP_HARI[w]) + '</small></div>' +
+      '<div class="opro">' + (ph.length ? '<span class="opt ph">PH ' + esc(ph.map(e => e.t).join(', ')) + '</span>' : '') + (sh ? '<span class="opt sh">SH</span>' : '') + r + '</div><div class="opmk">' + m + '</div>' + (kini ? '<span class="opn">HARI NI</span>' : '') + '</div>');
   }
   page(bar('Planner', 'Roster 3 minggu depan') + '<div class="view op">' +
     '<div class="opk"><span><b class="opt ph">PH</b> cuti umum</span><span><b class="opt sh">SH</b> cuti sekolah</span><span style="color:#dc2626">━ hari ni</span><button class="btn" id="opHi">Hari ni</button></div>' +
-    '<div class="card opg"><div class="oph"><span>Tarikh</span><span>Roster · 3 minggu depan → hari ni</span></div>' + rows.reverse().join('') + '</div>' +
-    '<details class="card opg"><summary class="oph" style="cursor:pointer"><span></span><span>▸ 3 minggu lepas</span></summary>' + lepas.reverse().join('') + '</details>' +
+    '<div class="card opg"><div class="oph"><span>Tarikh</span><span>Roster</span><span>Post</span></div>' + rows.reverse().join('') + '</div>' +
+    '<details class="card opg"><summary class="oph" style="cursor:pointer"><span></span><span>▸ 3 minggu lepas</span><span></span></summary>' + lepas.reverse().join('') + '</details>' +
     '<div class="small">Ubah roster: Lagi › Calendar.</div>' +
-    '<style>.op .opr{padding:5px 10px!important;min-height:0!important;grid-template-columns:62px minmax(0,1fr)!important;align-items:baseline}.op .opd{display:flex;gap:4px;align-items:baseline;white-space:nowrap}.op .opro{font-size:12.5px;line-height:1.35}.op .opb{display:flex;flex-wrap:wrap;gap:2px 10px}.op .opi{white-space:nowrap}.op .opi b{font-weight:900}.op .opd b{font-size:14px}.op .opd small{font-size:10.5px}.op .opc,.op .ope{font-size:11.5px}</style></div>');
+    '<style>.op .opr,.op .oph{grid-template-columns:58px minmax(0,1fr) minmax(0,.8fr)!important}.op .opr{padding:5px 10px!important;min-height:0!important;align-items:baseline}.op .opmk{font-size:11.5px;line-height:1.35;padding-left:6px}.op .opm{display:block;color:#166534}.op .opm.no{color:#b91c1c;font-weight:800;text-decoration:none}.op .opbk{animation:opbk 1s steps(2,start) infinite}@keyframes opbk{to{visibility:hidden}}.op .opd{display:flex;gap:4px;align-items:baseline;white-space:nowrap}.op .opro{font-size:12.5px;line-height:1.35}.op .opb{display:flex;flex-wrap:wrap;gap:2px 10px}.op .opi{white-space:nowrap}.op .opi b{font-weight:900}.op .opd b{font-size:14px}.op .opd small{font-size:10.5px}.op .opc,.op .ope{font-size:11.5px}</style></div>');
   const ke = () => { const e = $('opKini'); if (e) e.scrollIntoView({block: 'start', behavior: 'smooth'}); };
   $('opHi').onclick = ke;   // V77: hari ni dah di atas, tak perlu auto-scroll
 }
