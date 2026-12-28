@@ -72,9 +72,10 @@ function gridView() {
   };
   // V82: muat thumbnail semua post dalam grid (sekali, kemudian lukis semula)
   if (!PL.thMuat) { const ids = S.filter(s => s.id).map(s => s.id); PL.thMuat = 1; psApi('pusat', 'mkThumbMuat', [ids]).then(o => { PL.th = Object.assign(PL.th || {}, o || {}); if (Object.keys(o || {}).length) draw(); }).catch(() => {}); }
+  // V85: slot kosong dari jadual (cth Kha 1/1 Simpan) tetap nampak walaupun minggu tu dah ada post lain
   const rows = W.map(m => {
     const L = S.filter(s => dlm(s, m) && (s.id || s.tarikh >= today)), out = [];
-    KOL.forEach(([kol]) => { const X = L.filter(s => kolOf(s.jenis) === kol).sort((a, b) => (b.id ? 1 : 0) - (a.id ? 1 : 0) || a.tarikh.localeCompare(b.tarikh)); const ada = X.filter(s => s.id); out.push((ada.length ? ada : [X[0] || null]).map(s => tile(s, kol, m)).join('')); });   // V81: semua post minggu tu ditunjuk sebagai petak (tiada lagi "+N lagi")
+    KOL.forEach(([kol]) => { const X = L.filter(s => kolOf(s.jenis) === kol).sort((a, b) => (b.id ? 1 : 0) - (a.id ? 1 : 0) || a.tarikh.localeCompare(b.tarikh)); const ada = X.filter(s => s.id), kos = X.filter(s => !s.id && !ada.some(a => a.tarikh === s.tarikh)), T = ada.concat(kos).sort((a, b) => a.tarikh.localeCompare(b.tarikh)); out.push((T.length ? T : [null]).map(s => tile(s, kol, m)).join('')); });   // V81: semua post minggu tu ditunjuk sebagai petak (tiada lagi "+N lagi")
     return '<div class="pgw">Minggu ' + tkhP(m).slice(4) + ' – ' + tkhP(tambahHr(m, 6)).slice(4) + (m === m0 ? ' · minggu ni' : '') + '</div>' + out.map(x => '<div class="pgcol">' + x + '</div>').join('');
   }).join('');
   return '<div class="card pgk"><div class="row" style="gap:6px;flex-wrap:wrap"><span class="st w">' + k0.ks + ' masih kosong</span><span class="st run">' + k0.bl + ' book for shooting</span><span class="st ok">' + k0.ok + ' scheduled</span><span class="st">' + k0.dh + ' dah naik</span></div>' +
@@ -93,8 +94,9 @@ function editView() {
   return '<div class="card pge" id="pgEd"><div class="kv"><b>' + tkhP(s ? s.tarikh : dd) + ' · ' + JNS[kol] + '</b><button class="lnk" onclick="PL.edit=\'\';draw()">Tutup</button></div>' +
     '<div class="small">' + KOL.find(x => x[0] === kol)[2] + '</div>' +
     (owner || B.me.role === 'Marketing' ? '<input class="in" id="pe_t" value="' + esc(s ? s.tajuk : '') + '" placeholder="Tajuk content">' + (s ? '' : '<input class="in" type="date" id="pe_d" value="' + dd + '">') +
-      '<div class="acts"><button class="btn gold" onclick="savePostE(\'' + (s ? s.tarikh : '') + '\',\'' + (s ? s.id : '') + '\',\'' + kol + '\')">Simpan</button>' + (s && s.id ? '<button class="btn ghost" onclick="if(confirm(\'Padam content ni?\'))pact(\'delPost\',\'' + s.id + '\')">Padam</button>' : '') + '</div>' : '') +
+      '<div class="acts"><button class="btn gold" onclick="savePostE(\'' + (s ? s.tarikh : '') + '\',\'' + (s && s.id || '') + '\',\'' + kol + '\')">Simpan</button>' + (s && s.id ? '<button class="btn ghost" onclick="if(confirm(\'Padam content ni?\'))pact(\'delPost\',\'' + s.id + '\')">Padam</button>' : '') + '</div>' : '') +
     (s && s.id && canTick ? '<div class="lb">Kolum (jenis content)</div><div class="pills">' + KOL.map(x => '<button class="pill' + (kolOf(s.jenis) === x[0] ? ' on' : '') + '" onclick="tukarKol(\'' + s.id + '\',\'' + x[0] + '\')">' + ({vid: 'Video', kes: 'Clinical case', sim: 'Simpan'})[x[0]] + '</button>').join('') + '</div>' : '') +
+    (s && s.id && canTick && typeof shSalin === 'function' ? '<div class="lb">Siapkan content</div><div class="small">1. Tekan 📋 Prompt · 2. Buka Claude, upload gambar/video, paste · 3. Bila siap, tekan Siap ✓</div><div class="acts"><button class="btn" onclick="shSalin(\'' + s.id + '\')">📋 Prompt</button>' + (p.k === 'bl' ? '<button class="btn dark" onclick="shSiap(\'' + s.id + '\')">Siap ✓</button>' : '') + '</div>' : '') +
     (s && s.id ? '<div class="lb">Peringkat</div><div class="pills">' + [['bl', 'Book for shooting'], ['ok', 'Scheduled']].map(x => '<button class="pill' + (p.k === x[0] ? ' on' : '') + '"' + (canTick ? ' onclick="setPeringkat(\'' + s.id + '\',\'' + x[0] + '\')"' : ' disabled') + '>' + x[1] + '</button>').join('') + '</div>' +
       '<div class="lb">Thumbnail</div><div class="row" style="gap:8px;align-items:center">' + (PL.th && PL.th[s.id] ? '<img src="' + PL.th[s.id] + '" alt="" style="width:56px;height:70px;object-fit:cover;border-radius:8px">' : '') + '<button class="btn" style="width:auto;margin:0" onclick="shThumb(\'' + s.id + '\')">🖼 ' + (PL.th && PL.th[s.id] ? 'Tukar thumbnail' : 'Pilih thumbnail') + '</button></div>' +
       '<div class="lb">Dah post di (tick bila dah naik)</div><div class="row" style="gap:6px">' + ['ig', 'fb', 'tt'].map(k => '<button class="pill' + (s[k] ? ' on' : '') + '" style="' + (s[k] ? 'background:' + PCOL[k] + ';color:#fff;border-color:transparent' : '') + '"' + (canTick ? ' onclick="plTick(\'' + s.id + '\',\'' + k + '\',' + !s[k] + ')"' : ' disabled') + '>' + (s[k] ? '✓ ' : '') + PNAMA[k] + '</button>').join('') + '</div>' : '<div class="small">Tulis tajuk dan tekan Simpan. Slot jadi <b>Book for shooting</b>.</div>') + '</div>';
@@ -103,7 +105,9 @@ async function plTick(id, k, v) { await pact('tickPost', id, k, v); PL.nxB = '';
 async function setPeringkat(id, k) { const M = plJ('PostStat', {}); if (k === 'ok') M[id] = 'jadual'; else delete M[id]; await plSet('PostStat', M); toast(k === 'ok' ? 'Ditanda Scheduled' : 'Ditanda Book for shooting'); }
 async function savePostE(tarikh, id, kol) {
   const t = $('pe_t').value.trim(), d = tarikh || ($('pe_d') || {}).value; if (!t) return toast('Tulis tajuk dulu', true); if (!d) return toast('Pilih tarikh', true);
-  await pact('savePost', {tarikh: d, id: id, tajuk: t, jenis: JNS[kol]}); PL.edit = ''; PL.nxB = ''; draw(); toast('Disimpan');
+  await pact('savePost', {tarikh: d, id: id, tajuk: t, jenis: JNS[kol]}); PL.nxB = '';
+  const n = semuaSlot().find(x => x.id && x.tarikh === d && x.tajuk === t); PL.edit = n ? d + '|' + n.id + '|' + kol : ''; draw();   // V85: panel kekal terbuka pada post baru (boleh terus 📋 Prompt)
+  toast(id ? 'Disimpan' : 'Disimpan · tekan 📋 Prompt untuk generate dalam Claude');
 }
 
 async function tukarKol(id, kol) {
