@@ -51,7 +51,7 @@ PS.menu = function (w, x) {
       : ['bayaran', 'Gaji Dr', 'Gaji Dr', 'bayaran.html#semak', []]);
   // Ledger: Kaunter = Tutup Hari + Panel · Manager = tambah Bil · Owner = semua
   const lsub = {bulan: 'Ledger bulan', hari: 'Tutup Hari', bil: 'Bil & duit keluar', panel: 'Panel', recon: 'Reconcile', resit: 'Resit Shopee', setting: 'Setting'}, lk = own ? Object.keys(lsub) : x.ld === 'Manager' || x.contoh && w === 'manager' ? ['hari', 'bil', 'panel'] : x.ld || x.contoh && w === 'staf' ? ['hari', 'panel'] : [];
-  const LG = pusat && w !== 'dr' && !fon && lk.length > 0 && ['ledger', lk.length > 2 ? 'Ledger' : 'Tutup Hari', lk.length > 2 ? 'Ledger' : 'Tutup Hari', 'ledger.html#' + lk[0], lk.map(k => [lsub[k], 'ledger.html#' + k]), {b: x.ldT || 0, red: 1}];
+  const LG = false && ['ledger', lk.length > 2 ? 'Ledger' : 'Tutup Hari', lk.length > 2 ? 'Ledger' : 'Tutup Hari', 'ledger.html#' + lk[0], lk.map(k => [lsub[k], 'ledger.html#' + k]), {b: x.ldT || 0, red: 1}];
   const CG = mgr && has('cogs') && ['cogs', 'COGS', 'COGS', 'cogs.html', []];
   const SP = (window.PS_DIR ? '../' : '') + 'sop/', SOP = ['sop', 'SOP / Tutorial', 'SOP', SP + '#p', [['Panduan app', SP + '#p'], ['SOP klinik', SP + '#s']]];
 
