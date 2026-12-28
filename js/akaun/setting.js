@@ -1,30 +1,45 @@
-// Setting Gaji Dr (owner): padankan Dr, rate, basic, caj cara bayar, panel, cash wallet braces, jenis deduction.
-const SD = {d: null, sp: []};
-AV.setting = async () => { const [s, b] = await Promise.all([api('drSetting'), api('drBulan', '', '')]); SD.d = s; SD.sp = Array.from(new Set(Object.keys(s.set.peta).concat(b.tiadaPeta || []))); sdLukis(); };
+// Accounting › Setting (owner ubah · Ruby lihat). Semua angka Gaji Dr & Daily sale boleh diubah di sini. Kiraan hari yang dah Closed tak berubah.
+// Bahagian: Padankan Dr & warna · Tier commission · Basic · Caj cara bayar · Caj panel · Servis & deduction · Cash wallet braces.
+const SD = {d: null, sp: [], draf: {}};
+const SD_WARNA = ['#0f766e', '#7c3aed', '#c2410c', '#1d4ed8', '#a16207', '#be185d', '#15803d', '#475569'];
+AV.setting = async () => { const [s, b] = await Promise.all([api('drSetting'), api('drBulan', '', '')]); SD.d = s; SD.sp = Array.from(new Set(Object.keys(s.set.peta).concat(b.tiadaPeta || []))); SD.draf = {}; sdLukis(); };
+const sdT = (k, asal) => SD.draf[k] !== undefined ? SD.draf[k] : JSON.parse(JSON.stringify(asal));
 function sdLukis() {
-  const d = SD.d, s = d.set, ro = !d.boleh ? ' disabled' : '';
-  const sec = (id, t, nota, body) => '<form class="card bt" id="' + id + '"><h2 style="font-size:17px">' + t + '</h2>' + (nota ? '<div class="small">' + nota + '</div>' : '') + body + (d.boleh ? '<button class="btn gold" style="margin-top:8px">Simpan</button>' : '') + '</form>';
-  const rows = (k, cols, data) => '<div data-tbl="' + k + '">' + data.map(r => '<div class="akmini" data-r>' + cols.map((c, i) => '<input class="in" data-c="' + i + '" placeholder="' + c + '" value="' + esc(r[i] === undefined ? '' : r[i]) + '"' + ro + '>').join('') + '</div>').join('') + '</div>' + (d.boleh ? '<button type="button" class="btn sm" data-tambahrow="' + k + '" data-n="' + cols.length + '">+ row</button>' : '');
-  const drOpt = v => '<option value="">— pilih Dr —</option>' + d.dr.map(x => '<option value="' + esc(x.email) + '"' + (x.email === v ? ' selected' : '') + '>' + esc(x.nama) + '</option>').join('');
-  const peta = SD.sp.length ? SD.sp.map(n => '<label class="lb">' + esc(n) + '<select class="in" data-peta="' + esc(n) + '"' + ro + '>' + drOpt(s.peta[n]) + '</select></label>').join('') : '<div class="small">Belum ada nama dari CSV. Upload CSV dulu, nama Sales Person akan keluar di sini.</div>';
-  const rate = d.dr.map(x => '<label class="lb">' + esc(x.nama) + ' (%)<input class="in" data-rate="' + esc(x.email) + '" inputmode="decimal" value="' + esc(s.rate[x.email] === undefined ? '' : s.rate[x.email]) + '"' + ro + '></label>').join('');
-  page('<div class="view gj" style="max-width:760px">' + akKp('Setting Gaji Dr', d.boleh ? 'Semua angka boleh diubah. Kiraan hari yang dah Closed tak berubah.' : 'Owner sahaja boleh ubah.', '<a class="btn sm" href="#gajidr">‹ Gaji Dr</a>') +
-    sec('sdPeta', 'Padankan Dr', 'Nama "Sales Person" dalam Kumodent → akaun Dr dalam app.', peta) +
-    sec('sdRate', 'Rate commission', 'Peratus atas Nett sales.', rate) +
-    sec('sdBasic', 'Basic sejam', 'Earning = mana lebih tinggi: commission atau jam × RM ni.', '<label class="lb">RM sejam<input class="in" id="sdB" inputmode="decimal" value="' + esc(s.basic) + '"' + ro + '></label>') +
-    sec('sdFee', 'Caj cara bayar (%)', 'Nama mesti sama dengan Payment Mode dalam Kumodent (cth. Debit Card, Credit Card, ATOME).', rows('fee', ['Payment Mode', '%'], Object.keys(s.fee).map(k => [k, s.fee[k]]))) +
-    sec('sdPanel', 'Caj panel', 'RM setiap pesakit dan/atau % atas bil.', rows('panel', ['Panel (Payment Mode)', 'RM', '%'], Object.keys(s.panel).map(k => [k, s.panel[k][0], s.panel[k][1]]))) +
-    sec('sdWallet', 'Cash wallet braces', 'SKU + harga dalam Kumodent → RM yang tak dikira dalam commission.', rows('wallet', ['SKU', 'Harga', 'Tolak RM'], s.wallet)) +
-    sec('sdJenis', 'Jenis deduction manual', 'Pilihan bila Ruby tambah deduction (pisahkan dengan koma).', '<input class="in" id="sdJ" value="' + esc(s.jenis.join(', ')) + '"' + ro + '>') + '</div>');
-  akOn('[data-tambahrow]', b => { const w = document.querySelector('[data-tbl="' + b.dataset.tambahrow + '"]'); w.insertAdjacentHTML('beforeend', '<div class="akmini" data-r>' + Array.from({length: +b.dataset.n}, (_, i) => '<input class="in" data-c="' + i + '">').join('') + '</div>'); });
-  const ambil = k => Array.from(document.querySelectorAll('[data-tbl="' + k + '"] [data-r]')).map(r => Array.from(r.querySelectorAll('[data-c]')).map(i => i.value.trim())).filter(r => r[0]);
-  const simpan = (id, k, fn) => { $(id).onsubmit = async e => { e.preventDefault(); try { SD.d = await api('drSetSimpan', k, fn()); toast('Disimpan ✓'); sdLukis(); } catch (er) { toast(er.message); } }; };
+  const d = SD.d, s = d.set, ro = d.boleh ? '' : ' disabled', nm = e => (d.dr.find(x => x.email === e) || {}).nama || e;
+  const sec = (id, t, nota, body) => '<section class="card ds-s sd-s" id="' + id + '"><div class="row"><h2 style="flex:1">' + t + '</h2>' + (d.boleh ? '<button class="btn sm gold" data-simpan="' + id + '">Simpan</button>' : '') + '</div>' + (nota ? '<div class="small">' + nota + '</div>' : '') + body + '</section>';
+  // Jadual boleh tambah / buang row. cols = [[tajuk, lebar, jenis]]
+  const jadual = (k, cols, data) => '<div class="ds-g sd-h" style="grid-template-columns:' + cols.map(c => c[1]).join(' ') + ' 40px">' + cols.map(c => '<span>' + c[0] + '</span>').join('') + '<span></span></div>' +
+    data.map((r, i) => '<div class="ds-g sd-r" style="grid-template-columns:' + cols.map(c => c[1]).join(' ') + ' 40px">' + cols.map((c, j) => c[2] === 'pilih' ? '<select class="in" data-k="' + k + '" data-i="' + i + '" data-j="' + j + '"' + ro + '>' + c[3].map(o => '<option' + (String(r[j]) === o ? ' selected' : '') + '>' + o + '</option>').join('') + '</select>' : '<input class="in" data-k="' + k + '" data-i="' + i + '" data-j="' + j + '" value="' + esc(r[j] === undefined ? '' : r[j]) + '"' + (c[2] === 'no' ? ' inputmode="decimal"' : '') + ro + '>').join('') +
+      (d.boleh ? '<button class="sd-x" data-buang="' + k + '" data-i="' + i + '" title="Buang row">✕</button>' : '<span></span>') + '</div>').join('') + (d.boleh ? '<button class="btn sm ghost sd-add" data-tambah="' + k + '" data-n="' + cols.length + '">+ row</button>' : '');
+  const fee = sdT('fee', Object.keys(s.fee).map(k => [k, s.fee[k]])), panel = sdT('panel', Object.keys(s.panel).map(k => [k, s.panel[k][0], s.panel[k][1]])), wallet = sdT('wallet', s.wallet), servis = sdT('servis', s.servis || []);
+  const tp = sdT('tierpagi', (s.tier || {}).pagi || []), tm = sdT('tiermalam', (s.tier || {}).malam || []);
+  const peta = SD.sp.length ? '<div class="ds-g sd-h" style="grid-template-columns:1.4fr 1fr 1.4fr"><span>Salesperson dalam Kumodent</span><span>Akaun Dr dalam app</span><span>Warna</span></div>' + SD.sp.map(n => { const e = s.peta[n] || '', w = (s.warna || {})[e] || '';
+    return '<div class="ds-g sd-r" style="grid-template-columns:1.4fr 1fr 1.4fr"><b>' + esc(n) + '</b><select class="in" data-peta="' + esc(n) + '"' + ro + '><option value="">— pilih Dr —</option>' + d.dr.map(x => '<option value="' + esc(x.email) + '"' + (x.email === e ? ' selected' : '') + '>' + esc(x.nama) + '</option>').join('') + '</select><span class="sd-w">' + (e ? SD_WARNA.map(c => '<button style="background:' + c + '"' + (w === c ? ' class="on"' : '') + ' data-warna="' + esc(e) + '" data-c="' + c + '"' + ro + '></button>').join('') : '<small class="muted">pilih Dr dulu</small>') + '</span></div>'; }).join('')
+    : '<div class="small">Belum ada nama dari CSV. Upload CSV di Daily sale dulu, nama Salesperson akan keluar di sini.</div>';
+  const rate = '<div class="ds-g sd-h" style="grid-template-columns:1.4fr 1fr"><span>Dr</span><span>Rate tetap % (kosong = ikut tier)</span></div>' + d.dr.map(x => '<div class="ds-g sd-r" style="grid-template-columns:1.4fr 1fr"><b>' + esc(x.nama) + '</b><input class="in" data-rate="' + esc(x.email) + '" inputmode="decimal" placeholder="ikut tier" value="' + esc(s.rate[x.email] === undefined ? '' : s.rate[x.email]) + '"' + ro + '></div>').join('');
+  page('<div class="view gj ds sd">' + akKp('Setting', d.boleh ? 'Semua angka boleh diubah. Tekan Simpan pada setiap bahagian. Hari yang dah Closed tak berubah.' : 'Owner sahaja boleh ubah. Ruby boleh lihat.') +
+    sec('sdPeta', 'Padankan Dr & warna', 'Sekali je untuk setiap nama. Nama dalam Kumodent (nama penuh) disambung ke akaun Dr dalam app. Warna dipakai dalam Daily sale.', peta) +
+    '<div class="sd-2">' + sec('sdTier', 'Tier commission', 'Nett sales sehari ≥ RM → %. Bawah tier paling rendah = basic sahaja. Sama untuk semua Dr.', '<b class="sd-l">Sesi pagi</b>' + jadual('tierpagi', [['Nett sales ≥ RM', '1fr', 'no'], ['Commission %', '1fr', 'no']], tp) + '<b class="sd-l">Sesi malam</b>' + jadual('tiermalam', [['Nett sales ≥ RM', '1fr', 'no'], ['Commission %', '1fr', 'no']], tm)) +
+    sec('sdBasic', 'Basic & jam', 'Earning = mana lebih tinggi: commission atau jam × RM sejam. Jam boleh diubah setiap hari dalam Daily sale.', '<div class="ds-fr"><label class="lb">RM sejam<input class="in" id="sdB" inputmode="decimal" value="' + esc(s.basic) + '"' + ro + '></label><label class="lb">Jam sesi pagi<input class="in" id="sdJp" inputmode="decimal" value="' + esc((s.jamSesi || {}).pagi || '') + '"' + ro + '></label><label class="lb">Jam sesi malam<input class="in" id="sdJm" inputmode="decimal" value="' + esc((s.jamSesi || {}).malam || '') + '"' + ro + '></label></div><b class="sd-l">Rate tetap (pilihan)</b>' + rate) + '</div>' +
+    '<div class="sd-2">' + sec('sdFee', 'Caj cara bayar', 'Nama mesti sama dengan Payment Mode dalam Kumodent (cth. Debit Card, Credit Card).', jadual('fee', [['Payment Mode', '1.6fr', 'teks'], ['Caj %', '1fr', 'no']], fee)) +
+    sec('sdPanel', 'Caj panel', 'Panel boleh caj RM setiap pesakit, % atas bil, atau dua-dua.', jadual('panel', [['Panel (Payment Mode)', '1.6fr', 'teks'], ['RM / pesakit', '1fr', 'no'], ['% atas bil', '1fr', 'no']], panel)) + '</div>' +
+    sec('sdServis', 'Servis & deduction', 'Nama servis seperti dalam Kumodent (Service Sales). Deduction: RM (cth. 250) atau % (cth. 100% untuk produk). <b>Auto</b> = ditolak sendiri bila servis tu ada. <b>Manual</b> = jadi pilihan bila Ruby tambah deduction.', jadual('servis', [['Nama servis dalam Kumodent', '2fr', 'teks'], ['Deduction (RM atau %)', '1fr', 'teks'], ['Auto / Manual', '1fr', 'pilih', ['Auto', 'Manual']]], servis)) +
+    sec('sdWallet', 'Cash wallet braces', 'SKU + harga dalam Kumodent → RM yang tak dikira dalam commission.', jadual('wallet', [['SKU', '1.6fr', 'teks'], ['Harga', '1fr', 'no'], ['Tolak RM', '1fr', 'no']], wallet)) + '</div>');
+  const baca = k => { const L = []; document.querySelectorAll('[data-k="' + k + '"]').forEach(x => { const i = +x.dataset.i, j = +x.dataset.j; (L[i] = L[i] || [])[j] = x.value.trim(); }); return L.filter(Boolean); };
+  const KEY = ['fee', 'panel', 'wallet', 'servis', 'tierpagi', 'tiermalam'], simpanDraf = () => { KEY.forEach(k => { SD.draf[k] = baca(k); }); document.querySelectorAll('[data-peta]').forEach(x => { s.peta[x.dataset.peta] = x.value; }); };
+  akOn('[data-tambah]', b => { simpanDraf(); SD.draf[b.dataset.tambah].push(Array(+b.dataset.n).fill('')); sdLukis(); });
+  akOn('[data-buang]', b => { simpanDraf(); SD.draf[b.dataset.buang].splice(+b.dataset.i, 1); sdLukis(); });
+  akOn('[data-warna]', b => { if (!d.boleh) return; simpanDraf(); s.warna = Object.assign({}, s.warna || {}, {[b.dataset.warna]: b.dataset.c}); sdLukis(); });
   if (!d.boleh) return;
-  simpan('sdPeta', 'peta', () => { const o = {}; document.querySelectorAll('[data-peta]').forEach(x => { if (x.value) o[x.dataset.peta] = x.value; }); return o; });
-  simpan('sdRate', 'rate', () => { const o = {}; document.querySelectorAll('[data-rate]').forEach(x => { if (x.value !== '') o[x.dataset.rate] = Number(x.value); }); return o; });
-  simpan('sdBasic', 'basic', () => Number($('sdB').value) || 0);
-  simpan('sdFee', 'fee', () => { const o = {}; ambil('fee').forEach(r => { o[r[0]] = Number(r[1]) || 0; }); return o; });
-  simpan('sdPanel', 'panel', () => { const o = {}; ambil('panel').forEach(r => { o[r[0].toUpperCase()] = [Number(r[1]) || 0, Number(r[2]) || 0]; }); return o; });
-  simpan('sdWallet', 'wallet', () => ambil('wallet').map(r => [r[0].toUpperCase(), Number(r[1]) || 0, Number(r[2]) || 0]));
-  simpan('sdJenis', 'jenis', () => $('sdJ').value.split(',').map(x => x.trim()).filter(Boolean));
+  const hantar = async (pasang) => { try { for (const [k, v] of pasang) SD.d = await api('drSetSimpan', k, v); toast('Disimpan ✓'); SD.draf = {}; sdLukis(); } catch (er) { toast(er.message, true); } };
+  const n = v => Number(String(v || '').replace(/[^\d.]/g, '')) || 0;
+  akOn('[data-simpan]', b => { const id = b.dataset.simpan; simpanDraf();
+    if (id === 'sdPeta') { const o = {}; document.querySelectorAll('[data-peta]').forEach(x => { if (x.value) o[x.dataset.peta] = x.value; }); return hantar([['peta', o], ['warna', s.warna || {}]]); }
+    if (id === 'sdTier') return hantar([['tier', {pagi: SD.draf.tierpagi.filter(r => r[0]).map(r => [n(r[0]), n(r[1])]), malam: SD.draf.tiermalam.filter(r => r[0]).map(r => [n(r[0]), n(r[1])])}]]);
+    if (id === 'sdBasic') { const o = {}; document.querySelectorAll('[data-rate]').forEach(x => { if (x.value !== '') o[x.dataset.rate] = n(x.value); }); return hantar([['basic', n($('sdB').value)], ['jamSesi', {pagi: n($('sdJp').value), malam: n($('sdJm').value)}], ['rate', o]]); }
+    if (id === 'sdFee') { const o = {}; SD.draf.fee.filter(r => r[0]).forEach(r => { o[r[0]] = n(r[1]); }); return hantar([['fee', o]]); }
+    if (id === 'sdPanel') { const o = {}; SD.draf.panel.filter(r => r[0]).forEach(r => { o[r[0].toUpperCase()] = [n(r[1]), n(r[2])]; }); return hantar([['panel', o]]); }
+    if (id === 'sdServis') return hantar([['servis', SD.draf.servis.filter(r => r[0]).map(r => [r[0], String(r[1] || '').replace(/\s/g, ''), r[2] === 'Manual' ? 'Manual' : 'Auto'])]]);
+    if (id === 'sdWallet') return hantar([['wallet', SD.draf.wallet.filter(r => r[0]).map(r => [r[0].toUpperCase(), n(r[1]), n(r[2])])]]);
+  });
 }

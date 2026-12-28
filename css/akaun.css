@@ -68,3 +68,16 @@ body.ak-lp #psBot,body.ak-lp #psPl,body.ak-lp #psSide{display:none!important}bod
 .ka-d.k-ok{background:#ecfdf5;border-color:#86efac}.ka-d.k-on{background:#fffbeb;border-color:#fde68a}.ka-d.k-r{background:#fef2f2;border-color:#fca5a5}.ka-d.k-kl{background:#f3f3f3;color:#999}.ka-d.ini{box-shadow:inset 0 0 0 2px #d4af37}.ka-d.pil{outline:3px solid #111}
 .ka-e{font-style:normal;font-size:10.5px;font-weight:800;background:#111;color:#d4af37;border-radius:6px;padding:1px 5px}.ka-lg{display:flex;gap:6px}.ka-l{font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px}.ka-l.k-ok{background:#dcfce7}.ka-l.k-on{background:#fef3c7}.ka-l.k-r{background:#fee2e2}.ka-l.k-kl{background:#eee}
 .ds-ke{grid-template-columns:100px 90px 1fr 60px}.ds-ke a,#kaX{cursor:pointer;color:#999;font-size:12px}
+
+/* V98 kemas Daily sale Dr */
+.ds-dr{grid-template-columns:150px minmax(180px,1.6fr) 100px 120px 110px 110px minmax(170px,1.4fr) 100px;column-gap:14px;align-items:start;padding:9px 12px}.ds-dr.ds-h,.ds-dr.ds-j{align-items:center}
+.ds-ln{display:flex;justify-content:space-between;gap:8px;min-height:22px;align-items:center;font-size:12.5px}.ds-ln small{color:#888;font-size:11.5px;white-space:nowrap}.ds-ln span{line-height:1.25}.ds-td .ds-ln{justify-content:flex-start;flex-wrap:wrap}.ds-td a{cursor:pointer;color:#b42318}
+.ds-ss{display:inline-flex;background:rgba(255,255,255,.18);border-radius:99px;padding:2px}.ds-ss button{border:0;background:transparent;color:#fff;font-weight:800;font-size:11.5px;padding:4px 10px;border-radius:99px;cursor:pointer}.ds-ss button.on{background:#fff;color:#111}.ds-ss1{font-size:12px;opacity:.85}
+.ds-tiers{flex-basis:100%!important;background:transparent!important;border:0!important;padding:0!important;display:flex;gap:6px;flex-wrap:wrap}.ds-tr2{font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;background:#eee;color:#777}.ds-tr2.on{background:#111;color:#d4af37}
+
+.sd .sd-s{gap:6px}.sd-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.sd-h{font-size:11px;color:#777;font-weight:800;border-bottom:1.5px solid #eee;padding:6px 0}.sd-r{padding:4px 0;border-bottom:0}.sd-r .in{padding:7px 9px;font-size:13px;width:100%;min-width:0;box-sizing:border-box}
+.sd-x{border:0;background:#fef2f2;color:#b42318;border-radius:8px;width:32px;height:32px;cursor:pointer;font-weight:900}.sd-add{align-self:flex-start;margin-top:4px}.sd-l{font-size:12.5px;margin-top:6px;display:block}
+.sd-w{display:flex;gap:6px;flex-wrap:wrap}.sd-w button{width:24px;height:24px;border-radius:99px;border:2px solid #fff;box-shadow:0 0 0 1px #ddd;cursor:pointer}.sd-w button.on{box-shadow:0 0 0 3px #111}
+.sd .lb{flex:1;font-size:12px;font-weight:700;display:flex;flex-direction:column;gap:3px}
+.ds-dr{grid-template-columns:minmax(0,120px) minmax(0,1.5fr) 88px minmax(0,100px) 88px 92px minmax(0,1.3fr) 88px;column-gap:10px;padding:9px 10px}.ds-dr>*{min-width:0;overflow-wrap:anywhere}.ds-dr.ds-h span{font-size:10.5px}
+.ds .view,.view.ds{max-width:1320px}
