@@ -5,7 +5,8 @@ const ldBos = () => PS.real() === 'owner' && PS.win() === 'owner';
 const ldApa = () => { const p = laluan()[0]; return LN[p] ? p : ldBos() ? 'bulan' : 'hari'; };
 function ldNav() { return ['ledger', LN[ldApa()]]; }
 const LD = {sibuk: false};   // sibuk = borang terbuka: jangan lukis semula dari belakang tabir
-function ldMula() { window.addEventListener('hashchange', ldLaluan); ldLaluan(); }
+function ldMula() {
+  if (['owner', 'manager'].indexOf(PS.win()) >= 0) { const m = {hari: 'sale', recon: 'sale', bulan: 'ledger', panel: 'pending', bil: 'x/inbox', resit: 'x/shopee', setting: 'setting'}; return location.replace('akaun.html#' + (m[laluan()[0]] || 'sale')); }   /* V95: owner & Ruby guna Accounting baru sahaja */ window.addEventListener('hashchange', ldLaluan); ldLaluan(); }
 async function ldLaluan() {
   LD.sibuk = false; window.scrollTo(0, 0); page('<div class="view"><div class="empty">Memuatkan…</div></div>');
   if (PS.akHp && PS.akHp()) return page(PS.kadLaptop('Sales / Ledger'));   // V91
