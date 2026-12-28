@@ -6,7 +6,8 @@ function akNav() { return ['akaun', AN[akApa()] || '']; }
 const AV = {};
 function akMula() { window.addEventListener('hashchange', akLaluan); akLaluan(); }
 async function akLaluan() {
-  window.scrollTo(0, 0); page('<div class="view"><div class="empty">Memuatkan…</div></div>');
+  window.scrollTo(0, 0); if (PS.akHp && PS.akHp() && akApa() !== 'saya') return page(PS.kadLaptop('Gaji Dr'));   // V91
+  page('<div class="view"><div class="empty">Memuatkan…</div></div>');
   try { await AV[akApa()](); } catch (e) { page('<div class="view"><div class="card"><b>Tak dapat dibuka</b><div class="muted">' + esc(/Fungsi tiada|tidak dikenali|Unknown/i.test(e.message) ? 'Server Pusat belum v46. Paste fail Apps Script baru dan deploy New version.' : e.message) + '</div></div></div>'); }
 }
 const akRM = v => (v < 0 ? '− ' : '') + 'RM ' + Math.abs(Number(v) || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});

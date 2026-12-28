@@ -8,6 +8,7 @@ const LD = {sibuk: false};   // sibuk = borang terbuka: jangan lukis semula dari
 function ldMula() { window.addEventListener('hashchange', ldLaluan); ldLaluan(); }
 async function ldLaluan() {
   LD.sibuk = false; window.scrollTo(0, 0); page('<div class="view"><div class="empty">Memuatkan…</div></div>');
+  if (PS.akHp && PS.akHp()) return page(PS.kadLaptop('Sales / Ledger'));   // V91
   if (/Mobi/.test(navigator.userAgent) && window.innerWidth < 600 && PS.win() === 'staf') return page('<div class="view"><div class="card bt"><h2>Buka di PC atau tablet kaunter</h2><div>Tutup Hari dibuat di kaunter klinik, bukan di phone sendiri.</div></div></div>');
   try { await LV[ldApa()](); } catch (e) { page('<div class="view"><div class="card"><b>Tak dapat dibuka</b><div class="muted">' + esc(/Fungsi tiada/.test(e.message) ? 'Server Pusat belum dikemas kini. Paste fail Apps Script baru dan deploy New version.' : e.message) + '</div></div></div>'); }
 }

@@ -39,6 +39,11 @@ PS.TAB = function (w, x) {
     ['terima', 'Diterima', 'M3 7l9 5 9-5M3 7v10l9 5 9-5V7l-9-5z', [['Diterima', 'klinik.html#labterima']]],
     ['bil', 'Billing', 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h4', [['Billing', 'klinik.html#labbil']]],
     ['lagi', 'Lagi', 'M5 12h.01M12 12h.01M19 12h.01', [['Lagi', 'klinik.html#lablagi']]]];
+  if (w === 'manager' && PS.akHp && PS.akHp()) return [   // V91: phone Ruby — Accounting ringkasan sahaja; kerja penuh di laptop
+    ['sales', 'Accounting', 'M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6', [['Ringkasan', 'staf.html#akaunr']]],
+    ['resit', 'Resit', 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h4', [['Resit', 'staf.html#resit'], ['Petty cash', 'staf.html#petty']]],
+    ['supplier', 'Supplier', 'M3 7h11v10H3zM14 10h4l3 3v4h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', [['Hutang', 'staf.html#hutang']]],
+    ['lagi', 'Lagi', 'M5 12h.01M12 12h.01M19 12h.01', [['Semua menu', 'staf.html#lagi']]]];
   if (w === 'manager') return [   // V62: PROSmile Admin (Ruby) · ikut mockup Admin: Sales · Resit · Gaji · Supplier · Lagi
     ['sales', 'Sales', 'M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6', [['Tutup hari', 'ledger.html#hari'], ['Panel', 'ledger.html#panel'], ['Reconcile', 'ledger.html#recon'], ['Ledger', 'ledger.html#bulan']]],
     ['resit', 'Resit', 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h4', [['Resit', 'staf.html#resit'], ['Petty cash', 'staf.html#petty']]],   // V76: manager (Ruby) key in top-up
@@ -49,7 +54,7 @@ PS.TAB = function (w, x) {
     ['utama', 'Utama', 'M3 11l9-7 9 7v9H3z', [['Hari ini', 'staf.html#utama'], ['Pending', 'staf.html#pending']]],
     ['resit', 'Resit', 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h4', [['Resit', 'staf.html#resit'], ['Invoice maker', 'staf.html#invoice'], ['Petty cash', 'staf.html#petty']]],
     ['planner', 'Planner', 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4', [['Planner', 'staf.html#planner'], ['Calendar', 'staf.html#calendar']]],
-    ['laporan', 'Laporan', 'M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6', [['Laporan', 'klinik.html#laporan'], ['Gaji Dr', 'akaun.html#gajidr'], ['Gaji staf', 'gaji.html#bulan']]],
+    ['laporan', 'Laporan', 'M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6', (PS.akHp && PS.akHp() ? [['Laporan', 'klinik.html#laporan'], ['Accounting', 'staf.html#akaunr']] : [['Laporan', 'klinik.html#laporan'], ['Gaji Dr', 'akaun.html#gajidr'], ['Gaji staf', 'gaji.html#bulan']])],
     ['lagi', 'Lagi', 'M5 12h.01M12 12h.01M19 12h.01', [['Semua menu', 'staf.html#lagi']]]];
   if (w === 'dr') return [
     ['hari', 'Hari ini', 'M12 8v4l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', [['Hari ini', 'staf.html#utama'], ['Pending', 'staf.html#pending']]],
@@ -121,3 +126,8 @@ PS.bawah = function (x, u) {
     '@media print{.ps-bot{display:none!important}}';
   document.head.appendChild(s);
 })();
+
+// V91: Accounting penuh hanya di laptop. Phone (owner & Ruby) = Ringkasan sahaja (staf.html#akaunr).
+PS.akHp = () => ['owner', 'manager'].indexOf(PS.win()) >= 0 && (window.matchMedia('(max-width: 899px)').matches || /Android|iPhone|iPod/.test(navigator.userAgent));
+PS.kadLaptop = nama => '<div class="view"><div class="card bt"><h2>' + nama + ': buka di laptop</h2><div>Upload CSV, tutup hari dan semakan penuh dibuat di laptop.</div><div>Di phone, tengok status sahaja.</div>' +
+  '<a class="btn gold" style="display:block;text-align:center;margin-top:10px" href="' + (typeof PS.url === 'function' ? PS.url('staf.html#akaunr') : 'staf.html#akaunr') + '">Buka Ringkasan accounting</a></div></div>';
