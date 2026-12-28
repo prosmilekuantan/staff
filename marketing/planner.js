@@ -64,16 +64,16 @@ function gridView() {
     const p = peringkat(s); k0[p.k]++; const key = s ? s.tarikh + '|' + (s.id || '') + '|' + kol : '|' + m + '|' + kol;
     return '<div class="pgc' + (PL.edit === key ? ' sel' : '') + '"><button class="pgt ' + p.k + '"' + (canEd ? ' onclick="PL.edit=\'' + key + '\';draw();setTimeout(()=>$(\'pgEd\')&&$(\'pgEd\').scrollIntoView({block:\'center\'}),30)"' : '') + '>' +
       '<span class="pga"><b>' + (s ? tkhP(s.tarikh) : 'Minggu ' + tkhP(m).slice(4)) + '</b><i class="' + p.k + '">' + p.t + '</i></span>' +
-      '<span class="pgm">' + (s && s.id ? esc(s.tajuk) : '<em>+</em>' + JNS[kol]) + '</span></button>' +
+      '<span class="pgm">' + (s && s.id ? esc(s.tajuk) : '<em>+</em>' + ({vid: 'Video', kes: 'Clinical case', sim: 'Simpan'})[kol]) + '</span></button>' +
       '<span class="pgp">' + ['ig', 'fb', 'tt'].map(k => '<s class="' + (s && s[k] ? 'on' : '') + '" style="--c:' + PCOL[k] + '">' + (s && s[k] ? '✓' : '') + PNAMA[k] + '</s>').join('') + '</span></div>';
   };
   const rows = W.map(m => {
     const L = S.filter(s => dlm(s, m) && (s.id || s.tarikh >= today)), out = [];
-    KOL.forEach(([kol]) => { const X = L.filter(s => kolOf(s.jenis) === kol).sort((a, b) => (b.id ? 1 : 0) - (a.id ? 1 : 0) || a.tarikh.localeCompare(b.tarikh)); const ada = X.filter(s => s.id); out.push(tile(ada[0] || X[0] || null, kol, m) + (ada.length > 1 ? '<div class="pgx">+' + (ada.length - 1) + ' lagi: ' + ada.slice(1).map(s => '<button class="lnk" onclick="PL.edit=\'' + s.tarikh + '|' + s.id + '|' + kol + '\';draw()">' + tkhP(s.tarikh) + '</button>').join(' ') + '</div>' : '')); });
+    KOL.forEach(([kol]) => { const X = L.filter(s => kolOf(s.jenis) === kol).sort((a, b) => (b.id ? 1 : 0) - (a.id ? 1 : 0) || a.tarikh.localeCompare(b.tarikh)); const ada = X.filter(s => s.id); out.push((ada.length ? ada : [X[0] || null]).map(s => tile(s, kol, m)).join('')); });   // V81: semua post minggu tu ditunjuk sebagai petak (tiada lagi "+N lagi")
     return '<div class="pgw">Minggu ' + tkhP(m).slice(4) + ' – ' + tkhP(tambahHr(m, 6)).slice(4) + (m === m0 ? ' · minggu ni' : '') + '</div>' + out.map(x => '<div class="pgcol">' + x + '</div>').join('');
   }).join('');
   return '<div class="card pgk"><div class="row" style="gap:6px;flex-wrap:wrap"><span class="st w">' + k0.ks + ' masih kosong</span><span class="st run">' + k0.bl + ' book for shooting</span><span class="st ok">' + k0.ok + ' scheduled</span><span class="st">' + k0.dh + ' dah naik</span></div>' +
-      '<div class="small">Minggu ni + 3 minggu ke depan. Atas petak: tarikh dan peringkat. Bawah: platform (berwarna = dah post). Tekan petak untuk isi atau ubah.</div></div>' +
+      '<div class="small">Minggu ni + 3 minggu ke depan. Setiap post satu petak (lebih dari satu seminggu = petak bertindih ke bawah). Atas petak: tarikh dan peringkat. Bawah: platform (berwarna = dah post). Tekan petak untuk isi atau ubah.</div></div>' +
     editView() +
     '<div class="pgg"><div class="pgh">1 · Video</div><div class="pgh">2 · Clinical case</div><div class="pgh">3 · Simpan</div>' + rows + '</div>' +
     (B.me.role === 'Owner' ? '<details class="card"><summary style="font-weight:800;cursor:pointer">⚙ Tarikh cuti umum (untuk notis)</summary><div class="small">Satu baris satu cuti: tarikh, kemudian nama. Sahkan dengan kalendar klinik.</div><textarea class="in" id="ct_l" rows="8">' + esc(cutiL().map(c => c[0] + ' ' + c[1]).join('\n')) + '</textarea><button class="btn ghost" onclick="cutiSimpan()">Simpan tarikh cuti</button></details>' +
