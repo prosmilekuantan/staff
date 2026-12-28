@@ -1,7 +1,7 @@
 // Accounting (v46): laluan. Owner & Ruby: #gajidr · #setting. Dr: #saya (Gaji saya: approve / dispute).
-const AN = {gajidr: 'Gaji Dr', setting: 'Setting Gaji Dr', saya: 'Gaji saya'};
+const AN = {sale: 'Daily sale', gajidr: 'Gaji Dr', setting: 'Setting Gaji Dr', saya: 'Gaji saya'};
 const akUrus = () => PS.win() === 'owner' || PS.win() === 'manager';
-const akApa = () => { const p = laluan()[0]; if (!akUrus()) return 'saya'; return AN[p] ? p : 'gajidr'; };
+const akApa = () => { const p = laluan()[0]; if (!akUrus()) return 'saya'; return AN[p] ? p : 'sale'; };
 function akNav() { return ['akaun', AN[akApa()] || '']; }
 const AV = {};
 function akMula() { window.addEventListener('hashchange', akLaluan); akLaluan(); }
