@@ -44,7 +44,7 @@ function sdLukis() {
     if (id === 'sdFee') { const o = {}; SD.draf.fee.filter(r => r[0]).forEach(r => { o[r[0]] = n(r[2]) ? [n(r[1]), n(r[2])] : n(r[1]); }); return hantar([['fee', o]]); }
     if (id === 'sdPanel') { const o = {}; SD.draf.panel.filter(r => r[0]).forEach(r => { o[r[0].toUpperCase()] = [n(r[1]), n(r[2])]; }); return hantar([['panel', o]]); }
     if (id === 'sdServis') return hantar([['servis', SD.draf.servis.filter(r => r[0]).map(r => [r[0], String(r[1] || '').replace(/\s/g, ''), r[2] === 'Manual' ? 'Manual' : 'Auto'])]]);
-    if (id === 'sdBraces') return hantar([['braces', {tanda: $('bbT').value.trim() || 'BB', opg: n($('bbO').value), scWallet: n($('bbS').value), conv: n($('bbC').value), sl: n($('bbL').value), review: n($('bbR').value), pecahan: SD.draf.bbp.filter(r => r[1]).map(r => [r[0] === 'SELF-LIGATING' ? 'SELF-LIGATING' : 'CONVENTIONAL', r[1], n(r[2])])}]]);
+    if (id === 'sdBraces') return hantar([['braces', {tanda: $('bbT').value.trim() || 'BB, NBB', opg: n($('bbO').value), scWallet: n($('bbS').value), conv: n($('bbC').value), sl: n($('bbL').value), review: n($('bbR').value), pecahan: SD.draf.bbp.filter(r => r[1]).map(r => [r[0] === 'SELF-LIGATING' ? 'SELF-LIGATING' : 'CONVENTIONAL', r[1], n(r[2])])}]]);
     if (id === 'sdWallet') return hantar([['wallet', SD.draf.wallet.filter(r => r[0]).map(r => [r[0].toUpperCase(), n(r[1]), n(r[2])])]]);
   });
 }
