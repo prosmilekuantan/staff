@@ -72,7 +72,7 @@ V['prestasi.grid'] = function () {
   let L = ((PT.planner || {}).slots || []).filter(s => s.id && (s.ig || s.fb || s.tt) && (!MG.p || s[MG.p]));
   L = L.sort(MG.sort === 'top' ? (a, b) => mgNilai(b, M) - mgNilai(a, M) || b.tarikh.localeCompare(a.tarikh) : (a, b) => b.tarikh.localeCompare(a.tarikh));
   const jum = L.reduce((a, s) => a + mgNilai(s, M), 0), ed = MG.edit && L.find(s => s.id === MG.edit);
-  const tile = (s, i) => { const kol = kolOf(s.jenis);
+  const tile = (s, i) => { const kol = kolS(s);
     return '<button class="mgt ' + kol + (MG.edit === s.id ? ' sel' : '') + '"' + (canEd ? ' onclick="MG.edit=MG.edit===\'' + s.id + '\'?\'\':\'' + s.id + '\';draw()"' : '') + '>' +
       '<span class="mgb">' + ['ig', 'fb', 'tt'].filter(k => s[k]).map(k => '<i style="background:' + PCOL[k] + '">' + {ig: 'IG', fb: 'f', tt: '♪'}[k] + '</i>').join('') + '</span>' +
       (MG.sort === 'top' && i < 3 && mgNilai(s, M) ? '<span class="mgr">#' + (i + 1) + '</span>' : '') +

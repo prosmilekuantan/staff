@@ -13,7 +13,7 @@ async function ktSet(id, o) { const I = shInfo(); if (o === null) delete I[id]; 
 function ktSlotKosong(kol) {
   const today = B.today, m0 = isnin(today), S = semuaSlot(), out = [];
   for (let w = 0; w < 6; w++) {
-    const m = tambahHr(m0, w * 7), L = S.filter(s => s.tarikh >= m && s.tarikh <= tambahHr(m, 6) && kolOf(s.jenis) === kol), ada = L.filter(s => s.id);
+    const m = tambahHr(m0, w * 7), L = S.filter(s => s.tarikh >= m && s.tarikh <= tambahHr(m, 6) && kolS(s) === kol), ada = L.filter(s => s.id);
     const kos = L.filter(s => !s.id && s.tarikh >= today && !ada.some(a => a.tarikh === s.tarikh)).map(s => s.tarikh);
     if (kos.length) kos.forEach(d => out.push(d)); else if (!ada.length) { const d = hariCadang(m, kol); if (d >= today) out.push(d); }
   }
@@ -101,11 +101,11 @@ V['hasil'] = function () {
       '<button class="btn dark" onclick="ktPilihJadual(\'' + x.id + '\')"' + (nF ? '' : ' disabled') + '>📅 Schedule</button></div>' +
       (KT.jad === x.id ? '<div class="ktj"><div class="small">Pilih tarikh (slot ' + KT_N[x.kol] + ' yang masih kosong):</div><div class="pills">' + (sl.length ? sl.map(d => '<button class="pill' + (d === x.slot ? ' on' : '') + '" onclick="ktJadual(\'' + x.id + '\',\'' + d + '\')">' + tkhP(d) + '</button>').join('') : '<span class="small">Tiada slot kosong 6 minggu ni.</span>') + '</div></div>' : '') +
       '<button class="lnk" onclick="ktBuang(\'' + x.id + '\')">Buang</button></div></div>'; };
-  const rowL = s => { const k = kolOf(s.jenis), nF = (PL.fl[s.id] || []).length;
+  const rowL = s => { const k = kolS(s), nF = (PL.fl[s.id] || []).length;
     return '<div class="shr">' + gmb(s.id, k) + '<div class="sht"><b>' + esc(s.tajuk) + '</b><div class="small">' + KT_N[k] + ' · slot ' + tkhP(s.tarikh) + '</div>' +
       '<div class="shks">' + tag(true, 'Idea') + tag(nF > 0, 'Upload' + (nF ? ' (' + nF + ')' : '')) + tag(false, 'Schedule') + '</div>' +
       '<div class="sha"><button class="btn" onclick="lkBuat(\'' + s.id + '\')">📋 Prompt</button><button class="btn' + (nF ? '' : ' gold') + '" onclick="lkUpload(\'' + s.id + '\')">⬆ Upload hasil</button><button class="btn dark" onclick="lkJadual(\'' + s.id + '\',true)"' + (nF ? '' : ' disabled') + '>📅 Schedule ' + tkhP(s.tarikh).slice(4) + '</button></div></div></div>'; };
-  const rowJ = s => { const k = kolOf(s.jenis), i = shInfo()[s.id] || {};
+  const rowJ = s => { const k = kolS(s), i = shInfo()[s.id] || {};
     return '<div class="shr">' + gmb(s.id, k) + '<div class="sht"><b>' + esc(s.tajuk) + '</b><div class="small">' + KT_N[k] + ' · <b style="color:#166534">Scheduled ' + tkhP(s.tarikh) + '</b>' + (peringkat(s).k === 'dh' ? ' · dah naik' : '') + '</div>' + skr(i) +
       '<div class="row" style="gap:6px;margin-top:4px">' + ['ig', 'fb', 'tt'].map(p => '<button class="pill' + (s[p] ? ' on' : '') + '" style="' + (s[p] ? 'background:' + PCOL[p] + ';color:#fff;border-color:transparent' : '') + '" onclick="plTick(\'' + s.id + '\',\'' + p + '\',' + !s[p] + ')">' + (s[p] ? '✓ ' : '') + PNAMA[p] + '</button>').join('') + '</div>' +
       '<button class="lnk" onclick="lkJadual(\'' + s.id + '\',false)">Batal schedule</button></div></div>'; };

@@ -48,3 +48,8 @@ table.t tr.me td{background:#fff8e1;font-weight:700}
 .pgw{grid-column:1/-1;font-size:12px;font-weight:700;color:#555;padding:8px 2px 0}.pgcol{display:flex;flex-direction:column;gap:3px;min-width:0}.pgcol>.pgc{flex:none}
 .pgx{font-size:10.5px;color:#555;padding:0 2px}.pgx .lnk{font-size:10.5px;padding:0 2px}
 @media(max-width:700px){.pgh{font-size:10px;padding:5px 1px}.pgw{font-size:10.5px}}
+
+/* V112: 3 keadaan petak */
+.pgi{display:block;margin-top:6px;font-size:11px;font-weight:600;color:#888;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pgk2{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:34px;line-height:1}
+.pgt.th .pga i.ok{box-shadow:0 1px 4px rgba(0,0,0,.4)}

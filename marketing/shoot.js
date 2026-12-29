@@ -12,7 +12,7 @@ function shSt(s) {
   const i = shInfo()[s.id]; return i && i.st === 'edit' ? 'edit' : s.id ? 'book' : '';
 }
 function shPrompt(s) {
-  const i = shInfo()[s.id] || {}, kol = kolOf(s.jenis);
+  const i = shInfo()[s.id] || {}, kol = kolS(s);
   return [SH_J[kol][2], 'Tajuk: ' + s.tajuk, i.hook && 'Hook: ' + i.hook, i.gy && 'Gaya: ' + i.gy, i.tg && i.tg.length && 'Topik: ' + i.tg.join(', '), i.nota && 'Nota: ' + i.nota,
     'Tarikh post: ' + tkhP(s.tarikh), '(Media dilampirkan dalam chat ni)'].filter(Boolean).join('\n');
 }
@@ -31,7 +31,7 @@ V['shoot'] = function () {
   const today = B.today, m0 = isnin(today), m1 = tambahHr(m0, 6), S = semuaSlot().filter(s => s.id), I = shInfo();
   if (!SH.tkh) SH.tkh = tambahHr(today, 3);
   // Sasaran minggu ni: 1 setiap kolum (TikTok Ayu tak dikira)
-  const sas = Object.keys(SH_J).map(k => { const n = S.filter(s => kolOf(s.jenis) === k && s.tarikh >= m0 && s.tarikh <= m1).length, ok = n >= 1;
+  const sas = Object.keys(SH_J).map(k => { const n = S.filter(s => kolS(s) === k && s.tarikh >= m0 && s.tarikh <= m1).length, ok = n >= 1;
     return '<div class="shs' + (ok ? ' ok' : '') + '"><small>' + SH_J[k][1] + '</small><b>' + n + '/1</b></div>'; }).join('');
   const vid = SH.j === 'vid', sim = SH.j === 'sim';
   const borang = '<div class="card shb"><b>Shoot baru</b>' +
@@ -53,7 +53,7 @@ V['shoot'] = function () {
   if (!kump[SH.lp]) SH.lp = 'proses';
   const X = kump[SH.lp].sort((a, b) => a.tarikh.localeCompare(b.tarikh));
   const pills = '<div class="shp">' + [['proses', 'Dalam proses'], ['jadual', 'Scheduled']].map(x => '<button class="' + (SH.lp === x[0] ? 'on' : '') + '" onclick="SH.lp=\'' + x[0] + '\';draw()">' + x[1] + ' ' + kump[x[0]].length + '</button>').join('') + '</div>';
-  const row = s => { const k = kolOf(s.jenis), i = I[s.id] || {}, F = PL.fl[s.id], nF = (F || []).length, j = jad(s), pr = !!(i.st === 'edit' || i.st === 'siap' || nF || j);
+  const row = s => { const k = kolS(s), i = I[s.id] || {}, F = PL.fl[s.id], nF = (F || []).length, j = jad(s), pr = !!(i.st === 'edit' || i.st === 'siap' || nF || j);
     const st = (ok, t) => '<span class="shk' + (ok ? ' ok' : '') + '">' + (ok ? '✓ ' : '') + t + '</span>';
     const th = PL.th && PL.th[s.id];
     return '<div class="shr">' + (th ? '<img class="shim" src="' + th + '" alt="">' : '<span class="shi">' + SH_J[k][0] + '</span>') + '<div class="sht"><b>' + esc(s.tajuk) + '</b><div class="small">' + SH_J[k][1] + ' · ' + (j ? '<b style="color:#166534">Scheduled ' + tkhP(s.tarikh) + '</b>' : 'Post ' + tkhP(s.tarikh)) + '</div>' +

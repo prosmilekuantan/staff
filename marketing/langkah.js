@@ -63,7 +63,7 @@ async function lkLink(id) {
 async function lkBuang(id, fid) { if (!confirm('Buang fail ni?')) return; try { const o = await psApi('pusat', 'mkFailBuang', [fid]); PL.fl[id] = (o || {})[id] || []; draw(); } catch (e) { toast(e.message, true); } }
 async function lkJadual(id, on) {
   const M = plJ('PostStat', {}); if (on) M[id] = 'jadual'; else delete M[id]; await plSet('PostStat', M); await shSetSt(id, on ? 'siap' : 'edit');
-  toast(on ? 'Scheduled ✓ · tick platform bila dah naik' : 'Kembali ke Book for shooting');
+  toast(on ? 'Scheduled ✓ · tick platform bila dah naik' : 'Schedule dibatalkan');
 }
 function lkTajuk(s, kol) {
   const t = $('pe_t').value.trim(); if (!t) return toast('Tulis tajuk dulu', true);
@@ -94,7 +94,7 @@ function editView() {
     '<button class="lnk" onclick="lkJadual(\'' + s.id + '\',false)">Batal schedule</button>' + lkLagi(s) + '</div>';
 }
 function lkLagi(s) {
-  return '<details class="lkx"><summary>Lagi</summary><div class="lb">Kolum (jenis content)</div><div class="pills">' + KOL.map(x => '<button class="pill' + (kolOf(s.jenis) === x[0] ? ' on' : '') + '" onclick="tukarKol(\'' + s.id + '\',\'' + x[0] + '\')">' + LK_NAMA[x[0]] + '</button>').join('') + '</div>' +
+  return '<details class="lkx"><summary>Lagi</summary><div class="lb">Kolum (jenis content)</div><div class="pills">' + KOL.map(x => '<button class="pill' + (kolS(s) === x[0] ? ' on' : '') + '" onclick="tukarKol(\'' + s.id + '\',\'' + x[0] + '\')">' + LK_NAMA[x[0]] + '</button>').join('') + '</div>' +
     '<div class="lb">Thumbnail</div><div class="row" style="gap:8px;align-items:center">' + (PL.th && PL.th[s.id] ? '<img src="' + PL.th[s.id] + '" alt="" style="width:56px;height:70px;object-fit:cover;border-radius:8px">' : '') + '<button class="btn" style="width:auto;margin:0" onclick="shThumb(\'' + s.id + '\')">🖼 ' + (PL.th && PL.th[s.id] ? 'Tukar thumbnail' : 'Pilih thumbnail') + '</button></div>' +
     '<button class="btn ghost" onclick="if(confirm(\'Padam content ni?\'))pact(\'delPost\',\'' + s.id + '\').then(()=>{PL.edit=\'\';draw()})">Padam content ni</button></details>';
 }
@@ -110,7 +110,7 @@ function editViewLangkahLama() {   // V90: tidak digunakan (langkah kini di Buat
   const l4 = jad ? '<div class="small"><b>Scheduled.</b> Tick platform bila dah naik:</div><div class="row" style="gap:6px">' + ['ig', 'fb', 'tt'].map(k => '<button class="pill' + (s[k] ? ' on' : '') + '" style="' + (s[k] ? 'background:' + PCOL[k] + ';color:#fff;border-color:transparent' : '') + '" onclick="plTick(\'' + s.id + '\',\'' + k + '\',' + !s[k] + ')">' + (s[k] ? '✓ ' : '') + PNAMA[k] + '</button>').join('') + '</div><button class="lnk" onclick="lkJadual(\'' + s.id + '\',false)">Batal schedule</button>'
     : '<button class="btn dark" onclick="lkJadual(\'' + s.id + '\',true)"' + (nF ? '' : ' disabled') + '>📅 Schedule</button>' + (nF ? '' : '<div class="small">Upload hasil dulu.</div>');
   return top + lk(1, '💡 Idea', false, true, l1) + lk(2, '📋 Buat dalam Claude', !st && !nF && !jad, !!(st || nF || jad), l2) + lk(3, '⬆ Upload hasil', !!st && !nF && !jad, nF > 0, l3) + lk(4, '📅 Schedule', nF > 0 && !jad, jad, l4) +
-    '<details class="lkx"><summary>Lagi</summary><div class="lb">Kolum (jenis content)</div><div class="pills">' + KOL.map(x => '<button class="pill' + (kolOf(s.jenis) === x[0] ? ' on' : '') + '" onclick="tukarKol(\'' + s.id + '\',\'' + x[0] + '\')">' + LK_NAMA[x[0]] + '</button>').join('') + '</div>' +
+    '<details class="lkx"><summary>Lagi</summary><div class="lb">Kolum (jenis content)</div><div class="pills">' + KOL.map(x => '<button class="pill' + (kolS(s) === x[0] ? ' on' : '') + '" onclick="tukarKol(\'' + s.id + '\',\'' + x[0] + '\')">' + LK_NAMA[x[0]] + '</button>').join('') + '</div>' +
     '<div class="lb">Thumbnail</div><div class="row" style="gap:8px;align-items:center">' + (PL.th && PL.th[s.id] ? '<img src="' + PL.th[s.id] + '" alt="" style="width:56px;height:70px;object-fit:cover;border-radius:8px">' : '') + '<button class="btn" style="width:auto;margin:0" onclick="shThumb(\'' + s.id + '\')">🖼 ' + (PL.th && PL.th[s.id] ? 'Tukar thumbnail' : 'Pilih thumbnail') + '</button></div>' +
     '<button class="btn ghost" onclick="if(confirm(\'Padam content ni?\'))pact(\'delPost\',\'' + s.id + '\').then(()=>{PL.edit=\'\';draw()})">Padam content ni</button></details></div>';
 }
