@@ -1,0 +1,55 @@
+{
+  "id": "./akn.html",
+  "name": "PROSmile Accounting",
+  "short_name": "Accounting",
+  "start_url": "./akn.html?app=1",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#111111",
+  "icons": [
+    {
+      "src": "icon-akn-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-akn-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-akn-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Daily sale",
+      "short_name": "Daily sale",
+      "url": "./akaun.html#sale",
+      "icons": [
+        {
+          "src": "icon-akn-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Expenses",
+      "short_name": "Expenses",
+      "url": "./akaun.html#x/inbox",
+      "icons": [
+        {
+          "src": "icon-akn-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "description": "Accounting PROSmile (owner + Ruby) di laptop"
+}

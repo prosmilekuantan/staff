@@ -21,6 +21,7 @@ APPS = {  # folder: (launcher di root, manifest asal, ikon, nama di skrin login)
     'mkt': ('mk.html', 'manifest-mk.json', 'mk', 'PRO<span>Smile</span> Marketing'),
     'plan': ('planner.html', 'manifest-planner.json', 'planner', 'BDL <span>Planner</span>'),
     'admin': ('mgr.html', 'manifest-mgr.json', 'mgr', 'PRO<span>Smile</span> Admin'),
+    'akaun': ('akn.html', 'manifest-akn.json', 'akn', 'PRO<span>Smile</span> Accounting'),   # V105: Accounting install sendiri
 }
 PAGES = sorted(f for f in os.listdir(ROOT) if f.endswith('.html'))
 ATTR = re.compile(r'''(\b(?:src|href)=)(["'])([^"'#]*?)\2''')

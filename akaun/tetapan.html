@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><script>window.PS_DIR="akaun";window.PS_HOME="akn.html?app=1";</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Owner settings (laptop)</title><link rel="icon" href="../icon-owner-192.png">
+<style>
+body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#f4f4f4;color:#111}
+.top{background:#111;color:#fff;padding:14px 20px}.top small{color:#d4af37;font-weight:800;letter-spacing:.1em}
+.wrap{max-width:880px;margin:18px auto;padding:0 16px}.card{background:#fff;border-radius:14px;padding:16px 18px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 4px}.g{color:#666;font-size:13px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}label{display:block;font-size:12px;font-weight:700;color:#555;margin-top:8px}
+input,textarea{width:100%;box-sizing:border-box;border:1px solid #ccc;border-radius:9px;padding:8px 10px;font:14px system-ui}
+button{margin-top:12px;min-height:40px;padding:0 18px;border:0;border-radius:10px;background:#d4af37;font-weight:800;cursor:pointer}
+#msg{font-weight:700;margin-left:10px}
+</style>
+<script src="../js/config.js"></script><script src="../js/api.js"></script><script src="../js/lock.js"></script>
+<script>if (!Sess.get() || !Lock.isOpen()) { sessionStorage.setItem('psReturn', 'tetapan.html'); location.replace('./'); }</script>
+</head><body>
+<div class="top"><small>OWNER · LAPTOP</small><br><b style="font-size:18px">Settings</b></div>
+<div class="wrap">
+  <div class="card"><h2>Invoice: company details</h2><div class="g">Shown on every invoice PDF from Owner app › Resit › Invoice.</div>
+    <div class="grid" id="sy"></div><button id="simpan">Save</button><span id="msg"></span></div>
+  <div class="card"><h2>Lab: payment terms</h2><div class="g">Days a clinic has to pay after the invoice. After this, Lab billing shows the invoice as Overdue.</div>
+    <label style="max-width:220px">Payment terms (days)<input id="lbTerms" type="number" min="1" max="365"></label></div>
+  <div class="card"><h2>Lab: bonus tiers</h2><div class="g">Monthly lab sales target and the bonus for reaching it. Shown in Lab staff app › Me. Leave a row empty to remove it.</div>
+    <table style="border-collapse:collapse;width:100%;max-width:460px"><thead><tr><th style="text-align:left;font-size:12px;color:#555;padding:4px">Sales reach (RM)</th><th style="text-align:left;font-size:12px;color:#555;padding:4px">Bonus (RM)</th></tr></thead><tbody id="lbTier"></tbody></table>
+    <button id="lbSimpan">Save lab settings</button><span id="lbMsg" style="font-weight:700;margin-left:10px"></span></div>
+  <div class="card"><h2>Coming next</h2><div class="g">Lab price list (per service) and quality booster. Planner settings are in Planner app › More.</div></div>
+</div>
+<script>
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const LBL = { BDL: 'Bobby Dental Lab (products)', FS: 'Freelance service (personal account)' };
+function lukis(s) {
+  document.getElementById('sy').innerHTML = ['BDL', 'FS'].map(k => '<div data-k="' + k + '"><b>' + LBL[k] + '</b>' +
+    '<label>Name on invoice<input data-f="n" value="' + esc(s[k].n) + '"></label>' +
+    '<label>Registration no. (optional)<input data-f="reg" value="' + esc(s[k].reg || '') + '"></label>' +
+    '<label>Address<textarea data-f="a" rows="3">' + esc(s[k].a) + '</textarea></label>' +
+    '<label>Bank & account no.<input data-f="bank" value="' + esc(s[k].bank) + '"></label></div>').join('');
+}
+psApi('pusat', 'invMuat', []).then(d => lukis(d.syarikat)).catch(e => { document.getElementById('msg').textContent = e.message; });
+document.getElementById('simpan').onclick = async () => {
+  const o = {}; document.querySelectorAll('[data-k]').forEach(w => { const x = {}; w.querySelectorAll('[data-f]').forEach(i => x[i.dataset.f] = i.value); o[w.dataset.k] = x; });
+  const m = document.getElementById('msg'); m.textContent = 'Saving…';
+  try { const d = await psApi('pusat', 'invSyarikatSimpan', [o]); lukis(d.syarikat); m.textContent = '✓ Saved'; } catch (e) { m.textContent = e.message; }
+};
+// ---------- Lab: terms & tiers (V73) ----------
+function lukisLab(s) {
+  document.getElementById('lbTerms').value = s.terms || 14;
+  const T = (s.tier || []).concat([['', ''], ['', '']]).slice(0, 6);
+  document.getElementById('lbTier').innerHTML = T.map(x => '<tr><td style="padding:4px"><input class="tA" type="number" min="0" value="' + esc(x[0]) + '"></td><td style="padding:4px"><input class="tB" type="number" min="0" value="' + esc(x[1]) + '"></td></tr>').join('');
+}
+psApi('pusat', 'labMuat', []).then(d => lukisLab(d.set || {})).catch(e => { document.getElementById('lbMsg').textContent = e.message; });
+document.getElementById('lbSimpan').onclick = async () => {
+  const A = [...document.querySelectorAll('.tA')], tier = A.map((a, i) => [Number(a.value), Number(document.querySelectorAll('.tB')[i].value)]).filter(x => x[0] > 0);
+  const m = document.getElementById('lbMsg'); m.textContent = 'Saving…';
+  try { const d = await psApi('pusat', 'labSetSimpan', [{ terms: Number(document.getElementById('lbTerms').value), tier: tier }]); lukisLab(d.set || {}); m.textContent = '✓ Saved'; } catch (e) { m.textContent = e.message; }
+};
+</script>
+</body></html>
