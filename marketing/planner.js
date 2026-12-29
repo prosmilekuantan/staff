@@ -29,7 +29,7 @@ async function plMuat() {
   const ss = Sess.get(); if (!ss || !ss.sids || !ss.sids.pusat) { PL.O = plLokal(); PL.pusat = false; PL.sedang = 0; draw(); return; }   // tiada sesi Pusat: jangan lompat ke Utama, guna simpanan phone
   try { PL.O = await psApi('pusat', 'mkAmbil', []); PL.pusat = true; const L = plLokal(); for (const k in L) if (!(k in PL.O)) { await psApi('pusat', 'mkSimpan', [k, L[k]]).catch(() => 0); PL.O[k] = L[k]; } }   // bawa naik yang tersimpan dalam phone
   catch (e) { PL.O = plLokal(); PL.pusat = false; }
-  PL.sedang = 0; draw(); plImport();
+  PL.sedang = 0; draw(); plImport(); plSusun();
 }
 const plJ = (k, asal) => { try { const v = JSON.parse((PL.O || {})[k] || 'null'); return v == null ? asal : v; } catch (e) { return asal; } };
 async function plSet(k, v) {
@@ -165,4 +165,33 @@ async function plImport() {
     await plSet('PostStat', M); await plSet('Import', 'v1');
     PT = await api('getPortal', PT.bulan); PL.nxB = ''; draw(); toast('Content yang dah dijadual dimasukkan ke Planner');
   } catch (e) {} finally { PL.importing = 0; }
+}
+
+// ---------- V111: susun semula minggu 28 Dis (sekali sahaja, owner) ----------
+// Buang post bertindih (tajuk sama) dan agih: sasaran 1 Video + 1 Clinical case + 1 Simpan seminggu.
+const SUSUN1 = [
+  {c: 'sakit gigi hilang sendiri', d: '2026-12-30', j: 'vid'},
+  {c: 'gigi geraham hilang', d: '2026-12-31', j: 'kes'},
+  {c: 'notis: klinik tutup', d: '2026-12-29', j: 'sim'},
+  {c: 'azam tahun baru', d: '2027-01-04', j: 'sim'},
+  {c: 'gigi berlapis', d: '2027-01-15', j: 'sim'}];
+const plNorm = t => String(t || '').toLowerCase().replace(/\s+/g, ' ');
+async function plSusun() {
+  if (B.me.role !== 'Owner' || (PL.O || {}).Susun === 'v1' || PL.susun || !PL.pusat) return; PL.susun = 1;
+  try {
+    await plSet('Susun', 'v1');
+    const bln = ['2026-12', '2027-01'], A = [];
+    for (const b of bln) { const r = await psApi('marketing', 'getPortal', [b]).catch(() => null); ((r && r.planner.slots) || []).forEach(x => { if (x.id && !A.some(y => y.id === x.id)) A.push(x); }); }
+    const M = plJ('PostStat', {}), mata = x => (x.ig || x.fb || x.tt ? 4 : 0) + (M[x.id] === 'jadual' ? 2 : 0) + (PL.th && PL.th[x.id] ? 1 : 0);
+    let ubah = 0;
+    for (const z of SUSUN1) {
+      const X = A.filter(x => plNorm(x.tajuk).indexOf(z.c) >= 0).sort((a, b) => mata(b) - mata(a) || a.tarikh.localeCompare(b.tarikh)); if (!X.length) continue;
+      const simpan = X[0];
+      for (const x of X.slice(1)) if (!(x.ig || x.fb || x.tt)) { await api('delPost', x.id).catch(() => 0); ubah++; }   // salinan yang belum naik dibuang
+      if (simpan.ig || simpan.fb || simpan.tt) continue;   // dah naik: jangan alih
+      if (simpan.tarikh !== z.d || kolOf(simpan.jenis) !== z.j) { await api('savePost', {tarikh: z.d, id: simpan.id, tajuk: simpan.tajuk, jenis: JNS[z.j]}).catch(() => 0); ubah++; }
+    }
+    PT = await api('getPortal', PT.bulan); PL.nxB = ''; PL.thMuat = 0; draw();
+    if (ubah) toast('Planner disusun: post bertindih dibuang, 3 post seminggu');
+  } catch (e) {} finally { PL.susun = 0; }
 }
