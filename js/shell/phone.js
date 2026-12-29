@@ -62,6 +62,12 @@ PS.TAB = function (w, x) {
     ['kes', 'Kes', 'M8 3v4a4 4 0 0 0 8 0V3M12 11v4a4 4 0 0 0 8 0v-1M20 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', [['Denture', 'klinik.html#denture'], ['Bincang kes', 'klinik.html#kes'], ['Arahan ke CS', 'arahan.html#saya']]],
     ['gaji', 'Gaji Dr', 'M3 7h18v12H3zM16 13h2M3 7l3-4h12l3 4', [['Gaji saya', 'akaun.html#saya']].concat(has('bayaran') ? [['Payslip', 'bayaran.html#slip']] : [])],
     ['saya', 'Saya', 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', [['Profil', 'staf.html#saya'], ['Surat saya', 'staf.html#suratsaya'], ['Lesen & APC', 'klinik.html#lesen']]]];
+  // V101: app staf ringan — 4 menu: Hari ni · Chat · Cuti · Saya (Kalendar ke Admin, Stock dalam Saya)
+  if (w === 'staf') return [
+    ['hari', 'Hari ni', 'M12 8v4l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', [['Hari ni', 'staf.html#rhari']]],
+    ['chat', 'Chat', 'M4 4h16v12H8l-4 4z', [['Chat', 'staf.html#rchat'], ['Chat penuh', 'staf.html#chat']]],
+    ['cuti', 'Cuti', 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4', [['Cuti', 'staf.html#rcuti'], ['Mohon cuti / MC', 'staf.html#cuti'], ['Claim RL', 'staf.html#rl']]],
+    ['saya', 'Saya', 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', [['Saya', 'staf.html#rsaya'], ['Payslip', 'staf.html#gaji'], ['Advance & claim', 'staf.html#mohon'], ['Fail saya', 'staf.html#failsaya'], ['Surat saya', 'staf.html#suratsaya'], ['Profil', 'staf.html#saya']]]];
   const st = has('stock') ? ['stock', 'Stock', 'M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8', [['Inventory', 'stock.html#inv']].concat(x.stock && x.stock.buy !== false ? [['Buying List', 'stock.html#buy']] : [])]
     : ['chat', 'Chat', 'M4 4h16v12H8l-4 4z', [['Chat', 'staf.html#chat']]];
   return [
@@ -86,7 +92,7 @@ PS.bawah = function (x, u) {
   document.body.classList.add('v2');
   let nav = document.getElementById('psBot');
   if (!nav) { document.body.insertAdjacentHTML('beforeend', '<nav id="psBot" class="ps-bot" aria-label="Menu utama"></nav>'); nav = document.getElementById('psBot'); }
-  nav.innerHTML = T.map(z => '<a href="' + E(PS.url(z[3][0][1])) + '"' + (z === t ? ' class="on" aria-current="page"' : '') + '><span>' + PS.svg(z[2], 20) + '</span>' + E(z[1]) + '</a>').join('');
+  nav.innerHTML = T.map(z => '<a href="' + E(PS.url(z[3][0][1])) + '"' + (z === t ? ' class="on" aria-current="page"' : '') + '><span>' + PS.svg(z[2], 20) + '</span>' + E(z[1]) + (PS.lencana && PS.lencana[z[0]] ? '<i class="rg-lc">' + PS.lencana[z[0]] + '</i>' : '') + '</a>').join('');
   // Kepala: tengah = PROSmile Staff / Dr · kanan = Peti masuk, SOP, profil
   const inbox = (x.me.unread || 0) + (x.chatB || 0) + (x.chatT || 0), cs = x.contoh || !!x.sid.marketing && w === 'staf' && /cs|kaunter/i.test(x.me.bahagian || '');
   document.getElementById('psHd').innerHTML = '<div class="v2t"><small>PROSMILE</small><b>' + (w === 'dr' ? (PS.labPg() ? 'Lab' : 'Dr') : w === 'owner' ? 'Owner' : w === 'manager' ? 'Admin' : 'Staff') + '</b></div><div class="v2b">' +

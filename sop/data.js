@@ -19,6 +19,7 @@ const PANDUAN = [
   { tajuk: 'Meeting, poll, kerosakan & laporan', ringkas: 'Semua: sahkan hadir dan undi. Manager: urus kerosakan. Owner: kelulusan cuti, laporan bulanan, director fee.', masa: '3 minit baca', video: '', pdf: 'SOP-Meeting-Kerosakan-Laporan.pdf' },
   { tajuk: 'Owner: Pending, Employee, PC kaunter', ringkas: 'Keputusan harian dalam Pending, tambah staf, buka modul, tukar email, Google Cloud test users (staf baru), daftar PC kaunter.', masa: '2 minit baca', video: '', pdf: 'SOP-Owner-Harian.pdf' },
   { tajuk: 'Roster, kalendar & pergerakan', ringkas: 'Kalendar C/S/L, ubah jadual satu hari, rekod kerja luar, susun roster, Tukar RD, Master Reset.', masa: '4 minit baca', video: '', pdf: 'SOP-Roster-Kalendar.pdf' },
+  { tajuk: 'App Staf (ringan) · V101', ringkas: 'Menu baru: Hari ni, Chat, Cuti, Saya. Jadual ikut stesen, tukar off day, to-do, chat ikut penerima.', masa: '3 minit baca', video: '', pdf: 'SOP-App-Staf.pdf' },
   { tajuk: 'Kehadiran, cuti & kerosakan', ringkas: 'Clock in QR, tugas hari ni, mohon cuti, MC, tukar off, claim RL, lapor rosak.', masa: '3 minit baca', video: '', pdf: 'SOP-Kehadiran-Cuti.pdf' },
   { tajuk: 'Gaji Staf', ringkas: 'Staf: advance, claim, payslip. Owner: setting dan sahkan gaji. Manager: transfer.', masa: '3 minit baca', video: '', pdf: 'SOP-Gaji-Staf.pdf' },
   { tajuk: 'Gaji Dr', ringkas: 'Kaunter upload CSV harian, Dr approve, owner tutup bulan dan payslip. Buka di laptop (tak keluar dalam menu phone).', masa: '3 minit baca', video: '', pdf: 'SOP-Gaji-Dr.pdf' },
