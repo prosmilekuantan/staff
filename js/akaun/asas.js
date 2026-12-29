@@ -1,12 +1,12 @@
 // Accounting (v46): laluan. Owner & Ruby: #gajidr · #setting. Dr: #saya (Gaji saya: approve / dispute).
-const AN = {kalendar: 'Kalendar', ledger: 'Ledger bulanan', sale: 'Daily sale', pending: 'Pending terima', x: 'Expenses', gaji: 'Gaji', tahun: 'Laporan tahunan', analisa: 'Analisa', gajidr: 'Gaji Dr', setting: 'Setting Gaji Dr', saya: 'Gaji saya'};
+const AN = {kalendar: 'Kalendar', ledger: 'Ledger bulanan', sale: 'Daily sale', pending: 'Pending terima', x: 'Expenses', gaji: 'Gaji', tahun: 'Laporan tahunan', analisa: 'Analisa', gajidr: 'Gaji Dr', setting: 'Setting Gaji Dr', saya: 'Gaji saya', bb: 'Braces (BB)'};
 const akUrus = () => PS.win() === 'owner' || PS.win() === 'manager';
-const akApa = () => { const p = laluan()[0]; if (!akUrus()) return 'saya'; return AN[p] ? p : 'sale'; };
+const akApa = () => { const p = laluan()[0]; if (!akUrus()) return p === 'bb' ? 'bb' : 'saya'; return AN[p] ? p : 'sale'; };
 function akNav() { return ['akaun', AN[akApa()] || '']; }
 const AV = {};
 function akMula() { window.addEventListener('hashchange', akLaluan); akLaluan(); }
 async function akLaluan() {
-  window.scrollTo(0, 0); akSisi(); if (AK_BIZ() === 'lab' && document.body.classList.contains('ak-lp')) return akLab('Billing'); if (PS.akHp && PS.akHp() && akApa() !== 'saya') return page(PS.kadLaptop('Gaji Dr'));   // V91
+  window.scrollTo(0, 0); akSisi(); if (AK_BIZ() === 'lab' && document.body.classList.contains('ak-lp')) return akLab('Billing'); if (PS.akHp && PS.akHp() && akApa() !== 'saya' && akApa() !== 'bb') return page(PS.kadLaptop('Gaji Dr'));   // V91
   page('<div class="view"><div class="empty">Memuatkan…</div></div>');
   try { await AV[akApa()](); } catch (e) { page('<div class="view"><div class="card"><b>Tak dapat dibuka</b><div class="muted">' + esc(/Fungsi tiada|tidak dikenali|Unknown/i.test(e.message) ? 'Server Pusat belum v46. Paste fail Apps Script baru dan deploy New version.' : e.message) + '</div></div></div>'); }
 }

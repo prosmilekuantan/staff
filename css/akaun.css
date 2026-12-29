@@ -92,3 +92,8 @@ body.ak-lp #psBot,body.ak-lp #psPl,body.ak-lp #psSide{display:none!important}bod
 body.ak-lab .ak-side{background:#0b2a2a}body.ak-lab .ak-lg small{color:#5eead4}body.ak-lab .ak-sw{background:#123d3d}body.ak-lab .ak-sw button.on{background:#14b8a6;color:#042f2e}
 body.ak-lab .ak-m.on{background:#14b8a6;color:#042f2e}body.ak-lab .ak-m.on span{background:#042f2e;color:#5eead4}body.ak-lab .ak-m.on small{color:#042f2e}body.ak-lab .ak-m span{background:#1e4d4d}
 body.ak-lab .ds-bdl{border-top-color:#14b8a6}
+
+/* V107 rujukan braces BB */
+.bbj table{width:100%;border-collapse:collapse;font-size:13.5px;margin:8px 0}.bbj th,.bbj td{border-bottom:1px solid #eee;padding:7px 8px;text-align:left;vertical-align:top}.bbj th{background:#f6f6f6;font-size:12px;color:#555}
+.bbj td.r{text-align:right}.bbj tr.t td{font-weight:900;border-top:1.5px solid #ccc}.bb2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.bbu{margin-top:10px}.bbu summary{cursor:pointer;font-weight:800;color:#7c3aed}
+@media(max-width:700px){.bb2{grid-template-columns:1fr}.bbj{overflow-x:auto}}
