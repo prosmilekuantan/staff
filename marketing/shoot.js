@@ -43,7 +43,7 @@ V['shoot'] = function () {
     '<input class="in" id="sh_n" placeholder="Nota / point penting (boleh guna 🎙 papan kekunci)">' +
     '<label class="shd">' + (sim ? 'Tarikh post' : vid ? 'Tarikh shoot' : 'Tarikh ambil gambar') + '<input type="date" class="in" id="sh_d" value="' + SH.tkh + '" min="' + today + '"></label>' +
     '<button class="btn gold" onclick="shHantar()">' + (sim ? 'Simpan brief' : vid ? 'Book shoot' : 'Book ambil gambar') + '</button>' +
-    '<div class="small" style="text-align:center">' + (sim ? 'Masuk Planner kolum 3. Tekan 📋 Prompt, paste dalam Claude untuk generate carousel.' : 'Masuk Planner kolum ' + (vid ? 1 : 2) + ' sebagai "Book for shooting". Lepas shoot, tekan Dah shoot.') + '</div></div>';
+    '<div class="small" style="text-align:center">' + (sim ? 'Masuk Planner kolum 3. Tekan 📋 Prompt, paste dalam Claude untuk generate carousel.' : 'Masuk Planner kolum ' + (vid ? 1 : 2) + '. Lepas shoot, tekan Dah shoot.') + '</div></div>';
   // Senarai
   // V89: senarai ikut peringkat — setiap tajuk ada butang langkah sendiri (Idea ✓ · Prompt · Upload hasil · Schedule)
   const dari = tambahHr(m0, -14), Ls = S.filter(s => s.tarikh >= dari || shSt(s) === 'edit');
