@@ -66,7 +66,7 @@ V['buat'] = function () {
       '<div class="lk"><div class="lkh"><i>2</i><b>Prompt ke Claude</b></div></div></div>';
   }
   const L = ktSemua().filter(x => x.st === 'idea' && x.id !== KT.baru).sort((a, b) => a.masa - b.masa);
-  const list = L.length ? '<div class="lb">Idea belum ada prompt</div><div class="card shl">' + L.map(x => '<div class="shr"><span class="shi">' + SH_J[x.kol][0] + '</span><div class="sht"><b>' + esc(x.tajuk) + '</b><div class="small">' + KT_N[x.kol] + (x.slot ? ' · untuk ' + tkhP(x.slot) : '') + '</div>' +
+  const list = L.length ? '<div class="lb">Idea belum ada prompt</div><div class="card shl">' + L.map(x => '<div class="shr"><span class="shi">' + SH_J[x.kol][0] + '</span><div class="sht"><b>' + esc(x.tajuk) + '</b><div class="small">' + KT_N[x.kol] + '</div>' +
     '<div class="sha"><button class="btn gold" onclick="KT.baru=\'' + x.id + '\';draw();scrollTo(0,0)">Teruskan ›</button><button class="btn ghost" onclick="ktBuang(\'' + x.id + '\')">Buang</button></div></div></div>').join('') + '</div>' : '';
   return top + list + SH_CSS + KT_CSS;
 };
@@ -95,19 +95,19 @@ V['hasil'] = function () {
   const gmb = (id, kol) => PL.th && PL.th[id] ? '<img class="shim" src="' + PL.th[id] + '" alt="">' : '<span class="shi">' + SH_J[kol][0] + '</span>';
   const skr = x => x.skrip ? '<details class="ktsk"><summary>📜 Baca skrip</summary><div>' + esc(x.skrip).replace(/\n/g, '<br>') + '</div></details>' : '';
   const rowC = x => { const nF = (PL.fl[x.id] || []).length, sl = ktSlotKosong(x.kol);
-    return '<div class="shr">' + gmb(x.id, x.kol) + '<div class="sht"><b>' + esc(x.tajuk) + '</b><div class="small">' + KT_N[x.kol] + (x.slot ? ' · untuk ' + tkhP(x.slot) : '') + '</div>' +
+    return '<div class="shr">' + gmb(x.id, x.kol) + '<div class="sht"><b>' + esc(x.tajuk) + '</b><div class="small">' + KT_N[x.kol] + '</div>' +
       '<div class="shks">' + tag(true, 'Idea') + tag(true, x.kol === 'vid' ? 'Skrip' : 'Prompt') + tag(nF > 0, 'Upload' + (nF ? ' (' + nF + ')' : '')) + tag(false, 'Schedule') + '</div>' + skr(x) +
       '<div class="sha"><button class="btn" onclick="ktPrompt(\'' + x.id + '\')">📋 Prompt</button><button class="btn' + (nF ? '' : ' gold') + '" onclick="lkUpload(\'' + x.id + '\')"' + (PL.naik === x.id ? ' disabled' : '') + '>' + (PL.naik === x.id ? 'Upload…' : '⬆ Upload hasil') + '</button>' +
       '<button class="btn dark" onclick="ktPilihJadual(\'' + x.id + '\')"' + (nF ? '' : ' disabled') + '>📅 Schedule</button></div>' +
       (KT.jad === x.id ? '<div class="ktj"><div class="small">Pilih tarikh (slot ' + KT_N[x.kol] + ' yang masih kosong):</div><div class="pills">' + (sl.length ? sl.map(d => '<button class="pill' + (d === x.slot ? ' on' : '') + '" onclick="ktJadual(\'' + x.id + '\',\'' + d + '\')">' + tkhP(d) + '</button>').join('') : '<span class="small">Tiada slot kosong 6 minggu ni.</span>') + '</div></div>' : '') +
       '<button class="lnk" onclick="ktBuang(\'' + x.id + '\')">Buang</button></div></div>'; };
   const rowL = s => { const k = kolS(s), nF = (PL.fl[s.id] || []).length;
-    return '<div class="shr">' + gmb(s.id, k) + '<div class="sht"><b>' + esc(s.tajuk) + '</b><div class="small">' + KT_N[k] + ' · slot ' + tkhP(s.tarikh) + '</div>' +
+    return '<div class="shr">' + gmb(s.id, k) + '<div class="sht"><b>' + esc(s.tajuk) + '</b><div class="small">' + KT_N[k] + '</div>' +
       '<div class="shks">' + tag(true, 'Idea') + tag(nF > 0, 'Upload' + (nF ? ' (' + nF + ')' : '')) + tag(false, 'Schedule') + '</div>' +
-      '<div class="sha"><button class="btn" onclick="lkBuat(\'' + s.id + '\')">📋 Prompt</button><button class="btn' + (nF ? '' : ' gold') + '" onclick="lkUpload(\'' + s.id + '\')">⬆ Upload hasil</button><button class="btn dark" onclick="lkJadual(\'' + s.id + '\',true)"' + (nF ? '' : ' disabled') + '>📅 Schedule ' + tkhP(s.tarikh).slice(4) + '</button></div></div></div>'; };
+      '<div class="sha"><button class="btn" onclick="lkBuat(\'' + s.id + '\')">📋 Prompt</button><button class="btn' + (nF ? '' : ' gold') + '" onclick="lkUpload(\'' + s.id + '\')">⬆ Upload hasil</button><button class="btn dark" onclick="lkJadual(\'' + s.id + '\',true)"' + (nF ? '' : ' disabled') + '>📅 Schedule</button></div></div></div>'; };
   const rowJ = s => { const k = kolS(s), i = shInfo()[s.id] || {};
-    return '<div class="shr">' + gmb(s.id, k) + '<div class="sht"><b>' + esc(s.tajuk) + '</b><div class="small">' + KT_N[k] + ' · <b style="color:#166534">Scheduled ' + tkhP(s.tarikh) + '</b>' + (peringkat(s).k === 'dh' ? ' · dah naik' : '') + '</div>' + skr(i) +
-      '<div class="row" style="gap:6px;margin-top:4px">' + ['ig', 'fb', 'tt'].map(p => '<button class="pill' + (s[p] ? ' on' : '') + '" style="' + (s[p] ? 'background:' + PCOL[p] + ';color:#fff;border-color:transparent' : '') + '" onclick="plTick(\'' + s.id + '\',\'' + p + '\',' + !s[p] + ')">' + (s[p] ? '✓ ' : '') + PNAMA[p] + '</button>').join('') + '</div>' +
+    return '<div class="shr"><div class="shg">' + gmb(s.id, k) + '<b class="shd">' + tkhP(s.tarikh).slice(4) + '</b></div><div class="sht"><b>' + esc(s.tajuk) + '</b><div class="small">' + KT_N[k] + (peringkat(s).k === 'dh' ? ' · <b style="color:#166534">dah naik</b>' : ' · 🕒 tunggu naik') + '</div>' + skr(i) +
+      '<div class="row" style="gap:6px;margin-top:4px">' + plPills(s) + '</div>' +
       '<button class="lnk" onclick="lkJadual(\'' + s.id + '\',false)">Batal schedule</button></div></div>'; };
   const X = KT.lp === 'jadual' ? Jd.map(rowJ) : C.sort((a, b) => a.masa - b.masa).map(rowC).concat(Lama.sort((a, b) => a.tarikh.localeCompare(b.tarikh)).map(rowL));
   return '<div class="small" style="margin:0 2px 8px">Hasil dari Claude di-upload di sini. Lepas upload, tekan 📅 Schedule dan pilih slot: content masuk Plan.</div>' + pills +

@@ -5,12 +5,27 @@
 // Tetapan baru (Scheduled, notis, cuti) disimpan di Pusat (54_MkPlanner.gs). Sebelum Pusat v45 dipaste: disimpan dalam phone ni dulu.
 const PL = {edit: '', O: null, nx: null, nxB: '', amaran: 0};
 const HARI = ['', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab', 'Ahd'];
-const PCOL = {ig: '#C13584', fb: '#1877F2', tt: '#111'};
-const PNAMA = {ig: 'IG', fb: 'FB', tt: 'TikTok'};
+const PCOL = {ig: '#C13584', fb: '#1877F2', tt: '#111', yt: '#FF0000', gbp: '#34A853'};
+const PNAMA = {ig: 'IG', fb: 'FB', tt: 'TikTok', yt: 'YouTube', gbp: 'Google'};
+// V114: platform ikut jenis — Video: IG·FB·YouTube · Clinical case: IG·FB · Simpan (poster): IG·FB·Google (Business Profile). TikTok urusan Ayu, tak masuk Planner.
+const PLAT = {vid: ['ig', 'fb', 'yt'], kes: ['ig', 'fb'], sim: ['ig', 'fb', 'gbp']};
+const plat = kol => PLAT[kol] || ['ig', 'fb'];
+// Data tambahan disimpan dalam kunci PostStat (server Pusat hanya terima kunci tertentu): _kol (jenis) · _th (thumbnail link) · _tick (YouTube/Google) · _susun
+const plMeta = k => { const v = plJ('PostStat', {})['_' + k]; return v && typeof v === 'object' ? v : (v || {}); };
+async function plMetaSet(o) { const M = plJ('PostStat', {}); for (const k in o) M['_' + k] = o[k]; await plSet('PostStat', M); }
+const plOn = (s, k) => !!(s && s.id && (k === 'ig' || k === 'fb' || k === 'tt' ? s[k] : (plMeta('tick')[s.id] || {})[k]));
+const plNaik = s => !!(s && s.id && (s.ig || s.fb || s.tt || ['yt', 'gbp'].some(k => plOn(s, k))));
+function plPills(s, off) {
+  return plat(kolS(s)).map(k => { const on = plOn(s, k); return '<button class="pill' + (on ? ' on' : '') + '" style="' + (on ? 'background:' + PCOL[k] + ';color:#fff;border-color:transparent' : '') + '"' + (off ? ' disabled' : ' onclick="plTickX(\'' + s.id + '\',\'' + k + '\',' + !on + ')"') + '>' + (on ? '✓ ' : '') + PNAMA[k] + '</button>'; }).join('');
+}
+async function plTickX(id, k, v) {
+  if (k === 'ig' || k === 'fb' || k === 'tt') return plTick(id, k, v);
+  const T = plMeta('tick'); T[id] = Object.assign({}, T[id] || {}, {[k]: v}); await plMetaSet({tick: T}); draw();
+}
 const KOL = [['vid', 'Video Dr', 'Pitch idea → skrip → shoot'], ['kes', 'Kes sebenar', 'Gambar before / after pesakit'], ['sim', 'Untuk disimpan', 'Tips, notis, info untuk orang save']];
 const JNS = {vid: 'Edukasi', kes: 'Before/after', sim: 'Santai'};   // V112: nama yang server Marketing kenal (nama lain jadi Santai)
-// V112: jenis sebenar disimpan dalam kunci Pusat 'PostKol' (id → vid/kes/sim), sebab server simpan semua sebagai Santai
-const kolS = s => ((s && s.id && plJ('PostKol', {})[s.id]) || kolOf(s && s.jenis));
+// V112/V114: jenis sebenar disimpan dalam PostStat._kol (id → vid/kes/sim), sebab server simpan semua sebagai Santai
+const kolS = s => ((s && s.id && plMeta('kol')[s.id]) || kolOf(s && s.jenis));
 const kolOf = j => /video|edukasi/i.test(j) ? 'vid' : /kes|before|after/i.test(j) ? 'kes' : 'sim';   // nama lama (Edukasi, Before/after, Santai) pun dikenali
 const CUTI_ASAL = [['2026-12-25', 'Krismas'], ['2027-01-01', 'Tahun Baru'], ['2027-01-02', 'Tahun Baru (cuti klinik)'], ['2027-02-06', 'Tahun Baru Cina'], ['2027-02-07', 'Tahun Baru Cina (hari kedua)'], ['2027-03-10', 'Hari Raya Aidilfitri'], ['2027-03-11', 'Hari Raya Aidilfitri (hari kedua)'], ['2027-05-01', 'Hari Pekerja'], ['2027-05-17', 'Hari Raya Aidiladha'], ['2027-05-20', 'Hari Wesak'], ['2027-06-06', 'Awal Muharram'], ['2027-07-30', 'Hari Keputeraan Sultan Pahang']];
 // Content yang dah ada dalam Metricool / page Content (23 Dis). Masuk sekali sahaja ke Planner.
@@ -31,8 +46,8 @@ async function plMuat() {
   const ss = Sess.get(); if (!ss || !ss.sids || !ss.sids.pusat) { PL.O = plLokal(); PL.pusat = false; PL.sedang = 0; draw(); return; }   // tiada sesi Pusat: jangan lompat ke Utama, guna simpanan phone
   try { PL.O = await psApi('pusat', 'mkAmbil', []); PL.pusat = true; const L = plLokal(); for (const k in L) if (!(k in PL.O)) { await psApi('pusat', 'mkSimpan', [k, L[k]]).catch(() => 0); PL.O[k] = L[k]; } }   // bawa naik yang tersimpan dalam phone
   catch (e) { PL.O = plLokal(); PL.pusat = false; }
-  PL.th = Object.assign({}, plJ('PostTh', {}), PL.th || {});   // V112: thumbnail dari link (cth Metricool)
-  PL.sedang = 0; draw(); plImport(); plSusun2();
+  PL.th = Object.assign({}, plMeta('th'), PL.th || {});   // V112: thumbnail dari link (cth Metricool)
+  PL.sedang = 0; draw(); plImport(); plSusun3();
 }
 const plJ = (k, asal) => { try { const v = JSON.parse((PL.O || {})[k] || 'null'); return v == null ? asal : v; } catch (e) { return asal; } };
 async function plSet(k, v) {
@@ -59,7 +74,7 @@ const hariCadang = (m, kol) => { const d = tambahHr(m, ({vid: 0, kes: 2, sim: 4}
 function peringkat(s) {   // V112: 3 keadaan sahaja — kosong (+) · Scheduled (🕒) · dah naik (gambar). Idea tanpa schedule = masih kosong.
   if (!s || !s.id) return {t: 'Masih kosong', k: 'ks'};
   const j = plJ('PostStat', {})[s.id] === 'jadual';
-  if (s.ig || s.fb || s.tt || (j && s.tarikh < B.today)) return {t: 'Dah naik', k: 'dh'};
+  if (plNaik(s) || (j && s.tarikh < B.today)) return {t: 'Dah naik', k: 'dh'};
   return j ? {t: '🕒 Scheduled', k: 'ok'} : {t: 'Idea', k: 'bl'};
 }
 function gridView() {
@@ -71,9 +86,9 @@ function gridView() {
     const th = s && s.id && PL.th && PL.th[s.id] && (p.k === 'ok' || p.k === 'dh') ? PL.th[s.id] : '';
     return '<div class="pgc' + (PL.edit === key ? ' sel' : '') + '"><button class="pgt ' + (p.k === 'bl' ? 'ks' : p.k) + (th && (p.k === 'ok' || p.k === 'dh') ? ' th" style="background-size:cover;background-position:center;background-image:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.05) 40%,rgba(0,0,0,.75)),url(' + th + ')' : '') + '"' + (canEd ? (s && s.id ? ' onclick="PL.edit=\'' + key + '\';draw();setTimeout(()=>$(\'pgEd\')&&$(\'pgEd\').scrollIntoView({block:\'center\'}),30)"' : ' onclick="ktDariPlan(\'' + kol + '\',\'' + cd + '\')"') : '') + '>' +
       '<span class="pga"><b>' + tkhP(cd) + '</b>' + (p.k === 'ok' ? '<i class="ok">🕒 Scheduled</i>' : p.k === 'dh' ? '' : '<i class="ks">Masih kosong</i>') + '</span>' +
-      (p.k === 'ks' || p.k === 'bl' ? '<span class="pgm"><em>+</em>' + ({vid: 'Video', kes: 'Clinical case', sim: 'Simpan'})[kol] + (p.k === 'bl' ? '<small class="pgi">' + esc(s.tajuk) + '</small>' : '') + '</span>'
+      (p.k === 'ks' || p.k === 'bl' ? '<span class="pgm"><em>+</em>' + ({vid: 'Video', kes: 'Clinical case', sim: 'Simpan'})[kol] + '</span>'
         : (p.k === 'ok' && !th ? '<span class="pgk2">🕒</span>' : '') + (th ? '' : '<span class="pgm">' + esc(s.tajuk) + '</span><span class="pgj">' + ({vid: 'Video', kes: 'Clinical case', sim: 'Simpan'})[kol] + '</span>')) + '</button>' +
-      '<span class="pgp">' + ['ig', 'fb', 'tt'].map(k => '<s class="' + (s && s[k] ? 'on' : '') + '" style="--c:' + PCOL[k] + '">' + (s && s[k] ? '✓' : '') + PNAMA[k] + '</s>').join('') + '</span></div>';
+      '<span class="pgp">' + plat(kol).map(k => '<s class="' + (plOn(s, k) ? 'on' : '') + '" style="--c:' + PCOL[k] + '">' + (plOn(s, k) ? '✓' : '') + PNAMA[k] + '</s>').join('') + '</span></div>';
   };
   // V82: muat thumbnail semua post dalam grid (sekali, kemudian lukis semula)
   if (!PL.thMuat) { const ids = S.filter(s => s.id).map(s => s.id); PL.thMuat = 1; psApi('pusat', 'mkThumbMuat', [ids]).then(o => { PL.th = Object.assign(PL.th || {}, o || {}); if (Object.keys(o || {}).length) draw(); }).catch(() => {}); }
@@ -109,7 +124,7 @@ function editViewLama() {   // V87: diganti oleh marketing/langkah.js
     (s && s.id && canTick && typeof shSalin === 'function' ? '<div class="lb">Siapkan content</div><div class="small">1. Tekan 📋 Prompt · 2. Buka Claude, upload gambar/video, paste · 3. Bila siap, tekan Siap ✓</div><div class="acts"><button class="btn" onclick="shSalin(\'' + s.id + '\')">📋 Prompt</button>' + (p.k === 'bl' ? '<button class="btn dark" onclick="shSiap(\'' + s.id + '\')">Siap ✓</button>' : '') + '</div>' : '') +
     (s && s.id ? '<div class="lb">Peringkat</div><div class="pills">' + [['bl', 'Belum schedule'], ['ok', '🕒 Scheduled']].map(x => '<button class="pill' + (p.k === x[0] ? ' on' : '') + '"' + (canTick ? ' onclick="setPeringkat(\'' + s.id + '\',\'' + x[0] + '\')"' : ' disabled') + '>' + x[1] + '</button>').join('') + '</div>' +
       '<div class="lb">Thumbnail</div><div class="row" style="gap:8px;align-items:center">' + (PL.th && PL.th[s.id] ? '<img src="' + PL.th[s.id] + '" alt="" style="width:56px;height:70px;object-fit:cover;border-radius:8px">' : '') + '<button class="btn" style="width:auto;margin:0" onclick="shThumb(\'' + s.id + '\')">🖼 ' + (PL.th && PL.th[s.id] ? 'Tukar thumbnail' : 'Pilih thumbnail') + '</button></div>' +
-      '<div class="lb">Dah post di (tick bila dah naik)</div><div class="row" style="gap:6px">' + ['ig', 'fb', 'tt'].map(k => '<button class="pill' + (s[k] ? ' on' : '') + '" style="' + (s[k] ? 'background:' + PCOL[k] + ';color:#fff;border-color:transparent' : '') + '"' + (canTick ? ' onclick="plTick(\'' + s.id + '\',\'' + k + '\',' + !s[k] + ')"' : ' disabled') + '>' + (s[k] ? '✓ ' : '') + PNAMA[k] + '</button>').join('') + '</div>' : '<div class="small">Tulis tajuk dan tekan Simpan. Slot kekal kosong (+) sampai hasil di-schedule.</div>') + '</div>';
+      '<div class="lb">Dah post di (tick bila dah naik)</div><div class="row" style="gap:6px">' + plPills(s, !canTick) + '</div>' : '<div class="small">Tulis tajuk dan tekan Simpan. Slot kekal kosong (+) sampai hasil di-schedule.</div>') + '</div>';
 }
 async function plTick(id, k, v) { await pact('tickPost', id, k, v); PL.nxB = ''; }
 async function setPeringkat(id, k) { const M = plJ('PostStat', {}); if (k === 'ok') M[id] = 'jadual'; else delete M[id]; await plSet('PostStat', M); toast(k === 'ok' ? 'Ditanda Scheduled' : 'Schedule dibatalkan'); }
@@ -122,7 +137,7 @@ async function savePostE(tarikh, id, kol) {
 
 async function tukarKol(id, kol) {
   const s = semuaSlot().find(x => x.id === id); if (!s || kolS(s) === kol) return;
-  const K = plJ('PostKol', {}); K[id] = kol; await plSet('PostKol', K); PL.edit = s.tarikh + '|' + id + '|' + kol; draw(); toast('Dipindah ke ' + ({vid: 'Video', kes: 'Clinical case', sim: 'Simpan'})[kol]);
+  const K = plMeta('kol'); K[id] = kol; await plMetaSet({kol: K}); PL.edit = s.tarikh + '|' + id + '|' + kol; draw(); toast('Dipindah ke ' + ({vid: 'Video', kes: 'Clinical case', sim: 'Simpan'})[kol]);
 }
 // ---------- Notis cuti umum (hari berturut dengan nama sama digabung, cth Tahun Baru 1–2 Jan) ----------
 const cutiL = () => plJ('CutiUmum', CUTI_ASAL);
@@ -211,7 +226,7 @@ async function plSusun() {
       let A = (PT && PT.planner && PT.planner.slots) || [];
       let x = o.id ? A.find(z => z.id === o.id) : A.find(z => z.id && z.tarikh === o.tarikh && z.tajuk === o.tajuk);
       if (!x && o.tarikh) { const n = await psApi('marketing', 'getPortal', [o.tarikh.slice(0, 7)]).catch(() => null); A = (n && n.planner.slots) || []; x = o.id ? A.find(z => z.id === o.id) : A.find(z => z.id && z.tarikh === o.tarikh && z.tajuk === o.tajuk); }
-      if (x && kolOf(x.jenis) !== kol) { const K = plJ('PostKol', {}); if (K[x.id] !== kol) { K[x.id] = kol; await plSet('PostKol', K).catch(() => 0); } }
+      if (x && kolOf(x.jenis) !== kol) { const K = plMeta('kol'); if (K[x.id] !== kol) { K[x.id] = kol; await plMetaSet({kol: K}).catch(() => 0); } }
     }
     return r;
   };
@@ -222,35 +237,32 @@ async function plSusun() {
 // Server tak simpan jenis dan tak boleh tukar tarikh: jenis → PostKol, tarikh → padam + buat semula. Status & thumbnail ikut Metricool (30 Dis).
 const MTR = 'https://static.metricool.com/';
 const SUSUN2 = [
-  {c: 'sakit gigi tengah malam', j: 'sim', st: 'naik', p: ['ig', 'fb'], th: MTR + 'common/202612/8278289-mtr_8523286976120888187.png'},
+  {c: 'sakit gigi tengah malam', j: 'sim', st: 'naik', p: ['ig', 'fb', 'gbp'], th: MTR + 'common/202612/8278289-mtr_8523286976120888187.png'},
   {c: 'geraham bongsu', j: 'kes', st: 'naik', p: ['ig', 'fb'], th: MTR + 'common/202612/8278289-mtr_16345294297283643505.jpg'},
   {c: 'ingat satu lubang', j: 'kes', st: 'naik', p: ['ig', 'fb'], th: MTR + 'planner/202612/8278289-file-3917958032578712250.jpg'},
   {c: 'sakit gigi hilang sendiri', j: 'vid', st: 'jadual', th: MTR + 'planner/202612/8278289-file-2532466384275456254.jpg'},
-  {c: 'notis: klinik tutup', j: 'sim'},
+  {c: 'notis: klinik tutup', j: 'sim', p: ['gbp']},   // GBP dah naik 28/12; IG & FB belum
   {c: 'gigi geraham hilang', j: 'kes'},
   {c: 'azam tahun baru', j: 'sim', d: '2027-01-04'},
   {c: 'gigi berlapis', j: 'sim', d: '2027-01-15'}];
-async function plSusun2() {
-  if (B.me.role !== 'Owner' || (PL.O || {}).Susun === 'v2' || PL.susun || !PL.pusat) return; PL.susun = 1;
+async function plSusun3() {
+  if (B.me.role !== 'Owner' || plMeta('susun') === 'v3' || PL.susun) return; PL.susun = 1;
   try {
-    await plSet('Susun', 'v2');
     const A = []; for (const b of ['2026-12', '2027-01']) { const r = await psApi('marketing', 'getPortal', [b]).catch(() => null); ((r && r.planner.slots) || []).forEach(x => { if (x.id && !A.some(y => y.id === x.id)) A.push(x); }); }
-    const K = plJ('PostKol', {}), M = plJ('PostStat', {}), TH = plJ('PostTh', {});
+    const K = plMeta('kol'), TH = plMeta('th'), T = plMeta('tick'), M = plJ('PostStat', {});
     for (const z of SUSUN2) {
       const X = A.filter(x => plNorm(x.tajuk).indexOf(z.c) >= 0); if (!X.length) continue;
       let x = X[0];
-      for (const y of X.slice(1)) if (!(y.ig || y.fb || y.tt)) await api('delPost', y.id).catch(() => 0);   // salinan bertindih
-      if (z.d && x.tarikh !== z.d && !(x.ig || x.fb || x.tt)) {   // alih tarikh: buat baru, padam lama
+      for (const y of X.slice(1)) if (!(y.ig || y.fb || y.tt)) await api('delPost', y.id).catch(() => 0);
+      if (z.d && x.tarikh !== z.d && !(x.ig || x.fb || x.tt)) {
         await api('savePost', {tarikh: z.d, tajuk: x.tajuk, jenis: JNS[z.j]}).catch(() => 0);
         const n = await psApi('marketing', 'getPortal', [z.d.slice(0, 7)]).catch(() => null), b = n && n.planner.slots.find(q => q.id && q.tarikh === z.d && q.tajuk === x.tajuk);
         if (b) { await api('delPost', x.id).catch(() => 0); x = b; }
       }
-      K[x.id] = z.j;
-      if (z.st) M[x.id] = 'jadual';
-      if (z.th) TH[x.id] = z.th;
-      for (const k of z.p || []) if (!x[k]) await api('tickPost', x.id, k, true).catch(() => 0);
+      K[x.id] = z.j; if (z.st) M[x.id] = 'jadual'; if (z.th) TH[x.id] = z.th;
+      for (const k of z.p || []) { if (k === 'ig' || k === 'fb') { if (!x[k]) await api('tickPost', x.id, k, true).catch(() => 0); } else T[x.id] = Object.assign({}, T[x.id] || {}, {[k]: true}); }
     }
-    await plSet('PostKol', K); await plSet('PostStat', M); await plSet('PostTh', TH); PL.th = Object.assign(PL.th || {}, TH);
+    M._kol = K; M._th = TH; M._tick = T; M._susun = 'v3'; await plSet('PostStat', M); PL.th = Object.assign(PL.th || {}, TH);
     PT = await api('getPortal', PT.bulan); PL.nxB = ''; draw(); toast('Planner dikemas kini ikut Metricool');
   } catch (e) {} finally { PL.susun = 0; }
 }
