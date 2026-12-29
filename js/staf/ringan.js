@@ -85,11 +85,13 @@ async function rgTdTambah() {
 V.rsaya = {tab: 'saya', async render() {
   const h = HOME || await loadHome(), x = (PS.state && PS.state()) || {}, has = m => !!(x.sid && x.sid[m]);
   const L = [['Payslip', 'gaji'], ['Advance & claim', 'mohon'], ['Fail saya', 'failsaya'], ['Surat saya', 'suratsaya'], ['Profil', 'saya']];
-  page('<div class="view rg"><div class="card"><h3>To-do saya</h3><div class="row"><input class="in" id="rgTdIn" maxlength="300" placeholder="Tambah to-do sendiri…" style="flex:1"><button class="btn" style="width:auto;padding:0 16px" onclick="rgTdTambah()">+</button></div>' +
+  page('<div class="view rg"><div id="rgPf"></div><div class="card"><h3>To-do saya</h3><div class="row"><input class="in" id="rgTdIn" maxlength="300" placeholder="Tambah to-do sendiri…" style="flex:1"><button class="btn" style="width:auto;padding:0 16px" onclick="rgTdTambah()">+</button></div>' +
     '<label class="small rg-cb"><input type="checkbox" id="rgTdHr"> Hari ni (naik di Hari ni)</label><div id="rgTdS"><div class="muted">Memuat…</div></div>' +
     '<div class="small">To-do dari orang lain masuk sini. Bila anda tick siap, pengirim dapat noti. Yang dah siap hilang selepas 7 hari.</div></div>' +
     '<div class="card rg-ln">' + L.map(z => '<a href="#' + z[1] + '">' + esc(z[0]) + '<span>›</span></a>').join('') +
     '<a href="' + esc(PS.root + 'sop/#p') + '">SOP<span>›</span></a>' + (has('stock') ? '<a href="stock.html#inv">Stock app<span>›</span></a>' : '') + (/lab/i.test(h.me.bahagian || '') ? '<a href="lab.html">Kes lab<span>›</span></a>' : '') + (/kaunter|counter|cs/i.test(h.me.bahagian || '') ? '<a href="klinik.html#denture">Denture<span>›</span></a>' : '') + '</div></div>');
+  psApi('pusat', 'profilSaya', []).then(p => { if (!$('rgPf')) return; const s = Sess.get() || {}, tk = d => d ? Number(d.slice(8, 10)) + ' ' + ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'][Number(d.slice(5, 7)) - 1] + ' ' + d.slice(0, 4) : '', f = [['Status', p.status], ['Mula kerja', tk(p.mula)], ['Tarikh lahir', tk(p.lahir)], ['Jawatan', p.jawatan]];
+    $('rgPf').innerHTML = '<div class="card"><div class="row" style="gap:12px"><a href="#saya" class="rg-av">' + (s.picture ? '<img src="' + esc(s.picture) + '" alt="" referrerpolicy="no-referrer">' : esc((p.nama || '?')[0])) + '</a><div style="flex:1"><b style="font-size:17px">' + esc(p.nama) + '</b><div class="small">Butiran diset oleh manager. Salah? Mesej Ruby di Chat.</div></div></div><div class="rg-st4" style="margin-top:10px">' + f.map(x => '<div><small>' + x[0] + '</small><b style="font-size:14px">' + esc(x[1] || '—') + '</b></div>').join('') + '</div><a class="lnk" href="#suratsaya">Surat saya ›</a></div>'; }).catch(() => {});
   const [a, b] = await Promise.all([RG.h ? Promise.resolve(RG.h.todo) : rgP('todoSaya'), api('listTodo').catch(() => [])]);
   RG.h = RG.h || {todo: []}; RG.h.todo = a; RG.todoLama = b || []; rgTdSaya();
 }};

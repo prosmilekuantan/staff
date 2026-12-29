@@ -29,6 +29,17 @@
   ],
   "shortcuts": [
     {
+      "name": "Admin",
+      "short_name": "Admin",
+      "url": "./adm.html#hari",
+      "icons": [
+        {
+          "src": "icon-mgr-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
       "name": "Accounting",
       "short_name": "Accounting",
       "url": "./akaun.html#sale",

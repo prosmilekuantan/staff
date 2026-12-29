@@ -16,7 +16,7 @@ a,button{display:block;width:100%;margin-top:12px;min-height:50px;border:0;borde
 <body><div class="k">
 <img src="icon-mgr-192.png" alt="PROSmile Admin">
 <h1>PROSmile Admin</h1>
-<p id="m">App admin: sales, resit, gaji, hutang supplier. Ada window Staff untuk clock in, cuti dan payslip.</p>
+<p id="m">App admin: Hari ni, roster, staf & surat. Accounting: klik kanan ikon › Accounting. Ada window Staff untuk clock in, cuti dan payslip.</p>
 <button class="g" id="ins" hidden>Install app di phone ni</button>
 <p id="ios" hidden>iPhone: tekan butang Share, kemudian <b>Add to Home Screen</b>.</p>
 <a class="h" href="index.html">Buka / log masuk</a>
@@ -29,7 +29,7 @@ a,button{display:block;width:100%;margin-top:12px;min-height:50px;border:0;borde
   try { localStorage.setItem('psApp', 'mgr'); } catch (e) {}
   if (app && s) try { localStorage.setItem('psWin', 'manager'); } catch (e) {}   // V62: buka terus window Admin (Ruby boleh ⇄ Staff)
   if (!app && !window.PS_DIR) { location.replace('admin/mgr.html' + location.hash); return; }   // V64: install dari folder app sendiri
-  if (app) { const lp = innerWidth >= 1000 && !/Mobi|Android/i.test(navigator.userAgent); if (!s && lp) sessionStorage.setItem('psReturn', 'akaun.html#sale'); location.replace(s ? (lp ? 'akaun.html#sale' : 'staf.html#utama') : 'index.html'); return; }   // V92: laptop terus ke Accounting
+  if (app) { const lp = innerWidth >= 1000 && !/Mobi|Android/i.test(navigator.userAgent); if (!s && lp) sessionStorage.setItem('psReturn', 'adm.html#hari'); location.replace(s ? (lp ? 'adm.html#hari' : 'staf.html#utama') : 'index.html'); return; }   // V102: laptop terus ke Admin (Accounting: klik kanan ikon › Accounting)
   if (/iPhone|iPad/.test(navigator.userAgent)) document.getElementById('ios').hidden = false;
   let ev = null; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; document.getElementById('ins').hidden = false; });
   document.getElementById('ins').onclick = async () => { if (!ev) return; ev.prompt(); await ev.userChoice; ev = null; document.getElementById('ins').hidden = true; document.getElementById('m').textContent = 'Siap. Buka ikon PROSmile Admin di home screen.'; };
