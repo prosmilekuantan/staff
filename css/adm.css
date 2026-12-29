@@ -45,3 +45,10 @@
 .akb{display:grid;grid-template-columns:130px 120px 1fr 120px 170px 60px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid #f3f3f3;font-size:13px}.akb.hd{font-size:11.5px;color:#888;font-weight:800;border-bottom:1.5px solid #eee;margin-top:10px}
 .ast{display:grid;grid-template-columns:1.2fr 2fr 140px 110px 60px;gap:8px;align-items:center;margin-top:6px}.ast.hd{font-size:11.5px;color:#888;font-weight:800;margin-top:10px}
 @media(max-width:1350px){.adg{grid-template-columns:1fr}.akg2{grid-template-columns:1fr}}
+
+/* Dokumen syarikat (js/dokumen.js) */
+.dkw{display:flex;flex-direction:column;gap:12px;max-width:900px}.dkw>.card{margin:0}
+.dkf{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}.dkf .in{width:auto;flex:1;min-width:160px}.dkf label{display:flex;flex-direction:column;gap:3px}
+.dkr{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #f0f0f0;font-size:14px}.dkr input{width:18px;height:18px}
+.dkb{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:10px;position:sticky;bottom:70px;background:#fff;padding:8px 0}.dkb span{flex:1;font-size:13px;font-weight:800}
+.dkb .btn.sm{width:auto;min-height:36px;padding:0 14px}.dkb .btn.gold{background:#d4af37;color:#111}.dkb .btn:disabled{opacity:.45}

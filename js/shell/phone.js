@@ -55,7 +55,7 @@ PS.TAB = function (w, x) {
     ['resit', 'Resit', 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h4', [['Resit', 'staf.html#resit'], ['Invoice maker', 'staf.html#invoice'], ['Petty cash', 'staf.html#petty']]],
     ['planner', 'Planner', 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4', [['Planner', 'staf.html#planner'], ['Calendar', 'staf.html#calendar']]],
     ['laporan', 'Laporan', 'M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6', (PS.akHp && PS.akHp() ? [['Laporan', 'klinik.html#laporan'], ['Accounting', 'staf.html#akaunr']] : [['Laporan', 'klinik.html#laporan'], ['Daily sale', 'akaun.html#sale'], ['Expenses', 'akaun.html#x/inbox'], ['Gaji', 'akaun.html#gaji'], ['Laporan tahunan', 'akaun.html#tahun'], ['Analisa', 'akaun.html#analisa']])],
-    ['lagi', 'Lagi', 'M5 12h.01M12 12h.01M19 12h.01', [['Semua menu', 'staf.html#lagi']]]];
+    ['lagi', 'Lagi', 'M5 12h.01M12 12h.01M19 12h.01', [['Semua menu', 'staf.html#lagi'], ['Dokumen syarikat', 'staf.html#dokumen']]]];
   if (w === 'dr') return [
     ['hari', 'Hari ini', 'M12 8v4l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', [['Hari ini', 'staf.html#utama'], ['Pending', 'staf.html#pending']]],
     ['cuti', 'Cuti', 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4', [['Cuti & pengganti', 'klinik.html#cutidr'], ['Roster', 'staf.html#roster']]],

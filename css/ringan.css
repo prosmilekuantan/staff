@@ -23,3 +23,10 @@
 .ps-bot a{position:relative}.ps-bot .rg-lc{position:absolute;top:2px;left:calc(50% + 6px);background:#b42318;color:#fff;font-style:normal;font-size:10px;font-weight:900;border-radius:999px;min-width:16px;height:16px;line-height:16px;padding:0 4px}
 body.rg-on #psPl{display:none}
 .rg-av{width:56px;height:56px;border-radius:99px;background:#111;color:#d4af37;font-size:22px;font-weight:900;display:flex;align-items:center;justify-content:center;overflow:hidden;text-decoration:none;flex:none}.rg-av img{width:100%;height:100%;object-fit:cover}
+
+/* Dokumen syarikat (js/dokumen.js) */
+.dkw{display:flex;flex-direction:column;gap:12px;max-width:900px}.dkw>.card{margin:0}
+.dkf{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}.dkf .in{width:auto;flex:1;min-width:160px}.dkf label{display:flex;flex-direction:column;gap:3px}
+.dkr{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #f0f0f0;font-size:14px}.dkr input{width:18px;height:18px}
+.dkb{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:10px;position:sticky;bottom:70px;background:#fff;padding:8px 0}.dkb span{flex:1;font-size:13px;font-weight:800}
+.dkb .btn.sm{width:auto;min-height:36px;padding:0 14px}.dkb .btn.gold{background:#d4af37;color:#111}.dkb .btn:disabled{opacity:.45}

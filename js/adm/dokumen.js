@@ -1,0 +1,2 @@
+// Admin › Dokumen: dokumen rasmi syarikat. Tambah di atas, senarai di bawah (js/dokumen.js).
+AV2.dokumen = async function () { DK.z = await api('dokSenarai'); page('<div class="view ad">' + admKp('Dokumen syarikat', 'SSM, Borang C, lesen, sijil cukai… Owner boleh tengok & kongsi dari Owner app › Lagi › Dokumen syarikat.') + '<div id="dkBox" class="dkw"></div></div>'); dkLukis($('dkBox'), true); };
