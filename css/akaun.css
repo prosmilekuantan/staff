@@ -97,3 +97,7 @@ body.ak-lab .ds-bdl{border-top-color:#14b8a6}
 .bbj table{width:100%;border-collapse:collapse;font-size:13.5px;margin:8px 0}.bbj th,.bbj td{border-bottom:1px solid #eee;padding:7px 8px;text-align:left;vertical-align:top}.bbj th{background:#f6f6f6;font-size:12px;color:#555}
 .bbj td.r{text-align:right}.bbj tr.t td{font-weight:900;border-top:1.5px solid #ccc}.bb2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.bbu{margin-top:10px}.bbu summary{cursor:pointer;font-weight:800;color:#7c3aed}
 @media(max-width:700px){.bb2{grid-template-columns:1fr}.bbj{overflow-x:auto}}
+/* V132: butang 🧪 Isi lab (servis yang perlukan kos lab, belum diisi) */
+.ds-lab{display:inline-block;background:#dc2626;color:#fff!important;font-weight:800;border-radius:8px;padding:3px 9px;cursor:pointer;animation:dsKelip 1s ease-in-out infinite;text-decoration:none}
+@keyframes dsKelip{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(220,38,38,.6)}50%{opacity:.55;box-shadow:0 0 0 6px rgba(220,38,38,0)}}
+@media (prefers-reduced-motion:reduce){.ds-lab{animation:none}}
