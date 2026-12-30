@@ -1,7 +1,7 @@
 // PROSmile Marketing · langkah.js (V87) · Panel petak Planner: 4 langkah
 // 1 💡 Idea → 2 📋 Buat dalam Claude → 3 ⬆ Upload hasil → 4 📅 Schedule
 // Claude kekal di luar app: app cuma salin prompt dan terima fail siap.
-const LK_NAMA = {vid: 'Video', kes: 'Clinical case', sim: 'Simpan'};
+const LK_NAMA = {vid: 'Video', kes: 'Clinical case', sim: 'Simpan', tt: 'TikTok sahaja'};
 const LK_BUAT = {
   sim: ['📋 Prompt poster', 'Paste dalam chat Claude. Claude buat poster/carousel. Bila puas hati, download.'],
   kes: ['📋 Prompt clinical case', 'Paste dalam chat Claude dan upload gambar before/after pesakit (tanpa muka/nama). Bila puas hati, download.'],
@@ -66,7 +66,7 @@ function editView() {
   const tk = s ? s.tarikh : dd, cuti = lkCuti(tk);
   const lk = (n, t, on, sudah, isi) => '<div class="lk' + (on ? ' on' : '') + (sudah ? ' ok' : '') + '"><div class="lkh"><i>' + (sudah ? '✓' : n) + '</i><b>' + t + '</b></div>' + (on || sudah ? '<div class="lkb">' + isi + '</div>' : '') + '</div>';
   const top = '<div class="card pge" id="pgEd"><div class="kv"><b>' + tkhP(tk) + ' · ' + LK_NAMA[kol] + '</b><button class="lnk" onclick="PL.edit=\'\';draw()">Tutup</button></div>' +
-    '<div class="small">' + KOL.find(x => x[0] === kol)[2] + (cuti ? ' · <b>' + esc(cuti) + '</b>' : '') + '</div>';
+    '<div class="small">' + (KOL.find(x => x[0] === kol) || [0, 0, 'Video untuk TikTok sahaja'])[2] + (cuti ? ' · <b>' + esc(cuti) + '</b>' : '') + '</div>';
   if (!boleh) return top + (ada ? '<div class="lb">' + esc(s.tajuk) + '</div><div class="small">Peringkat: ' + p.t + '</div>' : '<div class="small">Masih kosong.</div>') + '</div>';
   if (false) return top + lk(1, '💡 Idea', true, false,
       '<div class="small">Tekan 💡 untuk minta idea dari Claude, atau tulis terus idea bang.</div><input class="in" id="pe_t" placeholder="Idea / tajuk (cth: Azam tahun baru: jaga gigi)">' +

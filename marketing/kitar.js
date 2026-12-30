@@ -2,10 +2,10 @@
 // Content yang belum dijadual disimpan dalam kunci 'Shoot' (entri 'c:…'). Bila Schedule, ia jadi post pada slot yang dipilih.
 const KT = {kol: 'sim', sub: 'edu', slot: '', baru: '', lp: 'tunggu', jad: ''};
 // V117: Video ada 3 jenis — Edukasi (prompt idea) · Q&A (soalan sedia ada atau prompt soalan) · Clinical (tiada prompt, guna footage yang ada)
-const KT_SUB = {edu: 'Edukasi', qa: 'Q&A', kli: 'Clinical'};
+const KT_SUB = {edu: 'Edukasi', qa: 'Q&A', kli: 'Clinical', tt: 'TikTok'};   // V139: TikTok = video trending untuk TikTok sahaja (tak masuk grid IG)
 const ktNama = x => KT_N[x.kol] + (x.kol === 'vid' && x.sub ? ' · ' + KT_SUB[x.sub] : '');
-const ktTanpaIdea = () => KT.kol === 'kes' || (KT.kol === 'vid' && KT.sub === 'kli');
-const KT_N = {vid: 'Video', kes: 'Clinical case', sim: 'Simpan'};
+const ktTanpaIdea = () => KT.kol === 'kes' || (KT.kol === 'vid' && (KT.sub === 'kli' || KT.sub === 'tt'));
+const KT_N = {vid: 'Video', kes: 'Clinical case', sim: 'Simpan', tt: 'TikTok sahaja'};
 const KT_P = {vid: '📋 Prompt skrip video', kes: '📋 Prompt clinical case', sim: '📋 Prompt poster'};
 const KT_H = {vid: 'Paste dalam Claude: Claude tulis skrip. Tampal skrip di bawah supaya boleh baca masa shoot. Lepas shoot, upload raw footage dalam Claude untuk edit.',
   kes: 'Paste dalam Claude dan upload gambar before/after (tanpa muka/nama). Bila puas hati, download.', sim: 'Paste dalam Claude: Claude buat poster/carousel. Bila puas hati, download.'};
@@ -61,6 +61,8 @@ function ktEditTeks(c) {
     '1. Kad soalan sentiasa terapung di bahagian atas sepanjang video, tema PROSmile (hitam, emas, putih). Tulis semula soalan dengan kemas (betulkan ejaan, kekalkan maksud). Jangan guna logo NGL.',
     '2. Caption perkataan demi perkataan di tengah bawah, perkataan penting highlight emas.', '3. Ganti stock footage dengan animasi ringkas (gigi, gusi, ikon) ikut isi jawapan. Doktor kekal nampak: hybrid manusia + animasi.',
     '4. 9:16, bawah 60 saat, BM santai. Potong jeda dan salah sebut.', '5. Penutup: CTA ke dentalcentrekuantan.com + logo PROSmile.', 'Dalam caption dan teks, guna "anda", jangan guna "kau".'].join('\n');
+  if (sub === 'tt') return ['EDIT VIDEO TIKTOK · PROSMILE', 'Video: ' + c.tajuk, 'Saya lampirkan raw footage untuk video TikTok sahaja (ikut trend / sound trending).', 'Gaya:',
+    '1. Hook dalam 1 saat pertama.', '2. Ikut format trend (sound, teks atas skrin, potongan laju). Tak perlu cantik macam grid IG.', '3. Teks besar dan mudah dibaca, BM santai.', '4. 9:16, 7–30 saat.', '5. Akhir: nama PROSmile Kuantan ringkas, tiada CTA panjang.', 'Dalam caption dan teks, guna "anda", jangan guna "kau".'].join('\n');
   if (sub === 'kli') return ['EDIT VIDEO CLINICAL · PROSMILE', 'Prosedur: ' + c.tajuk, 'Saya lampirkan raw footage prosedur. Edit ikut style klinikal macam biasa:',
     '1. Hook di awal.', '2. Langkah bernombor, satu bunyi kesan setiap langkah.', '3. Tunjuk gigi dirawat dengan anak panah + nombor gigi sahaja (jangan bulatkan gigi).', '4. Sebut makmal dalaman kami bila berkaitan.',
     '5. Bawah 60 saat, 9:16, BM santai.', '6. Penutup: CTA ke galeri kes dentalcentrekuantan.com.', 'Dalam caption dan teks, guna "anda", jangan guna "kau".'].join('\n');
@@ -96,8 +98,8 @@ V['buat'] = function () {
       '<div class="shj">' + Object.keys(SH_J).map(k => '<button class="' + (KT.kol === k ? 'on' : '') + '" onclick="KT.kol=\'' + k + '\';KT.slot=\'\';draw()"><span>' + SH_J[k][0] + '</span>' + KT_N[k] + '</button>').join('') + '</div>' +
       (KT.slot ? '<div class="ktslot">Untuk slot <b>' + tkhP(KT.slot) + '</b>' + (lkCuti(KT.slot) ? ' · ' + esc(lkCuti(KT.slot)) : '') + ' <button class="lnk" onclick="KT.slot=\'\';draw()">buang</button></div>' : '<div class="small">Tarikh dipilih masa Schedule nanti.</div>') +
       (KT.kol === 'vid' ? '<div class="ktsub">' + Object.keys(KT_SUB).map(k => '<button class="' + (KT.sub === k ? 'on' : '') + '" onclick="KT.sub=\'' + k + '\';KT.cad=null;draw()">' + KT_SUB[k] + '</button>').join('') + '</div>' : '') +
-      (ktTanpaIdea() ? '<div class="lk on"><div class="lkh"><i>1</i><b>' + (KT.kol === 'kes' ? 'Kes apa?' : 'Prosedur apa?') + '</b></div><div class="lkb"><div class="small">Tak perlu prompt idea. Guna gambar / footage yang dah ada.</div>' +
-        '<input class="in" id="kt_t" placeholder="' + (KT.kol === 'kes' ? 'cth: RCT + crown 46' : 'cth: Cabut geraham bongsu 38') + '"><button class="btn gold" onclick="ktSetuju()">✓ Teruskan</button></div></div>' +
+      (ktTanpaIdea() ? '<div class="lk on"><div class="lkh"><i>1</i><b>' + (KT.kol === 'kes' ? 'Kes apa?' : KT.sub === 'tt' ? 'Video TikTok apa?' : 'Prosedur apa?') + '</b></div><div class="lkb"><div class="small">Tak perlu prompt idea. Guna gambar / footage yang dah ada.</div>' +
+        '<input class="in" id="kt_t" placeholder="' + (KT.kol === 'kes' ? 'cth: RCT + crown 46' : KT.sub === 'tt' ? 'cth: Trend POV doktor gigi' : 'cth: Cabut geraham bongsu 38') + '"><button class="btn gold" onclick="ktSetuju()">✓ Teruskan</button></div></div>' +
         '<div class="lk"><div class="lkh"><i>2</i><b>' + (KT.kol === 'vid' ? 'Edit → Upload hasil' : 'Prompt ke Claude') + '</b></div></div></div>' :
       '<div class="lk on"><div class="lkh"><i>1</i><b>' + (KT.kol === 'vid' && KT.sub === 'qa' ? 'Soalan' : 'Idea') + '</b></div><div class="lkb"><div class="small">' + (KT.kol === 'vid' && KT.sub === 'qa' ? 'Tampal soalan yang dah ada (NGL, bank soalan, komen), satu baris satu soalan. Atau tekan 💡 untuk minta 5 soalan dari Claude.' : 'Tekan 💡, paste dalam Claude, kemudian tampal 5 idea Claude di sini. Tick yang abang setuju: semua masuk senarai untuk slot akan datang.') + '</div>' +
       '<button class="btn" onclick="ktIdea()">💡 ' + (KT.kol === 'vid' && KT.sub === 'qa' ? 'Prompt soalan (5)' : 'Prompt idea (5 idea)') + '</button>' +
@@ -193,7 +195,7 @@ async function ktGuna(id) { const x = ktGet(id); if (!x) return; await ktSet(id,
 function ktPilihJadual(id) { KT.jad = KT.jad === id ? '' : id; draw(); }
 async function ktJadual(id, d) {
   const c = ktGet(id); if (!c || !d) return;
-  try { await pact('savePost', {tarikh: d, tajuk: c.tajuk, jenis: JNS[c.kol]}); } catch (e) { return toast(e.message, true); }
+  try { await pact('savePost', {tarikh: d, tajuk: c.tajuk, jenis: JNS[c.kol === 'vid' && c.sub === 'tt' ? 'tt' : c.kol]}); } catch (e) { return toast(e.message, true); }
   PL.nxB = ''; await plNext();
   const s = semuaSlot().filter(x => x.id && x.tarikh === d && x.tajuk === c.tajuk).pop(); if (!s) return toast('Tak jumpa post baru · cuba refresh', true);
   const M = plJ('PostStat', {}); M[s.id] = 'jadual'; M._mb = Object.assign({}, M._mb || {}, {[s.id]: 1}); await plSet('PostStat', M);
@@ -210,14 +212,14 @@ V['hasil'] = function () {
   lkMuatBanyak(C.map(x => x.id).concat(Lama.map(s => s.id)));
   const pills = '<div class="shp">' + [['tunggu', 'Tunggu hasil', C.length + Lama.length], ['jadual', 'Scheduled', Jd.length]].map(x => '<button class="' + (KT.lp === x[0] ? 'on' : '') + '" onclick="KT.lp=\'' + x[0] + '\';draw()">' + x[1] + ' ' + x[2] + '</button>').join('') + '</div>';
   const tag = (ok, t) => '<span class="shk' + (ok ? ' ok' : '') + '">' + (ok ? '✓ ' : '') + t + '</span>';
-  const gmb = (id, kol) => PL.th && PL.th[id] ? '<img class="shim" src="' + PL.th[id] + '" alt="">' : '<span class="shi">' + SH_J[kol][0] + '</span>';
+  const gmb = (id, kol) => PL.th && PL.th[id] ? '<img class="shim" src="' + PL.th[id] + '" alt="">' : '<span class="shi">' + (SH_J[kol] || ['♪'])[0] + '</span>';
   const skr = x => x.skrip ? '<details class="ktsk"><summary>📜 Baca skrip</summary><div>' + esc(x.skrip).replace(/\n/g, '<br>') + '</div></details>' : '';
-  const rowC = x => { const nF = (PL.fl[x.id] || []).length, sl = ktSlotKosong(x.kol);
+  const rowC = x => { const nF = (PL.fl[x.id] || []).length, tt = x.kol === 'vid' && x.sub === 'tt', sl = tt ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map(i => tambahHr(today, i)) : ktSlotKosong(x.kol);
     return '<div class="shr">' + gmb(x.id, x.kol) + '<div class="sht"><b>' + esc(x.tajuk) + '</b><div class="small">' + ktNama(x) + '</div>' +
       '<div class="shks">' + tag(true, 'Idea') + tag(true, x.kol === 'vid' ? 'Skrip' : 'Prompt') + tag(nF > 0, 'Upload' + (nF ? ' (' + nF + ')' : '')) + tag(false, 'Schedule') + '</div>' + skr(x) + nkFail(x.id) +
       '<div class="sha"><button class="btn" onclick="' + (x.kol === 'vid' ? 'ktPromptEdit' : 'ktPrompt') + '(\'' + x.id + '\')">📋 Prompt</button><button class="btn' + (nF ? '' : ' gold') + '" onclick="lkUpload(\'' + x.id + '\')"' + (PL.naik === x.id ? ' disabled' : '') + '>' + (PL.naik === x.id ? 'Upload…' : '⬆ Upload hasil') + '</button>' +
       '<button class="btn dark" onclick="ktPilihJadual(\'' + x.id + '\')"' + (nF ? '' : ' disabled') + '>📅 Schedule</button></div>' +
-      (KT.jad === x.id ? '<div class="ktj"><div class="small">Pilih tarikh (slot ' + KT_N[x.kol] + ' yang masih kosong):</div><div class="pills">' + (sl.length ? sl.map(d => '<button class="pill' + (d === x.slot ? ' on' : '') + '" onclick="ktJadual(\'' + x.id + '\',\'' + d + '\')">' + tkhP(d) + '</button>').join('') : '<span class="small">Tiada slot kosong 6 minggu ni.</span>') + '</div></div>' : '') +
+      (KT.jad === x.id ? '<div class="ktj"><div class="small">' + (tt ? 'Pilih tarikh post TikTok:' : 'Pilih tarikh (slot ' + KT_N[x.kol] + ' yang masih kosong):') + '</div><div class="pills">' + (sl.length ? sl.map(d => '<button class="pill' + (d === x.slot ? ' on' : '') + '" onclick="ktJadual(\'' + x.id + '\',\'' + d + '\')">' + tkhP(d) + '</button>').join('') : '<span class="small">Tiada slot kosong 6 minggu ni.</span>') + '</div></div>' : '') +
       '<button class="lnk" onclick="ktBuang(\'' + x.id + '\')">Buang</button></div></div>'; };
   const rowL = s => { const k = kolS(s), nF = (PL.fl[s.id] || []).length;
     return '<div class="shr">' + gmb(s.id, k) + '<div class="sht"><b>' + esc(s.tajuk) + '</b><div class="small">' + KT_N[k] + '</div>' +

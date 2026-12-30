@@ -8,7 +8,7 @@ const HARI = ['', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab', 'Ahd'];
 const PCOL = {ig: '#C13584', fb: '#1877F2', tt: '#111', yt: '#FF0000', gbp: '#34A853'};
 const PNAMA = {ig: 'IG', fb: 'FB', tt: 'TikTok', yt: 'YT', gbp: 'Google'};
 // V114: platform ikut jenis — Video: IG·FB·YouTube · Clinical case: IG·FB · Simpan (poster): IG·FB·Google (Business Profile). TikTok urusan Ayu, tak masuk Planner.
-const PL_PLAT = {vid: ['ig', 'fb', 'yt', 'tt'], kes: ['ig', 'fb', 'tt'], sim: ['ig', 'fb', 'gbp', 'tt']};
+const PL_PLAT = {vid: ['ig', 'fb', 'yt', 'tt'], kes: ['ig', 'fb', 'tt'], sim: ['ig', 'fb', 'gbp', 'tt'], tt: ['tt']};
 const plat = kol => PL_PLAT[kol] || ['ig', 'fb', 'tt'];
 // Data tambahan disimpan dalam kunci PostStat (server Pusat hanya terima kunci tertentu): _kol (jenis) · _th (thumbnail link) · _tick (YouTube/Google) · _susun
 const plMeta = k => { const v = plJ('PostStat', {})['_' + k]; return v && typeof v === 'object' ? v : (v || {}); };
@@ -25,10 +25,10 @@ async function plTickX(id, k, v) {
   const T = plMeta('tick'); T[id] = Object.assign({}, T[id] || {}, {[k]: v}); await plMetaSet({tick: T}); draw();
 }
 const KOL = [['vid', 'Video Dr', 'Pitch idea → skrip → shoot'], ['kes', 'Kes sebenar', 'Gambar before / after pesakit'], ['sim', 'Untuk disimpan', 'Tips, notis, info untuk orang save']];
-const JNS = {vid: 'Edukasi', kes: 'Before/after', sim: 'Santai'};   // V112: nama yang server Marketing kenal (nama lain jadi Santai)
+const JNS = {vid: 'Edukasi', kes: 'Before/after', sim: 'Santai', tt: 'TikTok'};   // V112: nama yang server Marketing kenal (nama lain jadi Santai)
 // V112/V114: jenis sebenar disimpan dalam PostStat._kol (id → vid/kes/sim), sebab server simpan semua sebagai Santai
 const kolS = s => ((s && s.id && plMeta('kol')[s.id]) || kolOf(s && s.jenis));
-const kolOf = j => /video|edukasi/i.test(j) ? 'vid' : /kes|before|after/i.test(j) ? 'kes' : 'sim';   // nama lama (Edukasi, Before/after, Santai) pun dikenali
+const kolOf = j => /tiktok/i.test(j) ? 'tt' : /video|edukasi/i.test(j) ? 'vid' : /kes|before|after/i.test(j) ? 'kes' : 'sim';   // nama lama (Edukasi, Before/after, Santai) pun dikenali
 const CUTI_ASAL = [['2026-12-25', 'Krismas'], ['2027-01-01', 'Tahun Baru'], ['2027-01-02', 'Tahun Baru (cuti klinik)'], ['2027-02-06', 'Tahun Baru Cina'], ['2027-02-07', 'Tahun Baru Cina (hari kedua)'], ['2027-03-10', 'Hari Raya Aidilfitri'], ['2027-03-11', 'Hari Raya Aidilfitri (hari kedua)'], ['2027-05-01', 'Hari Pekerja'], ['2027-05-17', 'Hari Raya Aidiladha'], ['2027-05-20', 'Hari Wesak'], ['2027-06-06', 'Awal Muharram'], ['2027-07-30', 'Hari Keputeraan Sultan Pahang']];
 // Content yang dah ada dalam Metricool / page Content (23 Dis). Masuk sekali sahaja ke Planner.
 const IMPORT1 = [
@@ -66,7 +66,7 @@ async function plMetricool(id) {
   try { const x = semuaSlot().find(q => q.id === id); if (x) { const k = kolS(x), dari = ((typeof shInfo === 'function' ? shInfo() : {})[id] || {}).dari || ''; let FL = (PL.fl && (PL.fl[id] || PL.fl[dari])) || [];
     if (!FL.length) { const o = await psApi('pusat', 'mkFailSenarai', [[id, dari].filter(Boolean)]).catch(() => ({})); FL = (o[id] || []).concat(o[dari] || []); }
     const F = FL.map(f => f.u).filter(Boolean);
-    await psApi('pusat', 'waKitSimpan', [{tarikh: x.tarikh, tajuk: x.tajuk, jenis: ({vid: 'Video', kes: 'Clinical case', sim: 'Poster'})[k], fail: k === 'sim' ? [F[0], F[F.length - 1]].filter((v, i, A) => v && A.indexOf(v) === i) : F.slice(0, 1),
+    await psApi('pusat', 'waKitSimpan', [{tarikh: x.tarikh, tajuk: x.tajuk, jenis: ({vid: 'Video', kes: 'Clinical case', sim: 'Poster', tt: 'Video'})[k], fail: k === 'sim' ? [F[0], F[F.length - 1]].filter((v, i, A) => v && A.indexOf(v) === i) : F.slice(0, 1),
       caption: x.tajuk + (k === 'sim' ? ' · Save untuk family 🙏' : '') + ' · Penuh di IG @prosmile.kuantan'}]); } } catch (e) {}
 }
 // V117: platform berwarna sendiri ikut jenis bila dah schedule (🕒) atau dah naik (✓). Tick manual hanya rekod lama (post lama yang naik sebahagian platform je).
@@ -81,8 +81,8 @@ function gridView() {
     const th = s && s.id && PL.th && PL.th[s.id] && (p.k === 'ok' || p.k === 'dh' || p.k === 'mb') ? PL.th[s.id] : '';
     return '<div class="pgc' + (PL.edit === key ? ' sel' : '') + '"><button class="pgt ' + (p.k === 'bl' ? 'ks' : p.k) + (th && (p.k === 'ok' || p.k === 'dh' || p.k === 'mb') ? ' th" style="background-size:cover;background-position:center;background-image:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.05) 40%,rgba(0,0,0,.75)),url(' + th + ')' : '') + '"' + (canEd ? (s && s.id ? ' onclick="PL.edit=\'' + key + '\';draw();setTimeout(()=>$(\'pgEd\')&&$(\'pgEd\').scrollIntoView({block:\'center\'}),30)"' : ' onclick="ktDariPlan(\'' + kol + '\',\'' + cd + '\')"') : '') + '>' +
       '<span class="pga"><b>' + tkhP(cd) + '</b>' + (p.k === 'ok' ? '<i class="ok">🕒 Scheduled</i>' : p.k === 'mb' ? '<i class="bl">📤 Belum di Metricool</i>' : p.k === 'dh' ? '' : '<i class="ks">Masih kosong</i>') + '</span>' +
-      (p.k === 'ks' || p.k === 'bl' ? '<span class="pgm"><em>+</em>' + ({vid: 'Video', kes: 'Clinical case', sim: 'Simpan'})[kol] + '</span>'
-        : ((p.k === 'ok' || p.k === 'mb') && !th ? '<span class="pgk2">' + (p.k === 'mb' ? '📤' : '🕒') + '</span>' : '') + (th ? '' : '<span class="pgm">' + esc(s.tajuk) + '</span><span class="pgj">' + ({vid: 'Video', kes: 'Clinical case', sim: 'Simpan'})[kol] + '</span>')) + '</button>' +
+      (p.k === 'ks' || p.k === 'bl' ? '<span class="pgm"><em>+</em>' + ({vid: 'Video', kes: 'Clinical case', sim: 'Simpan', tt: 'TikTok'})[kol] + '</span>'
+        : ((p.k === 'ok' || p.k === 'mb') && !th ? '<span class="pgk2">' + (p.k === 'mb' ? '📤' : '🕒') + '</span>' : '') + (th ? '' : '<span class="pgm">' + esc(s.tajuk) + '</span><span class="pgj">' + ({vid: 'Video', kes: 'Clinical case', sim: 'Simpan', tt: 'TikTok'})[kol] + '</span>')) + '</button>' +
       '<span class="pgp">' + plat(kol).map(k => { const on = s && s.id && plChipOn(s, k); return '<s class="' + (on ? 'on' : '') + '" style="--c:' + PCOL[k] + '">' + (on ? plChipTanda(s) : '') + PNAMA[k] + '</s>'; }).join('') + '</span></div>';
   };
   // V82: muat thumbnail semua post dalam grid (sekali, kemudian lukis semula)
@@ -96,11 +96,15 @@ function gridView() {
       (T.length ? T : lalu ? [] : [null]).forEach(s => IT.push({d: s ? s.tarikh : hariCadang(m, kol), ki: ki, s: s, kol: kol, m: m}));
     });
   });
+  // V139: suis IG / TikTok. IG = 3 kolum biasa. TikTok = semua content IG (naik TikTok juga) + video TikTok sahaja. Tiada data tambahan, cuma tapis.
+  if (PL.gv === 'tt') S.filter(s => s.id && kolS(s) === 'tt' && W.some(m => dlm(s, m))).forEach(s => IT.push({d: s.tarikh, ki: 3, s: s, kol: 'tt', m: isnin(s.tarikh)}));
   IT.sort((a, b) => b.d.localeCompare(a.d) || b.ki - a.ki);
   const rows = IT.map(x => tile(x.s, x.kol, x.m)).join('');
   return '<div class="card pgk"><div class="row" style="gap:6px;flex-wrap:wrap"><span class="st w">' + (k0.ks + k0.bl) + ' masih kosong</span><span class="st ok">' + k0.ok + ' scheduled</span><span class="st">' + k0.dh + ' dah naik</span></div>' +
       ktIngat() + '<div class="small">Macam grid IG: tarikh paling jauh di kiri atas, turun ke hari ni. Petak putus-putus = masih kosong. Petak hitam = dah ada tajuk (tunggu shoot/edit). Bawah: platform (berwarna = dah post). Tekan petak untuk isi atau ubah.</div></div>' +
     editView() +
+    '<div class="row" style="gap:6px;margin:6px 0"><button class="pill' + (PL.gv !== 'tt' ? ' dk on' : '') + '" onclick="PL.gv=\'ig\';draw()">📷 IG</button><button class="pill' + (PL.gv === 'tt' ? ' dk on' : '') + '" onclick="PL.gv=\'tt\';draw()">♪ TikTok</button>' +
+      (PL.gv === 'tt' ? '<button class="pill" onclick="KT.kol=\'vid\';KT.sub=\'tt\';KT.slot=\'\';KT.baru=\'\';PL.edit=\'\';tab(\'buat\')">+ Video TikTok sahaja</button>' : '') + '</div>' +
     '<div class="pgg">' + rows + '</div>' +
     (B.me.role === 'Owner' ? '<details class="card"><summary style="font-weight:800;cursor:pointer">⚙ Tarikh cuti umum (untuk notis)</summary><div class="small">Satu baris satu cuti: tarikh, kemudian nama. Sahkan dengan kalendar klinik.</div><textarea class="in" id="ct_l" rows="8">' + esc(cutiL().map(c => c[0] + ' ' + c[1]).join('\n')) + '</textarea><button class="btn ghost" onclick="cutiSimpan()">Simpan tarikh cuti</button></details>' +
       // V70: Pola posting dibuang — 3 kolum tetap (Video · Clinical case · Simpan), sasaran 1 setiap kolum seminggu
@@ -132,7 +136,7 @@ async function savePostE(tarikh, id, kol) {
 
 async function tukarKol(id, kol) {
   const s = semuaSlot().find(x => x.id === id); if (!s || kolS(s) === kol) return;
-  const K = plMeta('kol'); K[id] = kol; await plMetaSet({kol: K}); PL.edit = s.tarikh + '|' + id + '|' + kol; draw(); toast('Dipindah ke ' + ({vid: 'Video', kes: 'Clinical case', sim: 'Simpan'})[kol]);
+  const K = plMeta('kol'); K[id] = kol; await plMetaSet({kol: K}); PL.edit = s.tarikh + '|' + id + '|' + kol; draw(); toast('Dipindah ke ' + ({vid: 'Video', kes: 'Clinical case', sim: 'Simpan', tt: 'TikTok'})[kol]);
 }
 // ---------- Notis cuti umum (hari berturut dengan nama sama digabung, cth Tahun Baru 1–2 Jan) ----------
 const cutiL = () => plJ('CutiUmum', CUTI_ASAL);
