@@ -144,26 +144,40 @@ async function ktSkripQA(id) {
     'Struktur: 1 ayat jawapan terus → 2-3 poin penting → bila perlu jumpa doktor → ayat penutup ajak tanya soalan lain.', 'Jangan janji keputusan rawatan. Tulis dalam baris pendek supaya senang baca.', 'Dalam caption dan teks, guna "anda", jangan guna "kau".'].join('\n'), 'Prompt skrip disalin · paste dalam Claude, tampal jawapan di sini');
 }
 async function ktSkripQASimpan(id) { const v = (($('kq_' + id.replace(':', '_')) || {}).value || '').slice(0, 2500); await ktSet(id, {skrip: v}); draw(); toast('Skrip disimpan · doktor boleh baca masa shoot'); }
-// V119b: footage dari staf (link Drive). Lepas Upload hasil, staf tu dapat to-do: video dah siap, boleh delete footage.
+// V121b: footage dari staf — staf hantar link Drive dalam App Staff › Chat, link direkod sendiri (Pusat MkFootage).
+// Lepas Upload hasil video, app tanya hasil tu dari footage mana → staf terus dapat to-do boleh delete. Tiada copy-paste.
 function ktFootageUI(c) {
-  if (!PL.mksMuat) { PL.mksMuat = 1; psApi('pusat', 'mkStaf', []).then(r => { PL.mks = r || []; draw(); }).catch(() => { PL.mks = []; }); }
-  const k = c.id.replace(':', '_');
-  return '<details class="ktsk"' + (c.footage ? ' open' : '') + '><summary>🔗 Footage dari staf (link Drive)' + (c.footage ? ' ✓' : '') + '</summary>' +
-    (c.footage ? '<div class="small">Dari <b>' + esc(c.footageN || '') + '</b> · <a class="lnk2" target="_blank" href="' + esc(c.footage) + '">buka footage</a>' + (c.footageNoti ? ' · ✓ dah diberitahu boleh delete' : ' · akan diberitahu bila hasil di-upload') + '</div>' : '') +
-    '<input class="in" id="kf_u_' + k + '" placeholder="Tampal link Google Drive footage" value="' + esc(c.footage || '') + '">' +
-    '<select class="in" id="kf_e_' + k + '"><option value="">Siapa hantar footage?</option>' + (PL.mks || []).map(p => '<option value="' + esc(p.e) + '"' + (p.e === c.footageE ? ' selected' : '') + '>' + esc(p.n) + '</option>').join('') + '</select>' +
-    '<button class="btn dark" onclick="ktFootageSimpan(\'' + c.id + '\')">Simpan link footage</button></details>';
+  if (!PL.ftMuat) { PL.ftMuat = 1; psApi('pusat', 'footageSenarai', []).then(r => { PL.ft = r || []; draw(); }).catch(() => { PL.ft = []; }); }
+  const F = (PL.ft || []);
+  return '<details class="ktsk"' + (c.footage ? ' open' : '') + '><summary>🎞 Footage dari staf' + (c.footage ? ' ✓' : F.length ? ' (' + F.length + ' baru)' : '') + '</summary>' +
+    (c.footage ? '<div class="small">Dari <b>' + esc(c.footageN || '') + '</b> · <a class="lnk2" target="_blank" href="' + esc(c.footage) + '">buka footage</a>' + (c.footageNoti ? ' · ✓ dah diberitahu boleh delete' : ' · akan diberitahu bila hasil di-upload') + '</div>' :
+      (F.length ? '<div class="small">Footage yang staf hantar melalui Chat:</div>' + F.map((f, i) => '<div class="shr" style="padding:6px 0"><div class="sht"><b>' + esc(f.nama) + '</b> · ' + esc(String(f.masa).slice(0, 10)) + (f.nota ? '<div class="small">' + esc(f.nota) + '</div>' : '') +
+        '<div class="sha"><a class="btn ghost" target="_blank" href="' + esc(f.link) + '">Buka</a><button class="btn gold" onclick="ktFootagePilih(\'' + c.id + '\',' + i + ')">Guna footage ni</button></div></div></div>').join('')
+        : '<div class="small">Belum ada. Staf hantar link Google Drive dalam App Staff › Chat, dan link tu keluar di sini sendiri.</div>')) + '</details>';
 }
-async function ktFootageSimpan(id) {
-  const k = id.replace(':', '_'), u = (($('kf_u_' + k) || {}).value || '').trim(), e = ($('kf_e_' + k) || {}).value || '';
-  if (!/^https:\/\/(drive|docs)\.google\.com\//.test(u)) return toast('Tampal link Google Drive', true); if (!e) return toast('Pilih siapa hantar footage', true);
-  const p = (PL.mks || []).find(x => x.e === e) || {}; await ktSet(id, {footage: u, footageE: e, footageN: p.n || e}); draw(); toast('Link footage disimpan');
+async function ktFootagePilih(id, i) {
+  const f = (PL.ft || [])[i]; if (!f) return; await ktSet(id, {footage: f.link, footageE: f.e, footageN: f.nama, footageId: f.id}); draw(); toast('Footage ' + f.nama + ' dipilih');
+}
+// Pilih footage dalam tetingkap kecil (lepas upload hasil)
+function ktTanyaFootage(L) {
+  return new Promise(ok => {
+    const d = document.createElement('div'); d.className = 'ktmod';
+    d.innerHTML = '<div class="ktmb"><b>Hasil ni dari footage siapa?</b><div class="small">Staf tu akan dapat to-do: boleh delete footage dalam Drive.</div>' +
+      L.map((f, i) => '<button class="btn" data-i="' + i + '">' + esc(f.nama) + ' · ' + esc(String(f.masa).slice(0, 10)) + (f.nota ? ' · ' + esc(f.nota.slice(0, 40)) : '') + '</button>').join('') +
+      '<button class="btn ghost" data-i="-1">Bukan dari footage staf</button></div>';
+    d.onclick = e => { const b = e.target.closest('button'); if (!b) return; d.remove(); ok(Number(b.dataset.i)); };
+    document.body.appendChild(d);
+  });
 }
 // Dipanggil lepas Upload hasil berjaya
 async function ktLepasUpload(id) {
-  const c = ktGet(id);
-  if (c && c.footage && c.footageE && !c.footageNoti) {
-    try { await psApi('pusat', 'todoHantar', [{teks: 'Video "' + c.tajuk + '" dah siap. Footage dalam Drive boleh delete: ' + c.footage, untuk: c.footageE}]); await ktSet(id, {footageNoti: 1}); toast(c.footageN + ' dah diberitahu: boleh delete footage'); } catch (e) {}
+  let c = ktGet(id);
+  if (c && c.kol === 'vid' && !c.footageNoti) {
+    let fid = c.footageId;
+    if (!fid && !c.footage) { const L = await psApi('pusat', 'footageSenarai', []).catch(() => []); PL.ft = L; if (L.length) { const i = await ktTanyaFootage(L); if (i >= 0) { fid = L[i].id; await ktSet(id, {footage: L[i].link, footageE: L[i].e, footageN: L[i].nama, footageId: fid}); } } }
+    c = ktGet(id);
+    if (fid) { try { const r = await psApi('pusat', 'footageGuna', [fid, c.tajuk]); await ktSet(id, {footageNoti: 1}); PL.ft = (PL.ft || []).filter(x => x.id !== fid); toast(r.nama + ' dah diberitahu: boleh delete footage'); } catch (e) {} }
+    else if (c.footage && c.footageE) { try { await psApi('pusat', 'todoHantar', [{teks: 'Video "' + c.tajuk + '" dah siap. Footage dalam Drive boleh delete: ' + c.footage, untuk: c.footageE}]); await ktSet(id, {footageNoti: 1}); } catch (e) {} }
   }
   if (B.me.role !== 'Owner') return;
   setTimeout(async () => {
@@ -217,7 +231,7 @@ V['hasil'] = function () {
   return '<div class="small" style="margin:0 2px 8px">Hasil dari Claude di-upload di sini. Lepas upload, tekan 📅 Schedule dan pilih slot: content masuk Plan.</div>' + pills +
     '<div class="card shl">' + (X.length ? X.join('') : '<div class="small" style="padding:12px 0;text-align:center">Kosong</div>') + '</div>' + SH_CSS + KT_CSS;
 };
-const KT_CSS = '<style>.ktskr{background:#fffaf0;border:1px solid #fde68a;border-radius:10px;padding:10px;margin:6px 0;line-height:1.45;font-size:14px}.ktsub{display:flex;gap:6px;margin:2px 0 4px}.ktsub button{flex:1;border:1.5px solid #e5e5e5;background:#fff;border-radius:999px;padding:8px 0;font-weight:800;font-size:13px}.ktsub button.on{background:#111;color:#d4af37;border-color:#111}.ktc{display:flex;flex-direction:column;gap:6px;margin:6px 0}.ktcl{display:flex;gap:10px;align-items:flex-start;background:#fafafa;border:1px solid #e5e5e5;border-radius:10px;padding:10px;font-weight:600;line-height:1.3}.ktcl input{width:20px;height:20px;flex:none;margin-top:1px}.ktb{display:flex;flex-direction:column;gap:8px}.ktslot{background:#fffaf0;border:1.5px solid #fde68a;border-radius:10px;padding:8px 10px;font-size:13px}.ktj{background:#fffaf0;border-radius:10px;padding:8px;margin-top:6px}.ktj .pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}.ktsk{margin:4px 0;font-size:13px}.ktsk summary{cursor:pointer;font-weight:800}.ktsk div{background:#f7f7f7;border-radius:8px;padding:8px;margin-top:4px;line-height:1.5}</style>';
+const KT_CSS = '<style>.ktmod{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:90;display:flex;align-items:flex-end;justify-content:center}.ktmb{background:#fff;border-radius:16px 16px 0 0;padding:16px;width:100%;max-width:520px;display:flex;flex-direction:column;gap:8px;max-height:80vh;overflow:auto}.ktskr{background:#fffaf0;border:1px solid #fde68a;border-radius:10px;padding:10px;margin:6px 0;line-height:1.45;font-size:14px}.ktsub{display:flex;gap:6px;margin:2px 0 4px}.ktsub button{flex:1;border:1.5px solid #e5e5e5;background:#fff;border-radius:999px;padding:8px 0;font-weight:800;font-size:13px}.ktsub button.on{background:#111;color:#d4af37;border-color:#111}.ktc{display:flex;flex-direction:column;gap:6px;margin:6px 0}.ktcl{display:flex;gap:10px;align-items:flex-start;background:#fafafa;border:1px solid #e5e5e5;border-radius:10px;padding:10px;font-weight:600;line-height:1.3}.ktcl input{width:20px;height:20px;flex:none;margin-top:1px}.ktb{display:flex;flex-direction:column;gap:8px}.ktslot{background:#fffaf0;border:1.5px solid #fde68a;border-radius:10px;padding:8px 10px;font-size:13px}.ktj{background:#fffaf0;border-radius:10px;padding:8px;margin-top:6px}.ktj .pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}.ktsk{margin:4px 0;font-size:13px}.ktsk summary{cursor:pointer;font-weight:800}.ktsk div{background:#f7f7f7;border-radius:8px;padding:8px;margin-top:4px;line-height:1.5}</style>';
 // Peringatan atas Plan: slot kosong 2 minggu ni, skrip sedia shoot, hasil tunggu schedule
 function ktIngat() {
   const today = B.today, had = tambahHr(isnin(today), 13);
