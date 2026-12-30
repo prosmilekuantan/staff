@@ -8,8 +8,8 @@ const HARI = ['', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab', 'Ahd'];
 const PCOL = {ig: '#C13584', fb: '#1877F2', tt: '#111', yt: '#FF0000', gbp: '#34A853'};
 const PNAMA = {ig: 'IG', fb: 'FB', tt: 'TikTok', yt: 'YT', gbp: 'Google'};
 // V114: platform ikut jenis — Video: IG·FB·YouTube · Clinical case: IG·FB · Simpan (poster): IG·FB·Google (Business Profile). TikTok urusan Ayu, tak masuk Planner.
-const PL_PLAT = {vid: ['ig', 'fb', 'yt', 'tt'], kes: ['ig', 'fb'], sim: ['ig', 'fb', 'gbp']};
-const plat = kol => PL_PLAT[kol] || ['ig', 'fb'];
+const PL_PLAT = {vid: ['ig', 'fb', 'yt', 'tt'], kes: ['ig', 'fb', 'tt'], sim: ['ig', 'fb', 'gbp', 'tt']};
+const plat = kol => PL_PLAT[kol] || ['ig', 'fb', 'tt'];
 // Data tambahan disimpan dalam kunci PostStat (server Pusat hanya terima kunci tertentu): _kol (jenis) · _th (thumbnail link) · _tick (YouTube/Google) · _susun
 const plMeta = k => { const v = plJ('PostStat', {})['_' + k]; return v && typeof v === 'object' ? v : (v || {}); };
 async function plMetaSet(o) { const M = plJ('PostStat', {}); for (const k in o) M['_' + k] = o[k]; await plSet('PostStat', M); }
