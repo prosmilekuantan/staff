@@ -29,8 +29,8 @@ function rgHari() {
   $('rgJd').innerHTML = '<div class="card"><h3>Jadual hari ini</h3>' + (z.tutup ? '<div class="muted">Klinik tutup' + (z.phNama ? ' · ' + esc(z.phNama) : '') + '.</div>' :
     z.stesen.map(s => '<div class="rg-r"><span>' + esc(s.n) + '</span><span>' + (s.dr.length ? '<b>' + s.dr.map(esc).join(', ') + '</b>' + (s.org.length ? ' · ' : '') : '') + (s.org.length || !s.dr.length ? nm(s.org) : '') + '</span></div>').join('') +
     '<div class="rg-r"><span>Manager</span><span>' + esc(m.n) + ' ' + chip + '</span></div>' + (m.boleh ? '<div class="small">Tekan status untuk tukar Klinik / WFH.</div>' : '')) + '</div>';
-  const H = z.todo.filter(x => x.hari && !x.siap);
-  $('rgTdH').innerHTML = H.length ? '<div class="card"><h3>To-do hari ni</h3>' + H.map(rgTdBaris).join('') + '</div>' : '';
+  const H = z.todo.filter(x => x.hari && !x.siap && !x.story), ST = z.todo.filter(x => x.story && x.hari);
+  $('rgTdH').innerHTML = ST.map(rgStory).join('') + (H.length ? '<div class="card"><h3>To-do hari ni</h3>' + H.map(rgTdBaris).join('') + '</div>' : '');
   $('rgOff').innerHTML = '<div class="card"><h3>Off day saya <span class="small">3 minggu ke depan</span></h3>' + (z.off.length ? z.off.map(o => {
     const t = o.mohon, ket = t ? (t.dengan ? 'tukar dengan ' + esc(t.dengan) : 'tukar ke ' + esc(rgDm(t.ke))) + ' · ' + (t.st === 'Lulus' ? 'diluluskan ✓' : 'menunggu manager') : '';
     return '<div class="rg-r"><span>' + esc(rgDm(o.d)) + (o.draf ? ' <small class="muted">draf</small>' : '') + '<br><small class="muted">' + esc(o.jenis) + '</small>' + (ket ? '<br><small class="rg-k">' + ket + '</small>' : '') + '</span>' +
@@ -64,6 +64,14 @@ function rgSheet(html) {
 /* ================= To-do (dalam Saya; to-do "hari ni" juga naik di Hari ni) ================= */
 // V123: to-do boleh ada link (kit WhatsApp Status, footage) — link boleh ditekan, ' | ' jadi baris baru
 const rgLink = t => esc(t).replace(/ \| /g, '<br>').replace(/https:\/\/[^\s<]+/g, u => '<a href="' + u + '" target="_blank" onclick="event.stopPropagation()" style="color:#b38f1d;font-weight:800">🔗 buka</a>');
+// V125: tugas upload story — 4 tick box (IG, TikTok, WhatsApp, FB). Semua ditick = siap.
+const RG_PLAT = [['ig', 'IG', '#C13584'], ['tt', 'TikTok', '#111'], ['ws', 'WhatsApp', '#25D366'], ['fb', 'FB', '#1877F2']];
+function rgStory(x) {
+  const p = x.p || {}, n = RG_PLAT.filter(q => p[q[0]]).length;
+  return '<div class="card"><h3>📱 Upload story <span class="chip"' + (n === 4 ? ' style="background:#dcfce7;color:#166534"' : '') + '>' + n + '/4</span></h3><div class="small" style="margin-bottom:8px">' + rgLink(x.t) + '</div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' + RG_PLAT.map(q => '<button class="tick' + (p[q[0]] ? ' done' : '') + '" style="border:1.5px solid ' + (p[q[0]] ? q[2] : '#e5e5e5') + ';border-radius:12px;padding:10px" onclick="rgPlat(\'' + esc(x.id) + '\',\'' + q[0] + '\')"><span class="bx">' + (p[q[0]] ? '✓' : '') + '</span><b>' + q[1] + '</b></button>').join('') + '</div></div>';
+}
+async function rgPlat(id, k) { try { const t = await rgP('todoPlat', id, k); RG.h.todo = t; const x = t.find(q => q.id === id); if (x && x.siap) toast('Story siap di 4 platform ✓'); rgHari(); } catch (e) { toast(e.message, true); } }
 const rgTdBaris = x => '<button class="tick' + (x.siap ? ' done' : '') + '" onclick="' + (x.lama ? 'rgTdLama' : 'rgTd') + '(\'' + esc(x.id) + '\')"><span class="bx">' + (x.siap ? '✓' : '') + '</span><span style="flex:1"><span class="v">' + rgLink(x.t) + '</span><br><span class="small">' +
   (x.dari ? 'Dari ' + esc(x.dari) : 'Sendiri') + (x.hari ? ' · hari ni' : '') + (x.siap ? ' · siap' : '') + '</span></span></button>';
 async function rgTd(id) {
@@ -73,7 +81,7 @@ async function rgTd(id) {
 }
 async function rgTdLama(id) { RG.todoLama = await api('toggleTodo', id); rgTdSaya(); rgLencana(); }
 function rgTdSaya() {
-  const L = (RG.h ? RG.h.todo : []).concat(RG.todoLama.map(x => ({id: x.id, t: x.t, dari: x.dari === 'Dr' ? 'Dr' : x.dari === 'Auto' ? 'sistem' : '', siap: x.siap, lama: 1})));
+  const L = (RG.h ? RG.h.todo.filter(x => !x.story) : []).concat(RG.todoLama.map(x => ({id: x.id, t: x.t, dari: x.dari === 'Dr' ? 'Dr' : x.dari === 'Auto' ? 'sistem' : '', siap: x.siap, lama: 1})));
   L.sort((a, b) => (a.siap ? 1 : 0) - (b.siap ? 1 : 0));
   $('rgTdS').innerHTML = L.length ? L.map(rgTdBaris).join('') : '<div class="muted">Tiada to-do.</div>';
   rgLencana();
