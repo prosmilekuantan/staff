@@ -6,7 +6,7 @@
 const PL = {edit: '', O: null, nx: null, nxB: '', amaran: 0};
 const HARI = ['', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab', 'Ahd'];
 const PCOL = {ig: '#C13584', fb: '#1877F2', tt: '#111', yt: '#FF0000', gbp: '#34A853'};
-const PNAMA = {ig: 'IG', fb: 'FB', tt: 'TikTok', yt: 'YouTube', gbp: 'Google'};
+const PNAMA = {ig: 'IG', fb: 'FB', tt: 'TikTok', yt: 'YT', gbp: 'Google'};
 // V114: platform ikut jenis — Video: IG·FB·YouTube · Clinical case: IG·FB · Simpan (poster): IG·FB·Google (Business Profile). TikTok urusan Ayu, tak masuk Planner.
 const PL_PLAT = {vid: ['ig', 'fb', 'yt'], kes: ['ig', 'fb'], sim: ['ig', 'fb', 'gbp']};
 const plat = kol => PL_PLAT[kol] || ['ig', 'fb'];
@@ -49,7 +49,7 @@ async function plMuat() {
   try { PL.O = await psApi('pusat', 'mkAmbil', []); PL.pusat = true; const L = plLokal(); for (const k in L) if (!(k in PL.O)) { await psApi('pusat', 'mkSimpan', [k, L[k]]).catch(() => 0); PL.O[k] = L[k]; } }   // bawa naik yang tersimpan dalam phone
   catch (e) { PL.O = plLokal(); PL.pusat = false; }
   PL.th = Object.assign({}, plMeta('th'), PL.th || {});   // V112: thumbnail dari link (cth Metricool)
-  PL.sedang = 0; draw(); plImport(); plSusun3().then(plSusun4).then(plSusun5);
+  PL.sedang = 0; draw(); plImport(); plSusun3().then(plSusun4).then(plSusun5).then(plSusun6);
 }
 const plJ = (k, asal) => { try { const v = JSON.parse((PL.O || {})[k] || 'null'); return v == null ? asal : v; } catch (e) { return asal; } };
 async function plSet(k, v) {
@@ -292,4 +292,13 @@ async function plSusun5() {
   if (B.me.role !== 'Owner' || plMeta('susun5') || PL.susun) return;
   const x = semuaSlot().find(q => q.id && plNorm(q.tajuk).indexOf('gusi bengkak') >= 0), M = plJ('PostStat', {});
   M._mb = Object.assign({}, M._mb || {}); if (x && M[x.id] === 'jadual') M._mb[x.id] = 1; M._susun5 = 1; await plSet('PostStat', M).catch(() => 0); draw();
+}
+
+// V123: notis Tahun Baru dah dijadual ke IG + FB (30/12, 12 tengah hari) — tanda IG & FB lepas masa tu (sekali sahaja)
+async function plSusun6() {
+  if (B.me.role !== 'Owner' || plMeta('susun6') || PL.susun) return;
+  const n = new Date(); if (n < new Date('2026-12-30T12:05:00+08:00')) return;
+  const x = semuaSlot().find(q => q.id && plNorm(q.tajuk).indexOf('notis: klinik tutup') >= 0); if (!x) return;
+  for (const k of ['ig', 'fb']) if (!x[k]) await api('tickPost', x.id, k, true).catch(() => 0);
+  await plMetaSet({susun6: 1}).catch(() => 0); PT = await api('getPortal', PT.bulan).catch(() => PT); PL.nxB = ''; draw();
 }
