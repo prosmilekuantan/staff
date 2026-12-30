@@ -42,40 +42,7 @@ function lkFrame(file, cb) {   // video → satu frame untuk thumbnail
 async function lkThumbAuto(id, d) {
   if (PL.th && PL.th[id]) return; try { await psApi('pusat', 'mkThumbSimpan', [id, d]); PL.th = PL.th || {}; PL.th[id] = d; draw(); } catch (e) {}
 }
-function lkUpload(id) {
-  const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = 'image/*,video/*,application/pdf';
-  i.onchange = async () => {
-    const F = [...i.files]; if (!F.length) return; PL.naik = id; draw(); let n = 0;
-    for (const f of F) {
-      if (f.size > 20 * 1024 * 1024) {   // V126: fail besar (sampai 500 MB) terus ke Drive, dengan peratus
-        try { const o = await lkBesar(id, f); PL.fl[id] = (o || {})[id] || []; n++; if (/^video\//.test(f.type)) lkFrame(f, d => lkThumbAuto(id, d)); } catch (e) { toast(f.name + ': ' + e.message, true); }
-        continue;
-      }
-      const b64 = await new Promise(r => { const x = new FileReader(); x.onload = () => r(String(x.result).split(',')[1]); x.readAsDataURL(f); });
-      try { const o = await psApi('pusat', 'mkFailNaik', [id, f.name, f.type || 'application/octet-stream', b64, '']); PL.fl[id] = (o || {})[id] || []; n++; } catch (e) { toast(e.message, true); }
-      if (/^image\//.test(f.type)) lkKecil('data:' + f.type + ';base64,' + b64, d => lkThumbAuto(id, d)); else if (/^video\//.test(f.type)) lkFrame(f, d => lkThumbAuto(id, d));
-    }
-    PL.naik = ''; draw(); if (n) { toast(n + ' fail dimuat naik · tekan 📅 Schedule'); if (typeof ktLepasUpload === 'function') ktLepasUpload(id); }
-  };
-  i.click();
-}
-function lkBesar(id, f) {
-  return new Promise(async (ok, gagal) => {
-    try {
-      const jenis = f.type || (/\.mov$/i.test(f.name) ? 'video/quicktime' : 'video/mp4');
-      const S = await psApi('pusat', 'mkFailSesi', [f.name, jenis, f.size]);
-      const x = new XMLHttpRequest(); x.open('PUT', S.url); x.setRequestHeader('Content-Type', jenis);
-      let box = document.getElementById('lkPctBox'); if (!box) { box = document.createElement('div'); box.id = 'lkPctBox'; box.style.cssText = 'position:fixed;left:16px;right:16px;bottom:96px;z-index:95;background:#111;color:#fff;border-radius:14px;padding:14px 16px;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.3)'; document.body.appendChild(box); }
-      const tutup = () => { const b = document.getElementById('lkPctBox'); if (b) b.remove(); };
-      box.innerHTML = 'Upload video… 0%<div style="height:6px;background:#333;border-radius:3px;margin-top:8px"><div id="lkPctBar" style="height:6px;width:0;background:#d4af37;border-radius:3px"></div></div><div style="font-weight:500;font-size:12px;margin-top:6px;color:#bbb">Jangan tutup app sampai siap</div>';
-      x.upload.onprogress = e => { if (!e.lengthComputable) return; const p = Math.round(e.loaded * 100 / e.total); box.firstChild.textContent = 'Upload video… ' + p + '%'; const br = document.getElementById('lkPctBar'); if (br) br.style.width = p + '%'; };
-      x.onload = async () => { tutup(); if (x.status !== 200 && x.status !== 201) return gagal(new Error('Drive tolak upload (' + x.status + ')'));
-        try { const d = JSON.parse(x.responseText); ok(await psApi('pusat', 'mkFailDaftar', [id, S.nama, jenis, d.id])); } catch (e) { gagal(e); } };
-      x.onerror = () => { tutup(); gagal(new Error('Internet terputus. Cuba lagi.')); };
-      x.send(f);
-    } catch (e) { gagal(e); }
-  });
-}
+// Upload hasil (pilih → sahkan → progress setiap fail): marketing/naik.js (V136)
 async function lkLink(id) {
   const u = ($('lk_u') || {}).value || ''; if (!u.trim()) return toast('Tampal link Drive dulu', true);
   try { const o = await psApi('pusat', 'mkFailNaik', [id, 'Link video', '', '', u.trim()]); PL.fl[id] = (o || {})[id] || []; draw(); toast('Link disimpan'); } catch (e) { toast(e.message, true); }

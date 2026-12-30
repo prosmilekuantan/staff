@@ -39,40 +39,10 @@ const IMPORT1 = [
   {d: '2026-12-30', j: 'vid', t: 'Sakit gigi hilang sendiri. Dah sembuh ke?', st: ''},
   {d: '2026-12-31', j: 'kes', t: 'Gigi geraham hilang. Biar je ke?', st: ''}];
 
-V['planner'] = () => { if (!PL.O) { plMuat(); return '<div class="empty">Memuatkan planner…</div>'; } plNext(); return notisView() + gridView(); };
+V['planner'] = () => { if (!PL.O) { plMuat(); return '<div class="empty">Memuatkan planner…</div>'; } plNext(); return plAmaran() + notisView() + gridView(); };
 
-// ---------- Tetapan (Pusat, atau phone ni) ----------
-const plLokal = () => { try { return JSON.parse(localStorage.getItem('psMkTetap') || '{}'); } catch (e) { return {}; } };
-async function plMuat() {
-  if (PL.sedang) return; PL.sedang = 1;
-  const ss = Sess.get(); if (!ss || !ss.sids || !ss.sids.pusat) { PL.O = plLokal(); PL.pusat = false; PL.sedang = 0; draw(); return; }   // tiada sesi Pusat: jangan lompat ke Utama, guna simpanan phone
-  try { PL.O = await psApi('pusat', 'mkAmbil', []); PL.pusat = true; const L = plLokal(), T = L._tunda || {};
-    for (const k in L) { if (k === '_tunda') continue; if (!(k in PL.O) || T[k]) { try { await psApi('pusat', 'mkSimpan', [k, L[k]]); delete T[k]; } catch (e) {} PL.O[k] = L[k]; } }   // bawa naik yang tersimpan dalam phone (termasuk yang tertunda)
-    L._tunda = T; localStorage.setItem('psMkTetap', JSON.stringify(L)); }
-  catch (e) { PL.O = plLokal(); PL.pusat = false; }
-  PL.th = Object.assign({}, plMeta('th'), PL.th || {});   // V112: thumbnail dari link (cth Metricool)
-  PL.sedang = 0; draw(); plImport(); ktBersih(); plSusun3().then(plSusun4).then(plSusun5).then(plSusun6);
-}
-const plJ = (k, asal) => { try { const v = JSON.parse((PL.O || {})[k] || 'null'); return v == null ? asal : v; } catch (e) { return asal; } };
-async function plSet(k, v) {   // V127: ralat sekali tak lagi putuskan sync Pusat untuk seluruh sesi; simpanan phone ditanda 'tunda' dan dihantar semula
-  const s = typeof v === 'string' ? v : JSON.stringify(v); PL.O[k] = s;
-  if (PL.pusat) {
-    for (let cuba = 0; cuba < 2; cuba++) {
-      try { const O = await psApi('pusat', 'mkSimpan', [k, s]); PL.O = Object.assign(O, {[k]: s}); const L = plLokal(); if (L._tunda && L._tunda[k]) { delete L._tunda[k]; localStorage.setItem('psMkTetap', JSON.stringify(L)); } draw(); return; }
-      catch (e) { if (/Kunci tak dikenali/.test(e.message || '')) break; if (cuba === 0) await new Promise(r => setTimeout(r, 1500)); }
-    }
-  }
-  const L = plLokal(); L[k] = s; L._tunda = Object.assign({}, L._tunda || {}, {[k]: 1}); localStorage.setItem('psMkTetap', JSON.stringify(L));
-  if (!PL.amaran++) toast('Internet lemah · disimpan dalam phone dulu, akan sync sendiri');
-  draw();
-}
-// Bulan depan juga dimuat, supaya 3 minggu ke depan sentiasa nampak walaupun lepas hujung bulan
+// Tetapan, simpan dan senarai post: marketing/simpan.js (V136)
 function plBulan(m, n) { const p = m.split('-'), d = new Date(Number(p[0]), Number(p[1]) - 1 + n, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
-async function plNext() {
-  const b = plBulan(PT.bulan, 1); if (PL.nxB === b) return; PL.nxB = b;
-  try { PL.nx = await psApi('marketing', 'getPortal', [b]); draw(); } catch (e) { PL.nx = null; }
-}
-const semuaSlot = () => { const A = (PT.planner.slots || []).concat(PL.nx && PL.nx.bulan !== PT.bulan ? PL.nx.planner.slots || [] : []), seen = {}; return A.filter(s => { const k = s.tarikh + '|' + (s.id || '') + '|' + (s.id ? '' : s.jenis); if (seen[k]) return false; seen[k] = 1; return true; }); };
 
 // ---------- Grid ----------
 const tkhP = d => HARI[(new Date(d + 'T12:00:00').getDay() || 7)] + ' ' + Number(d.slice(8)) + '/' + Number(d.slice(5, 7));
