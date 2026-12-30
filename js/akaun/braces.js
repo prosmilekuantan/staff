@@ -10,4 +10,31 @@ function bbJadual(b) {
     '<div class="bb2"><div><b>Conventional</b><table>' + pc('CONVENTIONAL') + '</table></div><div><b>Self-ligating</b><table>' + pc('SELF-LIGATING') + '</table></div></div>' +
     '<p class="small">Wallet dikira ikut nama patient. Debond mesti direkod dalam Kumodent walaupun RM0. Kalau baki wallet kurang, Daily sale tunjuk ⚠ kurang.</p></div>';
 }
-AV.bb = async () => { const b = await api('bracesRujukan'); page('<div class="view gj ds">' + akKp('Braces pakej baru (BB)', 'Rujukan kiraan sales Dr untuk kes braces. Tengok sahaja.') + '<section class="card">' + bbJadual(b) + '</section></div>'); };
+const BP = {d: null, f: 'semua'};
+AV.bb = async () => {
+  const b = await api('bracesRujukan'); let senarai = '';
+  if (akUrus()) { BP.d = await api('bracesPtSenarai'); senarai = bpLukis(); }
+  page('<div class="view gj ds">' + akKp('Braces pakej baru (BB / NBB)', akUrus() ? 'Senarai patient terbina sendiri setiap kali CSV di-upload. Sahkan jenis dan pakej setiap patient baru.' : 'Rujukan kiraan sales Dr untuk kes braces. Tengok sahaja.') +
+    senarai + '<section class="card"><h3>Rujukan kiraan</h3>' + bbJadual(b) + '</section></div>');
+};
+// V121: senarai patient BB / NBB (owner & Ruby). Patient baru dari CSV = Tunggu; pilih jenis + pakej, tekan Sahkan.
+function bpLukis() {
+  const D = BP.d || {list: [], pakej: []}, n = v => Number(v || 0).toLocaleString('en-MY', {minimumFractionDigits: 2}), tg = D.list.filter(x => x.st === 'Tunggu').length;
+  const L = D.list.filter(x => BP.f === 'semua' || (BP.f === 'tunggu' ? x.st === 'Tunggu' : x.jenis + ' · ' + x.pakej === BP.f));
+  const kump = {}; D.list.filter(x => x.st === 'Sah').forEach(x => { const k = x.jenis + ' · ' + x.pakej; kump[k] = (kump[k] || 0) + 1; });
+  const pill = (k, t) => '<button class="pill' + (BP.f === k ? ' on' : '') + '" onclick="BP.f=\'' + esc(k).replace(/'/g, '') + '\';$(\'bpBox\').outerHTML=bpLukis()">' + esc(t) + '</button>';
+  const sel = (id, v, A, ph) => '<select class="in" id="' + id + '"><option value="">' + ph + '</option>' + A.map(a => '<option' + (a === v ? ' selected' : '') + '>' + esc(a) + '</option>').join('') + '</select>';
+  return '<section class="card" id="bpBox"><h3>Patient pakej baru <span class="chip">' + D.list.length + '</span>' + (tg ? ' <span class="chip" style="background:#fef3c7;color:#92400e">' + tg + ' tunggu sahkan</span>' : '') + '</h3>' +
+    '<div class="pills" style="margin-bottom:8px">' + pill('semua', 'Semua') + (tg ? pill('tunggu', 'Tunggu sahkan (' + tg + ')') : '') + Object.keys(kump).sort().map(k => pill(k, k + ' (' + kump[k] + ')')).join('') + '</div>' +
+    (L.length ? '<div class="bbj" style="overflow-x:auto"><table><thead><tr><th>Patient</th><th>Jenis</th><th>Pakej</th><th>Mula</th><th>Review</th><th>Baki wallet</th><th></th></tr></thead><tbody>' +
+      L.map((x, i) => { const id = 'bp' + D.list.indexOf(x);
+        return '<tr' + (x.st === 'Tunggu' ? ' style="background:#fffbeb"' : '') + '><td><b>' + esc(x.p) + '</b>' + (x.debond ? '<div class="small">✓ dah debond</div>' : '') + '</td>' +
+          '<td>' + sel(id + 'j', x.jenis, ['Conventional', 'Self-ligating'], 'Jenis…') + '</td><td>' + sel(id + 'k', x.pakej, D.pakej, 'Pakej…') + '</td>' +
+          '<td>' + esc(x.mula || '') + '</td><td class="r">' + x.review + '</td><td class="r">' + (x.debond ? '-' : n(x.wallet)) + '</td>' +
+          '<td>' + (x.st === 'Tunggu' ? '<button class="btn gold" onclick="bpSah(' + D.list.indexOf(x) + ')">Sahkan</button>' : '<button class="btn ghost" onclick="bpSah(' + D.list.indexOf(x) + ')">Simpan</button><div class="small">✓ ' + esc(x.oleh || '') + '</div>') + '</td></tr>'; }).join('') +
+      '</tbody></table></div>' : '<div class="small">Belum ada patient BB / NBB dalam CSV yang di-upload.</div>') + '</section>';
+}
+async function bpSah(i) {
+  const x = BP.d.list[i], j = $('bp' + i + 'j').value, k = $('bp' + i + 'k').value; if (!j || !k) return toast('Pilih jenis dan pakej', true);
+  BP.d = await api('bracesPtSah', {p: x.p, jenis: j, pakej: k}); $('bpBox').outerHTML = bpLukis(); toast('Disahkan: ' + j + ' · ' + k);
+}
