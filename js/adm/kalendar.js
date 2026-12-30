@@ -22,8 +22,8 @@ function akLukis() {
     (kunci ? '' : '<button class="btn sm ghost" data-loc>+ Dr locum / staf sementara</button>') +
     '<button class="btn sm' + (z.tutup ? ' ghost' : '') + '" data-tutup' + (z.terbit ? ' disabled' : '') + '>' + (z.terbit ? '🔒 Ditutup' : z.tutup ? 'Buka semula' : 'Tutup minggu') + '</button>' +
     '<button class="btn sm gold" data-pub' + (!z.tutup || z.terbit ? ' disabled' : '') + '>' + (z.terbit ? '✓ Published' : 'Publish') + '</button>' + (z.akhir ? '<button class="btn sm ghost" data-unpub>↩ Tarik balik publish</button>' : '') + '</div>' +
-    akHA(z, D) +
-    '<div class="akg2"><section class="card"><div class="akgr hd"><span>Staf / Dr · daily task</span>' + D.map(h => '<span>' + esc(h.hari.slice(0, 3) + ' ' + Number(h.d.slice(8))) + '<small>' + esc(h.tutup ? 'Klinik tutup' : h.ph ? (h.phNama || 'Cuti umum') : '') + '</small>' + ((z.hariAdmin || []).some(x => x.tarikh === h.d) ? '<small style="color:#7c3aed;font-weight:800">🗂 Admin day</small>' : '') + '</span>').join('') + '</div>' +
+    akHA(z) +
+    '<div class="akg2"><section class="card"><div class="akgr hd"><span>Staf / Dr · daily task</span>' + D.map(h => '<span>' + esc(h.hari.slice(0, 3) + ' ' + Number(h.d.slice(8))) + '<small>' + esc(h.tutup ? 'Klinik tutup' : h.ph ? (h.phNama || 'Cuti umum') : '') + '</small>' + ((z.bayarGaji || []).some(x => h.d >= x.mula && h.d <= x.akhir) ? '<small style="color:#15803d;font-weight:800;background:#dcfce7;border-radius:6px;padding:1px 4px">💰 Bayar gaji</small>' : '') + '</span>').join('') + '</div>' +
     '<div class="akgr"><span class="small"><b>Klinik buka?</b></span>' + D.map(h => '<span><button class="tg' + (h.tutup ? '' : ' on') + '" data-buka="' + h.d + '"' + (kunci ? ' disabled' : '') + ' aria-label="Klinik buka ' + h.d + '"><i></i></button></span>').join('') + '</div>' +
     O.map(p => '<div class="akgr' + (AK2.ps === p.e ? ' pil' : '') + '"><span><button class="lnk akn" data-ps="' + esc(p.e) + '"><b>' + esc(p.n) + '</b></button>' + (p.win === 'dr' ? '' : '<span class="aktg">' + (p.tugas ? '<button data-buang="' + esc(p.e) + '">' + esc(p.tugas.replace(' | ', ' · ')) + ' ✕</button>' : (kunci ? '' : '<button class="kos" data-ps="' + esc(p.e) + '">' + (AK2.ps === p.e ? '← pilih task di kanan' : '+ task') + '</button>')) + '</span>') + '</span>' +
       D.map(h => { const c = sel(p, h); return '<span><button class="akc ' + (kunci ? 'kn ' : '') + c.c + (AK2.pop && AK2.pop.e === p.e && AK2.pop.d === h.d ? ' on' : '') + '" data-e="' + esc(p.e) + '" data-d="' + h.d + '">' + esc(c.t) + '</button></span>'; }).join('') + '</div>').join('') +
@@ -49,19 +49,13 @@ function akLukis() {
   admOn('[data-set]', b => simpan(b.dataset.set));
   admOn('[data-man]', () => { const a = $('akM1').value.trim(), c = $('akM2').value.trim(); if (!a || !c) return toast('Isi masa mula dan tamat', true); simpan(a + '-' + c); });
   admOn('[data-tutup]', async () => { if (!z.tutup && kotak.length && !confirm(kotak.length + ' daily task belum diagih. Teruskan tutup minggu?')) return; AK2.z = await api('admTutup', z.isnin, !z.tutup); AK2.ps = ''; AK2.pop = null; akLukis(); toast(AK2.z.tutup ? 'Minggu ditutup. Semak sekali lagi, kemudian Publish.' : 'Minggu dibuka semula'); });
-  admOn('[data-ha]', async b => { if (!confirm('Set Admin day Dr Asyraf pada ' + admTk(b.dataset.ha) + '?\n\nOwner akan dapat noti. Kosongkan hari tu dari patient.')) return; await api('adminDaySet', b.dataset.ha); AK2.z = await api('admMingguInfo', z.isnin); toast('Admin day diset'); akLukis(); });
   admOn('[data-unpub]', async () => { if (!confirm('Tarik balik publish Minggu ' + z.n + '?\n\nSemua staf & Dr dapat updates bahawa roster sedang dikemas kini. Minggu jadi 🔒 Ditutup: tekan Buka semula untuk edit, kemudian Publish semula.')) return; AK2.z = await api('admBatalTerbit', z.isnin); toast('Publish ditarik balik · tekan Buka semula untuk edit'); akLukis(); });
   admOn('[data-pub]', async () => { if (!confirm('Publish roster Minggu ' + z.n + '? Semua staf & Dr dapat updates.')) return; await api('rosterTerbitMinggu', z.isnin); AK2.z = await api('admMingguInfo', z.isnin); akLukis(); toast('Published. Setiap staf & Dr dapat updates.'); });
   admOn('[data-loc]', async () => { const n = prompt('Nama Dr locum / staf sementara:'); if (!n) return; const dr = confirm('Dr? (OK = Dr, Cancel = staf)'); await api('locumTambah', {nama: n, win: dr ? 'dr' : 'staf'}); AK2.z = await api('admMingguInfo', z.isnin); akLukis(); toast(n + ' ditambah. Set masa dalam grid.'); });
 }
 
-// V129: Admin day owner — sebulan sekali, antara 28hb dan 7hb bulan depan (gaji, invoice, resit). Wajib sebelum Tutup minggu.
-function akHA(z, D) {
-  return (z.hariAdmin || []).map(x => {
-    const pilih = D.filter(h => !h.tutup && h.d >= x.mula && h.d <= x.akhir);
-    return '<div class="card" style="border:2px solid ' + (x.tarikh ? '#ddd6fe' : '#f59e0b') + ';background:' + (x.tarikh ? '#faf5ff' : '#fffbeb') + ';margin-bottom:10px">' +
-      '<b>🗂 Admin day Dr Asyraf · gaji ' + esc(x.k) + '</b> <span class="small">(antara ' + admTk(x.mula) + ' dan ' + admTk(x.akhir) + ' · cadangan 31hb / 1hb)</span>' +
-      (x.tarikh ? '<div style="margin-top:6px">✓ <b>' + admTk(x.tarikh) + '</b> · semak gaji & OT, bayar gaji, invoice, upload resit</div>' : '<div class="small" style="color:#92400e;margin-top:4px">Belum set. Minggu ni tak boleh ditutup selagi Admin day belum dipilih.</div>') +
-      (pilih.length ? '<div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">' + pilih.map(h => '<button class="btn sm' + (h.d === x.tarikh ? ' gold' : ' ghost') + '" data-ha="' + h.d + '">' + esc(h.hari.slice(0, 3) + ' ' + Number(h.d.slice(8)) + '/' + Number(h.d.slice(5, 7))) + '</button>').join('') + '</div>' : '') + '</div>';
-  }).join('');
+// V129b: penanda tempoh bayar gaji staf — bulan ditutup 27hb, gaji mesti masuk sebelum 7hb bulan depan (hijau dalam header hari)
+function akHA(z) {
+  return (z.bayarGaji || []).map(x => '<div class="card" style="border:2px solid #bbf7d0;background:#f0fdf4;margin-bottom:10px;padding:10px 14px">💰 <b>Tempoh bayar gaji staf (bulan ' + esc(x.k) + ')</b>: ' + admTk(x.mula) + ' hingga ' + admTk(x.akhir) +
+    '<span class="small"> · bulan ditutup 27hb, gaji mesti masuk sebelum 7hb</span></div>').join('');
 }
