@@ -47,7 +47,7 @@ async function plMuat() {
   try { PL.O = await psApi('pusat', 'mkAmbil', []); PL.pusat = true; const L = plLokal(); for (const k in L) if (!(k in PL.O)) { await psApi('pusat', 'mkSimpan', [k, L[k]]).catch(() => 0); PL.O[k] = L[k]; } }   // bawa naik yang tersimpan dalam phone
   catch (e) { PL.O = plLokal(); PL.pusat = false; }
   PL.th = Object.assign({}, plMeta('th'), PL.th || {});   // V112: thumbnail dari link (cth Metricool)
-  PL.sedang = 0; draw(); plImport(); plSusun3();
+  PL.sedang = 0; draw(); plImport(); plSusun3().then(plSusun4);
 }
 const plJ = (k, asal) => { try { const v = JSON.parse((PL.O || {})[k] || 'null'); return v == null ? asal : v; } catch (e) { return asal; } };
 async function plSet(k, v) {
@@ -241,7 +241,7 @@ const SUSUN2 = [
   {c: 'geraham bongsu', j: 'kes', st: 'naik', p: ['ig', 'fb'], th: MTR + 'common/202612/8278289-mtr_16345294297283643505.jpg'},
   {c: 'ingat satu lubang', j: 'kes', st: 'naik', p: ['ig', 'fb'], th: MTR + 'planner/202612/8278289-file-3917958032578712250.jpg'},
   {c: 'sakit gigi hilang sendiri', j: 'vid', st: 'jadual', th: MTR + 'planner/202612/8278289-file-2532466384275456254.jpg'},
-  {c: 'notis: klinik tutup', j: 'sim', p: ['gbp']},   // GBP dah naik 28/12; IG & FB belum
+  {c: 'notis: klinik tutup', j: 'sim', p: ['gbp'], th: MTR + 'planner/202612/8278289-file-1808412138458667029.jpg'},   // GBP dah naik 28/12; IG & FB belum
   {c: 'gigi geraham hilang', j: 'kes'},
   {c: 'azam tahun baru', j: 'sim', d: '2027-01-04'},
   {c: 'gigi berlapis', j: 'sim', d: '2027-01-15'}];
@@ -265,4 +265,12 @@ async function plSusun3() {
     M._kol = K; M._th = TH; M._tick = T; M._susun = 'v3'; await plSet('PostStat', M); PL.th = Object.assign(PL.th || {}, TH);
     PT = await api('getPortal', PT.bulan); PL.nxB = ''; draw(); toast('Planner dikemas kini ikut Metricool');
   } catch (e) {} finally { PL.susun = 0; }
+}
+
+// V116: thumbnail notis Tahun Baru (poster dari Google Business Profile) — sekali sahaja
+async function plSusun4() {
+  if (B.me.role !== 'Owner' || plMeta('susun4') || PL.susun) return;
+  const x = semuaSlot().find(q => q.id && plNorm(q.tajuk).indexOf('notis: klinik tutup') >= 0); if (!x) return;
+  const TH = plMeta('th'); TH[x.id] = MTR + 'planner/202612/8278289-file-1808412138458667029.jpg';
+  await plMetaSet({th: TH, susun4: 1}).catch(() => 0); PL.th = Object.assign(PL.th || {}, TH); draw();
 }
