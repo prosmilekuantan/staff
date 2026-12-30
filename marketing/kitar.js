@@ -205,7 +205,7 @@ V['hasil'] = function () {
   if (!PT) return '<div class="empty">Perlukan akses portal marketing.</div>';
   if (!PL.O) { plMuat(); return '<div class="empty">Memuat…</div>'; }
   plNext();
-  const today = B.today, C = ktSemua().filter(x => x.st !== 'idea'), Lama = semuaSlot().filter(s => s.id && peringkat(s).k === 'bl' && s.tarikh >= tambahHr(today, -14));
+  const today = B.today, MS = plJ('PostStat', {}), SS = semuaSlot(), C = ktSemua().filter(x => x.st !== 'idea' && !SS.some(p => p.id && p.tajuk === x.tajuk && (MS[p.id] === 'jadual' || plNaik(p)))), Lama = semuaSlot().filter(s => s.id && peringkat(s).k === 'bl' && s.tarikh >= tambahHr(today, -14));
   const Jd = semuaSlot().filter(s => s.id && (peringkat(s).k === 'ok' || peringkat(s).k === 'dh' || peringkat(s).k === 'mb') && s.tarikh >= tambahHr(today, -14)).sort((a, b) => a.tarikh.localeCompare(b.tarikh));
   lkMuatBanyak(C.map(x => x.id).concat(Lama.map(s => s.id)));
   const pills = '<div class="shp">' + [['tunggu', 'Tunggu hasil', C.length + Lama.length], ['jadual', 'Scheduled', Jd.length]].map(x => '<button class="' + (KT.lp === x[0] ? 'on' : '') + '" onclick="KT.lp=\'' + x[0] + '\';draw()">' + x[1] + ' ' + x[2] + '</button>').join('') + '</div>';

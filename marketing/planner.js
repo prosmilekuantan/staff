@@ -46,17 +46,24 @@ const plLokal = () => { try { return JSON.parse(localStorage.getItem('psMkTetap'
 async function plMuat() {
   if (PL.sedang) return; PL.sedang = 1;
   const ss = Sess.get(); if (!ss || !ss.sids || !ss.sids.pusat) { PL.O = plLokal(); PL.pusat = false; PL.sedang = 0; draw(); return; }   // tiada sesi Pusat: jangan lompat ke Utama, guna simpanan phone
-  try { PL.O = await psApi('pusat', 'mkAmbil', []); PL.pusat = true; const L = plLokal(); for (const k in L) if (!(k in PL.O)) { await psApi('pusat', 'mkSimpan', [k, L[k]]).catch(() => 0); PL.O[k] = L[k]; } }   // bawa naik yang tersimpan dalam phone
+  try { PL.O = await psApi('pusat', 'mkAmbil', []); PL.pusat = true; const L = plLokal(), T = L._tunda || {};
+    for (const k in L) { if (k === '_tunda') continue; if (!(k in PL.O) || T[k]) { try { await psApi('pusat', 'mkSimpan', [k, L[k]]); delete T[k]; } catch (e) {} PL.O[k] = L[k]; } }   // bawa naik yang tersimpan dalam phone (termasuk yang tertunda)
+    L._tunda = T; localStorage.setItem('psMkTetap', JSON.stringify(L)); }
   catch (e) { PL.O = plLokal(); PL.pusat = false; }
   PL.th = Object.assign({}, plMeta('th'), PL.th || {});   // V112: thumbnail dari link (cth Metricool)
-  PL.sedang = 0; draw(); plImport(); plSusun3().then(plSusun4).then(plSusun5).then(plSusun6);
+  PL.sedang = 0; draw(); plImport(); ktBersih(); plSusun3().then(plSusun4).then(plSusun5).then(plSusun6);
 }
 const plJ = (k, asal) => { try { const v = JSON.parse((PL.O || {})[k] || 'null'); return v == null ? asal : v; } catch (e) { return asal; } };
-async function plSet(k, v) {
+async function plSet(k, v) {   // V127: ralat sekali tak lagi putuskan sync Pusat untuk seluruh sesi; simpanan phone ditanda 'tunda' dan dihantar semula
   const s = typeof v === 'string' ? v : JSON.stringify(v); PL.O[k] = s;
-  if (PL.pusat) { try { PL.O = await psApi('pusat', 'mkSimpan', [k, s]); draw(); return; } catch (e) { PL.pusat = false; } }
-  const L = plLokal(); L[k] = s; localStorage.setItem('psMkTetap', JSON.stringify(L));
-  if (!PL.amaran++) toast('Disimpan dalam phone ni dulu. Lepas Pusat v45 dipaste, ia sync ke semua peranti.');
+  if (PL.pusat) {
+    for (let cuba = 0; cuba < 2; cuba++) {
+      try { const O = await psApi('pusat', 'mkSimpan', [k, s]); PL.O = Object.assign(O, {[k]: s}); const L = plLokal(); if (L._tunda && L._tunda[k]) { delete L._tunda[k]; localStorage.setItem('psMkTetap', JSON.stringify(L)); } draw(); return; }
+      catch (e) { if (/Kunci tak dikenali/.test(e.message || '')) break; if (cuba === 0) await new Promise(r => setTimeout(r, 1500)); }
+    }
+  }
+  const L = plLokal(); L[k] = s; L._tunda = Object.assign({}, L._tunda || {}, {[k]: 1}); localStorage.setItem('psMkTetap', JSON.stringify(L));
+  if (!PL.amaran++) toast('Internet lemah · disimpan dalam phone dulu, akan sync sendiri');
   draw();
 }
 // Bulan depan juga dimuat, supaya 3 minggu ke depan sentiasa nampak walaupun lepas hujung bulan
@@ -307,4 +314,14 @@ async function plSusun6() {
   const x = semuaSlot().find(q => q.id && plNorm(q.tajuk).indexOf('notis: klinik tutup') >= 0); if (!x) return;
   for (const k of ['ig', 'fb']) if (!x[k]) await api('tickPost', x.id, k, true).catch(() => 0);
   await plMetaSet({susun6: 1}).catch(() => 0); PT = await api('getPortal', PT.bulan).catch(() => PT); PL.nxB = ''; draw();
+}
+
+// V127: content yang dah di-schedule (post wujud dengan tajuk sama + status schedule) tak patut kekal dalam Tunggu hasil — buang sendiri
+async function ktBersih() {
+  if (typeof shInfo !== 'function') return; await new Promise(r => setTimeout(r, 1200));
+  const I = shInfo(), M = plJ('PostStat', {}), S = semuaSlot(); let ubah = 0;
+  Object.keys(I).forEach(id => { const c = I[id]; if (id.indexOf('c:') !== 0 || !c || c.st === 'idea') return;
+    const p = S.find(x => x.id && x.tajuk === c.tajuk && (M[x.id] === 'jadual' || plNaik(x)));
+    if (p) { if (!I[p.id]) I[p.id] = {st: 'siap', dari: id, skrip: c.skrip || ''}; delete I[id]; ubah++; } });
+  if (ubah) { await plSet('Shoot', I); draw(); }
 }
