@@ -15,8 +15,8 @@ const plMeta = k => { const v = plJ('PostStat', {})['_' + k]; return v && typeof
 async function plMetaSet(o) { const M = plJ('PostStat', {}); for (const k in o) M['_' + k] = o[k]; await plSet('PostStat', M); }
 const plOn = (s, k) => !!(s && s.id && (k === 'ig' || k === 'fb' || k === 'tt' ? s[k] : (plMeta('tick')[s.id] || {})[k]));
 const plNaik = s => !!(s && s.id && (s.ig || s.fb || s.tt || ['yt', 'gbp'].some(k => plOn(s, k))));
-function plPills(s, off) {
-  return plat(kolS(s)).map(k => { const on = plOn(s, k); return '<button class="pill' + (on ? ' on' : '') + '" style="' + (on ? 'background:' + PCOL[k] + ';color:#fff;border-color:transparent' : '') + '"' + (off ? ' disabled' : ' onclick="plTickX(\'' + s.id + '\',\'' + k + '\',' + !on + ')"') + '>' + (on ? '✓ ' : '') + PNAMA[k] + '</button>'; }).join('');
+function plPills(s) {
+  return plat(kolS(s)).map(k => { const on = plChipOn(s, k); return '<span class="pill' + (on ? ' on' : '') + '" style="cursor:default;' + (on ? 'background:' + PCOL[k] + ';color:#fff;border-color:transparent' : 'opacity:.5') + '">' + (on ? plChipTanda(s) + ' ' : '') + PNAMA[k] + '</span>'; }).join('');
 }
 async function plTickX(id, k, v) {
   if (k === 'ig' || k === 'fb' || k === 'tt') return plTick(id, k, v);
@@ -71,12 +71,16 @@ const tambahHr = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(
 const isnin = d => { const x = new Date(d + 'T12:00:00Z'); return tambahHr(d, -((x.getUTCDay() + 6) % 7)); };
 // V84: petak kosong tunjuk tarikh cadangan (Video = Isnin, Clinical case = Rabu, Simpan = Jumaat). Minggu ni: kalau hari tu dah lepas, guna hari ni.
 const hariCadang = (m, kol) => { const d = tambahHr(m, ({vid: 0, kes: 2, sim: 4})[kol]); return d < B.today && tambahHr(m, 6) >= B.today ? B.today : d; };
-function peringkat(s) {   // V112: 3 keadaan sahaja — kosong (+) · Scheduled (🕒) · dah naik (gambar). Idea tanpa schedule = masih kosong.
+function peringkat(s) {   // V117: 3 keadaan — kosong (+) · 🕒 Scheduled · dah naik. Tarikh belum sampai = Scheduled (tick tak dikira); dah lepas = dah naik.
   if (!s || !s.id) return {t: 'Masih kosong', k: 'ks'};
-  const j = plJ('PostStat', {})[s.id] === 'jadual';
-  if (plNaik(s) || (j && s.tarikh < B.today)) return {t: 'Dah naik', k: 'dh'};
-  return j ? {t: '🕒 Scheduled', k: 'ok'} : {t: 'Idea', k: 'bl'};
+  const j = plJ('PostStat', {})[s.id] === 'jadual', lalu = s.tarikh < B.today;
+  if (lalu && (j || plNaik(s))) return {t: 'Dah naik', k: 'dh'};
+  if (j || plNaik(s)) return {t: '🕒 Scheduled', k: 'ok'};
+  return {t: 'Idea', k: 'bl'};
 }
+// V117: platform berwarna sendiri ikut jenis bila dah schedule (🕒) atau dah naik (✓). Tick manual hanya rekod lama (post lama yang naik sebahagian platform je).
+const plChipOn = (s, k) => { const p = peringkat(s); if (p.k === 'ok') return true; if (p.k !== 'dh') return false; const ada = plat(kolS(s)).some(q => plOn(s, q)); return ada ? plOn(s, k) : true; };
+const plChipTanda = s => (peringkat(s).k === 'dh' ? '✓' : '🕒');
 function gridView() {
   const today = B.today, m0 = isnin(today), W = [-3, -2, -1, 0, 1, 2, 3].map(i => tambahHr(m0, i * 7)).reverse(), S = semuaSlot(), canEd = B.me.role === 'Owner' || B.me.role === 'Marketing';
   const dlm = (s, m) => s.tarikh >= m && s.tarikh <= tambahHr(m, 6);
@@ -88,7 +92,7 @@ function gridView() {
       '<span class="pga"><b>' + tkhP(cd) + '</b>' + (p.k === 'ok' ? '<i class="ok">🕒 Scheduled</i>' : p.k === 'dh' ? '' : '<i class="ks">Masih kosong</i>') + '</span>' +
       (p.k === 'ks' || p.k === 'bl' ? '<span class="pgm"><em>+</em>' + ({vid: 'Video', kes: 'Clinical case', sim: 'Simpan'})[kol] + '</span>'
         : (p.k === 'ok' && !th ? '<span class="pgk2">🕒</span>' : '') + (th ? '' : '<span class="pgm">' + esc(s.tajuk) + '</span><span class="pgj">' + ({vid: 'Video', kes: 'Clinical case', sim: 'Simpan'})[kol] + '</span>')) + '</button>' +
-      '<span class="pgp">' + plat(kol).map(k => '<s class="' + (plOn(s, k) ? 'on' : '') + '" style="--c:' + PCOL[k] + '">' + (plOn(s, k) ? '✓' : '') + PNAMA[k] + '</s>').join('') + '</span></div>';
+      '<span class="pgp">' + plat(kol).map(k => { const on = s && s.id && plChipOn(s, k); return '<s class="' + (on ? 'on' : '') + '" style="--c:' + PCOL[k] + '">' + (on ? plChipTanda(s) : '') + PNAMA[k] + '</s>'; }).join('') + '</span></div>';
   };
   // V82: muat thumbnail semua post dalam grid (sekali, kemudian lukis semula)
   if (!PL.thMuat) { const ids = S.filter(s => s.id).map(s => s.id); PL.thMuat = 1; psApi('pusat', 'mkThumbMuat', [ids]).then(o => { PL.th = Object.assign(PL.th || {}, o || {}); if (Object.keys(o || {}).length) draw(); }).catch(() => {}); }
@@ -124,7 +128,7 @@ function editViewLama() {   // V87: diganti oleh marketing/langkah.js
     (s && s.id && canTick && typeof shSalin === 'function' ? '<div class="lb">Siapkan content</div><div class="small">1. Tekan 📋 Prompt · 2. Buka Claude, upload gambar/video, paste · 3. Bila siap, tekan Siap ✓</div><div class="acts"><button class="btn" onclick="shSalin(\'' + s.id + '\')">📋 Prompt</button>' + (p.k === 'bl' ? '<button class="btn dark" onclick="shSiap(\'' + s.id + '\')">Siap ✓</button>' : '') + '</div>' : '') +
     (s && s.id ? '<div class="lb">Peringkat</div><div class="pills">' + [['bl', 'Belum schedule'], ['ok', '🕒 Scheduled']].map(x => '<button class="pill' + (p.k === x[0] ? ' on' : '') + '"' + (canTick ? ' onclick="setPeringkat(\'' + s.id + '\',\'' + x[0] + '\')"' : ' disabled') + '>' + x[1] + '</button>').join('') + '</div>' +
       '<div class="lb">Thumbnail</div><div class="row" style="gap:8px;align-items:center">' + (PL.th && PL.th[s.id] ? '<img src="' + PL.th[s.id] + '" alt="" style="width:56px;height:70px;object-fit:cover;border-radius:8px">' : '') + '<button class="btn" style="width:auto;margin:0" onclick="shThumb(\'' + s.id + '\')">🖼 ' + (PL.th && PL.th[s.id] ? 'Tukar thumbnail' : 'Pilih thumbnail') + '</button></div>' +
-      '<div class="lb">Dah post di (tick bila dah naik)</div><div class="row" style="gap:6px">' + plPills(s, !canTick) + '</div>' : '<div class="small">Tulis tajuk dan tekan Simpan. Slot kekal kosong (+) sampai hasil di-schedule.</div>') + '</div>';
+      '<div class="lb">Platform (auto ikut jenis)</div><div class="row" style="gap:6px">' + plPills(s) + '</div>' : '<div class="small">Tulis tajuk dan tekan Simpan. Slot kekal kosong (+) sampai hasil di-schedule.</div>') + '</div>';
 }
 async function plTick(id, k, v) { await pact('tickPost', id, k, v); PL.nxB = ''; }
 async function setPeringkat(id, k) { const M = plJ('PostStat', {}); if (k === 'ok') M[id] = 'jadual'; else delete M[id]; await plSet('PostStat', M); toast(k === 'ok' ? 'Ditanda Scheduled' : 'Schedule dibatalkan'); }
