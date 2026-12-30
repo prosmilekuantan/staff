@@ -8,7 +8,7 @@ const HARI = ['', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab', 'Ahd'];
 const PCOL = {ig: '#C13584', fb: '#1877F2', tt: '#111', yt: '#FF0000', gbp: '#34A853'};
 const PNAMA = {ig: 'IG', fb: 'FB', tt: 'TikTok', yt: 'YT', gbp: 'Google'};
 // V114: platform ikut jenis — Video: IG·FB·YouTube · Clinical case: IG·FB · Simpan (poster): IG·FB·Google (Business Profile). TikTok urusan Ayu, tak masuk Planner.
-const PL_PLAT = {vid: ['ig', 'fb', 'yt'], kes: ['ig', 'fb'], sim: ['ig', 'fb', 'gbp']};
+const PL_PLAT = {vid: ['ig', 'fb', 'yt', 'tt'], kes: ['ig', 'fb'], sim: ['ig', 'fb', 'gbp']};
 const plat = kol => PL_PLAT[kol] || ['ig', 'fb'];
 // Data tambahan disimpan dalam kunci PostStat (server Pusat hanya terima kunci tertentu): _kol (jenis) · _th (thumbnail link) · _tick (YouTube/Google) · _susun
 const plMeta = k => { const v = plJ('PostStat', {})['_' + k]; return v && typeof v === 'object' ? v : (v || {}); };
@@ -60,7 +60,7 @@ function peringkat(s) {   // V118: kosong (+) · 📤 belum di Metricool · 🕒
 }
 // V118: langkah akhir — sahkan dah set di Metricool, baru platform berwarna
 async function plMetricool(id) {
-  if (!confirm('Dah set post ni dalam Metricool (IG, FB, dan platform lain)?\n\nTekan OK hanya kalau dah.')) return;
+  if (!confirm('Dah set post ni dalam Metricool (IG, FB, YouTube, TikTok dan platform lain)?\n\nTekan OK hanya kalau dah.')) return;
   const M = plJ('PostStat', {}); M._mb = Object.assign({}, M._mb || {}); delete M._mb[id]; await plSet('PostStat', M); draw(); toast('🕒 Scheduled · platform ditanda');
   // V123: kit WhatsApp Status — staf Status yang kerja hari tu dapat to-do dengan gambar / video + caption
   try { const x = semuaSlot().find(q => q.id === id); if (x) { const k = kolS(x), dari = ((typeof shInfo === 'function' ? shInfo() : {})[id] || {}).dari || ''; let FL = (PL.fl && (PL.fl[id] || PL.fl[dari])) || [];
