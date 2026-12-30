@@ -3,7 +3,7 @@ const APP_CONFIG = {
   // Layout baru (bottom menu) untuk semua staf & Dr. false = owner sahaja (preview).
   V2: true,
   // Pusat Lab: true = owner sahaja guna server lab baru (Dr & staf masih server lama). Tukar false bila akses dan kes dah dipindah.
-  LAB_UJI: true,
+  LAB_UJI: false,
   // Admin app (owner & Ruby): URL web app Apps Script "PROSmile Admin". Kosong = menu Admin tak keluar.
   ADMIN: 'https://script.google.com/macros/s/AKfycbyaR2srxuIcd0zVTTf3DoV3xJyk73urze9GaJ6sEeHBBVBtWXaHiffU8j42aX2g9OgKJQ/exec',
   CLIENT_ID: '940976996217-cjhpu453k0ra7ncj371o4lf57ja1f1lm.apps.googleusercontent.com',
