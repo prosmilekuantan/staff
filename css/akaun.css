@@ -101,3 +101,19 @@ body.ak-lab .ds-bdl{border-top-color:#14b8a6}
 .ds-lab{display:inline-block;background:#dc2626;color:#fff!important;font-weight:800;border-radius:8px;padding:3px 9px;cursor:pointer;animation:dsKelip 1s ease-in-out infinite;text-decoration:none}
 @keyframes dsKelip{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(220,38,38,.6)}50%{opacity:.55;box-shadow:0 0 0 6px rgba(220,38,38,0)}}
 @media (prefers-reduced-motion:reduce){.ds-lab{animation:none}}
+/* V133: Ledger jadual Excel (tarikh rowspan 2, ✓ selesai / ⏳ pending) */
+.lg-kad{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}.lg-pk{cursor:pointer;border:2px solid #f5c26b!important}
+.lg-sk{overflow:visible;margin:12px 0}.lg-tb{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid #e4e2dc;border-radius:14px}
+.lg-tb th{background:#111;color:#fff;text-align:left;font-size:13px;padding:10px 12px}.lg-tb th.m{color:#86efac}.lg-tb th.k{color:#fca5a5}.lg-tb th:first-child{border-top-left-radius:13px}.lg-tb th:last-child{border-top-right-radius:13px}
+.lg-tb td{border-bottom:1px solid #e4e2dc;padding:8px 10px;vertical-align:top}.lg-dt{width:90px;border-right:1px solid #e4e2dc;background:#fafaf8}.lg-dt b{font-size:18px;display:block}.lg-dt span{font-size:12px;color:#6b6b6b}
+.lg-tb td.lg-m{width:46%;border-right:1px solid #e4e2dc}.lg-tb tr.lg-p td{background:#fffcf5;border-bottom:2px solid #d9d6cc}.lg-lb{font-size:10px;font-weight:800;color:#6b6b6b;margin-bottom:4px;display:block}
+.lg-cs{display:flex;gap:8px;flex-wrap:wrap}.lg-wr{position:relative;display:inline-block}.lg-ch{position:relative;border:0;border-radius:10px;padding:6px 10px;text-align:left;line-height:1.2;cursor:pointer;font:inherit}.lg-ch small{display:block;font-size:11px;opacity:.85}.lg-ch b{font-size:14px}
+.lg-ch.m{background:#e8f6ec;color:#15803d}.lg-ch.k{background:#fdecea;color:#b42318}.lg-ch.pd{background:#fff4e0;color:#b45309;outline:1.5px dashed #f0b45a}.lg-ch.br{box-shadow:inset 0 -3px 0 #dc2626}
+.lg-ch i{position:absolute;top:-7px;right:-7px;background:#111;color:#d4af37;font-style:normal;font-size:11px;font-weight:800;border-radius:999px;min-width:20px;height:20px;line-height:20px;text-align:center;padding:0 5px}
+.lg-pop{position:absolute;z-index:5;top:100%;left:0;margin-top:6px;background:#fff;border:1px solid #e4e2dc;box-shadow:0 8px 24px rgba(0,0,0,.15);border-radius:12px;padding:8px 10px;min-width:300px}
+.lg-pop div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px;font-size:13px;padding:5px 0;border-bottom:1px solid #f1f1f1}.lg-pop small{display:block;color:#6b6b6b;font-size:11px}.lg-pop a{font-size:11px;font-weight:700;cursor:pointer}.lg-ik s{opacity:.35}
+.lg-tot{margin-top:6px;font-size:13px;font-weight:800;text-align:right}.lg-tot span{font-weight:500;color:#6b6b6b;font-size:11px}.lg-no{font-size:12px;color:#bbb}
+.lg-pn{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;justify-content:flex-end;z-index:90}.lg-pn.on{display:flex}.lg-pb{background:#fff;width:min(540px,100%);height:100%;overflow:auto;padding:18px}
+.lg-tab{display:flex;gap:6px;margin:10px 0}.lg-tab button{flex:1;border-radius:999px;border:1.5px solid #e4e2dc;background:#fff;padding:8px;font-weight:800;cursor:pointer}.lg-tab button.on{background:#111;color:#d4af37;border-color:#111}
+.lg-it{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 10px;align-items:center;border-bottom:1px solid #e4e2dc;padding:10px 0}.lg-it small{display:block;color:#6b6b6b;font-size:12px}
+.lg-age{font-style:normal;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;background:#f3f3f3}.lg-age.lama{background:#fde2e1;color:#b42318}
