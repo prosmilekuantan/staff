@@ -52,7 +52,7 @@ function lkUpload(id) {
       try { const o = await psApi('pusat', 'mkFailNaik', [id, f.name, f.type || 'application/octet-stream', b64, '']); PL.fl[id] = (o || {})[id] || []; n++; } catch (e) { toast(e.message, true); }
       if (/^image\//.test(f.type)) lkKecil('data:' + f.type + ';base64,' + b64, d => lkThumbAuto(id, d)); else if (/^video\//.test(f.type)) lkFrame(f, d => lkThumbAuto(id, d));
     }
-    PL.naik = ''; draw(); if (n) toast(n + ' fail dimuat naik · tekan 📅 Schedule');
+    PL.naik = ''; draw(); if (n) { toast(n + ' fail dimuat naik · tekan 📅 Schedule'); if (typeof ktLepasUpload === 'function') ktLepasUpload(id); }
   };
   i.click();
 }

@@ -120,13 +120,13 @@ function rgChat() {
     '<a class="lnk" href="#chat">Buka chat penuh ›</a></div>';
 }
 function rgTulis() {
-  const M = ['Mesej', 'To-do', 'Kerosakan'], md = RG.mod, simpan = !!RG.untuk && md !== 2;
-  const pil = md === 2 ? '' : simpan ? '<div class="rg-to">Hantar kepada <b>' + esc((RG_UNTUK.find(z => z[0] === RG.untuk) || [, RG.untuk])[1]) + '</b><button class="lnk" onclick="rgUntuk(\'\')">Tukar</button><button class="lnk" onclick="rgUntuk(\'\')">Tamat sesi</button></div>'
+  const M = ['Mesej', 'To-do', 'Kerosakan', 'Bank soalan'], md = RG.mod, simpan = !!RG.untuk && md < 2;   // V119: Bank soalan = screenshot soalan pesakit untuk content Q&A
+  const pil = md >= 2 ? (md === 3 ? '<div class="small">Jumpa soalan menarik di IG, TikTok atau komen? Screenshot, tekan 📷, tulis soalan (pilihan). Masuk terus ke bank soalan Marketing.</div>' : '') : simpan ? '<div class="rg-to">Hantar kepada <b>' + esc((RG_UNTUK.find(z => z[0] === RG.untuk) || [, RG.untuk])[1]) + '</b><button class="lnk" onclick="rgUntuk(\'\')">Tukar</button><button class="lnk" onclick="rgUntuk(\'\')">Tamat sesi</button></div>'
     : '<div class="rg-ch">' + RG_UNTUK.map(z => '<button class="pill' + (RG.pilih === z[0] ? ' on' : '') + '" onclick="RG.pilih=\'' + z[0] + '\';rgTulis()">' + z[1] + '</button>').join('') + '</div><label class="small rg-cb"><input type="checkbox" id="rgKekal"' + (RG.kekal ? ' checked' : '') + ' onchange="RG.kekal=this.checked"> Kekalkan penerima untuk sesi ni</label>';
   $('rgTl').innerHTML = '<div class="rg-ch">' + M.map((n, i) => '<button class="pill' + (md === i ? ' on' : '') + '" onclick="RG.mod=' + i + ';rgTulis()">' + n + '</button>').join('') + '</div>' + pil +
     (md === 2 ? '<div class="rg-ch">' + TAHAP.map((x, i) => '<button class="pill' + (RG.tahap === i ? ' on' : '') + '" onclick="RG.tahap=' + i + ';rgTulis()">' + x[0] + '</button>').join('') + '</div>' : '') +
     (md === 1 ? '<label class="small rg-cb"><input type="checkbox" id="rgHr"' + (RG.hari ? ' checked' : '') + ' onchange="RG.hari=this.checked"> Untuk hari ni</label>' : '') +
-    '<div class="row"><textarea class="in" id="rgTx" rows="2" maxlength="1000" placeholder="' + ['Tulis mesej…', 'Tulis to-do…', 'Apa yang rosak?'][md] + '" style="flex:1"></textarea></div>' +
+    '<div class="row"><textarea class="in" id="rgTx" rows="2" maxlength="1000" placeholder="' + ['Tulis mesej…', 'Tulis to-do…', 'Apa yang rosak?', 'Soalan pesakit (pilihan)…'][md] + '" style="flex:1"></textarea></div>' +
     '<div class="row">' + (md !== 1 ? '<label class="btn ghost" style="width:auto;padding:0 14px">📷' + (RG.foto ? ' ✓' : '') + '<input type="file" accept="image/*" capture="environment" hidden onchange="rgFoto(this)"></label>' : '') + '<button class="btn gold" style="flex:1" onclick="rgHantar()">Hantar</button></div>';
 }
 function rgUntuk(u) { RG.untuk = u; RG.pilih = u; try { u ? sessionStorage.setItem('rgUntuk', u) : sessionStorage.removeItem('rgUntuk'); } catch (e) {} rgTulis(); }
@@ -140,10 +140,11 @@ async function rgFoto(el) { const f = el.files && el.files[0]; if (!f) return; R
 async function rgHantar() {
   const t = $('rgTx').value.trim(), md = RG.mod, u = RG.untuk || RG.pilih;
   if (!t && !RG.foto) return toast('Tulis dulu', true);
-  if (md !== 2 && !u) return toast('Pilih hantar kepada siapa', true);
-  if (md !== 2 && RG.kekal && !RG.untuk) rgUntuk(u);
+  if (md < 2 && !u) return toast('Pilih hantar kepada siapa', true);
+  if (md < 2 && RG.kekal && !RG.untuk) rgUntuk(u);
   if (md === 0) { await rgP('chatUntuk', {untuk: u, teks: t, foto: RG.foto}); RG.chat = await rgP('chatRingan'); rgChat(); toast('Mesej dihantar'); }
   else if (md === 1) { const r = await rgP('todoHantar', {teks: t, untuk: u, hariIni: RG.hari}); if (RG.h) RG.h.todo = r.todo; toast('To-do dihantar kepada ' + r.n + ' orang'); }
+  else if (md === 3) { await rgP('soalanHantar', {teks: t, foto: RG.foto}); toast('Terima kasih · soalan masuk bank soalan'); }
   else { await api('addRosak', t, TAHAP[RG.tahap][0], RG.foto); toast('Kerosakan dilaporkan'); RG.tahap = 0; }
   RG.foto = ''; RG.hari = false; if (!RG.untuk) RG.pilih = ''; rgTulis();
 }

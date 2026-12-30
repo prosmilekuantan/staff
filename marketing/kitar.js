@@ -53,19 +53,19 @@ async function ktSetuju() {
 }
 function ktPromptTeks(c) {
   return [SH_J[c.kol][2], 'Tajuk: ' + c.tajuk, c.slot ? 'Tarikh post: ' + tkhP(c.slot) : '', c.kol === 'vid' ? 'Tulis skrip ±1 minit untuk saya baca depan kamera, ikut gaya video edukasi PROSmile.' : '',
-    c.kol !== 'vid' ? '(Media dilampirkan dalam chat ni, kalau ada)' : ''].filter(Boolean).join('\n');
+    c.kol !== 'vid' ? '(Media dilampirkan dalam chat ni, kalau ada)' : '', 'Dalam caption dan teks, guna "anda", jangan guna "kau".'].filter(Boolean).join('\n');
 }
 function ktEditTeks(c) {
   const sub = c.sub || 'edu';
   if (sub === 'qa') return ['EDIT VIDEO Q&A · PROSMILE', 'Soalan: ' + c.tajuk, 'Saya lampirkan raw video doktor menjawab soalan ni (dan screenshot soalan asal kalau ada).', 'Gaya:',
     '1. Kad soalan sentiasa terapung di bahagian atas sepanjang video, tema PROSmile (hitam, emas, putih). Tulis semula soalan dengan kemas (betulkan ejaan, kekalkan maksud). Jangan guna logo NGL.',
     '2. Caption perkataan demi perkataan di tengah bawah, perkataan penting highlight emas.', '3. Ganti stock footage dengan animasi ringkas (gigi, gusi, ikon) ikut isi jawapan. Doktor kekal nampak: hybrid manusia + animasi.',
-    '4. 9:16, bawah 60 saat, BM santai. Potong jeda dan salah sebut.', '5. Penutup: CTA ke dentalcentrekuantan.com + logo PROSmile.'].join('\n');
+    '4. 9:16, bawah 60 saat, BM santai. Potong jeda dan salah sebut.', '5. Penutup: CTA ke dentalcentrekuantan.com + logo PROSmile.', 'Dalam caption dan teks, guna "anda", jangan guna "kau".'].join('\n');
   if (sub === 'kli') return ['EDIT VIDEO CLINICAL · PROSMILE', 'Prosedur: ' + c.tajuk, 'Saya lampirkan raw footage prosedur. Edit ikut style klinikal macam biasa:',
     '1. Hook di awal.', '2. Langkah bernombor, satu bunyi kesan setiap langkah.', '3. Tunjuk gigi dirawat dengan anak panah + nombor gigi sahaja (jangan bulatkan gigi).', '4. Sebut makmal dalaman kami bila berkaitan.',
-    '5. Bawah 60 saat, 9:16, BM santai.', '6. Penutup: CTA ke galeri kes dentalcentrekuantan.com.'].join('\n');
+    '5. Bawah 60 saat, 9:16, BM santai.', '6. Penutup: CTA ke galeri kes dentalcentrekuantan.com.', 'Dalam caption dan teks, guna "anda", jangan guna "kau".'].join('\n');
   return ['EDIT VIDEO EDUKASI · PROSMILE', 'Tajuk: ' + c.tajuk, 'Saya lampirkan raw footage dan fail audio mic. Edit ikut gaya video edukasi PROSmile (rujukan video Painkiller):',
-    'hook kuat, caption, overlay/animasi yang ikut isi supaya bukan muka je sepanjang video, sedikit lawak, bawah 60 saat, 9:16, CTA ke dentalcentrekuantan.com.'].join('\n');
+    'hook kuat, caption, overlay/animasi yang ikut isi supaya bukan muka je sepanjang video, sedikit lawak, bawah 60 saat, 9:16, CTA ke dentalcentrekuantan.com.', 'Dalam caption dan teks, guna "anda", jangan guna "kau".'].join('\n');
 }
 async function ktPromptEdit(id) { const c = ktGet(id); if (c) await lkSalin(ktEditTeks(c), 'Prompt edit disalin · paste dalam Claude bersama raw video'); }
 async function ktPrompt(id) {
@@ -86,7 +86,7 @@ V['buat'] = function () {
     top = '<div class="card ktb"><div class="kv"><b>' + SH_J[c.kol][0] + ' ' + ktNama(c) + (c.slot ? ' · untuk ' + tkhP(c.slot) : '') + '</b><button class="lnk" onclick="KT.baru=\'\';draw()">Content baru</button></div>' +
       '<div class="lk ok"><div class="lkh"><i>✓</i><b>' + (c.sub === 'qa' ? 'Soalan' : 'Idea') + '</b></div><div class="lkb"><div class="lkt">' + esc(c.tajuk) + '</div></div></div>' +
       (vid ? '<div class="lk on"><div class="lkh"><i>2</i><b>Shoot → edit dalam Claude → Upload hasil</b></div><div class="lkb"><div class="small">Shoot bila-bila' + (c.sub === 'qa' ? ' (doktor lain pun boleh jawab)' : '') + '. Tekan 📋 Prompt edit, paste dalam Claude bersama raw video. Bila siap, upload video di sini.</div>' +
-        (c.sub === 'qa' && c.skrip ? '<div class="lb">📜 Skrip jawapan (untuk doktor)</div><div class="ktskr">' + esc(c.skrip).replace(/\n/g, '<br>') + '</div>' : '') + '<button class="btn" onclick="ktPromptEdit(\'' + c.id + '\')">📋 Prompt edit ' + KT_SUB[c.sub || 'edu'] + '</button><button class="btn gold" onclick="lkUpload(\'' + c.id + '\')">⬆ Upload hasil</button>' +
+        (c.sub === 'qa' && c.skrip ? '<div class="lb">📜 Skrip jawapan (untuk doktor)</div><div class="ktskr">' + esc(c.skrip).replace(/\n/g, '<br>') + '</div>' : '') + '<button class="btn" onclick="ktPromptEdit(\'' + c.id + '\')">📋 Prompt edit ' + KT_SUB[c.sub || 'edu'] + '</button><button class="btn gold" onclick="lkUpload(\'' + c.id + '\')">⬆ Upload hasil</button>' + ktFootageUI(c) +
         ((c.sub || 'edu') !== 'edu' ? '' : '<details class="ktsk"><summary>📜 Perlukan skrip? (pilihan)</summary><button class="btn" onclick="ktPrompt(\'' + c.id + '\')">' + KT_P.vid + '</button><textarea class="in" id="' + k + '" rows="5" placeholder="Tampal skrip dari Claude">' + esc(c.skrip || '') + '</textarea><button class="btn" onclick="ktSkrip(\'' + c.id + '\')">Simpan skrip</button></details>') +
         '<button class="btn dark" onclick="KT.baru=\'\';tab(\'hasil\')">Pergi ke Hasil ›</button></div></div></div>'
       : '<div class="lk on"><div class="lkh"><i>2</i><b>Prompt ke Claude</b></div><div class="lkb"><div class="small">' + KT_H[c.kol] + '</div><button class="btn gold" onclick="ktPrompt(\'' + c.id + '\')">' + KT_P[c.kol] + '</button>' +
@@ -111,6 +111,8 @@ V['buat'] = function () {
   const qa = !c && KT.kol === 'vid' && KT.sub === 'qa';
   // V119: Q&A — soalan dari Bank soalan (staf upload screenshot) pun keluar di sini; setiap soalan ada butang 📜 Skrip jawapan untuk doktor
   const dahAda = {}; ktSemua().forEach(x => { if (x.bank) dahAda[x.bank] = 1; });
+  if (qa && !PL.bqsMuat) { PL.bqsMuat = 1; psApi('pusat', 'soalanSenarai', []).then(r => { PL.bqs = r || []; draw(); }).catch(() => { PL.bqs = []; }); }
+  const BS = qa ? (PL.bqs || []).filter(q => !dahAda['S:' + q.id]) : [];   // V119b: dari staf (Chat › Bank soalan)
   const BQ = qa ? (PT.soalan || []).filter(q => q.Teks && !dahAda[q.ID || q.Teks]).slice(0, 30) : [];
   const skr = x => '<details class="ktsk"' + (x.skrip ? '' : '') + '><summary>📜 Skrip jawapan' + (x.skrip ? ' ✓' : '') + '</summary>' + (x.skrip ? '<div class="ktskr">' + esc(x.skrip).replace(/\n/g, '<br>') + '</div>' : '') +
     '<button class="btn" onclick="ktSkripQA(\'' + x.id + '\')">📋 Prompt skrip jawapan</button><textarea class="in" id="kq_' + x.id.replace(':', '_') + '" rows="4" placeholder="Tampal skrip jawapan dari Claude">' + esc(x.skrip || '') + '</textarea><button class="btn dark" onclick="ktSkripQASimpan(\'' + x.id + '\')">Simpan skrip</button></details>';
@@ -118,11 +120,20 @@ V['buat'] = function () {
     '<div class="sha"><button class="btn gold" onclick="ktGuna(\'' + x.id + '\')">Guna ›</button><button class="btn ghost" onclick="ktBuang(\'' + x.id + '\')">Buang</button></div></div></div>';
   const rowB = (q, i) => '<div class="shr"><span class="shi">🗨️</span><div class="sht"><b>' + esc(String(q.Teks).replace(/\s+/g, ' ').slice(0, 200)) + '</b><div class="small">Bank soalan' + (q.Gambar ? ' · <a class="lnk2" target="_blank" href="' + esc(q.Gambar) + '">🖼 screenshot</a>' : '') + '</div>' +
     '<div class="sha"><button class="btn gold" onclick="ktDariBank(' + i + ')">+ Masuk senarai Q&A</button></div></div></div>';
+  const rowS = (q, i) => '<div class="shr"><span class="shi">📸</span><div class="sht"><b>' + (q.teks ? esc(q.teks) : '<i style="color:#888">(screenshot sahaja, buka untuk baca)</i>') + '</b><div class="small">Dari ' + esc(q.nama || 'staf') + (q.foto ? ' · <a class="lnk2" target="_blank" href="' + esc(q.foto) + '">🖼 screenshot</a>' : '') + '</div>' +
+    '<div class="sha"><button class="btn gold" onclick="ktDariStaf(' + i + ')">+ Masuk senarai Q&A</button></div></div></div>';
   const list = (L.length ? '<div class="lb">💡 ' + (qa ? 'Soalan untuk dijawab' : 'Idea dah setuju') + (c ? '' : ' · ' + ktNama({kol: KT.kol, sub: KT.sub})) + ' (' + L.length + ') · tekan Guna, tak perlu prompt lagi</div><div class="card shl">' + L.map(rowI).join('') + '</div>' : '') +
-    (BQ.length ? '<div class="lb">🗨️ Dari bank soalan (' + BQ.length + ') · soalan yang staf kumpul</div><div class="card shl">' + BQ.map(rowB).join('') + '</div>' : '');
-  KT.bq = BQ;
+    (BS.length + BQ.length ? '<div class="lb">🗨️ Dari bank soalan (' + (BS.length + BQ.length) + ') · soalan yang staf kumpul</div><div class="card shl">' + BS.map(rowS).join('') + BQ.map(rowB).join('') + '</div>' : '');
+  KT.bq = BQ; KT.bs = BS;
   return (c ? top + list : top.replace('<div class="lk on"><div class="lkh"><i>1</i>', list + '<div class="lk on"><div class="lkh"><i>1</i>')) + SH_CSS + KT_CSS;
 };
+async function ktDariStaf(i) {
+  const q = (KT.bs || [])[i]; if (!q) return; let t = q.teks || '';
+  if (!t) { t = (prompt('Tulis soalan dari screenshot tu:') || '').trim(); if (!t) return; }
+  const id = 'c:' + Date.now().toString(36);
+  await ktSet(id, {kol: 'vid', sub: 'qa', tajuk: t.slice(0, 160), bank: 'S:' + q.id, slot: '', st: 'idea', masa: Date.now()});
+  psApi('pusat', 'soalanGuna', [q.id]).catch(() => 0); PL.bqs = (PL.bqs || []).filter(x => x.id !== q.id); draw(); toast('Masuk senarai Q&A');
+}
 async function ktDariBank(i) {
   const q = (KT.bq || [])[i]; if (!q) return; const id = 'c:' + Date.now().toString(36);
   await ktSet(id, {kol: 'vid', sub: 'qa', tajuk: String(q.Teks).replace(/\s+/g, ' ').trim().slice(0, 160), bank: q.ID || q.Teks, slot: '', st: 'idea', masa: Date.now()}); draw(); toast('Masuk senarai Q&A');
@@ -130,9 +141,37 @@ async function ktDariBank(i) {
 async function ktSkripQA(id) {
   const x = ktGet(id); if (!x) return;
   await lkSalin(['SKRIP JAWAPAN Q&A · PROSMILE', 'Soalan pesakit: ' + x.tajuk, 'Tulis jawapan untuk doktor baca depan kamera: ±45 saat, BM santai dan mesra, tepat dari segi klinikal.',
-    'Struktur: 1 ayat jawapan terus → 2-3 poin penting → bila perlu jumpa doktor → ayat penutup ajak tanya soalan lain.', 'Jangan janji keputusan rawatan. Tulis dalam baris pendek supaya senang baca.'].join('\n'), 'Prompt skrip disalin · paste dalam Claude, tampal jawapan di sini');
+    'Struktur: 1 ayat jawapan terus → 2-3 poin penting → bila perlu jumpa doktor → ayat penutup ajak tanya soalan lain.', 'Jangan janji keputusan rawatan. Tulis dalam baris pendek supaya senang baca.', 'Dalam caption dan teks, guna "anda", jangan guna "kau".'].join('\n'), 'Prompt skrip disalin · paste dalam Claude, tampal jawapan di sini');
 }
 async function ktSkripQASimpan(id) { const v = (($('kq_' + id.replace(':', '_')) || {}).value || '').slice(0, 2500); await ktSet(id, {skrip: v}); draw(); toast('Skrip disimpan · doktor boleh baca masa shoot'); }
+// V119b: footage dari staf (link Drive). Lepas Upload hasil, staf tu dapat to-do: video dah siap, boleh delete footage.
+function ktFootageUI(c) {
+  if (!PL.mksMuat) { PL.mksMuat = 1; psApi('pusat', 'mkStaf', []).then(r => { PL.mks = r || []; draw(); }).catch(() => { PL.mks = []; }); }
+  const k = c.id.replace(':', '_');
+  return '<details class="ktsk"' + (c.footage ? ' open' : '') + '><summary>🔗 Footage dari staf (link Drive)' + (c.footage ? ' ✓' : '') + '</summary>' +
+    (c.footage ? '<div class="small">Dari <b>' + esc(c.footageN || '') + '</b> · <a class="lnk2" target="_blank" href="' + esc(c.footage) + '">buka footage</a>' + (c.footageNoti ? ' · ✓ dah diberitahu boleh delete' : ' · akan diberitahu bila hasil di-upload') + '</div>' : '') +
+    '<input class="in" id="kf_u_' + k + '" placeholder="Tampal link Google Drive footage" value="' + esc(c.footage || '') + '">' +
+    '<select class="in" id="kf_e_' + k + '"><option value="">Siapa hantar footage?</option>' + (PL.mks || []).map(p => '<option value="' + esc(p.e) + '"' + (p.e === c.footageE ? ' selected' : '') + '>' + esc(p.n) + '</option>').join('') + '</select>' +
+    '<button class="btn dark" onclick="ktFootageSimpan(\'' + c.id + '\')">Simpan link footage</button></details>';
+}
+async function ktFootageSimpan(id) {
+  const k = id.replace(':', '_'), u = (($('kf_u_' + k) || {}).value || '').trim(), e = ($('kf_e_' + k) || {}).value || '';
+  if (!/^https:\/\/(drive|docs)\.google\.com\//.test(u)) return toast('Tampal link Google Drive', true); if (!e) return toast('Pilih siapa hantar footage', true);
+  const p = (PL.mks || []).find(x => x.e === e) || {}; await ktSet(id, {footage: u, footageE: e, footageN: p.n || e}); draw(); toast('Link footage disimpan');
+}
+// Dipanggil lepas Upload hasil berjaya
+async function ktLepasUpload(id) {
+  const c = ktGet(id);
+  if (c && c.footage && c.footageE && !c.footageNoti) {
+    try { await psApi('pusat', 'todoHantar', [{teks: 'Video "' + c.tajuk + '" dah siap. Footage dalam Drive boleh delete: ' + c.footage, untuk: c.footageE}]); await ktSet(id, {footageNoti: 1}); toast(c.footageN + ' dah diberitahu: boleh delete footage'); } catch (e) {}
+  }
+  if (B.me.role !== 'Owner') return;
+  setTimeout(async () => {
+    if (confirm('Dah padam media asal dalam phone abang?\n\nOK = Dah padam\nCancel = Belum (masuk to-do)')) return;
+    const t = 'Padam media asal dari phone: ' + ((c && c.tajuk) || 'content baru upload');
+    try { await psApi('pusat', 'todoHantar', [{teks: t, untuk: 'saya'}]); toast('Masuk to-do abang'); } catch (e) { toast('Tak dapat masuk to-do', true); }
+  }, 400);
+}
 async function ktGuna(id) { const x = ktGet(id); if (!x) return; await ktSet(id, Object.assign({st: 'prompt'}, KT.slot && !x.slot ? {slot: KT.slot} : {}));   // dah diguna: keluar dari senarai idea, masuk Tunggu hasil
   KT.baru = id; draw(); scrollTo(0, 0); }
 

@@ -7,7 +7,7 @@ V.utama = {tab: 'utama', async render() {
   const duty = w === 'owner' ? 'Window Owner' : w === 'dr' || me.peranan === 'Dr' ? 'Doktor' : h.duty && h.duty.status === 'Kerja' && h.duty.duty ? 'Duty hari ni: ' + h.duty.duty
     : h.duty && h.duty.status === 'RD' ? 'Hari ni: off (' + h.duty.label + ')' : '';
   const kiri = (w === 'owner' ? '' : clockCard(h)) + (w === 'dr' ? drCard() : '') + (w === 'owner' ? orKotak() + lhKotak() : w === 'manager' ? actCard() : '') + (w === 'staf' || w === 'manager' ? ssKotak() + aqKotak() + taskCard(h) + usKotak() : '');   // usKotak: Siapa kerja + My off day + Baki saya (utama2.js)
-  const kanan = (w === 'staf' || w === 'manager' || w === 'dr' || w === 'owner' ? eoKotak() : '') + '<div id="hnBox"></div>' + (w === 'owner' ? '' : todoCard(h)) + (w === 'dr' ? bayarCard() : serahCard(h));
+  const kanan = (w === 'staf' || w === 'manager' || w === 'dr' || w === 'owner' ? eoKotak() : '') + '<div id="hnBox"></div>' + (w === 'owner' ? '<div id="otBox"></div>' : todoCard(h)) + (w === 'dr' ? bayarCard() : serahCard(h));
   if (PS.v2 && PS.v2() && (w === 'staf' || w === 'dr')) {   // V51: layout baru (bottom menu) — satu kolum ikut mockup
     page('<div class="view u v2u"><div class="hello">' + ava + '<div class="t"><div class="d">' + esc(tarikh(h.date, h.hari)) + '</div><h1 class="n">Hai, ' + esc(me.nama) + '</h1><div class="u2">' + esc(duty) + '</div></div></div>' +
       clockCard(h) + (w === 'staf' ? '<div id="v2St"></div>' : '') + '<div id="hnBox"></div>' + (w === 'dr' ? drCard() : aqKotak()) + todoCard(h) + (w === 'staf' ? taskCard(h) + ssKotak() + '<div hidden>' + usKotak() + '</div>' : bayarCard()) + serahCard(h) + '</div>');
@@ -21,7 +21,7 @@ V.utama = {tab: 'utama', async render() {
   LAJU.banyak('pusat', [['rosterRingkas'], w === 'owner' ? ['ringkasanSaya'] : null, w === 'owner' ? ['pending'] : null,
     ...(w === 'staf' || w === 'manager' ? [['rosterMinggu', [US.d || h.date]], ['utamaSaya'], ['tugasHari'], ['arahanSaya'], ['tncSaya'], ['suratSaya'], ['probSaya'], ['probTugas']] : [])].filter(Boolean));
   if (Sess.get().sids.pusat) hnMuat();
-  if (w === 'owner') { orMuat(); lhMuat(); pdMuat(orRosak); } else tdLoad(); if (w === 'manager') actLoad(); if (w === 'dr') drLoad(); if (w === 'staf' || w === 'manager') { usMuat(); aqMuat(); ssUtama(); }
+  if (w === 'owner') { orMuat(); lhMuat(); pdMuat(orRosak); otLoad(); } else tdLoad(); if (w === 'manager') actLoad(); if (w === 'dr') drLoad(); if (w === 'staf' || w === 'manager') { usMuat(); aqMuat(); ssUtama(); }
 }};   // V47: EOTM dibuang dari Utama
 
 // ---------- Akaun klinik (PC) ----------
@@ -86,9 +86,12 @@ function tdRows() {
     (x.dari === 'Dr' ? 'Dari Dr' : x.dari === 'Auto' ? 'Auto' : 'Saya') + (x.due ? ' · ' + esc(x.due) : '') + '</span></span></button>').join('') : '<div class="muted">Tiada to-do.</div>';
 }
 function tdShow(r) { TDU = r; HOME.todo.open = r.filter(x => !x.siap).length; if ($('tdBox')) $('tdBox').innerHTML = tdRows(); }
-async function tdLoad() { try { tdShow(await psApi('staf', 'listTodo', [])); } catch (e) { if ($('tdBox')) $('tdBox').innerHTML = '<div class="muted">To-do tak dapat dimuatkan.</div>'; } }
+async function tdLoad() {   // V119b: gabung to-do Pusat (cth peringatan dari app Marketing) dengan to-do lama
+  try { const [L, P] = await Promise.all([psApi('staf', 'listTodo', []), psApi('pusat', 'todoSaya', []).catch(() => [])]);
+    tdShow((P || []).map(x => ({id: 'P:' + x.id, t: x.t, siap: !!x.siap, dari: x.dari ? 'Dr' : '', due: x.dari ? 'dari ' + x.dari : ''})).concat(L || [])); }
+  catch (e) { if ($('tdBox')) $('tdBox').innerHTML = '<div class="muted">To-do tak dapat dimuatkan.</div>'; } }
 async function tduAdd() { const v = $('tduN').value.trim(); if (!v) return; const r = await api('addTodo', v, ''); $('tduN').value = ''; tdShow(r); }
-async function tduTog(id) { tdShow(await api('toggleTodo', id)); }
+async function tduTog(id) { if (String(id).indexOf('P:') === 0) { await psApi('pusat', 'todoTanda', [id.slice(2)]); return tdLoad(); } tdShow(await api('toggleTodo', id)); }
 
 function serahCard(h) {
   return h.me.bahagian ? '<div class="card"><h3>Serah tugas ' + esc(h.me.bahagian) + '</h3><div class="muted" style="font-size:14px">' + (h.serah ? h.serah + ' nota belum selesai' : 'Tiada nota daripada shift sebelum ni.') + '</div>' +
@@ -132,3 +135,10 @@ function v2Stat() {
     '.v2bt .v2l{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #f0f0f0;font-size:14px}.v2bt .v2l span:first-child{font-weight:800}.v2bt .v2l span:last-child{color:#555;text-align:right}';
   document.head.appendChild(s);
 })();
+
+// V119b: To-do owner (dari Pusat, cth "Padam media asal dari phone" dari app Marketing). Kad keluar hanya bila ada.
+async function otLoad() {
+  try { const L = (await psApi('pusat', 'todoSaya', [])).filter(x => !x.siap); const el = $('otBox'); if (!el) return;
+    el.innerHTML = L.length ? '<div class="card"><h3>To-do saya<span class="chip">' + L.length + '</span></h3>' + L.slice(0, 8).map(x => '<button class="tick" style="background:none;padding:6px 0" onclick="otTanda(\'' + esc(x.id) + '\')"><span class="bx"></span><span style="flex:1"><span class="v">' + esc(x.t) + '</span></span></button>').join('') + '</div>' : ''; } catch (e) {}
+}
+async function otTanda(id) { await psApi('pusat', 'todoTanda', [id]); toast('Siap ✓'); otLoad(); }
