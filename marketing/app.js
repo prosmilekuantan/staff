@@ -15,7 +15,7 @@ NAMA.buat = 'Buat content'; NAMA.hasil = 'Hasil'; NAMA.ads = 'Ads'; NAMA.video =
 const _mkSubs = subs;
 subs = function (t) {
   if (!mkApp()) return _mkSubs(t);
-  if (t === 'prestasi') return [['grid', 'Content']].concat(B.me.portal ? _mkSubs('prestasi') || [] : []);
+  if (t === 'prestasi') return [['grid', 'Content'], ['google', 'Google']].concat(B.me.portal ? _mkSubs('prestasi') || [] : []);
   if (t === 'video') return [['proses', 'Dalam proses'], ['jadual', 'Dijadual'], ['arkib', 'Arkib']];
   return _mkSubs(t);
 };
