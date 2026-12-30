@@ -86,7 +86,7 @@ V['buat'] = function () {
     top = '<div class="card ktb"><div class="kv"><b>' + SH_J[c.kol][0] + ' ' + ktNama(c) + (c.slot ? ' · untuk ' + tkhP(c.slot) : '') + '</b><button class="lnk" onclick="KT.baru=\'\';draw()">Content baru</button></div>' +
       '<div class="lk ok"><div class="lkh"><i>✓</i><b>' + (c.sub === 'qa' ? 'Soalan' : 'Idea') + '</b></div><div class="lkb"><div class="lkt">' + esc(c.tajuk) + '</div></div></div>' +
       (vid ? '<div class="lk on"><div class="lkh"><i>2</i><b>Shoot → edit dalam Claude → Upload hasil</b></div><div class="lkb"><div class="small">Shoot bila-bila' + (c.sub === 'qa' ? ' (doktor lain pun boleh jawab)' : '') + '. Tekan 📋 Prompt edit, paste dalam Claude bersama raw video. Bila siap, upload video di sini.</div>' +
-        '<button class="btn" onclick="ktPromptEdit(\'' + c.id + '\')">📋 Prompt edit ' + KT_SUB[c.sub || 'edu'] + '</button><button class="btn gold" onclick="lkUpload(\'' + c.id + '\')">⬆ Upload hasil</button>' +
+        (c.sub === 'qa' && c.skrip ? '<div class="lb">📜 Skrip jawapan (untuk doktor)</div><div class="ktskr">' + esc(c.skrip).replace(/\n/g, '<br>') + '</div>' : '') + '<button class="btn" onclick="ktPromptEdit(\'' + c.id + '\')">📋 Prompt edit ' + KT_SUB[c.sub || 'edu'] + '</button><button class="btn gold" onclick="lkUpload(\'' + c.id + '\')">⬆ Upload hasil</button>' +
         ((c.sub || 'edu') !== 'edu' ? '' : '<details class="ktsk"><summary>📜 Perlukan skrip? (pilihan)</summary><button class="btn" onclick="ktPrompt(\'' + c.id + '\')">' + KT_P.vid + '</button><textarea class="in" id="' + k + '" rows="5" placeholder="Tampal skrip dari Claude">' + esc(c.skrip || '') + '</textarea><button class="btn" onclick="ktSkrip(\'' + c.id + '\')">Simpan skrip</button></details>') +
         '<button class="btn dark" onclick="KT.baru=\'\';tab(\'hasil\')">Pergi ke Hasil ›</button></div></div></div>'
       : '<div class="lk on"><div class="lkh"><i>2</i><b>Prompt ke Claude</b></div><div class="lkb"><div class="small">' + KT_H[c.kol] + '</div><button class="btn gold" onclick="ktPrompt(\'' + c.id + '\')">' + KT_P[c.kol] + '</button>' +
@@ -108,10 +108,31 @@ V['buat'] = function () {
       '<div class="lk"><div class="lkh"><i>2</i><b>' + (KT.kol === 'vid' ? 'Shoot → edit → Upload hasil' : 'Prompt ke Claude') + '</b></div></div></div>');
   }
   const L = ktSemua().filter(x => x.st === 'idea' && x.id !== KT.baru && (c || (x.kol === KT.kol && (KT.kol !== 'vid' || (x.sub || 'edu') === KT.sub)))).sort((a, b) => a.masa - b.masa);
-  const list = L.length ? '<div class="lb">💡 ' + (KT.kol === 'vid' && KT.sub === 'qa' && !c ? 'Soalan untuk dijawab' : 'Idea dah setuju') + (c ? '' : ' · ' + ktNama({kol: KT.kol, sub: KT.sub})) + ' (' + L.length + ') · tekan Guna, tak perlu prompt lagi</div><div class="card shl">' + L.map(x => '<div class="shr"><span class="shi">' + SH_J[x.kol][0] + '</span><div class="sht"><b>' + esc(x.tajuk) + '</b><div class="small">' + ktNama(x) + '</div>' +
-    '<div class="sha"><button class="btn gold" onclick="ktGuna(\'' + x.id + '\')">Guna ›</button><button class="btn ghost" onclick="ktBuang(\'' + x.id + '\')">Buang</button></div></div></div>').join('') + '</div>' : '';
+  const qa = !c && KT.kol === 'vid' && KT.sub === 'qa';
+  // V119: Q&A — soalan dari Bank soalan (staf upload screenshot) pun keluar di sini; setiap soalan ada butang 📜 Skrip jawapan untuk doktor
+  const dahAda = {}; ktSemua().forEach(x => { if (x.bank) dahAda[x.bank] = 1; });
+  const BQ = qa ? (PT.soalan || []).filter(q => q.Teks && !dahAda[q.ID || q.Teks]).slice(0, 30) : [];
+  const skr = x => '<details class="ktsk"' + (x.skrip ? '' : '') + '><summary>📜 Skrip jawapan' + (x.skrip ? ' ✓' : '') + '</summary>' + (x.skrip ? '<div class="ktskr">' + esc(x.skrip).replace(/\n/g, '<br>') + '</div>' : '') +
+    '<button class="btn" onclick="ktSkripQA(\'' + x.id + '\')">📋 Prompt skrip jawapan</button><textarea class="in" id="kq_' + x.id.replace(':', '_') + '" rows="4" placeholder="Tampal skrip jawapan dari Claude">' + esc(x.skrip || '') + '</textarea><button class="btn dark" onclick="ktSkripQASimpan(\'' + x.id + '\')">Simpan skrip</button></details>';
+  const rowI = x => '<div class="shr"><span class="shi">' + SH_J[x.kol][0] + '</span><div class="sht"><b>' + esc(x.tajuk) + '</b><div class="small">' + ktNama(x) + (x.bank ? ' · dari bank soalan' : '') + '</div>' + (x.sub === 'qa' ? skr(x) : '') +
+    '<div class="sha"><button class="btn gold" onclick="ktGuna(\'' + x.id + '\')">Guna ›</button><button class="btn ghost" onclick="ktBuang(\'' + x.id + '\')">Buang</button></div></div></div>';
+  const rowB = (q, i) => '<div class="shr"><span class="shi">🗨️</span><div class="sht"><b>' + esc(String(q.Teks).replace(/\s+/g, ' ').slice(0, 200)) + '</b><div class="small">Bank soalan' + (q.Gambar ? ' · <a class="lnk2" target="_blank" href="' + esc(q.Gambar) + '">🖼 screenshot</a>' : '') + '</div>' +
+    '<div class="sha"><button class="btn gold" onclick="ktDariBank(' + i + ')">+ Masuk senarai Q&A</button></div></div></div>';
+  const list = (L.length ? '<div class="lb">💡 ' + (qa ? 'Soalan untuk dijawab' : 'Idea dah setuju') + (c ? '' : ' · ' + ktNama({kol: KT.kol, sub: KT.sub})) + ' (' + L.length + ') · tekan Guna, tak perlu prompt lagi</div><div class="card shl">' + L.map(rowI).join('') + '</div>' : '') +
+    (BQ.length ? '<div class="lb">🗨️ Dari bank soalan (' + BQ.length + ') · soalan yang staf kumpul</div><div class="card shl">' + BQ.map(rowB).join('') + '</div>' : '');
+  KT.bq = BQ;
   return (c ? top + list : top.replace('<div class="lk on"><div class="lkh"><i>1</i>', list + '<div class="lk on"><div class="lkh"><i>1</i>')) + SH_CSS + KT_CSS;
 };
+async function ktDariBank(i) {
+  const q = (KT.bq || [])[i]; if (!q) return; const id = 'c:' + Date.now().toString(36);
+  await ktSet(id, {kol: 'vid', sub: 'qa', tajuk: String(q.Teks).replace(/\s+/g, ' ').trim().slice(0, 160), bank: q.ID || q.Teks, slot: '', st: 'idea', masa: Date.now()}); draw(); toast('Masuk senarai Q&A');
+}
+async function ktSkripQA(id) {
+  const x = ktGet(id); if (!x) return;
+  await lkSalin(['SKRIP JAWAPAN Q&A · PROSMILE', 'Soalan pesakit: ' + x.tajuk, 'Tulis jawapan untuk doktor baca depan kamera: ±45 saat, BM santai dan mesra, tepat dari segi klinikal.',
+    'Struktur: 1 ayat jawapan terus → 2-3 poin penting → bila perlu jumpa doktor → ayat penutup ajak tanya soalan lain.', 'Jangan janji keputusan rawatan. Tulis dalam baris pendek supaya senang baca.'].join('\n'), 'Prompt skrip disalin · paste dalam Claude, tampal jawapan di sini');
+}
+async function ktSkripQASimpan(id) { const v = (($('kq_' + id.replace(':', '_')) || {}).value || '').slice(0, 2500); await ktSet(id, {skrip: v}); draw(); toast('Skrip disimpan · doktor boleh baca masa shoot'); }
 async function ktGuna(id) { const x = ktGet(id); if (!x) return; await ktSet(id, Object.assign({st: 'prompt'}, KT.slot && !x.slot ? {slot: KT.slot} : {}));   // dah diguna: keluar dari senarai idea, masuk Tunggu hasil
   KT.baru = id; draw(); scrollTo(0, 0); }
 
@@ -157,7 +178,7 @@ V['hasil'] = function () {
   return '<div class="small" style="margin:0 2px 8px">Hasil dari Claude di-upload di sini. Lepas upload, tekan 📅 Schedule dan pilih slot: content masuk Plan.</div>' + pills +
     '<div class="card shl">' + (X.length ? X.join('') : '<div class="small" style="padding:12px 0;text-align:center">Kosong</div>') + '</div>' + SH_CSS + KT_CSS;
 };
-const KT_CSS = '<style>.ktsub{display:flex;gap:6px;margin:2px 0 4px}.ktsub button{flex:1;border:1.5px solid #e5e5e5;background:#fff;border-radius:999px;padding:8px 0;font-weight:800;font-size:13px}.ktsub button.on{background:#111;color:#d4af37;border-color:#111}.ktc{display:flex;flex-direction:column;gap:6px;margin:6px 0}.ktcl{display:flex;gap:10px;align-items:flex-start;background:#fafafa;border:1px solid #e5e5e5;border-radius:10px;padding:10px;font-weight:600;line-height:1.3}.ktcl input{width:20px;height:20px;flex:none;margin-top:1px}.ktb{display:flex;flex-direction:column;gap:8px}.ktslot{background:#fffaf0;border:1.5px solid #fde68a;border-radius:10px;padding:8px 10px;font-size:13px}.ktj{background:#fffaf0;border-radius:10px;padding:8px;margin-top:6px}.ktj .pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}.ktsk{margin:4px 0;font-size:13px}.ktsk summary{cursor:pointer;font-weight:800}.ktsk div{background:#f7f7f7;border-radius:8px;padding:8px;margin-top:4px;line-height:1.5}</style>';
+const KT_CSS = '<style>.ktskr{background:#fffaf0;border:1px solid #fde68a;border-radius:10px;padding:10px;margin:6px 0;line-height:1.45;font-size:14px}.ktsub{display:flex;gap:6px;margin:2px 0 4px}.ktsub button{flex:1;border:1.5px solid #e5e5e5;background:#fff;border-radius:999px;padding:8px 0;font-weight:800;font-size:13px}.ktsub button.on{background:#111;color:#d4af37;border-color:#111}.ktc{display:flex;flex-direction:column;gap:6px;margin:6px 0}.ktcl{display:flex;gap:10px;align-items:flex-start;background:#fafafa;border:1px solid #e5e5e5;border-radius:10px;padding:10px;font-weight:600;line-height:1.3}.ktcl input{width:20px;height:20px;flex:none;margin-top:1px}.ktb{display:flex;flex-direction:column;gap:8px}.ktslot{background:#fffaf0;border:1.5px solid #fde68a;border-radius:10px;padding:8px 10px;font-size:13px}.ktj{background:#fffaf0;border-radius:10px;padding:8px;margin-top:6px}.ktj .pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}.ktsk{margin:4px 0;font-size:13px}.ktsk summary{cursor:pointer;font-weight:800}.ktsk div{background:#f7f7f7;border-radius:8px;padding:8px;margin-top:4px;line-height:1.5}</style>';
 // Peringatan atas Plan: slot kosong 2 minggu ni, skrip sedia shoot, hasil tunggu schedule
 function ktIngat() {
   const today = B.today, had = tambahHr(isnin(today), 13);
