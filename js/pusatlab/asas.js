@@ -37,9 +37,9 @@ PLB.simpan = async function (k, o, kata) {
   const n = Object.assign({}, k, o); PLB.d.kes = PLB.d.kes.map(x => x.kod === k.kod ? n : x); PLB.lukis(); if (kata) PLB.say(kata);
   try { const d = await labApi('labSimpan', {kes: [n]}); PLB.terima(d); (d.notis || []).forEach(labKaunter); if (o.st) PLB.segar(); return true; } catch (e) { PLB.say('Not saved: ' + e.message); await PLB.muat(); return false; }
 };
-PLB.gagal = m => { document.getElementById('pl').innerHTML = '<div class="pl-c" style="max-width:460px;margin:60px auto"><h3>Pusat Lab</h3><p>' + labE(m) + '</p><div class="pl-x"><button class="pl-b" onclick="location.href=\'./\'">Log in</button><button class="pl-b k" onclick="localStorage.setItem(\'psLabLatih\',\'1\');location.reload()">Try Practice mode</button></div></div>'; };
+PLB.gagal = m => { document.getElementById('pl').innerHTML = '<div class="pl-c" style="max-width:460px;margin:60px auto"><h3>Pusat Lab</h3><p>' + labE(m) + '</p><div class="pl-x"><button class="pl-b" onclick="labLoginSemula()">Log in again</button><button class="pl-b k" onclick="localStorage.setItem(\'psLabLatih\',\'1\');location.reload()">Try Practice mode</button></div></div>'; };
 PLB.mula = async function () {
-  if (!LabInv.ada()) return PLB.gagal('The Pusat Lab server is not installed yet. You can try everything in Practice mode first.');
+  if (!LabInv.ada()) return PLB.gagal(APP_CONFIG.LAB_UJI ? 'Pusat Lab is open to the owner first. Owner: log in again once to connect.' : 'The Pusat Lab server is not installed yet. You can try everything in Practice mode first.');
   try { PLB.sisi = localStorage.getItem('plSisi') || 'lab'; } catch (e) {} const h = location.hash.slice(1); if (h === 'inv') PLB.menu = 'inv';
   await PLB.muat(); if (PLB.d && PLB.d.me.owner && !labLatihOn()) labAksesHari();
   setInterval(() => { if (!document.hidden && !document.querySelector('.lbL') && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName) && ['set', 'inv'].indexOf(PLB.menu) < 0) PLB.muat(); }, 60000);

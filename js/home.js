@@ -39,6 +39,7 @@ async function onGoogle(resp) {
   const janji = mods.map(m => apiPost(m, {action: 'login', idToken: resp.credential}).then(u => (siap[m] = {m, u}), e => (siap[m] = {m, e})));
   await Promise.all(janji.filter((p, i) => ['staf', 'pusat'].indexOf(mods[i]) >= 0));
   await Promise.race([Promise.all(janji), new Promise(ok => setTimeout(ok, 1500))]);
+  if (/^(pusat-)?lab\.html/.test(sessionStorage.getItem('psReturn') || '') && mods.indexOf('lab') >= 0) await Promise.race([janji[mods.indexOf('lab')], new Promise(ok => setTimeout(ok, 20000))]);   // nak buka Lab: tunggu akses Lab siap
   const res = mods.filter(m => siap[m]).map(m => siap[m]), lagi = mods.filter(m => !siap[m]);
   if (lagi.length) sessionStorage.setItem('psLoginLagi', JSON.stringify({c: resp.credential, m: lagi, t: Date.now()})); else sessionStorage.removeItem('psLoginLagi');
   const cs = res.find(r => r.m === 'staf');

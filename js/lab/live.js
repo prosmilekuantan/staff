@@ -125,7 +125,7 @@ async function labMula() {
   const dulu = !LAB.latih && Sess.get() && labLS('psLabMe'), lekas = dulu && dulu.email && dulu.email === String(Sess.get().email || '').toLowerCase(); let segera = null;
   if (lekas) { LAB.me = dulu; LAB.muat = true; segera = labApi('labMuat'); segera.catch(() => {}); }
   else try { LAB.awal = await labApi('labMuat'); LAB.me = LAB.awal.me; labLS('psLabMe', LAB.me); }
-  catch (e) { akar.innerHTML = '<div class="lbmsg"><b>Cannot open the Lab</b><p>' + String(e.message || e).replace(/</g, '&lt;') + '</p><a href="index.html">Log in</a><button onclick="localStorage.setItem(\'psLabLatih\',\'1\');location.reload()">Try Practice mode</button></div>'; return; }
+  catch (e) { akar.innerHTML = '<div class="lbmsg"><b>Cannot open the Lab</b><p>' + String(e.message || e).replace(/</g, '&lt;') + '</p><button onclick="labLoginSemula()">Log in again</button><button onclick="localStorage.setItem(\'psLabLatih\',\'1\');location.reload()">Try Practice mode</button></div>'; return; }
   const me = LAB.me || {};
   if (q.get('win')) sessionStorage.setItem('psLabWin', q.get('win'));
   const asal = me.owner ? 'owner' : me.lab ? 'staf' : me.dr ? 'dr' : '';

@@ -15,6 +15,9 @@ async function labApi(fn, ...args) {
   return psApi(m, fn, args);
 }
 
+/** Login semula sekali (akses Lab disambung masa login), kemudian balik ke page ni. */
+function labLoginSemula() { sessionStorage.setItem('psReturn', location.pathname.split('/').pop() + location.search + location.hash); localStorage.setItem('psLabLatih', '0'); Sess.clear(); location.href = './'; }
+
 /* ---------- dialog ---------- */
 const labE = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const labRM = v => 'RM ' + (Number(v) || 0).toLocaleString('en-MY', {minimumFractionDigits: 2, maximumFractionDigits: 2});
