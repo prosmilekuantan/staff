@@ -6,7 +6,7 @@ function akNav() { return ['akaun', AN[akApa()] || '']; }
 const AV = {};
 function akMula() { window.addEventListener('hashchange', akLaluan); akLaluan(); }
 async function akLaluan() {
-  window.scrollTo(0, 0); akSisi(); if (AK_BIZ() === 'lab' && document.body.classList.contains('ak-lp')) return akLab('Billing'); if (PS.akHp && PS.akHp() && akApa() !== 'saya' && akApa() !== 'bb') return page(PS.kadLaptop('Gaji Dr'));   // V91
+  window.scrollTo(0, 0); akSisi(); if (AK_BIZ() === 'lab' && document.body.classList.contains('ak-lp')) return akLab(LB.menu || 'Billing'); if (PS.akHp && PS.akHp() && akApa() !== 'saya' && akApa() !== 'bb') return page(PS.kadLaptop('Gaji Dr'));   // V91
   page('<div class="view"><div class="empty">Memuatkan…</div></div>');
   try { await AV[akApa()](); } catch (e) { page('<div class="view"><div class="card"><b>Tak dapat dibuka</b><div class="muted">' + esc(/Fungsi tiada|tidak dikenali|Unknown/i.test(e.message) ? 'Server Pusat belum v46. Paste fail Apps Script baru dan deploy New version.' : e.message) + '</div></div></div>'); }
 }
@@ -44,9 +44,9 @@ function akSisi() {
   const M = biz === 'lab' ? AK_LAB.map(m => '<a class="ak-m" data-lab="' + esc(m[1]) + '"><span>' + m[0] + '</span><b>' + esc(m[1]) + '</b><small>' + esc(m[2]) + '</small></a>').join('')
     : AK_MENU.map(m => { const on = k === m[3] || (m[4] && m[4].some(z => z[0].split('/')[0] === k)); return '<a class="ak-m' + (on ? ' on' : '') + '" href="#' + (m[4] ? m[4][0][0] : m[3]) + '"><span>' + m[0] + '</span><b>' + esc(m[1]) + (m[4] ? ' ▾' : '') + '</b><small>' + esc(m[2]) + '</small></a>' +
       (m[4] && on ? m[4].map(z => '<a class="ak-s' + (h === z[0] || (z[0] === 'x/inbox' && h === 'x') ? ' on' : '') + '" href="#' + z[0] + '">' + esc(z[1]) + '</a>').join('') : ''); }).join('');
-  s.innerHTML = '<div class="ak-lg"><small>' + (biz === 'lab' ? 'BOBBY DENTAL LAB' : 'PROSMILE KLINIK') + '</small><b>Accounting</b></div>' + sw + '<nav>' + M + '</nav><div class="ak-ft">' + (biz === 'lab' ? 'Menu Lab: isi akan disalin dari Klinik bila Klinik final.' : 'Susunan ikut kerja harian. Ledger bulanan paling hujung.') + '</div>';
+  s.innerHTML = '<div class="ak-lg"><small>' + (biz === 'lab' ? 'BOBBY DENTAL LAB' : 'PROSMILE KLINIK') + '</small><b>Accounting</b></div>' + sw + '<nav>' + M + '</nav><div class="ak-ft">' + (biz === 'lab' ? 'Billing dan Pending terima dah hidup. Menu lain menyusul.' : 'Susunan ikut kerja harian. Ledger bulanan paling hujung.') + '</div>';
   s.querySelectorAll('[data-biz]').forEach(b => b.onclick = () => { try { localStorage.setItem('akBiz', b.dataset.biz); } catch (e) {} akSisi(); if (b.dataset.biz === 'lab') akLab('Billing'); else akLaluan(); });
   s.querySelectorAll('[data-lab]').forEach(b => b.onclick = () => akLab(b.dataset.lab));
 }
-function akLab(n) { page('<div class="view gj ds"><section class="card ds-s ds-bdl"><small class="muted"><b>BOBBY DENTAL LAB · AKAUN 0244</b></small><h1 class="h1">' + esc(n) + '</h1><div>Menu Lab dah ada. Isi setiap page akan disalin dari Klinik bila Klinik dah final, dengan susunan yang sama: upload di atas, senarai di bawah, langkah pada setiap row.</div></section></div>'); }
+function akLab(n) { LB.menu = n; if (lbAda() && (n === 'Billing' || n === 'Pending terima')) return lbHalaman(n); page('<div class="view gj ds"><section class="card ds-s ds-bdl"><small class="muted"><b>BOBBY DENTAL LAB · AKAUN 0244</b></small><h1 class="h1">' + esc(n) + '</h1><div>Menu Lab dah ada. Isi setiap page akan disalin dari Klinik bila Klinik dah final, dengan susunan yang sama: upload di atas, senarai di bawah, langkah pada setiap row.</div></section></div>'); }
 window.addEventListener('hashchange', () => akSisi()); window.addEventListener('resize', () => akSisi());

@@ -49,13 +49,13 @@ PS.TAB = function (w, x) {
     ['resit', 'Expenses', 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h4', [['Resit masuk', 'akaun.html#x/inbox'], ['Claim', 'akaun.html#x/claim'], ['Shopee', 'akaun.html#x/shopee'], ['Petty cash', 'akaun.html#x/petty']]],
     ['gaji', 'Gaji', 'M3 7h18v12H3zM16 13h2M3 7l3-4h12l3 4', [['Gaji', 'akaun.html#gaji'], ['Gaji Dr harian', 'akaun.html#gajidr'], ['Gaji staf', 'gaji.html#bulan']]],
     ['supplier', 'Supplier', 'M3 7h11v10H3zM14 10h4l3 3v4h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', [['Supplier', 'akaun.html#x/supp'], ['Lab', 'akaun.html#x/lab'], ['Hutang', 'staf.html#hutang']]],
-    ['lagi', 'Lagi', 'M5 12h.01M12 12h.01M19 12h.01', [['Semua menu', 'staf.html#lagi']]]];
+    ['lagi', 'Lagi', 'M5 12h.01M12 12h.01M19 12h.01', [['Semua menu', 'staf.html#lagi'], ['Pusat Lab', 'pusat-lab.html']]]];
   if (w === 'owner') return [   // V53: Owner app · Utama (kelulusan) · Resit · Planner · Laporan · Lagi
     ['utama', 'Utama', 'M3 11l9-7 9 7v9H3z', [['Hari ini', 'staf.html#utama'], ['Pending', 'staf.html#pending']]],
     ['resit', 'Resit', 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h4', [['Resit', 'staf.html#resit'], ['Invoice maker', 'staf.html#invoice'], ['Petty cash', 'staf.html#petty']]],
     ['planner', 'Planner', 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4', [['Planner', 'staf.html#planner'], ['Calendar', 'staf.html#calendar']]],
     ['laporan', 'Laporan', 'M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6', (PS.akHp && PS.akHp() ? [['Laporan', 'klinik.html#laporan'], ['Accounting', 'staf.html#akaunr']] : [['Laporan', 'klinik.html#laporan'], ['Daily sale', 'akaun.html#sale'], ['Expenses', 'akaun.html#x/inbox'], ['Gaji', 'akaun.html#gaji'], ['Laporan tahunan', 'akaun.html#tahun'], ['Analisa', 'akaun.html#analisa']])],
-    ['lagi', 'Lagi', 'M5 12h.01M12 12h.01M19 12h.01', [['Semua menu', 'staf.html#lagi'], ['Dokumen syarikat', 'staf.html#dokumen']]]];
+    ['lagi', 'Lagi', 'M5 12h.01M12 12h.01M19 12h.01', [['Semua menu', 'staf.html#lagi'], ['Pusat Lab', 'pusat-lab.html'], ['Dokumen syarikat', 'staf.html#dokumen']]]];
   if (w === 'dr') return [
     ['hari', 'Hari ini', 'M12 8v4l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', [['Hari ini', 'staf.html#utama'], ['Pending', 'staf.html#pending']]],
     ['cuti', 'Cuti', 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4', [['Cuti & pengganti', 'klinik.html#cutidr'], ['Roster', 'staf.html#roster']]],
@@ -97,7 +97,7 @@ PS.bawah = function (x, u) {
   const inbox = (x.me.unread || 0) + (x.chatB || 0) + (x.chatT || 0), cs = x.contoh || !!x.sid.marketing && w === 'staf' && /cs|kaunter/i.test(x.me.bahagian || '');
   document.getElementById('psHd').innerHTML = '<div class="v2t"><small>PROSMILE</small><b>' + (w === 'dr' ? (PS.labPg() ? 'Lab' : 'Dr') : w === 'owner' ? 'Owner' : w === 'manager' ? 'Admin' : 'Staff') + '</b></div><div class="v2b">' +
     (PS.real() === 'manager' ? '<button type="button" class="v2i gold v2sw" id="psMgrSw" aria-label="Tukar window">⇄ ' + (w === 'manager' ? 'Staff' : 'Admin') + '</button>' : '') +
-    (w === 'dr' || w === 'owner' || /lab/i.test(x.me.bahagian || '') ? '<a href="' + E(PS.base + 'lab.html?win=' + (w === 'owner' ? 'owner' : w === 'dr' ? 'dr' : 'staf')) + '" class="v2i gold v2sw" aria-label="Buka Lab">⇄ Lab</a>' : '') +   // V55: Lab app (lab.html)
+    (w === 'dr' || w === 'owner' || /lab/i.test(x.me.bahagian || '') ? '<a href="' + E(PS.base + (w !== 'dr' && APP_CONFIG.API.lab && window.innerWidth >= 1000 && !/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'pusat-lab.html' : 'lab.html?win=' + (w === 'owner' ? 'owner' : w === 'dr' ? 'dr' : 'staf'))) + '" class="v2i gold v2sw" aria-label="Buka Lab">⇄ Lab</a>' : '') +   // V55: Lab app (lab.html)
     (cs ? '<a href="' + E(PS.base + 'marketing.html#lapor') + '" class="v2i gold" aria-label="Live &amp; review">' + PS.svg('M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10', 18) + '</a>' : '') +
     '<button type="button" class="v2i" id="psIn" aria-label="Peti masuk">' + PS.svg('M21 12a8 8 0 0 1-12 7l-5 1 1-4a8 8 0 1 1 16-4z', 18) + (inbox ? '<i>' + inbox + '</i>' : '') + '</button>' +
     '<a href="' + E(PS.root + 'sop/#p') + '" class="v2i sop" aria-label="SOP">SOP</a>' +

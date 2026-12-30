@@ -18,6 +18,8 @@ const APP_CONFIG = {
     // PUSAT: Employee (master switch) + Arahan Dr + Log patient. Link deployment Apps Script PROSmile Pusat.
     // ORTHO: Apps Script PROSmile Ortho (braces + aligner). Kosong = belum dipasang, menu Ortho tersembunyi.
     ortho: 'https://script.google.com/macros/s/AKfycbweiXQOEyKUjjPzVtcZ1Kng6m8ggpRJ9rHUjupBj96y6gkTv61ymzPOErwI4TlJat1I/exec',
+    // LAB: Apps Script Pusat Lab (kes + invois lab). Kosong = belum dipasang: app Lab guna server Pusat lama, butang invois tersembunyi.
+    lab: '',
     pusat: 'https://script.google.com/macros/s/AKfycbxY4DJE5rayiqxWK64E5m41iNtAeF9D_qpJt85mW8EWSnMVvvHD37VeIJcDLISaZdzW/exec'
   }
 };

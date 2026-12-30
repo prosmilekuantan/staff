@@ -47,11 +47,11 @@ function lukisLab(s) {
   const T = (s.tier || []).concat([['', ''], ['', '']]).slice(0, 6);
   document.getElementById('lbTier').innerHTML = T.map(x => '<tr><td style="padding:4px"><input class="tA" type="number" min="0" value="' + esc(x[0]) + '"></td><td style="padding:4px"><input class="tB" type="number" min="0" value="' + esc(x[1]) + '"></td></tr>').join('');
 }
-psApi('pusat', 'labMuat', []).then(d => lukisLab(d.set || {})).catch(e => { document.getElementById('lbMsg').textContent = e.message; });
+psApi(APP_CONFIG.API.lab ? 'lab' : 'pusat', 'labMuat', []).then(d => lukisLab(d.set || {})).catch(e => { document.getElementById('lbMsg').textContent = e.message; });
 document.getElementById('lbSimpan').onclick = async () => {
   const A = [...document.querySelectorAll('.tA')], tier = A.map((a, i) => [Number(a.value), Number(document.querySelectorAll('.tB')[i].value)]).filter(x => x[0] > 0);
   const m = document.getElementById('lbMsg'); m.textContent = 'Saving…';
-  try { const d = await psApi('pusat', 'labSetSimpan', [{ terms: Number(document.getElementById('lbTerms').value), tier: tier }]); lukisLab(d.set || {}); m.textContent = '✓ Saved'; } catch (e) { m.textContent = e.message; }
+  try { const d = await psApi(APP_CONFIG.API.lab ? 'lab' : 'pusat', 'labSetSimpan', [{ terms: Number(document.getElementById('lbTerms').value), tier: tier }]); lukisLab(d.set || {}); m.textContent = '✓ Saved'; } catch (e) { m.textContent = e.message; }
 };
 </script>
 </body></html>

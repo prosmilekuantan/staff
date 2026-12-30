@@ -23,7 +23,7 @@ button{min-height:38px;padding:0 14px;border:0;border-radius:10px;background:#11
   #tiket .f{font-size:8.5pt;text-align:center;border-top:1px dashed #000;margin-top:2mm;padding-top:1.5mm}
 }
 </style>
-<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/lock.js"></script><script src="js/qrgen.js"></script>
+<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/lock.js"></script><script src="js/lab/api-lab.js"></script><script src="js/qrgen.js"></script>
 <script>
 if (!Sess.get() || !Lock.isOpen()) { sessionStorage.setItem('psReturn', 'print.html'); location.replace('./'); }
 function onRelock() { sessionStorage.setItem('psReturn', 'print.html'); location.replace('./'); }
@@ -55,11 +55,11 @@ function senarai() { document.getElementById('senarai').innerHTML = terkini.leng
 async function semak() {
   if (sibuk) return; sibuk = true; const st = document.getElementById('st');
   try {
-    const d = await psApi('pusat', 'labMuat', []);
+    const d = await psApi(labMod(), 'labMuat', []);
     if (!d.me.lab) { st.innerHTML = '<span class="err">This account is not lab staff / owner. Log in with a lab account.</span>'; return; }
     terkini = d.kes.filter(k => k.st !== 'in' && k.st !== 'plan' && k.team).slice(0, 15);
     const Q = d.kes.filter(k => k.tiket === 'queue' && dah.indexOf(k.kod) < 0);
-    for (const k of Q) { await cetak(k); dah.push(k.kod); localStorage.setItem('psPrintDah', JSON.stringify(dah.slice(-300))); try { await psApi('pusat', 'labSimpan', [{ kes: [Object.assign({}, k, { tiket: 'printed' })] }]); } catch (e) {} }
+    for (const k of Q) { await cetak(k); dah.push(k.kod); localStorage.setItem('psPrintDah', JSON.stringify(dah.slice(-300))); try { await psApi(labMod(), 'labSimpan', [{ kes: [Object.assign({}, k, { tiket: 'printed' })] }]); } catch (e) {} }
     st.innerHTML = '<span class="ok">● Running</span> · last check ' + new Date().toLocaleTimeString('en-MY') + (Q.length ? ' · printed ' + Q.length : '');
     senarai();
   } catch (e) { st.innerHTML = '<span class="err">Cannot reach the server: ' + esc(e.message) + '</span> · retrying'; }

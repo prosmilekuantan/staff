@@ -117,3 +117,6 @@ body.ak-lab .ds-bdl{border-top-color:#14b8a6}
 .lg-tab{display:flex;gap:6px;margin:10px 0}.lg-tab button{flex:1;border-radius:999px;border:1.5px solid #e4e2dc;background:#fff;padding:8px;font-weight:800;cursor:pointer}.lg-tab button.on{background:#111;color:#d4af37;border-color:#111}
 .lg-it{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 10px;align-items:center;border-bottom:1px solid #e4e2dc;padding:10px 0}.lg-it small{display:block;color:#6b6b6b;font-size:12px}
 .lg-age{font-style:normal;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;background:#f3f3f3}.lg-age.lama{background:#fde2e1;color:#b42318}
+
+/* Invois lab dalam Daily sale */
+.lb-c{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;width:100%;text-align:left;border:1.5px solid #ddd;background:#fff;border-radius:12px;padding:10px 12px;margin-top:8px;cursor:pointer;font:14px Inter,system-ui,sans-serif;color:#111}.lb-c:hover{border-color:#d4af37}.lb-c small{display:block;color:#555;font-size:12.5px}.lb-c em{grid-column:1/-1;font-style:normal;font-weight:800;font-size:12.5px;color:#7a3d0a}.lb-c em.ok{color:#166534}.lb-c:disabled{opacity:.5}.lbK summary{cursor:pointer;font-weight:700;padding:12px 0 2px;font-size:14px}

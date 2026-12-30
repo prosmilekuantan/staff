@@ -57,7 +57,7 @@ function slLukis() {
 }
 function slDr(x, w) {
   const byr = p => -p.tolak.filter(z => z[2] === 'bayar').reduce((a, z) => a + z[1], 0), ubah = (x.status === 'Calculating' || x.status === 'Dispute') && !x.asing, K = x.K;
-  const tl = z => z[2] === 'lab' ? (ubah ? '<a class="ds-lab" data-lab="' + esc(String(z[0]).replace('🧪 Lab belum diisi: ', '')) + '" data-cd="' + esc(z[3] || '') + '" data-dr="' + esc(x.dr) + '">🧪 Isi lab</a>' : '<span class="neg">🧪 lab belum diisi</span>') : '<span class="' + (z[1] > 0 ? 'pos' : 'neg') + '">' + esc(z[0]) + ' ' + (z[1] > 0 ? '+' : '−') + Math.abs(z[1]).toFixed(2) + (z[2] === 'manual' && ubah ? ' <a data-tb="' + esc(z[3]) + '" data-dr="' + esc(x.dr) + '" title="Buang">✕</a>' : '') + '</span>';
+  const tl = z => z[2] === 'lab' ? (ubah ? '<a class="ds-lab" data-lab="' + esc(String(z[0]).replace('🧪 Lab belum diisi: ', '')) + '" data-cd="' + esc(z[3] || '') + '" data-dr="' + esc(x.dr) + '">🧪 Isi lab</a>' : '<span class="neg">🧪 lab belum diisi</span>') : '<span class="' + (z[1] > 0 ? 'pos' : 'neg') + '">' + esc(z[0]) + ' ' + (z[1] > 0 ? '+' : '−') + Math.abs(z[1]).toFixed(2) + (z[2] === 'manual' && ubah ? ' <a data-tb="' + esc(z[3]) + '" data-tx="' + esc(z[0]) + '" data-dr="' + esc(x.dr) + '" title="Buang">✕</a>' : '') + '</span>';
   const rows = x.P.map(p => {
     const I = p.its && p.its.length ? p.its : [{n: p.it || '—', rm: p.rm}], lain = p.tolak.filter(z => z[2] !== 'bayar' && (z[4] === undefined || z[4] === null)), n = Math.max(I.length, 1);
     const sv = I.map(i => '<div class="ds-ln"><span>' + esc(i.n) + '</span><small>' + akRM(i.rm) + '</small></div>').join('');
@@ -112,12 +112,16 @@ function slPasang(P) {
   akOn('[data-pd]', b => ulang(api('salePending', d.t, b.dataset.pd, Number(b.dataset.rm))));
   akOn('[data-pdb]', b => { if (confirm('Batalkan Pending terima untuk ' + b.dataset.pdb + '?')) ulang(api('salePending', d.t, b.dataset.pdb, 0)); });
   document.querySelectorAll('[data-sp]').forEach(x => x.onchange = () => ulang(api('saleRemark', d.t, '#' + x.dataset.sp, x.value || '-')));
-  akOn('[data-pub]', b => { if (confirm('Publish kiraan ' + slHari(d.t) + ' ke Dr? Dr ada 48 jam untuk approve.')) ulang(api('salePublish', d.t, [b.dataset.pub])); });
-  if ($('slPubAll')) $('slPubAll').onclick = () => { const L = d.drs.filter(x => x.status === 'Calculating' && !x.asing).map(x => x.dr); if (confirm('Publish ' + L.length + ' Dr untuk ' + slHari(d.t) + '?')) ulang(api('salePublish', d.t, L)); };
+  const lbTinggal = L => { const n = d.drs.filter(x => L.indexOf(x.dr) >= 0).reduce((a, x) => a + x.P.reduce((s, p) => s + p.tolak.filter(z => z[2] === 'lab').length, 0), 0); return n ? 'AWAS: ' + n + ' servis lab belum ada invois / deduction (butang merah Isi lab).\n\n' : ''; };
+  akOn('[data-pub]', b => { if (confirm(lbTinggal([b.dataset.pub]) + 'Publish kiraan ' + slHari(d.t) + ' ke Dr? Dr ada 48 jam untuk approve.')) ulang(api('salePublish', d.t, [b.dataset.pub])); });
+  if ($('slPubAll')) $('slPubAll').onclick = () => { const L = d.drs.filter(x => x.status === 'Calculating' && !x.asing).map(x => x.dr); if (confirm(lbTinggal(L) + 'Publish ' + L.length + ' Dr untuk ' + slHari(d.t) + '?')) ulang(api('salePublish', d.t, L)); };
   akOn('[data-jams]', b => { const v = document.querySelector('[data-jam="' + b.dataset.jams + '"]').value; ulang(api('drJam', b.dataset.jams, d.t, v).then(() => api('saleHari', d.t))); });
-  akOn('[data-tb]', b => ulang(api('drTolakBuang', b.dataset.dr, d.t, b.dataset.tb).then(() => api('saleHari', d.t))));
+  akOn('[data-tb]', b => ulang(api('drTolakBuang', b.dataset.dr, d.t, b.dataset.tb).then(() => LB.lepas(b.dataset.tx)).then(() => api('saleHari', d.t))));
   akOn('[data-ses]', b => ulang(api('saleRemark', d.t, 'sesi|' + b.dataset.dr, b.dataset.ses)));
   akOn('[data-tm]', b => { SL.buka[b.dataset.dr + '|' + b.dataset.tm] = true; slLukis(); });
-  akOn('[data-lab]', b => { const so = b.closest('.ds-g') && b.closest('.ds-g').querySelector('[data-tm]'), dr = b.dataset.dr, k = Object.keys(SL.buka); const soId = (b.closest('.ds-g').querySelector('[data-tm],[data-so]') || {}).dataset; const S = soId && (soId.tm || soId.so); if (!S) return; SL.buka[dr + '|' + S] = 1; SL.lab = {so: S, p: 'Lab: ' + b.dataset.lab, rm: b.dataset.cd}; slLukis(); });
+  akOn('[data-lab]', b => { const so = b.closest('.ds-g') && b.closest('.ds-g').querySelector('[data-tm]'), dr = b.dataset.dr, k = Object.keys(SL.buka); const soId = (b.closest('.ds-g').querySelector('[data-tm],[data-so]') || {}).dataset; const S = soId && (soId.tm || soId.so); if (!S) return;
+    const manual = () => { SL.buka[dr + '|' + S] = 1; SL.lab = {so: S, p: 'Lab: ' + b.dataset.lab, rm: b.dataset.cd}; slLukis(); }; if (!lbAda()) return manual();
+    const D = d.drs.find(x => x.dr === dr), ps = D.P.find(p => p.so === S);
+    LB.pilih({dr: dr, drNama: D.nama, so: S, p: ps.n, kerja: b.dataset.lab, cd: b.dataset.cd, t: d.t, manual: manual}, () => ulang(api('saleHari', d.t))).then(r => { if (r === 'manual') manual(); }); });
   akOn('[data-tambah]', b => { SL.lab = null; const w = b.closest('[data-so]'); delete SL.buka[w.dataset.dr + '|' + w.dataset.so]; ulang(api('drTolakTambah', w.dataset.dr, d.t, w.dataset.so, w.querySelector('[data-j]').value, w.querySelector('[data-p]').value, w.querySelector('[data-rm]').value).then(() => api('saleHari', d.t))); });
 }
