@@ -85,6 +85,12 @@ function peringkat(s) {   // V118: kosong (+) · 📤 belum di Metricool · 🕒
 async function plMetricool(id) {
   if (!confirm('Dah set post ni dalam Metricool (IG, FB, dan platform lain)?\n\nTekan OK hanya kalau dah.')) return;
   const M = plJ('PostStat', {}); M._mb = Object.assign({}, M._mb || {}); delete M._mb[id]; await plSet('PostStat', M); draw(); toast('🕒 Scheduled · platform ditanda');
+  // V123: kit WhatsApp Status — staf Status yang kerja hari tu dapat to-do dengan gambar / video + caption
+  try { const x = semuaSlot().find(q => q.id === id); if (x) { const k = kolS(x), dari = ((typeof shInfo === 'function' ? shInfo() : {})[id] || {}).dari || ''; let FL = (PL.fl && (PL.fl[id] || PL.fl[dari])) || [];
+    if (!FL.length) { const o = await psApi('pusat', 'mkFailSenarai', [[id, dari].filter(Boolean)]).catch(() => ({})); FL = (o[id] || []).concat(o[dari] || []); }
+    const F = FL.map(f => f.u).filter(Boolean);
+    await psApi('pusat', 'waKitSimpan', [{tarikh: x.tarikh, tajuk: x.tajuk, jenis: ({vid: 'Video', kes: 'Clinical case', sim: 'Poster'})[k], fail: k === 'sim' ? [F[0], F[F.length - 1]].filter((v, i, A) => v && A.indexOf(v) === i) : F.slice(0, 1),
+      caption: x.tajuk + (k === 'sim' ? ' · Save untuk family 🙏' : '') + ' · Penuh di IG @prosmile.kuantan'}]); } } catch (e) {}
 }
 // V117: platform berwarna sendiri ikut jenis bila dah schedule (🕒) atau dah naik (✓). Tick manual hanya rekod lama (post lama yang naik sebahagian platform je).
 const plChipOn = (s, k) => { const p = peringkat(s); if (p.k === 'ok') return true; if (p.k !== 'dh') return false; const ada = plat(kolS(s)).some(q => plOn(s, q)); return ada ? plOn(s, k) : true; };

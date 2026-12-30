@@ -62,7 +62,9 @@ function rgSheet(html) {
 }
 
 /* ================= To-do (dalam Saya; to-do "hari ni" juga naik di Hari ni) ================= */
-const rgTdBaris = x => '<button class="tick' + (x.siap ? ' done' : '') + '" onclick="' + (x.lama ? 'rgTdLama' : 'rgTd') + '(\'' + esc(x.id) + '\')"><span class="bx">' + (x.siap ? '✓' : '') + '</span><span style="flex:1"><span class="v">' + esc(x.t) + '</span><br><span class="small">' +
+// V123: to-do boleh ada link (kit WhatsApp Status, footage) — link boleh ditekan, ' | ' jadi baris baru
+const rgLink = t => esc(t).replace(/ \| /g, '<br>').replace(/https:\/\/[^\s<]+/g, u => '<a href="' + u + '" target="_blank" onclick="event.stopPropagation()" style="color:#b38f1d;font-weight:800">🔗 buka</a>');
+const rgTdBaris = x => '<button class="tick' + (x.siap ? ' done' : '') + '" onclick="' + (x.lama ? 'rgTdLama' : 'rgTd') + '(\'' + esc(x.id) + '\')"><span class="bx">' + (x.siap ? '✓' : '') + '</span><span style="flex:1"><span class="v">' + rgLink(x.t) + '</span><br><span class="small">' +
   (x.dari ? 'Dari ' + esc(x.dari) : 'Sendiri') + (x.hari ? ' · hari ni' : '') + (x.siap ? ' · siap' : '') + '</span></span></button>';
 async function rgTd(id) {
   const x = (RG.h.todo || []).find(z => z.id === id); RG.h.todo = await rgP('todoTanda', id);
