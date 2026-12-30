@@ -91,7 +91,7 @@ function shThumb(id) {
 }
 async function shSiap(id) {
   shThumb(id);   // buka galeri dulu (perlu sentuhan jari); kalau batal, boleh tambah kemudian dalam pill Siap
-  const M = plJ('PostStat', {}); M[id] = 'jadual'; await plSet('PostStat', M); await shSetSt(id, 'siap'); SH.lp = 'siap'; draw(); toast('Siap · pilih gambar untuk thumbnail (pilihan)');
+  const M = plJ('PostStat', {}); M[id] = 'jadual'; M._mb = Object.assign({}, M._mb || {}, {[id]: 1}); await plSet('PostStat', M); await shSetSt(id, 'siap'); SH.lp = 'siap'; draw(); toast('Siap · pilih gambar untuk thumbnail (pilihan)');
 }
 async function shBalik(id) { const M = plJ('PostStat', {}); delete M[id]; await plSet('PostStat', M); await shSetSt(id, 'edit'); SH.lp = 'edit'; draw(); }
 const SH_CSS = '<style>.shg{display:flex;gap:6px}.sht .sha{flex-direction:row;flex-wrap:wrap;margin-top:2px}.sht .sha .btn{flex:1;margin:0;padding:8px 6px;font-size:12.5px;min-width:0}.shl .shr{align-items:flex-start}.shk{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:99px;background:#eee;color:#888}.shk.ok{background:#dcfce7;color:#166534}.shks{display:flex;gap:4px;flex-wrap:wrap;margin:5px 0}.shim{width:44px;height:56px;object-fit:cover;border-radius:8px;flex:none}.shs{flex:1;background:#fff;border-radius:12px;padding:8px 6px;text-align:center;border:1.5px solid #fde68a}.shs.ok{border-color:#bbf7d0}.shs small{display:block;font-size:10.5px;font-weight:800;color:#666}.shs b{font-size:15px;color:#b45309}.shs.ok b{color:#166534}' +

@@ -16,7 +16,9 @@ async function plMetaSet(o) { const M = plJ('PostStat', {}); for (const k in o) 
 const plOn = (s, k) => !!(s && s.id && (k === 'ig' || k === 'fb' || k === 'tt' ? s[k] : (plMeta('tick')[s.id] || {})[k]));
 const plNaik = s => !!(s && s.id && (s.ig || s.fb || s.tt || ['yt', 'gbp'].some(k => plOn(s, k))));
 function plPills(s) {
-  return plat(kolS(s)).map(k => { const on = plChipOn(s, k); return '<span class="pill' + (on ? ' on' : '') + '" style="cursor:default;' + (on ? 'background:' + PCOL[k] + ';color:#fff;border-color:transparent' : 'opacity:.5') + '">' + (on ? plChipTanda(s) + ' ' : '') + PNAMA[k] + '</span>'; }).join('');
+  const mb = peringkat(s).k === 'mb';
+  return plat(kolS(s)).map(k => { const on = plChipOn(s, k); return '<span class="pill' + (on ? ' on' : '') + '" style="' + (mb ? 'cursor:pointer;' : 'cursor:default;') + (on ? 'background:' + PCOL[k] + ';color:#fff;border-color:transparent' : 'opacity:.55') + '"' + (mb ? ' onclick="plMetricool(\'' + s.id + '\')"' : '') + '>' + (on ? plChipTanda(s) + ' ' : '') + PNAMA[k] + '</span>'; }).join('') +
+    (mb ? '<button class="btn gold" style="margin-top:6px;width:100%" onclick="plMetricool(\'' + s.id + '\')">✓ Dah set di Metricool</button>' : '');
 }
 async function plTickX(id, k, v) {
   if (k === 'ig' || k === 'fb' || k === 'tt') return plTick(id, k, v);
@@ -47,7 +49,7 @@ async function plMuat() {
   try { PL.O = await psApi('pusat', 'mkAmbil', []); PL.pusat = true; const L = plLokal(); for (const k in L) if (!(k in PL.O)) { await psApi('pusat', 'mkSimpan', [k, L[k]]).catch(() => 0); PL.O[k] = L[k]; } }   // bawa naik yang tersimpan dalam phone
   catch (e) { PL.O = plLokal(); PL.pusat = false; }
   PL.th = Object.assign({}, plMeta('th'), PL.th || {});   // V112: thumbnail dari link (cth Metricool)
-  PL.sedang = 0; draw(); plImport(); plSusun3().then(plSusun4);
+  PL.sedang = 0; draw(); plImport(); plSusun3().then(plSusun4).then(plSusun5);
 }
 const plJ = (k, asal) => { try { const v = JSON.parse((PL.O || {})[k] || 'null'); return v == null ? asal : v; } catch (e) { return asal; } };
 async function plSet(k, v) {
@@ -71,12 +73,18 @@ const tambahHr = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(
 const isnin = d => { const x = new Date(d + 'T12:00:00Z'); return tambahHr(d, -((x.getUTCDay() + 6) % 7)); };
 // V84: petak kosong tunjuk tarikh cadangan (Video = Isnin, Clinical case = Rabu, Simpan = Jumaat). Minggu ni: kalau hari tu dah lepas, guna hari ni.
 const hariCadang = (m, kol) => { const d = tambahHr(m, ({vid: 0, kes: 2, sim: 4})[kol]); return d < B.today && tambahHr(m, 6) >= B.today ? B.today : d; };
-function peringkat(s) {   // V117: 3 keadaan — kosong (+) · 🕒 Scheduled · dah naik. Tarikh belum sampai = Scheduled (tick tak dikira); dah lepas = dah naik.
+function peringkat(s) {   // V118: kosong (+) · 📤 belum di Metricool · 🕒 Scheduled (dah set di Metricool) · dah naik
   if (!s || !s.id) return {t: 'Masih kosong', k: 'ks'};
   const j = plJ('PostStat', {})[s.id] === 'jadual', lalu = s.tarikh < B.today;
+  if (j && plMeta('mb')[s.id]) return {t: '📤 Belum di Metricool', k: 'mb'};
   if (lalu && (j || plNaik(s))) return {t: 'Dah naik', k: 'dh'};
   if (j || plNaik(s)) return {t: '🕒 Scheduled', k: 'ok'};
   return {t: 'Idea', k: 'bl'};
+}
+// V118: langkah akhir — sahkan dah set di Metricool, baru platform berwarna
+async function plMetricool(id) {
+  if (!confirm('Dah set post ni dalam Metricool (IG, FB, dan platform lain)?\n\nTekan OK hanya kalau dah.')) return;
+  const M = plJ('PostStat', {}); M._mb = Object.assign({}, M._mb || {}); delete M._mb[id]; await plSet('PostStat', M); draw(); toast('🕒 Scheduled · platform ditanda');
 }
 // V117: platform berwarna sendiri ikut jenis bila dah schedule (🕒) atau dah naik (✓). Tick manual hanya rekod lama (post lama yang naik sebahagian platform je).
 const plChipOn = (s, k) => { const p = peringkat(s); if (p.k === 'ok') return true; if (p.k !== 'dh') return false; const ada = plat(kolS(s)).some(q => plOn(s, q)); return ada ? plOn(s, k) : true; };
@@ -84,14 +92,14 @@ const plChipTanda = s => (peringkat(s).k === 'dh' ? '✓' : '🕒');
 function gridView() {
   const today = B.today, m0 = isnin(today), W = [-3, -2, -1, 0, 1, 2, 3].map(i => tambahHr(m0, i * 7)).reverse(), S = semuaSlot(), canEd = B.me.role === 'Owner' || B.me.role === 'Marketing';
   const dlm = (s, m) => s.tarikh >= m && s.tarikh <= tambahHr(m, 6);
-  const cells = []; let k0 = {ks: 0, bl: 0, ok: 0, dh: 0};
+  const cells = []; let k0 = {ks: 0, bl: 0, ok: 0, dh: 0, mb: 0};
   const tile = (s, kol, m) => {
     const p = peringkat(s); k0[p.k]++; const cd = s ? s.tarikh : hariCadang(m, kol), key = s ? s.tarikh + '|' + (s.id || '') + '|' + kol : '|' + cd + '|' + kol;
-    const th = s && s.id && PL.th && PL.th[s.id] && (p.k === 'ok' || p.k === 'dh') ? PL.th[s.id] : '';
-    return '<div class="pgc' + (PL.edit === key ? ' sel' : '') + '"><button class="pgt ' + (p.k === 'bl' ? 'ks' : p.k) + (th && (p.k === 'ok' || p.k === 'dh') ? ' th" style="background-size:cover;background-position:center;background-image:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.05) 40%,rgba(0,0,0,.75)),url(' + th + ')' : '') + '"' + (canEd ? (s && s.id ? ' onclick="PL.edit=\'' + key + '\';draw();setTimeout(()=>$(\'pgEd\')&&$(\'pgEd\').scrollIntoView({block:\'center\'}),30)"' : ' onclick="ktDariPlan(\'' + kol + '\',\'' + cd + '\')"') : '') + '>' +
-      '<span class="pga"><b>' + tkhP(cd) + '</b>' + (p.k === 'ok' ? '<i class="ok">🕒 Scheduled</i>' : p.k === 'dh' ? '' : '<i class="ks">Masih kosong</i>') + '</span>' +
+    const th = s && s.id && PL.th && PL.th[s.id] && (p.k === 'ok' || p.k === 'dh' || p.k === 'mb') ? PL.th[s.id] : '';
+    return '<div class="pgc' + (PL.edit === key ? ' sel' : '') + '"><button class="pgt ' + (p.k === 'bl' ? 'ks' : p.k) + (th && (p.k === 'ok' || p.k === 'dh' || p.k === 'mb') ? ' th" style="background-size:cover;background-position:center;background-image:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.05) 40%,rgba(0,0,0,.75)),url(' + th + ')' : '') + '"' + (canEd ? (s && s.id ? ' onclick="PL.edit=\'' + key + '\';draw();setTimeout(()=>$(\'pgEd\')&&$(\'pgEd\').scrollIntoView({block:\'center\'}),30)"' : ' onclick="ktDariPlan(\'' + kol + '\',\'' + cd + '\')"') : '') + '>' +
+      '<span class="pga"><b>' + tkhP(cd) + '</b>' + (p.k === 'ok' ? '<i class="ok">🕒 Scheduled</i>' : p.k === 'mb' ? '<i class="bl">📤 Belum di Metricool</i>' : p.k === 'dh' ? '' : '<i class="ks">Masih kosong</i>') + '</span>' +
       (p.k === 'ks' || p.k === 'bl' ? '<span class="pgm"><em>+</em>' + ({vid: 'Video', kes: 'Clinical case', sim: 'Simpan'})[kol] + '</span>'
-        : (p.k === 'ok' && !th ? '<span class="pgk2">🕒</span>' : '') + (th ? '' : '<span class="pgm">' + esc(s.tajuk) + '</span><span class="pgj">' + ({vid: 'Video', kes: 'Clinical case', sim: 'Simpan'})[kol] + '</span>')) + '</button>' +
+        : ((p.k === 'ok' || p.k === 'mb') && !th ? '<span class="pgk2">' + (p.k === 'mb' ? '📤' : '🕒') + '</span>' : '') + (th ? '' : '<span class="pgm">' + esc(s.tajuk) + '</span><span class="pgj">' + ({vid: 'Video', kes: 'Clinical case', sim: 'Simpan'})[kol] + '</span>')) + '</button>' +
       '<span class="pgp">' + plat(kol).map(k => { const on = s && s.id && plChipOn(s, k); return '<s class="' + (on ? 'on' : '') + '" style="--c:' + PCOL[k] + '">' + (on ? plChipTanda(s) : '') + PNAMA[k] + '</s>'; }).join('') + '</span></div>';
   };
   // V82: muat thumbnail semua post dalam grid (sekali, kemudian lukis semula)
@@ -277,4 +285,11 @@ async function plSusun4() {
   const x = semuaSlot().find(q => q.id && plNorm(q.tajuk).indexOf('notis: klinik tutup') >= 0); if (!x) return;
   const TH = plMeta('th'); TH[x.id] = MTR + 'planner/202612/8278289-file-1808412138458667029.jpg';
   await plMetaSet({th: TH, susun4: 1}).catch(() => 0); PL.th = Object.assign(PL.th || {}, TH); draw();
+}
+
+// V118: 'Gusi bengkak' (8/1) di-schedule dalam app sebelum langkah Metricool wujud — tanda belum di Metricool (sekali sahaja)
+async function plSusun5() {
+  if (B.me.role !== 'Owner' || plMeta('susun5') || PL.susun) return;
+  const x = semuaSlot().find(q => q.id && plNorm(q.tajuk).indexOf('gusi bengkak') >= 0), M = plJ('PostStat', {});
+  M._mb = Object.assign({}, M._mb || {}); if (x && M[x.id] === 'jadual') M._mb[x.id] = 1; M._susun5 = 1; await plSet('PostStat', M).catch(() => 0); draw();
 }

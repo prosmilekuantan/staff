@@ -62,8 +62,8 @@ async function lkLink(id) {
 }
 async function lkBuang(id, fid) { if (!confirm('Buang fail ni?')) return; try { const o = await psApi('pusat', 'mkFailBuang', [fid]); PL.fl[id] = (o || {})[id] || []; draw(); } catch (e) { toast(e.message, true); } }
 async function lkJadual(id, on) {
-  const M = plJ('PostStat', {}); if (on) M[id] = 'jadual'; else delete M[id]; await plSet('PostStat', M); await shSetSt(id, on ? 'siap' : 'edit');
-  toast(on ? 'Scheduled ✓ · tick platform bila dah naik' : 'Schedule dibatalkan');
+  const M = plJ('PostStat', {}); M._mb = Object.assign({}, M._mb || {}); if (on) { M[id] = 'jadual'; M._mb[id] = 1; } else { delete M[id]; delete M._mb[id]; } await plSet('PostStat', M); await shSetSt(id, on ? 'siap' : 'edit');
+  toast(on ? 'Masuk Plan · langkah akhir: set di Metricool' : 'Schedule dibatalkan');
 }
 function lkTajuk(s, kol) {
   const t = $('pe_t').value.trim(); if (!t) return toast('Tulis tajuk dulu', true);

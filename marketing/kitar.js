@@ -122,17 +122,17 @@ async function ktJadual(id, d) {
   try { await pact('savePost', {tarikh: d, tajuk: c.tajuk, jenis: JNS[c.kol]}); } catch (e) { return toast(e.message, true); }
   PL.nxB = ''; await plNext();
   const s = semuaSlot().filter(x => x.id && x.tarikh === d && x.tajuk === c.tajuk).pop(); if (!s) return toast('Tak jumpa post baru · cuba refresh', true);
-  const M = plJ('PostStat', {}); M[s.id] = 'jadual'; await plSet('PostStat', M);
+  const M = plJ('PostStat', {}); M[s.id] = 'jadual'; M._mb = Object.assign({}, M._mb || {}, {[s.id]: 1}); await plSet('PostStat', M);
   if (PL.th && PL.th[id]) { try { await psApi('pusat', 'mkThumbSimpan', [s.id, PL.th[id]]); PL.th[s.id] = PL.th[id]; } catch (e) {} }
   const I = shInfo(); I[s.id] = {st: 'siap', dari: id, skrip: c.skrip || ''}; delete I[id]; await plSet('Shoot', I);
-  PL.fl[s.id] = PL.fl[id]; KT.jad = ''; KT.lp = 'jadual'; draw(); toast('Scheduled ' + tkhP(d) + ' · nampak dalam Plan');
+  PL.fl[s.id] = PL.fl[id]; KT.jad = ''; KT.lp = 'jadual'; draw(); toast('Masuk Plan ' + tkhP(d) + ' · langkah akhir: set di Metricool');
 }
 V['hasil'] = function () {
   if (!PT) return '<div class="empty">Perlukan akses portal marketing.</div>';
   if (!PL.O) { plMuat(); return '<div class="empty">Memuat…</div>'; }
   plNext();
   const today = B.today, C = ktSemua().filter(x => x.st !== 'idea'), Lama = semuaSlot().filter(s => s.id && peringkat(s).k === 'bl' && s.tarikh >= tambahHr(today, -14));
-  const Jd = semuaSlot().filter(s => s.id && (peringkat(s).k === 'ok' || peringkat(s).k === 'dh') && s.tarikh >= tambahHr(today, -14)).sort((a, b) => a.tarikh.localeCompare(b.tarikh));
+  const Jd = semuaSlot().filter(s => s.id && (peringkat(s).k === 'ok' || peringkat(s).k === 'dh' || peringkat(s).k === 'mb') && s.tarikh >= tambahHr(today, -14)).sort((a, b) => a.tarikh.localeCompare(b.tarikh));
   lkMuatBanyak(C.map(x => x.id).concat(Lama.map(s => s.id)));
   const pills = '<div class="shp">' + [['tunggu', 'Tunggu hasil', C.length + Lama.length], ['jadual', 'Scheduled', Jd.length]].map(x => '<button class="' + (KT.lp === x[0] ? 'on' : '') + '" onclick="KT.lp=\'' + x[0] + '\';draw()">' + x[1] + ' ' + x[2] + '</button>').join('') + '</div>';
   const tag = (ok, t) => '<span class="shk' + (ok ? ' ok' : '') + '">' + (ok ? '✓ ' : '') + t + '</span>';
@@ -150,7 +150,7 @@ V['hasil'] = function () {
       '<div class="shks">' + tag(true, 'Idea') + tag(nF > 0, 'Upload' + (nF ? ' (' + nF + ')' : '')) + tag(false, 'Schedule') + '</div>' +
       '<div class="sha"><button class="btn" onclick="lkBuat(\'' + s.id + '\')">📋 Prompt</button><button class="btn' + (nF ? '' : ' gold') + '" onclick="lkUpload(\'' + s.id + '\')">⬆ Upload hasil</button><button class="btn dark" onclick="lkJadual(\'' + s.id + '\',true)"' + (nF ? '' : ' disabled') + '>📅 Schedule</button></div></div></div>'; };
   const rowJ = s => { const k = kolS(s), i = shInfo()[s.id] || {};
-    return '<div class="shr"><div class="shg">' + gmb(s.id, k) + '<b class="shd">' + tkhP(s.tarikh).slice(4) + '</b></div><div class="sht"><b>' + esc(s.tajuk) + '</b><div class="small">' + KT_N[k] + (peringkat(s).k === 'dh' ? ' · <b style="color:#166534">dah naik</b>' : ' · 🕒 tunggu naik') + '</div>' + skr(i) +
+    return '<div class="shr"><div class="shg">' + gmb(s.id, k) + '<b class="shd">' + tkhP(s.tarikh).slice(4) + '</b></div><div class="sht"><b>' + esc(s.tajuk) + '</b><div class="small">' + KT_N[k] + (peringkat(s).k === 'dh' ? ' · <b style="color:#166534">dah naik</b>' : peringkat(s).k === 'mb' ? ' · <b style="color:#b45309">📤 belum di Metricool</b>' : ' · 🕒 tunggu naik') + '</div>' + skr(i) +
       '<div class="row" style="gap:6px;margin-top:4px">' + plPills(s) + '</div>' +
       '<button class="lnk" onclick="lkJadual(\'' + s.id + '\',false)">Batal schedule</button></div></div>'; };
   const X = KT.lp === 'jadual' ? Jd.map(rowJ) : C.sort((a, b) => a.masa - b.masa).map(rowC).concat(Lama.sort((a, b) => a.tarikh.localeCompare(b.tarikh)).map(rowL));
