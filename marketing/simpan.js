@@ -106,8 +106,13 @@ function plHantar(k) {
   plBaris = r.catch(() => 0); return r;
 }
 async function plSet(k, v) {
-  PL.O[k] = typeof v === 'string' ? v : JSON.stringify(v); plTunda(k, PL.O[k]); draw();   // V145: simpan dalam phone DULU. Kalau app reload / ditutup sebelum server siap, rekod tak hilang
-  if (PL.pusat) { PL.hantar = (PL.hantar || 0) + 1; try { if (await plHantar(k)) return; } finally { PL.hantar--; } }
+  PL.O[k] = typeof v === 'string' ? v : JSON.stringify(v); plTunda(k, PL.O[k]);   // V145: simpan dalam phone DULU. Kalau app reload / ditutup sebelum server siap, rekod tak hilang
+  if (PL.pusat) {
+    PL.hantar = (PL.hantar || 0) + 1; draw(); let ok = false;
+    try { ok = await plHantar(k); } finally { PL.hantar--; }
+    if (!PL.hantar) plLukis();   // buang nota "Menyimpan…"
+    if (ok) return;
+  } else draw();
   if (!PL.amaran++) toast('Internet lemah · disimpan dalam phone dulu, akan sync sendiri');
   clearTimeout(PL.ulang); PL.ulang = setTimeout(plMuat, 15000);
 }
