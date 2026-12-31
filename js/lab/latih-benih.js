@@ -40,8 +40,9 @@ function benihDenture(X, me, h) {
   const t = n => h(-n).slice(0, 10), id = dentSimpan_(me, {kes: ['L1033', 'L1034'], harga: 1200, visit: [{t: t(-13), stage: '1st impression', item: []}, {t: t(0), stage: '2nd impression', item: ['L1033', 'L1034']}, {t: '', stage: 'Try-in', item: []}, {t: '', stage: 'Issue', item: []}]}).id;
   dentHantar_(me, id, dentCari_(id).d.visit[0].id); const r = dentCari_(id); dentBayar_(me, id, r.d.visit[0].id, {rm: 100, cara: 'QR'}); const b = dentCari_(id); b.d.bayar[0].t = h(13); b.d.bayar[0].oleh = 'Wana'; dentLetak_(b.d, b);
 }
-function simpanDB() { try { localStorage.setItem(KUNCI_DB, JSON.stringify({v: 4, tab: TIRUAN.tab})); } catch (e) {} }
-function muatDB() { try { const z = JSON.parse(localStorage.getItem(KUNCI_DB) || 'null'); if (z && z.v === 4) { TIRUAN.tab = z.tab; return; } } catch (e) {} benih(); }
+function simpanDB() { try { localStorage.setItem(KUNCI_DB, JSON.stringify({v: 4, tab: TIRUAN.tab})); } catch (e) {}
+  try { const F = {}; Object.keys(TIRUAN.fail).slice(-40).forEach(k => { const b = TIRUAN.fail[k]; F[k] = [b.b, b.t, b.n]; }); localStorage.setItem(KUNCI_DB + 'F', JSON.stringify(F)); } catch (e) {} }   // gambar latihan
+function muatDB() { try { const z = JSON.parse(localStorage.getItem(KUNCI_DB) || 'null'); if (z && z.v === 4) { TIRUAN.tab = z.tab; const F = JSON.parse(localStorage.getItem(KUNCI_DB + 'F') || '{}'); Object.keys(F).forEach(k => { TIRUAN.fail[k] = Utilities.newBlob(F[k][0], F[k][1], F[k][2]); }); return; } } catch (e) {} benih(); }
 muatDB();
 return {
   call(watak, fn, args) { MEMO_ = {}; muatDB(); if (!orang_('wana@latih')) letak_('Akses', {Email: 'wana@latih', Nama: 'Wana', Window: 'staf', Lab: '', Aktif: 'Ya'}); const me = bentukSaya_(orang_((ORANG[watak] || ORANG.owner)[0])), r = API[fn].apply(null, [me].concat(JSON.parse(JSON.stringify(args || [])))); simpanDB(); return JSON.parse(JSON.stringify(r === undefined ? null : r)); },

@@ -10,7 +10,8 @@ const labKeDr = c => Object.assign({}, c, { sum: (c.dept ? c.dept + ' · ' : '')
 function labDariDr(x) {
   const F = x.f || {}, dept = F.dept || String(x.sum || '').split(' · ')[0];
   return { kodSementara: x.kod, p: x.p, i: x.i, dept, sum: String(x.sum || '').split(' · ').slice(1).join(' · '), rm: x.rm, due: labTkhP(x.due), dueISO: x.due, urg: !!x.urg, pct: x.pct || 0,
-    sub: F.sub === 'cloud' ? 'cloud' : F.sub === 'stl' ? 'cloud' : 'model', file: F.sub !== 'model', redo: F.redo || '', f: F,
+    sub: F.sub === 'cloud' ? 'cloud' : F.sub === 'stl' ? 'cloud' : 'model', file: F.sub !== 'model', redo: F.redo || '', f: Object.assign({}, F, F.or ? { or: Object.assign({}, F.or, { foto: undefined, fid: undefined }) } : {}),
+    foto: F.dept === 'Ortho' && F.or ? FOTO.susun.filter(s => (F.or.foto || {})[s]).filter(s => F.or.foto[s].t).map(s => ({ s: s, t: F.or.foto[s].t, k: F.or.foto[s].k })) : undefined,
     aligner: false };
 }
 const labNama = () => (LAB.me && LAB.me.nama) || 'Practice';
@@ -44,7 +45,7 @@ function labLive(Base, jenis) {
     refine(k) { const f = this.kosong(); Object.assign(f, { asal: k.dal === false ? 'luar' : 'prosmile', klinik: k.dal === false ? k.klinik : '', pN: k.p, pI: k.i || '', step: 2, max: 2, dept: 'Ortho' }); f.or = Object.assign({}, f.or, { svc: 'Refinement', ref: k.kod + ' · ' + k.p }); this.setState({ tab: 'hantar', buka: '', f }); this.say('Refinement form opened. Choose how you send the new scan.'); }
     // ---------- Planner: pusingan 1 dan batch dikira server (Aligner.gs) ----------
     alnR1(k) { const n = Math.max(Number(k.plan.U) || 0, Number(k.plan.L) || 0), p = Number((LAB.set || {}).alnPct); return k.aln ? k.aln.r1 : k.penuh || k.plan.ref || !p ? n : Math.max(1, Math.floor(n * p / 100)); }
-    borangAln(k) { const f = k.f || {}, o = f.or || {}, t = Object.keys(o.teeth || {}); return ['Scan: ' + (f.sub === 'cloud' ? (f.cloud || 'scanner') + ' cloud' : 'physical model'), o.arch, o.ipr ? 'IPR ' + o.ipr : '', t.length ? t.map(n => n + ' ' + o.teeth[n]).join(', ') : '', (o.cc || []).join(', '), f.nota].filter(Boolean).join(' · '); }
+    borangAln(k) { const f = k.f || {}, o = f.or || {}, t = Object.keys(o.teeth || {}); return ['Scan: ' + (f.sub === 'cloud' ? (f.cloud || 'scanner') + ' cloud' : 'physical model'), o.arch, o.ipr ? 'IPR ' + o.ipr : '', t.length ? t.map(n => n + ' ' + o.teeth[n]).join(', ') : '', (o.cc || []).join(', '), o.mid && (o.cc || []).indexOf('Midline Correction') >= 0 ? 'MIDLINE: ' + (o.mid === 'Others' ? o.midR : 'follow ' + o.mid.toLowerCase()) : '', f.nota].filter(Boolean).join(' · '); }
     async hantarBatch(k) { if (this._sibuk) return; this._sibuk = true; try { const d = await labApi('alnHantar', k.kod); this._terima(d); this.say(d.nota); } catch (e) { this.say(/Fungsi tiada/.test(e.message) ? 'Server update needed: paste the new Pusat Lab files first' : e.message); } this._sibuk = false; }
     /** Updates sebenar: perubahan status kes 14 hari lepas. */
     updL() {
@@ -102,6 +103,9 @@ function labLive(Base, jenis) {
       if (/pdf/.test(f.jenis)) { const w = window.open(u, '_blank'); if (!w) location.href = u; return; }
       this.setState({ lihat: { nama: f.nama, src: u } });
     }
+    naikFoto(L, ubah) { FOTO.banyak(L, ubah, m => this.say(m)); }
+    ubahFoto(slot, v, semua, aksi) { FOTO.ubah(slot, v, semua, aksi); }
+    lihatFoto(k) { FOTO.galeri(k); }
     bukaChat(kod) { if (LAB.me && LAB.me.luar) { window.open('https://wa.me/601120510944?text=' + encodeURIComponent(labNama() + (kod ? ' · ' + kod : '') + ': '), '_blank'); return; } if (LAB.latih) return this.setState({ chat: kod, msgs: [] }); location.href = 'staf.html#chat'; }
     labSet() { return LAB.set || {}; }
     jualBulan() {

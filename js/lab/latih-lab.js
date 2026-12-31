@@ -14,10 +14,11 @@ const LockService = {getScriptLock: () => ({waitLock: () => {}, releaseLock: () 
 let _uid = 0;
 const Utilities = {
   formatDate: (d, z, f) => { const s = new Date(d.getTime() + 288e5).toISOString(); return f.length > 10 ? s.slice(0, 10) + ' ' + s.slice(11, 16) : s.slice(0, 10); },
+  DigestAlgorithm: {SHA_256: 1}, computeDigest: (a, s) => { const o = []; for (let i = 0; i < 32; i++) { let h = 2166136261 ^ (i * 7919); for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); o.push(h & 127); } return o; },   // tiruan sahaja
   getUuid: () => (Math.random().toString(16).slice(2, 10).padEnd(8, '0') + (++_uid).toString(16) + Date.now().toString(16) + Math.random().toString(16).slice(2) + '00000000000000').slice(0, 32),
-  base64Decode: s => s, base64Encode: s => s, newBlob: (b, t, n) => ({b, t, n, getAs: () => ({getBytes: () => 'PDF:' + b}), getContentType: () => t, getBytes: () => b})
+  base64Decode: s => s, base64Encode: s => s, newBlob: (b, t, n) => ({b, t, n, getAs: () => ({getBytes: () => 'PDF:' + b}), getContentType: () => t, getBytes: () => b, getDataAsString: () => b})
 };
-const DriveApp = {getFolderById: () => ({createFile: b => { const id = 'F' + (++_uid); TIRUAN.fail[id] = b; return {getId: () => id}; }}), getFileById: id => ({getBlob: () => TIRUAN.fail[id]})};
+const DriveApp = {getFolderById: () => ({createFile: b => { const id = 'F' + Date.now().toString(36) + (++_uid); TIRUAN.fail[id] = b; return {getId: () => id}; }}), getFileById: id => ({getBlob: () => TIRUAN.fail[id]})};
 const Logger = {log: () => {}};
 
 const OWNER = [];
@@ -37,7 +38,8 @@ const TAB = {
   Log: ['Masa', 'Siapa', 'Aksi', 'Butir']
 };
 // Nilai asal. Semua boleh diubah dalam Pusat Lab › Settings.
-const ASAL = {terms: 14, sla: 3, fee: 300, batch: 10, due: 7, invAwal: 'INV', invMula: 1001, kodMula: 1041, lambat: 7,
+const ASAL = {terms: 14, sla: 3, fee: 350,   // plan aligner, termasuk refinement pertama (alnRef)
+  batch: 10, due: 7, invAwal: 'INV', invMula: 1001, kodMula: 1041, lambat: 7,
   alnPct: 80, alnAwal: 2, alnHari: 10, alnAmbil: 6, alnRm: 50, alnAks: 200, alnRef: 1,
   hadDr: 1000, hadKlinik: 3000, hadHari: 30, tutup: {on: false, siapa: 'luar', hingga: '', teks: ''},
   dentTambah: 50, dentLama: 30,   // denture: tambahan atas kos lab setiap visit (RM) · amaran item siap tapi belum digunakan (hari)
@@ -85,7 +87,9 @@ function log_(me, aksi, butir) {   // terus tambah di bawah, tak baca tab (Log b
 }
 
 function set_() {
-  const o = JSON.parse(JSON.stringify(ASAL)); semua_('Tetap').forEach(r => { try { o[r.Kunci] = JSON.parse(r.Nilai); } catch (e) {} }); return o;
+  const o = JSON.parse(JSON.stringify(ASAL)); semua_('Tetap').forEach(r => { try { o[r.Kunci] = JSON.parse(r.Nilai); } catch (e) {} });
+  if (Number(o.fee) === 300 && !o.feeBaru) o.fee = ASAL.fee;   // harga lama RM300 yang tersimpan sebelum 2027. Owner masih boleh set 300 dalam Settings
+  return o;
 }
 function setSimpan_(k, v) { const r = semua_('Tetap').find(x => x.Kunci === k) || {Kunci: k}; r.Nilai = JSON.stringify(v); letak_('Tetap', r); }
 /** Nombor seterusnya (kes / invois). Panggil dalam kunci_ sahaja. */
@@ -94,7 +98,7 @@ function nombor_(k, mula) { const s = set_(), n = Math.max(Number(s[k]) || 0, mu
 // PUSAT LAB · 3. Pintu masuk (API), login Google, sesi dan akses.
 const API = {
   labMuat: labMuat_, labSimpan: labSimpan_, labSetSimpan: labSetSimpan_, labImport: labImport_, labAkses: labAkses_, labAksesSync: labAksesSync_,
-  labFailNaik: labFailNaik_, labFailAmbil: labFailAmbil_,
+  labFailNaik: labFailNaik_, labFailAmbil: labFailAmbil_, labFotoNaik: labFotoNaik_, labFoto: labFoto_,
   invSenarai: invSenarai_, invJana: invJana_, invJanaTerus: invJanaTerus_, invTolak: invTolak_, invTolakBatal: invTolakBatal_,
   invSlip: invSlip_, invSlipLihat: invSlipLihat_, invBayar: invBayar_, invIngat: invIngat_, invBatal: invBatal_, invPdf: invPdf_,
   klienPilih: klienPilih_, klienSenarai: klienSenarai_, klienSimpan: klienSimpan_, klienKawal: klienKawal_, labTutupSimpan: labTutupSimpan_,
@@ -188,7 +192,7 @@ const kesCari_ = kod => semua_('Kes').find(x => x.Kod === kod);
 
 /** Muat data app Lab. Dr: kes dia sahaja. Lab / Ruby / owner: semua yang aktif + 60 hari lepas. */
 function labMuat_(me) {
-  perlu_(me.lab || me.dr, 'Lab');
+  perlu_(me.lab || me.dr, 'Lab'); try { alnIngat_(me); } catch (e) {}
   const ini = hariIni_(), set = set_(), had = me.lab ? 60 : 180;
   const kes = semua_('Kes').filter(x => (me.lab || x.d.email === me.email) && (SELESAI_.indexOf(x.Status) < 0 || (x.d.aligner && !x.d.tamat) || bezaHari_(x.d.tTerima || x.d.masa || ini, ini) <= had))
     .map(x => Object.assign({}, x.d, {saya: x.d.email === me.email}, x.d.aligner ? {aln: alnStatus_(x.d, set)} : {})).sort((a, b) => String(b.masa).localeCompare(String(a.masa)));
@@ -224,8 +228,8 @@ function kesBaru_(me, x) {
   let kod = redo ? asas + '-R' + (semua_('Kes').filter(r => r.Kod.indexOf(asas + '-R') === 0).length + 1) : 'L' + nombor_('kodAkhir', ASAL.kodMula);
   const k = {kod: kod, p: String(x.p).trim().slice(0, 120), i: String(x.i || '').slice(-4), dr: me.nama, email: me.email, klinik: klinik, dal: !luar, dept: x.dept, sum: String(x.sum || '').slice(0, 500), rm: rm_(x.rm),
     due: x.due || '', dueISO: x.dueISO || '', urg: !!x.urg, pct: Number(x.pct) || 0, sub: x.sub || '', file: x.sub === 'cloud', redo: redo, f: f, st: 'in', masa: kini_(), jejak: [['in', kini_(), me.nama]]};
-  const o = f.or || {};
-  if (x.dept === 'Ortho' && ['Aligner planning', 'Refinement'].indexOf(o.svc) >= 0) alnBaru_(me, k, o, luar);   // Aligner.gs
+  const o = f.or || {}; delete o.foto;   // gambar disimpan dalam Drive, bukan dalam borang
+  if (x.dept === 'Ortho' && ['Aligner planning', 'Refinement'].indexOf(o.svc) >= 0) alnBaru_(me, k, o, luar, x.foto);   // Aligner.gs
   if (dentKes_(k)) k.dent = '';   // denture: ikut visit plan, invois keluar pada hari item digunakan (Denture.gs)
   kesLetak_(k); log_(me, 'Kes baru', kod + ' · ' + k.p);
   if (k.plan) noti_(me, notiOwner_(), 'planbaru', 'New aligner form', kod + ' from ' + me.nama); else noti_(me, notiLab_(), 'kesbaru', k.urg ? 'New case · URGENT' : 'New case', kod + ' from ' + me.nama);
@@ -239,7 +243,7 @@ function tukarSt_(me, k, st) {
   if (st === 'received') { k.tTerima = kini_(); k.tkh = hariIni_(); }
 }
 function kesUbah_(me, x) {
-  const r = kesCari_(x.kod); if (!r) throw new Error('Kes ' + x.kod + ' tak dijumpai'); const k = r.d, stLama = k.st, stBaru = x.st, batch = k.batch, planLama = (k.plan || {}).st;
+  const r = kesCari_(x.kod); if (!r) throw new Error('Kes ' + x.kod + ' tak dijumpai'); const k = r.d, stLama = k.st, stBaru = x.st, batch = k.batch, planLama = (k.plan || {}).st, foto = k.plan && {foto: k.plan.foto, fotoK: k.plan.fotoK, pus: k.plan.pus, ref: k.plan.ref};
   if (stLama === 'qc' && stBaru === 'out') perlu_(me.owner, 'Pass QC');
   if (stBaru === 'received' && stLama !== 'received') throw new Error('Dr yang sahkan terima, bukan lab');
   if (x.plan && k.plan && k.plan.st === 'pay' && x.plan.st !== 'pay') perlu_(me.owner, 'Sahkan bayaran plan');
@@ -247,6 +251,7 @@ function kesUbah_(me, x) {
   if (k.aligner && x.batch && batch && x.batch !== batch) k.hist = (k.hist || []).concat([{batch: batch, trays: (k.trays || []).length, hantar: k.tHantar || '', inv: (k.inv || {}).no || ''}]);   // batch lama disimpan, tak ditulis atas
   const invLama = k.aligner && x.batch !== batch ? null : k.inv, simpan = {}; KUNCI_SERVER_.forEach(m => { simpan[m] = k[m]; }); const rm = k.rm;
   Object.keys(x).forEach(m => { if (KUNCI_SERVER_.indexOf(m) < 0 && ALN_KUNCI_.indexOf(m) < 0 && m !== 'saya' && m !== 'st') k[m] = x[m]; });
+  if (foto && k.plan) k.plan = JSON.parse(JSON.stringify(Object.assign({}, k.plan, foto)));   // gambar dan nombor pusingan: server sahaja
   if (!me.urus) k.rm = rm;   // harga: owner / Ruby sahaja
   if (invLama) k.inv = invLama; else delete k.inv;
   if (stBaru === 'prod' && stLama === 'in') { k.tiket = 'queue'; k.team = k.team || {D: '', P: '', F: ''}; }   // Print station cetak tiket
@@ -270,7 +275,7 @@ function shpUbah_(me, x) {
 
 function labSetSimpan_(me, o) {
   perlu_(me.owner, 'Settings');
-  kunci_(() => { ['terms', 'sla', 'fee', 'batch', 'due', 'lambat', 'hadDr', 'hadKlinik', 'hadHari', 'dentTambah', 'dentLama', 'alnPct', 'alnAwal', 'alnHari', 'alnAmbil', 'alnRm', 'alnAks', 'alnRef', 'tier', 'syarikat'].forEach(k => { if (o && o[k] !== undefined) setSimpan_(k, o[k]); }); log_(me, 'Settings', Object.keys(o || {}).join(', ')); });
+  kunci_(() => { ['terms', 'sla', 'fee', 'batch', 'due', 'lambat', 'hadDr', 'hadKlinik', 'hadHari', 'dentTambah', 'dentLama', 'alnPct', 'alnAwal', 'alnHari', 'alnAmbil', 'alnRm', 'alnAks', 'alnRef', 'tier', 'syarikat'].forEach(k => { if (o && o[k] !== undefined) setSimpan_(k, o[k]); }); if (o && o.fee !== undefined) setSimpan_('feeBaru', 1); log_(me, 'Settings', Object.keys(o || {}).join(', ')); });
   return labMuat_(me);
 }
 /** Pindahkan kes daripada server Pusat lama (sekali). Kes yang dah ada tak disentuh. */
@@ -405,7 +410,25 @@ function labFailNaik_(me, kod, nama, jenis, b64) {
   return labMuat_(me);
 }
 function labFailAmbil_(me, kod, id) {
-  const r = kesCari_(kod); if (!r || !(me.lab || r.d.email === me.email) || !((r.d.plan || {}).fail || []).some(f => f.id === id)) throw new Error('Fail tak dijumpai'); return failBaca_(id);
+  const r = kesCari_(kod); if (!r || !(me.lab || r.d.email === me.email) || !((r.d.plan || {}).fail || []).concat((r.d.plan || {}).foto || []).some(f => f.id === id)) throw new Error('Fail tak dijumpai'); return failBaca_(id);
+}
+
+/** Gambar borang aligner. Dimuat naik semasa Dr isi borang (kes belum ada), jadi server beri tiket: hanya Dr yang upload boleh guna tiket tu. */
+function fotoTanda_(me, id) { const p = PropertiesService.getScriptProperties(); let k = p.getProperty('FOTO_RAHSIA'); if (!k) { k = Utilities.getUuid() + Utilities.getUuid(); p.setProperty('FOTO_RAHSIA', k); } return hash_(id + '|' + me.email + '|' + k).slice(0, 24); }
+function labFotoNaik_(me, slot, jenis, b64) {
+  perlu_(me.dr, 'Photo'); if (!/^image\/(jpeg|png|webp)$/.test(jenis)) throw new Error('Photos only (JPG or PNG)'); if (String(b64).length > 8e6) throw new Error('Photo is too large');
+  const id = failSimpan_('Aligner ' + String(slot).slice(0, 30) + ' ' + kini_().replace(':', '.') + '.jpg', jenis, b64); return {t: id + '.' + fotoTanda_(me, id)};
+}
+/** L = [{s: nama slot, t: tiket, k: gambar kecil}] → simpan dalam plan. Semua gambar kecil duduk dalam satu fail supaya galeri buka laju. */
+function fotoSimpan_(me, kod, L) {
+  const F = (L || []).slice(0, 20).map(x => { const id = String(x.t || '').split('.')[0]; if (!id || String(x.t) !== id + '.' + fotoTanda_(me, id)) throw new Error('Photo "' + x.s + '" is not valid. Upload it again'); return {s: String(x.s).slice(0, 30), id: id, k: /^data:image\/jpeg;base64,[\w+\/=]+$/.test(x.k || '') && x.k.length < 30000 ? x.k : ''}; });
+  if (!F.length) return {}; const kecil = {}; F.forEach(x => { kecil[x.id] = x.k; });
+  return {foto: F.map(x => ({s: x.s, id: x.id})), fotoK: folder_().createFile(Utilities.newBlob(JSON.stringify(kecil), 'application/json', kod + ' photos.json')).getId()};
+}
+/** Galeri: semua gambar kecil sekali. Gambar penuh diambil satu-satu dengan labFailAmbil. */
+function labFoto_(me, kod) {
+  const r = kesCari_(kod); if (!r || !r.d.plan || !(me.lab || r.d.email === me.email)) throw new Error('Case not found'); let K = {}; try { if (r.d.plan.fotoK) K = JSON.parse(DriveApp.getFileById(r.d.plan.fotoK).getBlob().getDataAsString()); } catch (e) {}
+  return (r.d.plan.foto || []).map(f => ({s: f.s, id: f.id, k: K[f.id] || ''}));
 }
 
 const e_ = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
@@ -668,7 +691,8 @@ function dentBatal_(me, id, sebab) {
 }
 
 // PUSAT LAB · 9. Aligner: batch ikut pusingan 1 (80%), harga batch, tracking pesakit, refinement.
-// Pusingan 1 = 80% daripada plan (Settings). Lepas tu pesakit scan semula: Refinement (kes baru) atau, kalau on track, siapkan baki set asal.
+// SOP: pusingan 1 = 80% pertama ikut plan (Settings). Selebihnya WAJIB refinement: scan semula, kes baru. Baki set plan asal tak dibuat.
+// Harga plan (Settings: fee) termasuk refinement pertama (alnRef). Tray dikira setiap batch.
 // k.pt = {mula, hari, beri, kini: {set, t}}   beri = set yang dah diberi kepada pesakit (sampai nombor ni)
 const ALN_KUNCI_ = ['pt', 'minta', 'tamat', 'setDari', 'setHingga', 'penuh', 'aln'];   // app tak boleh ubah terus
 
@@ -683,16 +707,17 @@ const alnHingga_ = (k, s) => k.batch ? Number(k.setHingga) || Math.min(alnKira_(
 function alnStatus_(k, s) {
   const ini = hariIni_(), z = alnKira_(k, s), pt = k.pt || {}, dibuat = alnHingga_(k, s), sampai = k.st === 'shipped' || k.st === 'received' ? dibuat : (k.hist || []).reduce((a, h) => Math.max(a, Number(h.hingga) || 0), 0);
   const hari = Number(pt.hari) || Number(s.alnHari), beri = Number(pt.beri) || 0, asas = pt.kini && pt.kini.set ? pt.kini : {set: 1, t: pt.mula};
-  const kini = pt.mula ? Math.max(1, Math.min(z.n, asas.set + Math.max(0, Math.floor(bezaHari_(asas.t, ini) / hari)))) : 0, awal = Number(s.alnAwal);
+  const kini = pt.mula ? Math.max(1, Math.min(z.r1, asas.set + Math.max(0, Math.floor(bezaHari_(asas.t, ini) / hari)))) : 0, awal = Number(s.alnAwal);
   const o = {n: z.n, r1: z.r1, penuh: z.penuh, dibuat: dibuat, sampai: sampai, beri: beri, kini: kini, hari: hari, mula: pt.mula || '', dari: beri + 1, hingga: Math.min(sampai, beri + Number(s.alnAmbil))};
-  if (kini) { const t = new Date(Date.parse(asas.t) + (kini - asas.set + 1) * hari * 864e5); o.tukar = kini < z.n ? t.toISOString().slice(0, 10) : ''; }
+  if (kini) { const t = new Date(Date.parse(asas.t) + (kini - asas.set + 1) * hari * 864e5); o.tukar = kini < z.r1 ? t.toISOString().slice(0, 10) : '';
+    const tamatR = new Date(Date.parse(asas.t) + (z.r1 - asas.set + 1) * hari * 864e5).toISOString().slice(0, 10); if (!z.penuh) { o.akhir = tamatR; o.lewat = Math.max(0, bezaHari_(tamatR, ini)); } }
   const bezaR = z.r1 - kini;
   if (k.tamat) { o.st = 'tamat'; o.teks = k.tamat.kod ? 'Refinement started, case ' + k.tamat.kod : 'Treatment finished ' + k.tamat.t; }
   else if (!sampai) { o.st = 'tunggu'; o.teks = 'Batch ' + k.batch + ' is in the lab'; }
   else if (!pt.mula) { o.st = 'mula'; o.teks = 'Enter the start date and how many sets were given'; }
   else if (z.penuh && kini >= z.n && beri >= z.n) { o.st = 'siap'; o.teks = 'On the last set, ' + z.n + '. Check and close the case, or send a refinement'; }
   else if (sampai > beri && kini >= beri) { o.st = 'ambil'; o.teks = 'Collect sets ' + o.dari + ' to ' + o.hingga + ' now'; }
-  else if (!z.penuh && bezaR <= awal) { o.st = 'scan'; o.teks = bezaR > 0 ? 'Book the rescan. Round 1 ends at set ' + z.r1 : 'Round 1 finished at set ' + z.r1 + '. Rescan now'; }
+  else if (!z.penuh && bezaR <= awal) { o.st = 'scan'; o.teks = o.lewat ? 'Refinement is late. The last set ended ' + o.lewat + ' day' + (o.lewat > 1 ? 's' : '') + ' ago' : bezaR > 0 ? 'Book the rescan. Round 1 ends at set ' + z.r1 + ', then refinement' : 'Last set of round 1. Rescan and send the refinement'; }
   else if (k.minta) { o.st = 'tunggu'; o.teks = 'Next batch asked by ' + k.minta.oleh + ', waiting for the planner'; }
   else if (dibuat < z.r1 && kini >= dibuat - awal) { o.st = 'batch'; o.teks = 'Start the next batch. The last set made is ' + dibuat; }
   else if (dibuat > sampai) { o.st = 'ok'; o.teks = 'Batch ' + k.batch + ' is in the lab'; }
@@ -707,13 +732,13 @@ function alnHantar_(me, kod) {
     const r = kesCari_(kod); if (!r || !r.d.plan) throw new Error('Kes ' + kod + ' tak dijumpai'); const k = r.d, s = set_(), p = k.plan, z = alnKira_(k, s), lama = alnHingga_(k, s);
     if (!z.n) throw new Error('Enter the number of aligners first'); if (!k.batch && p.st !== 'approved') throw new Error('The doctor has not approved this plan yet'); if (k.tamat) throw new Error('This round is closed');
     if (k.batch && ['shipped', 'received'].indexOf(k.st) < 0) throw new Error('Batch ' + k.batch + ' is still in the lab');
-    if (lama >= z.r1) throw new Error(z.penuh ? 'All sets are made' : 'Round 1 is finished at set ' + z.r1 + '. Wait for the rescan');
-    const nb = (k.batch || 0) + 1, dari = lama + 1, hingga = Math.min(z.r1, lama + Number(s.batch)), U = Number(p.U) || 0, L = Number(p.L) || 0, kira = x => Math.max(0, Math.min(x, hingga) - dari + 1), biji = kira(U) + kira(L), rahang = (U ? 1 : 0) + (L ? 1 : 0);
+    if (lama >= z.r1) throw new Error(z.penuh ? 'All sets are made' : 'Round 1 is finished at set ' + z.r1 + '. The rest needs a refinement');
+    const nb = (k.batch || 0) + 1, dari = lama + 1, hingga = Math.min(z.r1, lama + Number(s.batch)), U = Number(p.U) || 0, L = Number(p.L) || 0, kira = x => Math.max(0, Math.min(x, hingga) - dari + 1), biji = kira(U) + kira(L), rahang = (U ? 1 : 0) + (L ? 1 : 0), planRm = nb === 1 && k.dal ? Number(p.fee) || 0 : 0;   // PROSmile: harga plan masuk invois batch 1. Klinik luar bayar plan dahulu
     if (k.batch) k.hist = (k.hist || []).concat([{batch: k.batch, trays: (k.trays || []).length, hingga: lama, hantar: k.tHantar || '', inv: (k.inv || {}).no || '', rm: k.rm}]);
     delete k.inv; delete k.minta; delete k.tHantar; delete k.tTerima; delete k.tkh;
     const due = new Date(Date.now() + 288e5 + Number(s.due) * 864e5);
-    Object.assign(k, {aligner: true, batch: nb, setDari: dari, setHingga: hingga, trays: Array(hingga - dari + 1).fill(0), arch: U && L ? 'UL' : U ? 'U' : 'L', rm: rm_(biji * Number(s.alnRm) + (nb === 1 && !p.ref ? rahang * Number(s.alnAks) : 0)), biji: biji,
-      due: due.getUTCDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][due.getUTCMonth()], sum: (p.ref ? 'Refinement' : 'Aligner') + ' · Batch ' + nb + ' · Set ' + dari + '–' + hingga + ' · ' + (U && L ? 'Upper + Lower' : U ? 'Upper only' : 'Lower only'), team: {D: '', P: '', F: ''}, chk: [], foto: false, qcNota: ''});
+    Object.assign(k, {aligner: true, batch: nb, setDari: dari, setHingga: hingga, trays: Array(hingga - dari + 1).fill(0), arch: U && L ? 'UL' : U ? 'U' : 'L', rm: rm_(biji * Number(s.alnRm) + (nb === 1 && !p.ref ? rahang * Number(s.alnAks) : 0) + planRm), biji: biji,
+      due: due.getUTCDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][due.getUTCMonth()], sum: (p.ref ? 'Refinement' : 'Aligner') + ' · Batch ' + nb + ' · Set ' + dari + '–' + hingga + ' · ' + (U && L ? 'Upper + Lower' : U ? 'Upper only' : 'Lower only') + (planRm ? ' · Treatment plan RM' + planRm : ''), team: {D: '', P: '', F: ''}, chk: [], foto: false, qcNota: ''});
     p.st = 'prod'; tukarSt_(me, k, 'prod'); kesLetak_(k, r); nota = 'Batch ' + nb + ' (set ' + dari + '–' + hingga + ') sent to the lab'; log_(me, 'Aligner', kod + ' · ' + nota + ' · RM ' + k.rm);
   });
   return Object.assign(labMuat_(me), {nota: nota});
@@ -727,18 +752,17 @@ function alnTrack_(me, kod, o) {
     if (o.mula !== undefined) { if (pt.mula !== o.mula) delete pt.kini; pt.mula = tarikh(o.mula); apa.push('mula ' + o.mula); }
     if (o.hari !== undefined) { const h = Number(o.hari); if (!(h >= 5 && h <= 30)) throw new Error('Days per set: 5 to 30'); if (pt.hari !== h && pt.mula && a.kini) pt.kini = {set: a.kini, t: hariIni_()}; pt.hari = h; }
     if (o.beri !== undefined) { const b = Math.round(Number(o.beri)); if (!(b >= 0 && b <= a.sampai)) throw new Error('Only sets up to ' + a.sampai + ' have left the lab'); pt.beri = b; apa.push('diberi sampai set ' + b); }
-    if (o.kini !== undefined) { const n = Math.round(Number(o.kini)); if (!(n >= 1 && n <= a.n)) throw new Error('Set 1 to ' + a.n); if (!pt.mula) throw new Error('Enter the start date first'); if (n !== a.kini) { pt.kini = {set: n, t: hariIni_()}; apa.push('kini set ' + n); } }
+    if (o.kini !== undefined) { const n = Math.round(Number(o.kini)); if (!(n >= 1 && n <= a.r1)) throw new Error('Set 1 to ' + a.r1); if (!pt.mula) throw new Error('Enter the start date first'); if (n !== a.kini) { pt.kini = {set: n, t: hariIni_()}; apa.push('kini set ' + n); } }
     pt.log = (pt.log || []).concat(apa.length ? [[kini_(), me.nama, apa.join(', ')]] : []).slice(-40); kesLetak_(k, r);
   });
   return labMuat_(me);
 }
-/** apa: 'batch' (Dr minta batch seterusnya) · 'baki' (on track, siapkan baki set asal) · 'tutup' (rawatan siap) · 'buka' */
+/** apa: 'batch' (Dr minta batch seterusnya) · 'tutup' (rawatan siap) · 'buka' */
 function alnBuat_(me, kod, apa) {
   perlu_(me.lab || me.dr, 'Aligner');
   kunci_(() => {
     const r = alnPunya_(me, kod), k = r.d, a = alnStatus_(k, set_());
     if (apa === 'batch') { if (a.dibuat >= a.r1) throw new Error('All sets of this round are made'); k.minta = {t: hariIni_(), oleh: me.nama}; }
-    else if (apa === 'baki') { if (a.penuh) throw new Error('All sets are already in the plan'); k.penuh = true; k.minta = {t: hariIni_(), oleh: me.nama}; }
     else if (apa === 'tutup') k.tamat = {t: hariIni_(), kod: '', oleh: me.nama};
     else if (apa === 'buka') { if (k.tamat && k.tamat.kod) throw new Error('A refinement is already running'); delete k.tamat; }
     else throw new Error('?');
@@ -747,21 +771,30 @@ function alnBuat_(me, kod, apa) {
   return labMuat_(me);
 }
 /** Kes baru aligner / refinement → masuk Planner. Dipanggil oleh kesBaru_. */
-function alnBaru_(me, k, o, luar) {
-  const s = set_(), ref = o.svc === 'Refinement' ? String(o.ref || '').split(' ')[0] : '';
-  const p = {st: luar ? 'pay' : 'new', fee: luar ? Number(s.fee) : 0, slip: false, mula: luar ? '' : hariIni_(), U: '', L: '', ipr: '', att: '', link: '', nota: '', rev: 0, fail: []};
+function alnBaru_(me, k, o, luar, foto) {
+  const s = set_(), ref = o.svc === 'Refinement' ? String(o.ref || '').split(' ')[0] : '', p = {st: 'new', fee: Number(s.fee) || 0, slip: false, mula: hariIni_(), U: '', L: '', ipr: '', att: '', link: '', nota: '', rev: 0, fail: []};
+  if (o.svc === 'Aligner planning' && (o.cc || []).indexOf('Midline Correction') >= 0 && !(o.mid === 'Upper' || o.mid === 'Lower' || o.mid === 'Others' && String(o.midR || '').trim())) throw new Error('Answer: which midline to follow?');
+  Object.assign(p, fotoSimpan_(me, k.kod, foto));
   if (o.svc === 'Refinement') {
     const r = kesCari_(ref); if (!r || r.d.email !== me.email || !r.d.plan) throw new Error('Choose the existing aligner case'); if (r.d.tamat && r.d.tamat.kod) throw new Error('Refinement ' + r.d.tamat.kod + ' is already running for this patient');
-    p.ref = ref; p.pus = (Number(r.d.plan.pus) || 0) + 1; r.d.tamat = {t: hariIni_(), kod: k.kod, oleh: me.nama}; delete r.d.minta; kesLetak_(r.d, r);
+    p.ref = ref; p.pus = (Number(r.d.plan.pus) || 0) + 1; if (p.pus <= Number(s.alnRef)) p.fee = 0;   // refinement pertama termasuk dalam harga plan
+    r.d.tamat = {t: hariIni_(), kod: k.kod, oleh: me.nama}; delete r.d.minta; kesLetak_(r.d, r);
   }
-  k.st = 'plan'; k.plan = p; k.rm = luar ? p.fee : 0;
+  if (k.urg) p.fee = rm_(p.fee * 1.3); if (luar && p.fee > 0) { p.st = 'pay'; p.mula = ''; }
+  k.st = 'plan'; k.plan = p; k.rm = p.fee;
+}
+/** Sekali sehari (orang pertama buka app hari tu): noti kepada Dr bila pesakit perlu rescan / refinement atau batch baru. Diulang setiap 7 hari selagi belum dibuat. */
+function alnIngat_(me) {
+  const p = PropertiesService.getScriptProperties(), ini = hariIni_(); if (p.getProperty('ALN_HARI') === ini) return; p.setProperty('ALN_HARI', ini); const s = set_();
+  const L = semua_('Kes').filter(r => r.d.aligner && !r.d.tamat && r.d.email).map(r => ({r: r, a: alnStatus_(r.d, s)})).filter(x => { const g = (x.r.d.pt || {}).ing; return ['scan', 'batch'].indexOf(x.a.st) >= 0 && !(g && g.st === x.a.st && bezaHari_(g.t, ini) < 7); }); if (!L.length) return;
+  kunci_(() => L.forEach(x => { const r = kesCari_(x.r.Kod), k = r.d; k.pt = Object.assign({}, k.pt, {ing: {st: x.a.st, t: ini}}); kesLetak_(k, r); noti_({email: ''}, [k.email], 'aln', x.a.st === 'batch' ? 'Aligner: next batch' : x.a.lewat ? 'Refinement is late' : 'Aligner: rescan and refinement', k.kod + ' · open Status › Aligner patients'); }));
 }
 
 // PUSAT LAB · 10. Noti: push notification ke phone (percuma, tanpa Firebase).
 // Setiap orang pilih sendiri noti apa yang dia nak, dalam Setting app masing-masing. Tiada pilihan = tiada noti.
 // Noti tak pernah tulis nama pesakit atau jumlah RM, sebab ia keluar di skrin kunci phone.
 TAB.Noti = ['ID', 'Email', 'Peranti', 'Dibuat', 'Data'];   // Data: {ep, k, a, j: {jenis: app}}
-const NOTI_JENIS_ = ['kesbaru', 'qc', 'slip', 'plan', 'kes', 'planbaru', 'planjawab', 'chat', 'cuti', 'gaji', 'lulus', 'am'];
+const NOTI_JENIS_ = ['kesbaru', 'qc', 'slip', 'plan', 'kes', 'planbaru', 'planjawab', 'aln', 'chat', 'cuti', 'gaji', 'lulus', 'am'];
 const NOTI_HOS_ = /^https:\/\/(fcm\.googleapis\.com|android\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.-]+\.push\.apple\.com|[a-z0-9.-]+\.notify\.windows\.com)\//;
 let NOTI_ = [];   // giliran dalam satu panggilan, dihantar selepas data disimpan
 
@@ -933,8 +966,9 @@ function benihDenture(X, me, h) {
   const t = n => h(-n).slice(0, 10), id = dentSimpan_(me, {kes: ['L1033', 'L1034'], harga: 1200, visit: [{t: t(-13), stage: '1st impression', item: []}, {t: t(0), stage: '2nd impression', item: ['L1033', 'L1034']}, {t: '', stage: 'Try-in', item: []}, {t: '', stage: 'Issue', item: []}]}).id;
   dentHantar_(me, id, dentCari_(id).d.visit[0].id); const r = dentCari_(id); dentBayar_(me, id, r.d.visit[0].id, {rm: 100, cara: 'QR'}); const b = dentCari_(id); b.d.bayar[0].t = h(13); b.d.bayar[0].oleh = 'Wana'; dentLetak_(b.d, b);
 }
-function simpanDB() { try { localStorage.setItem(KUNCI_DB, JSON.stringify({v: 4, tab: TIRUAN.tab})); } catch (e) {} }
-function muatDB() { try { const z = JSON.parse(localStorage.getItem(KUNCI_DB) || 'null'); if (z && z.v === 4) { TIRUAN.tab = z.tab; return; } } catch (e) {} benih(); }
+function simpanDB() { try { localStorage.setItem(KUNCI_DB, JSON.stringify({v: 4, tab: TIRUAN.tab})); } catch (e) {}
+  try { const F = {}; Object.keys(TIRUAN.fail).slice(-40).forEach(k => { const b = TIRUAN.fail[k]; F[k] = [b.b, b.t, b.n]; }); localStorage.setItem(KUNCI_DB + 'F', JSON.stringify(F)); } catch (e) {} }   // gambar latihan
+function muatDB() { try { const z = JSON.parse(localStorage.getItem(KUNCI_DB) || 'null'); if (z && z.v === 4) { TIRUAN.tab = z.tab; const F = JSON.parse(localStorage.getItem(KUNCI_DB + 'F') || '{}'); Object.keys(F).forEach(k => { TIRUAN.fail[k] = Utilities.newBlob(F[k][0], F[k][1], F[k][2]); }); return; } } catch (e) {} benih(); }
 muatDB();
 return {
   call(watak, fn, args) { MEMO_ = {}; muatDB(); if (!orang_('wana@latih')) letak_('Akses', {Email: 'wana@latih', Nama: 'Wana', Window: 'staf', Lab: '', Aktif: 'Ya'}); const me = bentukSaya_(orang_((ORANG[watak] || ORANG.owner)[0])), r = API[fn].apply(null, [me].concat(JSON.parse(JSON.stringify(args || [])))); simpanDB(); return JSON.parse(JSON.stringify(r === undefined ? null : r)); },
