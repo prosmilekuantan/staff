@@ -18,6 +18,10 @@ async function labApi(fn, ...args) {
 /** Login semula sekali (akses Lab disambung masa login), kemudian balik ke page ni. */
 function labLoginSemula() { sessionStorage.setItem('psReturn', location.pathname.split('/').pop() + location.search + location.hash); localStorage.setItem('psLabLatih', '0'); Sess.clear(); location.href = './'; }
 
+/** Akaun PC kaunter: papar QR sahaja, tak buka Lab. */
+function labPcKaunter() { if (labLatihOn()) return false; let i = {}; try { i = JSON.parse(localStorage.getItem('psInfo') || '{}') || {}; } catch (e) {} const s = Sess.get() || {}; return String((i.email === s.email && i.me && i.me.peranan) || s.role || '').toUpperCase() === 'PC' || (i.email === s.email && i.win === 'pc'); }
+const LAB_PC_TEKS = 'This is the counter PC account. It only shows the QR. Log in with your own account to open the Lab.';
+
 /* ---------- dialog ---------- */
 const labE = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const labRM = v => 'RM ' + (Number(v) || 0).toLocaleString('en-MY', {minimumFractionDigits: 2, maximumFractionDigits: 2});

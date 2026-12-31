@@ -119,6 +119,7 @@ function labWin(w) { try { sessionStorage.setItem('psLabWin', w); } catch (e) {}
 async function labMula() {
   const akar = document.getElementById('lab');
   LAB.latih = labLatihOn();
+  if (labPcKaunter()) { akar.innerHTML = '<div class="lbmsg"><b>Counter PC</b><p>' + LAB_PC_TEKS + '</p><button onclick="labLoginSemula()">Log in again</button><a href="staf.html#utama">Back to Staff app</a></div>'; return; }
   const q = new URLSearchParams(location.search), pilih = q.get('win') || sessionStorage.getItem('psLabWin'), W = ['owner', 'dr', 'staf'];
   if (LAB.latih) LabInv.watak = !window.LAB_FORCE && pilih === 'staf' ? 'staf' : 'owner';   // watak latihan ikut window: Daus, atau Dr Bobby (owner + Dr)
   // Buka laju: kalau pernah buka, window keluar terus (borang boleh diisi), data masuk di belakang.

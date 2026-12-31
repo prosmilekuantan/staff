@@ -76,10 +76,15 @@ function beza() {
   });
   return o;
 }
+/** Akses Lab ikut Employee: hantar senarai terbaru ke server Pusat Lab di belakang (owner sahaja). Kalau gagal, Pusat Lab salin sendiri bila owner buka. */
+function emKeLab() {
+  const s = Sess.get(); if (!APP_CONFIG.API.lab || !s || !s.sids.lab || (s.roles || {}).lab !== 'owner' || psLatihOn()) return;
+  psApi('pusat', 'listEmployee', []).then(E => psApi('lab', 'labAksesSync', [E.emp.map(p => ({email: p.email, nama: p.nama, win: p.win, lab: /lab/i.test(p.bahagian || ''), aktif: p.aktif}))])).catch(() => {});
+}
 async function simpan() {
   const ids = beza().map(x => x.id).filter((x, i, a) => a.indexOf(x) === i), l = ids.map(id => Object.assign(klon(EM.emp[id]), {baru: !EM.asal[id]}));
   for (const e of l) { if (e.mod.stock.on && !e.mod.stock.lokasi.length) return toast(e.nama + ': pilih sekurang-kurangnya satu seksyen Stock', true); if (e.mod.bayaran.on && e.mod.bayaran.role === 'DOKTOR' && !e.mod.bayaran.doktor) { EM.buka = e.email; EM.mod = 'bayaran'; EM.tab = 'A'; emLukis(); return toast(e.nama + ': pilih nama doktor dalam Gaji saya', true); } }
-  try { emTerima(await api('saveEmployee', l)); toast('Disimpan. Orang tu perlu log keluar dan login semula untuk nampak modul baru.'); } catch (e) {}
+  try { emTerima(await api('saveEmployee', l)); emKeLab(); toast('Disimpan. Orang tu perlu log keluar dan login semula untuk nampak modul baru.'); } catch (e) {}
 }
 /** Tukar email login: terus disimpan (bukan draf), sebab ia mengubah semua Sheet sekali gus. */
 async function tukarEmail(lama, baru) {
