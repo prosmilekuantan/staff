@@ -23,6 +23,9 @@ async function next() {
   location.replace(back);
 }
 
+// Senarai pendek di bawah butang login: menu app ni dan gunanya (ayat dalam js/app-info.js)
+{ const a = APP_INFO[APP_KINI]; $('apaApp').innerHTML = '<h3>' + (a.en ? 'What this app does' : 'Apa app ni buat') + '</h3><dl>' + a.menu.map(m => '<div><dt>' + m[0] + '</dt><dd>' + m[1] + '</dd></div>').join('') + '</dl>'; }
+
 // ---------- Login Google ----------
 let gReady = false;
 function showLogin() {
