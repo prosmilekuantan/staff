@@ -23,11 +23,11 @@ LabInv.langkah = v => v.dal ? [['Issued', labTk(v.t), 1], ['Deducted from Dr', v
 LabInv.status = v => v.st === 'batal' ? ['Cancelled', '#eee', '#444'] : v.st === 'bayar' ? ['Paid', '#dcfce7', '#166534'] : v.dal ? (v.tolak ? ['Deducted, not paid', '#e0e7ff', '#3730a3'] : ['Not deducted yet', '#fff7e0', '#7a3d0a']) : v.slip ? ['Slip to verify', '#e0e7ff', '#3730a3'] : ['Unpaid', '#fff7e0', '#7a3d0a'];
 
 /** Papar satu invois. aksi = [{n, g, fn}] butang tambahan. */
-LabInv.lihat = function (v, aksi) {
+LabInv.lihat = function (v, aksi, bank) {
   const st = LabInv.status(v), A = aksi || [];
   const d = labLapis('<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><h2>' + labE(v.no) + '</h2><p style="margin:0">' + labE(labTk(v.t)) + ' · ' + labE(v.dal ? 'PROSmile Kuantan' : v.klinik) + ' · ' + labE(v.dr) + '</p></div><span style="background:' + st[1] + ';color:' + st[2] + ';border-radius:99px;padding:5px 11px;font-weight:800;font-size:12.5px;white-space:nowrap">' + st[0] + '</span></div>' +
     '<table class="lbI">' + v.baris.map(b => '<tr><td><b>' + labE(b.p) + '</b><br><small>' + labE((b.kod ? b.kod + ' · ' : '') + b.sum) + '</small></td><td>' + labRM(b.rm) + '</td></tr>').join('') + (v.kurier ? '<tr><td>Courier</td><td>' + labRM(v.kurier) + '</td></tr>' : '') + '<tr><td><b>Total</b></td><td style="font-size:17px">' + labRM(v.jum) + '</td></tr></table>' +
-    '<ul class="lbG">' + LabInv.langkah(v).map(x => '<li>' + (x[2] ? '✓ <b>' : '○ ') + x[0] + (x[2] ? '</b>' : '') + (x[1] ? ' · ' + labE(x[1]) : '') + '</li>').join('') + (v.sebab ? '<li>Cancelled: ' + labE(v.sebab) + '</li>' : '') + '<li>Issued by ' + labE(v.oleh) + '</li></ul><div class="lbR"></div>' +
+    '<ul class="lbG">' + LabInv.langkah(v).map(x => '<li>' + (x[2] ? '✓ <b>' : '○ ') + x[0] + (x[2] ? '</b>' : '') + (x[1] ? ' · ' + labE(x[1]) : '') + '</li>').join('') + (v.sebab ? '<li>Cancelled: ' + labE(v.sebab) + '</li>' : '') + '<li>Issued by ' + labE(v.oleh) + '</li></ul>' + (bank ? '<p style="background:#fff7e0;border-radius:12px;padding:10px 12px;white-space:pre-line"><b>Pay to</b>\n' + labE(bank) + '\nReference: <b>' + labE(v.no) + '</b></p>' : '') + '<div class="lbR"></div>' +
     '<div class="lbB"><button data-x>Close</button><button data-p>Share PDF</button>' + A.map((a, i) => '<button data-a="' + i + '" class="' + (a.g || '') + '">' + labE(a.n) + '</button>').join('') + '</div>');
   const ralat = m => { d.querySelector('.lbR').textContent = m; };
   d.querySelector('[data-x]').onclick = d.tutup; d.querySelector('[data-p]').onclick = e => { e.target.textContent = 'Preparing…'; LabInv.pdf(v).then(m => { if (m) ralat(m); }, x => ralat(x.message)).then(() => { e.target.textContent = 'Share PDF'; }); };

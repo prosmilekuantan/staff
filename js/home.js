@@ -16,6 +16,7 @@ async function next() {
   if (back.indexOf('marketing.html') === 0 && !s.sids.marketing) back = 'staf.html';
   if (back.indexOf('cogs.html') === 0 && !s.sids.cogs) back = 'staf.html';
   if (back.indexOf('quotation.html') === 0 && !s.sids.quotation) back = 'staf.html';
+  if (!s.sids.staf) back = 'lab.html';   // akaun Lab sahaja (Dr klinik luar)
   if (/^(arahan|employee|gaji)\.html/.test(back) && !s.sids.pusat) back = 'staf.html';
   location.replace(back);
 }
@@ -39,15 +40,16 @@ async function onGoogle(resp) {
   const janji = mods.map(m => apiPost(m, {action: 'login', idToken: resp.credential}).then(u => (siap[m] = {m, u}), e => (siap[m] = {m, e})));
   await Promise.all(janji.filter((p, i) => ['staf', 'pusat'].indexOf(mods[i]) >= 0));
   await Promise.race([Promise.all(janji), new Promise(ok => setTimeout(ok, 1500))]);
-  if (/^(pusat-)?lab\.html/.test(sessionStorage.getItem('psReturn') || '') && mods.indexOf('lab') >= 0) await Promise.race([janji[mods.indexOf('lab')], new Promise(ok => setTimeout(ok, 20000))]);   // nak buka Lab: tunggu akses Lab siap
+  if ((window.PS_DIR === 'bdl' || /^(pusat-)?lab\.html/.test(sessionStorage.getItem('psReturn') || '')) && mods.indexOf('lab') >= 0) await Promise.race([janji[mods.indexOf('lab')], new Promise(ok => setTimeout(ok, 20000))]);   // nak buka Lab: tunggu akses Lab siap
   const res = mods.filter(m => siap[m]).map(m => siap[m]), lagi = mods.filter(m => !siap[m]);
   if (lagi.length) sessionStorage.setItem('psLoginLagi', JSON.stringify({c: resp.credential, m: lagi, t: Date.now()})); else sessionStorage.removeItem('psLoginLagi');
-  const cs = res.find(r => r.m === 'staf');
+  let cs = res.find(r => r.m === 'staf');
+  if (cs.e && window.PS_DIR === 'bdl') { const lb = res.find(r => r.m === 'lab' && r.u); if (lb) cs = lb; }   // app BDL Lab: Dr klinik luar masuk guna akaun Lab sahaja
   if (cs.e) {
     const m = String(cs.e.message);
     $('loginMsg').style.color = '#b42318';
     $('loginMsg').textContent = m.indexOf('NO_ACCESS') >= 0
-      ? 'Akaun ' + m.split('NO_ACCESS:')[1] + ' belum didaftar. Minta Dr / Manager tambah email anda.'
+      ? 'Akaun ' + m.split('NO_ACCESS:')[1] + (window.PS_DIR === 'bdl' ? ' is not registered. Ask Bobby Dental Lab to add your Gmail (WhatsApp 011-2051 0944).' : ' belum didaftar. Minta Dr / Manager tambah email anda.')
       : 'Gagal login: ' + m;
     google.accounts.id.disableAutoSelect();
     return;

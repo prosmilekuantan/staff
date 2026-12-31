@@ -7,14 +7,14 @@ const _tab = n => ({
   getRange: (r, c, nr, nc) => { const o = {setNumberFormat: () => o, setFontWeight: () => o, setValues: v => { v.forEach((row, i) => { const R = r - 1 + i; while (TIRUAN.tab[n].length <= R) TIRUAN.tab[n].push([]); row.forEach((x, j) => { TIRUAN.tab[n][R][c - 1 + j] = String(x); }); }); return o; }}; return o; },
   deleteRow: r => TIRUAN.tab[n].splice(r - 1, 1), setFrozenRows: () => {}
 });
-const SpreadsheetApp = {openById: () => ({getSheetByName: n => TIRUAN.tab[n] ? _tab(n) : null}), flush: () => {}};
+const SpreadsheetApp = {openById: () => ({getSheetByName: n => TIRUAN.tab[n] ? _tab(n) : null, insertSheet: n => { TIRUAN.tab[n] = []; return _tab(n); }}), flush: () => {}};
 const PropertiesService = {getScriptProperties: () => ({getProperty: k => TIRUAN.prop[k] || null, setProperty: (k, v) => { TIRUAN.prop[k] = v; }})};
 const CacheService = {getScriptCache: () => ({get: k => TIRUAN.cache[k] || null, put: (k, v) => { TIRUAN.cache[k] = v; }, remove: k => { delete TIRUAN.cache[k]; }})};
 const LockService = {getScriptLock: () => ({waitLock: () => {}, releaseLock: () => {}})};
 let _uid = 0;
 const Utilities = {
   formatDate: (d, z, f) => { const s = new Date(d.getTime() + 288e5).toISOString(); return f.length > 10 ? s.slice(0, 10) + ' ' + s.slice(11, 16) : s.slice(0, 10); },
-  getUuid: () => (Date.now().toString(16) + (++_uid).toString(16) + Math.random().toString(16).slice(2) + '00000000000000').slice(0, 32),
+  getUuid: () => (Math.random().toString(16).slice(2, 10).padEnd(8, '0') + (++_uid).toString(16) + Date.now().toString(16) + Math.random().toString(16).slice(2) + '00000000000000').slice(0, 32),
   base64Decode: s => s, base64Encode: s => s, newBlob: (b, t, n) => ({b, t, n, getAs: () => ({getBytes: () => 'PDF:' + b}), getContentType: () => t, getBytes: () => b})
 };
 const DriveApp = {getFolderById: () => ({createFile: b => { const id = 'F' + (++_uid); TIRUAN.fail[id] = b; return {getId: () => id}; }}), getFileById: id => ({getBlob: () => TIRUAN.fail[id]})};
@@ -30,12 +30,14 @@ const TAB = {
   Shp: ['ID', 'Status', 'Klinik', 'Ubah', 'Data'],
   Invois: ['ID', 'No', 'Tarikh', 'Jenis', 'Klinik', 'Dr', 'Pesakit', 'Jumlah', 'Status', 'Data'],
   Akses: ['Email', 'Nama', 'Window', 'Lab', 'Aktif'],
+  Klien: ['ID', 'Jenis', 'Nama', 'Klinik', 'Email', 'Aktif', 'Data'],
   Tetap: ['Kunci', 'Nilai'],
   Sesi: ['Hash', 'Email', 'Dibuat', 'Nama', 'Gambar'],
   Log: ['Masa', 'Siapa', 'Aksi', 'Butir']
 };
 // Nilai asal. Semua boleh diubah dalam Pusat Lab › Settings.
 const ASAL = {terms: 14, sla: 3, fee: 300, batch: 10, due: 7, invAwal: 'INV', invMula: 1001, kodMula: 1041, lambat: 7,
+  hadDr: 1000, hadKlinik: 3000, hadHari: 30, tutup: {on: false, siapa: 'luar', hingga: '', teks: ''},
   tier: [[5000, 500], [8000, 800], [10000, 1000]],
   syarikat: {n: 'Bobby Dental Lab', reg: '', a: '', bank: '', tel: ''}};
 
@@ -49,10 +51,15 @@ const bezaHari_ = (a, b) => Math.round((Date.parse(b.slice(0, 10)) - Date.parse(
 const rm_ = v => Math.round((Number(v) || 0) * 100) / 100;
 const perlu_ = (ok, apa) => { if (!ok) throw new Error('Anda tiada akses: ' + apa); };
 
+/** Tab. Kalau versi baru tambah tab, ia dibuat sendiri (tak perlu run setup semula). */
+function tab_(n) {
+  const b = buku_(), s = b.getSheetByName(n); if (s) return s;
+  const t = b.insertSheet(n); t.getRange(1, 1, 1, TAB[n].length).setValues([TAB[n]]).setFontWeight('bold'); t.setFrozenRows(1); return t;
+}
 /** Semua row satu tab → [{kolum: teks, d: objek Data, _r: nombor row}]. Dibaca sekali setiap panggilan. */
 function semua_(n) {
   if (MEMO_[n]) return MEMO_[n];
-  const v = buku_().getSheetByName(n).getDataRange().getValues(), h = v.shift();
+  const v = tab_(n).getDataRange().getValues(), h = v.shift();
   return MEMO_[n] = v.map((r, i) => {
     const o = {_r: i + 2}; h.forEach((k, j) => { o[k] = String(r[j] === null ? '' : r[j]); });
     if (o.Data !== undefined) { try { o.d = JSON.parse(o.Data || '{}'); } catch (e) { o.d = {}; } delete o.Data; }
@@ -61,7 +68,7 @@ function semua_(n) {
 }
 /** Tambah (tiada _r) atau kemas kini satu row. */
 function letak_(n, o) {
-  const s = buku_().getSheetByName(n), L = semua_(n), baru = !o._r;
+  const s = tab_(n), L = semua_(n), baru = !o._r;
   if (baru) { o._r = Math.max(s.getLastRow(), 1) + 1; L.push(o); }
   s.getRange(o._r, 1, 1, TAB[n].length).setNumberFormat('@').setValues([TAB[n].map(k => k === 'Data' ? JSON.stringify(o.d || {}) : teks_(o[k]))]);
   return o;
@@ -86,7 +93,8 @@ const API = {
   labMuat: labMuat_, labSimpan: labSimpan_, labSetSimpan: labSetSimpan_, labImport: labImport_, labAkses: labAkses_, labAksesSync: labAksesSync_,
   labFailNaik: labFailNaik_, labFailAmbil: labFailAmbil_,
   invSenarai: invSenarai_, invJana: invJana_, invJanaTerus: invJanaTerus_, invTolak: invTolak_, invTolakBatal: invTolakBatal_,
-  invSlip: invSlip_, invSlipLihat: invSlipLihat_, invBayar: invBayar_, invIngat: invIngat_, invBatal: invBatal_, invPdf: invPdf_
+  invSlip: invSlip_, invSlipLihat: invSlipLihat_, invBayar: invBayar_, invIngat: invIngat_, invBatal: invBatal_, invPdf: invPdf_,
+  klienPilih: klienPilih_, klienSenarai: klienSenarai_, klienSimpan: klienSimpan_, klienKawal: klienKawal_, labTutupSimpan: labTutupSimpan_
 };
 function doPost(e) {
   let out; MEMO_ = {};
@@ -118,14 +126,17 @@ function login_(token) {
   kunci_(() => {
     const had = hadSesi_(), s = buku_().getSheetByName('Sesi'); semua_('Sesi').filter(x => x.Dibuat < had).reverse().forEach(x => s.deleteRow(x._r)); MEMO_ = {};
     letak_('Sesi', {Hash: hash_(sid), Email: email, Dibuat: kini_(), Nama: g.name || '', Gambar: g.picture || ''});
+    if (a.Luar) { const r = drLuar_(email); r.d.login = hariIni_(); letak_('Klien', r); }
   });
-  return {sid: sid, email: email, name: a.Nama, role: a.Window, picture: g.picture || ''};
+  return {sid: sid, email: email, name: a.Nama, role: a.Window, luar: !!a.Luar, picture: g.picture || ''};
 }
 function logout_(sid) {
   const h = hash_(sid); CacheService.getScriptCache().remove('s' + h);
   kunci_(() => { const r = semua_('Sesi').find(x => x.Hash === h); if (r) buku_().getSheetByName('Sesi').deleteRow(r._r); });
 }
-const orang_ = email => semua_('Akses').find(x => x.Email.toLowerCase() === email && x.Aktif === 'Ya');
+/** Employee PROSmile dahulu, kemudian Dr klinik luar (Pusat Lab › Clients). */
+const orang_ = email => semua_('Akses').find(x => x.Email.toLowerCase() === email && x.Aktif === 'Ya') || drMasuk_(email);
+function drMasuk_(email) { const r = drLuar_(email); return r && r.Aktif === 'Ya' ? {Email: r.Email, Nama: r.Nama, Window: 'dr', Lab: '', Luar: true, Klinik: r.Klinik} : null; }
 /** Siapa yang panggil. Akses disemak setiap kali. */
 function saya_(sid) {
   if (!sid) throw new Error('SESSION_EXPIRED');
@@ -135,7 +146,7 @@ function saya_(sid) {
   return bentukSaya_(a);
 }
 function bentukSaya_(a) {
-  const w = a.Window; return {email: a.Email.toLowerCase(), nama: a.Nama, win: w, owner: w === 'owner', urus: w === 'owner' || w === 'manager', lab: w === 'owner' || w === 'manager' || a.Lab === 'Ya', dr: w === 'dr' || w === 'owner'};
+  const w = a.Window; return {email: a.Email.toLowerCase(), nama: a.Nama, win: w, owner: w === 'owner', urus: w === 'owner' || w === 'manager', lab: w === 'owner' || w === 'manager' || a.Lab === 'Ya', dr: w === 'dr' || w === 'owner', luar: !!a.Luar, klinik: a.Klinik || ''};
 }
 /** Senarai akses (owner). */
 function labAkses_(me) { perlu_(me.owner, 'Akses'); return semua_('Akses').map(x => ({email: x.Email, nama: x.Nama, win: x.Window, lab: x.Lab === 'Ya', aktif: x.Aktif === 'Ya'})); }
@@ -173,8 +184,9 @@ function labMuat_(me) {
   const kes = semua_('Kes').filter(x => (me.lab || x.d.email === me.email) && (SELESAI_.indexOf(x.Status) < 0 || bezaHari_(x.d.tTerima || x.d.masa || ini, ini) <= had))
     .map(x => Object.assign({}, x.d, {saya: x.d.email === me.email})).sort((a, b) => String(b.masa).localeCompare(String(a.masa)));
   const shp = me.lab ? semua_('Shp').map(x => Object.assign({}, x.d, {hari: x.d.tBil ? bezaHari_(x.d.tBil, ini) : 0})).filter(x => x.st !== 'paid' || x.hari <= 90).reverse() : [];
-  if (!me.urus) delete set.syarikat;
-  return {me: me, kes: kes, shp: shp, set: set, seq: Math.max(Number(set.kodAkhir) || 0, ASAL.kodMula - 1)};
+  const bank = (set.syarikat || {}).bank || '', hantar = me.luar ? hantarBoleh_({luar: true, klinik: me.klinik, email: me.email}, set) : me.lab ? null : hantarBoleh_({luar: false}, set);
+  if (!me.urus) delete set.syarikat; if (!me.lab) { delete set.tier; delete set.hadKlinik; }
+  return {me: me, kes: kes, shp: shp, set: set, hantar: hantar, bank: me.luar ? bank : '', seq: Math.max(Number(set.kodAkhir) || 0, ASAL.kodMula - 1)};
 }
 
 /** Simpan perubahan daripada app. P = {baru, terima, plan, rate} (Dr) · {kes, shp} (lab). */
@@ -195,11 +207,13 @@ function labSimpan_(me, P) {
 }
 
 function kesBaru_(me, x) {
-  perlu_(me.dr, 'Submit case'); const f = x.f || {}, luar = f.asal === 'luar';
+  perlu_(me.dr, 'Submit case'); const f = x.f || {}, luar = me.luar || f.asal === 'luar', namaK = me.luar ? me.klinik : String(f.klinik || '').trim();
   if (!String(x.p || '').trim()) throw new Error('Nama pesakit kosong');
+  const klinik = !luar ? 'PROSmile' : namaK ? klinikAda_(namaK, me).Nama : 'Klinik luar', b = hantarBoleh_({luar: luar, klinik: klinik, email: me.email}, set_());
+  if ((b.st === 'tutup' && !(me.owner && !luar)) || (b.st === 'tahan' && !x.redo)) throw new Error(b.teks);   // redo dibenarkan walaupun had penuh
   const redo = String(x.redo || ''), asas = redo.split('-R')[0];
   let kod = redo ? asas + '-R' + (semua_('Kes').filter(r => r.Kod.indexOf(asas + '-R') === 0).length + 1) : 'L' + nombor_('kodAkhir', ASAL.kodMula);
-  const k = {kod: kod, p: String(x.p).trim().slice(0, 120), i: String(x.i || '').slice(-4), dr: me.nama, email: me.email, klinik: luar ? 'Klinik luar' : 'PROSmile', dal: !luar, dept: x.dept, sum: String(x.sum || '').slice(0, 500), rm: rm_(x.rm),
+  const k = {kod: kod, p: String(x.p).trim().slice(0, 120), i: String(x.i || '').slice(-4), dr: me.nama, email: me.email, klinik: klinik, dal: !luar, dept: x.dept, sum: String(x.sum || '').slice(0, 500), rm: rm_(x.rm),
     due: x.due || '', dueISO: x.dueISO || '', urg: !!x.urg, pct: Number(x.pct) || 0, sub: x.sub || '', file: x.sub === 'cloud', redo: redo, f: f, st: 'in', masa: kini_(), jejak: [['in', kini_(), me.nama]]};
   const o = f.or || {};
   if (x.dept === 'Ortho' && o.svc === 'Aligner planning') { k.st = 'plan'; k.plan = {st: luar ? 'pay' : 'new', fee: luar ? Number(set_().fee) : 0, slip: false, mula: luar ? '' : hariIni_(), U: '', L: '', ipr: '', att: '', link: '', nota: '', rev: 0, fail: []}; }
@@ -241,7 +255,7 @@ function shpUbah_(me, x) {
 
 function labSetSimpan_(me, o) {
   perlu_(me.owner, 'Settings');
-  kunci_(() => { ['terms', 'sla', 'fee', 'batch', 'due', 'lambat', 'tier', 'syarikat'].forEach(k => { if (o && o[k] !== undefined) setSimpan_(k, o[k]); }); log_(me, 'Settings', Object.keys(o || {}).join(', ')); });
+  kunci_(() => { ['terms', 'sla', 'fee', 'batch', 'due', 'lambat', 'hadDr', 'hadKlinik', 'hadHari', 'tier', 'syarikat'].forEach(k => { if (o && o[k] !== undefined) setSimpan_(k, o[k]); }); log_(me, 'Settings', Object.keys(o || {}).join(', ')); });
   return labMuat_(me);
 }
 /** Pindahkan kes daripada server Pusat lama (sekali). Kes yang dah ada tak disentuh. */
@@ -314,8 +328,8 @@ function invJanaTerus_(me, o) {
 /** Semua yang perlu untuk skrin invois. Dr nampak invois sendiri sahaja. */
 function invSenarai_(me) {
   perlu_(me.lab || me.dr, 'Invois'); const ini = hariIni_(), s = set_();
-  const L = semua_('Invois').map(x => x.d).filter(v => (me.lab || v.dal && v.email === me.email) && (v.st === 'keluar' || bezaHari_(v.t, ini) <= 366)).map(v => Object.assign({}, v, {hari: bezaHari_(v.t, ini)})).reverse();
-  if (!me.lab) return {list: L, belum: [], me: me, terms: s.terms};
+  const L = semua_('Invois').map(x => x.d).filter(v => (me.lab || v.email === me.email) && (v.st === 'keluar' || bezaHari_(v.t, ini) <= 366)).map(v => Object.assign({}, v, {hari: bezaHari_(v.t, ini)})).reverse();
+  if (!me.lab) return {list: L, belum: [], me: me, terms: s.terms, bank: L.some(v => !v.dal) ? (s.syarikat || {}).bank || '' : ''};
   const belum = semua_('Kes').map(x => x.d).filter(k => !k.inv && k.st !== 'plan' && bezaHari_(k.masa || ini, ini) <= 366)
     .map(k => ({kod: k.kod, p: k.p, dr: k.dr, email: k.email, klinik: k.klinik, dal: k.dal, sum: k.dept + ' · ' + k.sum, rm: k.rm, st: k.st, redo: !!k.redo, t: (k.tHantar || k.masa || '').slice(0, 10), hantar: !!k.tHantar, hari: bezaHari_(k.tHantar || k.masa || ini, ini)}));
   return {list: L, belum: belum, me: me, terms: s.terms, lambat: s.lambat, syarikat: s.syarikat};
@@ -335,11 +349,13 @@ function invTolakBatal_(me, no) {
 
 /** Slip bayaran (gambar / PDF). */
 function invSlip_(me, no, nama, jenis, b64) {
-  perlu_(me.lab, 'Slip'); if (!/^(image\/|application\/pdf)/.test(jenis)) throw new Error('Gambar atau PDF sahaja');
+  invSlipBoleh_(me, no); if (!/^(image\/|application\/pdf)/.test(jenis)) throw new Error('Gambar atau PDF sahaja');
   const id = failSimpan_('Slip ' + no + ' ' + nama, jenis, b64); let v;
-  kunci_(() => { const r = invCari_(no); if (!r) throw new Error('Invois tak dijumpai'); v = r.d; v.slip = {id: id, t: kini_(), oleh: me.nama}; jejakInv_(me, v, 'Slip dimuat naik'); invLetak_(v, r); invSegar_(v); }); return v;
+  kunci_(() => { const r = invCari_(no); if (!r) throw new Error('Invois tak dijumpai'); v = r.d; if (v.st !== 'keluar') throw new Error(no + ' dah selesai'); v.slip = {id: id, t: kini_(), oleh: me.nama}; jejakInv_(me, v, 'Slip dimuat naik'); invLetak_(v, r); invSegar_(v); }); return v;
 }
-function invSlipLihat_(me, no) { perlu_(me.lab, 'Slip'); const r = invCari_(no); if (!r || !r.d.slip) throw new Error('Tiada slip'); return failBaca_(r.d.slip.id); }
+/** Lab, atau Dr klinik luar untuk invois dia sendiri. */
+function invSlipBoleh_(me, no) { if (me.lab) return; const r = invCari_(no); perlu_(r && !r.d.dal && r.d.email === me.email, 'Slip'); }
+function invSlipLihat_(me, no) { invSlipBoleh_(me, no); const r = invCari_(no); if (!r || !r.d.slip) throw new Error('Tiada slip'); return failBaca_(r.d.slip.id); }
 
 /** Tanda bayar. Dalaman: owner / Ruby (transfer 8065 → 0244). Klinik luar: owner sahaja. */
 function invBayar_(me, no, ya) { let v; kunci_(() => { v = invBayarNo_(me, no, ya); }); return v; }
@@ -383,17 +399,128 @@ function invHtml_(v, s) {
     (v.st === 'bayar' ? '<p><b>PAID</b> ' + e_((v.byr || {}).t) + '</p>' : v.dal ? '<p>Internal invoice. Payment by transfer from clinic account to lab account.</p>' : '<p>Payment within ' + Number(s.terms) + ' days. Please write ' + e_(v.no) + ' in the transfer reference.' + (c.bank ? '<br><b>' + e_(c.bank).replace(/\n/g, '<br>') + '</b>' : '') + '</p>') + '</body></html>';
 }
 function invPdf_(me, no) {
-  const r = invCari_(no); if (!r || !(me.lab || r.d.dal && r.d.email === me.email)) throw new Error('Invois tak dijumpai');
+  const r = invCari_(no); if (!r || !(me.lab || r.d.email === me.email)) throw new Error('Invois tak dijumpai');
   return Utilities.base64Encode(Utilities.newBlob(invHtml_(r.d, set_()), 'text/html', no + '.html').getAs('application/pdf').getBytes());
 }
 
+// PUSAT LAB · 7. Klien: senarai klinik luar + Dr luar, had hutang, tutup klinik, tutup lab sementara.
+// Had dikira untuk kerja KLINIK LUAR sahaja. Kes dalaman PROSmile ditolak dari Dr, jadi tiada had.
+// Hutang = invois belum bayar + kerja yang dah keluar dari lab tapi belum ada invois.
+const klien_ = jenis => semua_('Klien').filter(x => x.Jenis === jenis);
+const samaNama_ = (a, b) => String(a || '').trim().toLowerCase().replace(/\s+/g, ' ') === String(b || '').trim().toLowerCase().replace(/\s+/g, ' ');
+const klinikNama_ = n => klien_('klinik').find(x => samaNama_(x.Nama, n));
+const drLuar_ = email => klien_('dr').find(x => x.Email.toLowerCase() === email);
+const buka_ = (d, ini) => !!d.izin && d.izin >= ini;   // owner benarkan sementara, sampai tarikh ni
+
+/** Semua hutang klinik luar, sekali baca. [{email, dr, klinik, rm, hari, no, invois}] */
+function hutang_() {
+  const ini = hariIni_(), L = [];
+  semua_('Invois').forEach(x => { const v = x.d; if (!v.dal && v.st === 'keluar') L.push({email: v.email, dr: v.dr, klinik: v.klinik, rm: rm_(v.jum), hari: bezaHari_(v.t, ini), no: v.no, slip: !!v.slip}); });
+  semua_('Kes').forEach(x => { const k = x.d; if (!k.dal && !k.inv && k.tHantar) L.push({email: k.email, dr: k.dr, klinik: k.klinik, rm: rm_(k.rm), hari: bezaHari_(k.tHantar, ini), no: '', kod: k.kod}); });
+  return L;
+}
+const jumlah_ = L => ({rm: rm_(L.reduce((a, x) => a + x.rm, 0)), n: L.length, lama: L.reduce((a, x) => Math.max(a, x.hari), 0)});
+
+/** Status satu had. st: ok · dekat (80%) · tahan · izin (owner benarkan). */
+function had_(h, had, hadHari, izin) {
+  const lebih = had > 0 && h.rm >= had, lewat = hadHari > 0 && h.lama > hadHari;
+  return Object.assign({had: had, hadHari: hadHari, st: lebih || lewat ? (izin ? 'izin' : 'tahan') : had > 0 && h.rm >= had * 0.8 ? 'dekat' : 'ok', sebab: lebih ? 'had' : lewat ? 'hari' : ''}, h);
+}
+/** Lab tutup sementara? s.tutup = {on, siapa: 'luar' | 'semua', hingga, teks} */
+function labTutup_(s, luar) {
+  const t = s.tutup || {}; if (!t.on || (t.hingga && t.hingga <= hariIni_()) || (t.siapa !== 'semua' && !luar)) return '';
+  return 'The lab is not taking new cases right now' + (t.hingga ? ' until ' + t.hingga : '') + '.' + (t.teks ? ' ' + t.teks : '');
+}
+/** Boleh hantar kes baru? Pulang {st, teks, dr, klinik}. st 'tahan' / 'tutup' = tak boleh. */
+function hantarBoleh_(o, s) {
+  const tt = labTutup_(s, o.luar); if (tt) return {st: 'tutup', teks: tt};
+  if (!o.luar) return {st: 'ok', teks: ''};
+  const ini = hariIni_(), k = klinikNama_(o.klinik), d = drLuar_(o.email), kd = k ? k.d : {}, dd = d ? d.d : {}, H = hutang_();
+  if (k && kd.tutup) return {st: 'tutup', teks: 'New cases from ' + k.Nama + ' are closed. ' + (kd.tutup.teks || 'Please contact the lab.')};
+  if (dd.tutup) return {st: 'tutup', teks: 'New cases from this account are closed. ' + (dd.tutup.teks || 'Please contact the lab.')};
+  const a = had_(jumlah_(H.filter(x => x.email === o.email)), nilai_(dd.had, s.hadDr), Number(s.hadHari), buka_(dd, ini)), b = had_(jumlah_(H.filter(x => samaNama_(x.klinik, o.klinik))), nilai_(kd.had, s.hadKlinik), Number(s.hadHari), buka_(kd, ini));
+  const r = {st: a.st === 'tahan' || b.st === 'tahan' ? 'tahan' : a.st === 'dekat' || b.st === 'dekat' ? 'dekat' : 'ok', dr: a, klinik: b, teks: ''}, x = a.st === 'tahan' ? a : b, siapa = x === a ? 'Your account' : o.klinik, R = n => 'RM ' + n.toFixed(2);
+  if (r.st === 'tahan') r.teks = 'New cases are on hold. ' + siapa + (x.sebab === 'hari' ? ' has an invoice unpaid for ' + x.lama + ' days (limit ' + x.hadHari + ' days).' : ' owes ' + R(x.rm) + ' (limit ' + R(x.had) + ').') + ' It opens again by itself once the payment is verified.';
+  if (r.st === 'dekat') { const y = a.st === 'dekat' ? a : b; r.teks = (y === a ? 'Your account' : o.klinik) + ' owes ' + R(y.rm) + ' of the ' + R(y.had) + ' limit. Please pay soon so new cases are not put on hold.'; }
+  return r;
+}
+const nilai_ = (v, asal) => v === undefined || v === null || v === '' ? Number(asal) : Number(v);
+
+/** Klinik yang Dr PROSmile boleh pilih bila hantar kes "Another clinic", dan status dia. */
+function klienPilih_(me, klinik) {
+  perlu_(me.dr, 'Submit case');
+  return {klinik: me.luar ? [me.klinik] : klien_('klinik').filter(x => x.Aktif === 'Ya').map(x => x.Nama).sort(), status: klinik ? hantarBoleh_({luar: true, klinik: klinik, email: me.email}, set_()) : null};
+}
+
+/** Senarai penuh (Pusat Lab › Clients). Semua lab boleh tengok, owner sahaja boleh ubah. */
+function klienSenarai_(me) {
+  perlu_(me.lab, 'Clients'); const s = set_(), ini = hariIni_(), H = hutang_(), hh = Number(s.hadHari), akhir = {};
+  semua_('Kes').forEach(x => { if (x.d.dal) return; ['e:' + x.d.email, 'k:' + String(x.d.klinik).trim().toLowerCase()].forEach(k => { const a = akhir[k] = akhir[k] || {t: '', n: 0}; a.n++; if (String(x.d.masa) > a.t) a.t = String(x.d.masa); }); });
+  const bentuk = (x, L, asal, kunci) => Object.assign({id: x.ID, nama: x.Nama, aktif: x.Aktif === 'Ya', tel: x.d.tel || '', hadSendiri: x.d.had === undefined ? '' : x.d.had, izin: buka_(x.d, ini) ? x.d.izin : '', tutup: x.d.tutup || null, kes: (akhir[kunci] || {}).n || 0, akhir: ((akhir[kunci] || {}).t || '').slice(0, 10)}, had_(jumlah_(L), nilai_(x.d.had, asal), hh, buka_(x.d, ini)));
+  const K = klien_('klinik').map(x => bentuk(x, H.filter(h => samaNama_(h.klinik, x.Nama)), s.hadKlinik, 'k:' + x.Nama.trim().toLowerCase()));
+  const D = klien_('dr').map(x => Object.assign(bentuk(x, H.filter(h => h.email === x.Email.toLowerCase()), s.hadDr, 'e:' + x.Email.toLowerCase()), {email: x.Email, klinik: x.Klinik, login: x.d.login || ''}));
+  return {me: me, klinik: K, dr: D, had: {dr: Number(s.hadDr), klinik: Number(s.hadKlinik), hari: hh}, tutup: s.tutup, jum: jumlah_(H)};
+}
+function klinikAda_(nama, me) {   // klinik baru: masuk senarai sendiri. Panggil dalam kunci_ sahaja.
+  const n = String(nama || '').trim().replace(/\s+/g, ' ').slice(0, 80); if (!n) throw new Error('Nama klinik kosong'); const ada = klinikNama_(n); if (ada) return ada;
+  log_(me, 'Klinik baru', n); return letak_('Klien', {ID: id_('C'), Jenis: 'klinik', Nama: n, Klinik: '', Email: '', Aktif: 'Ya', d: {}});
+}
+/** Tukar / gabung nama klinik: semua rekod ikut, supaya hutang lama tak hilang. Panggil dalam kunci_ sahaja. */
+function tukarNama_(lama, nama) {
+  klien_('dr').filter(x => samaNama_(x.Klinik, lama)).forEach(x => { x.Klinik = nama; letak_('Klien', x); });
+  semua_('Kes').filter(x => !x.d.dal && samaNama_(x.d.klinik, lama)).forEach(x => { x.d.klinik = nama; kesLetak_(x.d, x); });
+  semua_('Shp').filter(x => samaNama_(x.d.klinik, lama)).forEach(x => { x.d.klinik = nama; letak_('Shp', Object.assign(x, {Klinik: nama})); });
+  semua_('Invois').filter(x => !x.d.dal && samaNama_(x.d.klinik, lama)).forEach(x => { x.d.klinik = nama; invLetak_(x.d, x); });
+}
+/** Tambah / ubah klien. o = {id, jenis, nama, klinik, email, tel, had, aktif} */
+function klienSimpan_(me, o) {
+  perlu_(me.owner, 'Clients'); const nama = String(o.nama || '').trim().slice(0, 80), email = String(o.email || '').trim().toLowerCase(); if (!nama) throw new Error('Isi nama');
+  if (o.had !== undefined && o.had !== '' && !(Number(o.had) >= 0)) throw new Error('Had mesti nombor');
+  kunci_(() => {
+    let r = o.id ? semua_('Klien').find(x => x.ID === o.id) : null; if (o.id && !r) throw new Error('Klien tak dijumpai'); const jenis = r ? r.Jenis : o.jenis === 'dr' ? 'dr' : 'klinik';
+    const sama = jenis === 'klinik' ? klinikNama_(nama) : null, gabung = sama && sama !== r;
+    if (gabung && !(r && o.gabung)) throw new Error('KLINIK_ADA: ' + sama.Nama + ' dah ada dalam senarai');
+    if (gabung) { tukarNama_(r.Nama, sama.Nama); r.Jenis = 'digabung'; r.Aktif = ''; letak_('Klien', r); log_(me, 'Gabung klinik', r.Nama + ' → ' + sama.Nama); return; }
+    if (jenis === 'dr') {
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('Email Gmail Dr tak betul'); const s = drLuar_(email); if (s && s !== r) throw new Error('Email ni dah ada: ' + s.Nama);
+      if (semua_('Akses').some(x => x.Email.toLowerCase() === email && x.Aktif === 'Ya')) throw new Error('Email ni dah ada dalam Employee PROSmile');
+      klinikAda_(o.klinik, me);
+    }
+    const lama = r && jenis === 'klinik' ? r.Nama : ''; r = r || {ID: id_('C'), Jenis: jenis, d: {}};
+    Object.assign(r, {Nama: nama, Klinik: jenis === 'dr' ? klinikNama_(o.klinik).Nama : '', Email: jenis === 'dr' ? email : '', Aktif: o.aktif === false ? '' : 'Ya'});
+    r.d.tel = String(o.tel || '').slice(0, 30); if (o.had === '' || o.had === undefined) delete r.d.had; else r.d.had = Number(o.had); letak_('Klien', r);
+    if (lama && lama !== nama) tukarNama_(lama, nama);
+    log_(me, 'Klien', nama + (r.d.had !== undefined ? ' · had RM ' + r.d.had : ''));
+  });
+  return klienSenarai_(me);
+}
+/** Benarkan sementara (hari = 0 untuk tarik balik) atau tutup / buka. o = {id, izin: hari} atau {id, tutup: true|false, teks} */
+function klienKawal_(me, o) {
+  perlu_(me.owner, 'Clients');
+  kunci_(() => {
+    const r = semua_('Klien').find(x => x.ID === o.id); if (!r) throw new Error('Klien tak dijumpai');
+    if (o.izin !== undefined) { const h = Math.min(90, Math.max(0, Math.round(Number(o.izin) || 0))); if (h) r.d.izin = Utilities.formatDate(new Date(Date.now() + h * 864e5), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd'); else delete r.d.izin; log_(me, 'Had: ' + (h ? 'benarkan ' + h + ' hari' : 'tarik balik'), r.Nama); }
+    if (o.tutup !== undefined) { if (o.tutup) r.d.tutup = {t: hariIni_(), teks: String(o.teks || '').slice(0, 200), oleh: me.nama}; else delete r.d.tutup; log_(me, o.tutup ? 'Tutup klien' : 'Buka klien', r.Nama); }
+    letak_('Klien', r);
+  });
+  return klienSenarai_(me);
+}
+/** Tutup lab sementara. o = {on, siapa, hingga, teks} */
+function labTutupSimpan_(me, o) {
+  perlu_(me.owner, 'Clients'); if (o.hingga && !/^\d{4}-\d\d-\d\d$/.test(o.hingga)) throw new Error('Tarikh tak betul');
+  kunci_(() => { setSimpan_('tutup', {on: !!o.on, siapa: o.siapa === 'semua' ? 'semua' : 'luar', hingga: o.hingga || '', teks: String(o.teks || '').slice(0, 200)}); log_(me, o.on ? 'Lab tutup' : 'Lab buka', (o.siapa || '') + ' ' + (o.hingga || '')); });
+  return klienSenarai_(me);
+}
+
 // Practice mode Lab · data contoh + watak. Disambung selepas kod server oleh build_latih_lab.py.
-const KUNCI_DB = 'psPusatLabDB', ORANG = {owner: ['bobby@latih', 'Dr Bobby', 'owner', 'Ya'], ruby: ['ruby@latih', 'Ruby', 'manager', 'Ya'], staf: ['daus@latih', 'Daus', 'staf', 'Ya'], drlain: ['yasrin@latih', 'Dr Yasrin', 'dr', '']};
+const KUNCI_DB = 'psPusatLabDB', ORANG = {owner: ['bobby@latih', 'Dr Bobby', 'owner', 'Ya'], ruby: ['ruby@latih', 'Ruby', 'manager', 'Ya'], staf: ['daus@latih', 'Daus', 'staf', 'Ya'], drlain: ['yasrin@latih', 'Dr Yasrin', 'dr', ''], drluar: ['amir@latih']};
 function benih() {
   Object.keys(TAB).forEach(n => { TIRUAN.tab[n] = [TAB[n].slice()]; }); TIRUAN.fail = {}; TIRUAN.cache = {}; MEMO_ = {};
-  Object.keys(ORANG).forEach(k => { const o = ORANG[k]; letak_('Akses', {Email: o[0], Nama: o[1], Window: o[2], Lab: o[3], Aktif: 'Ya'}); });
+  Object.keys(ORANG).filter(k => k !== 'drluar').forEach(k => { const o = ORANG[k]; letak_('Akses', {Email: o[0], Nama: o[1], Window: o[2], Lab: o[3], Aktif: 'Ya'}); });
   const h = n => Utilities.formatDate(new Date(Date.now() - n * 864e5), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd HH:mm'), tk = n => { const d = new Date(Date.now() + 288e5 + n * 864e5); return d.getUTCDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()]; };
-  const E = {'Dr Bobby': 'bobby@latih', 'Dr Yasrin': 'yasrin@latih'}, T = {D: '', P: '', F: ''}, me = bentukSaya_(orang_('bobby@latih'));
+  [['klinik', 'Klinik Mesra'], ['klinik', 'Klinik Sinar'], ['klinik', 'Klinik Ceria'], ['dr', 'Dr Amir', 'Klinik Mesra', 'amir@latih'], ['dr', 'Dr Hana', 'Klinik Sinar', 'hana@latih'], ['dr', 'Dr Lim', 'Klinik Ceria', 'lim@latih']].forEach((k, i) => letak_('Klien', {ID: 'C' + i, Jenis: k[0], Nama: k[1], Klinik: k[2] || '', Email: k[3] || '', Aktif: 'Ya', d: k[0] === 'dr' ? {tel: '60120000000', login: h(i).slice(0, 10)} : {}}));
+  setSimpan_('syarikat', {n: 'Bobby Dental Lab', reg: '', a: '', tel: '', bank: 'Example Bank 0000 0000 0000'});
+  const E = {'Dr Bobby': 'bobby@latih', 'Dr Yasrin': 'yasrin@latih', 'Dr Amir': 'amir@latih', 'Dr Hana': 'hana@latih', 'Dr Lim': 'lim@latih'}, T = {D: '', P: '', F: ''}, me = bentukSaya_(orang_('bobby@latih'));
   const X = (kod, p, dr, kl, dept, sum, st, rm, hari, o) => { const j = {in: ['in'], plan: ['in'], prod: ['in', 'prod'], qc: ['in', 'prod', 'qc'], out: ['in', 'prod', 'qc', 'out'], shipped: ['in', 'prod', 'qc', 'out', 'shipped'], received: ['in', 'prod', 'qc', 'out', 'shipped', 'received']}[st], jejak = j.map((s, i) => [s, h(Math.max(0, hari - i * hari / Math.max(1, j.length) * (i === 1 ? .4 : 1))), dr]);
     kesLetak_(Object.assign({kod, p, i: '1234', dr, email: E[dr] || '', klinik: kl, dal: kl === 'PROSmile', dept, sum, st, rm, due: tk(3), file: true, sub: 'cloud', masa: h(hari), tHantar: /shipped|received/.test(st) ? jejak[4][1] : undefined, tTerima: st === 'received' ? jejak[5][1] : undefined, tkh: st === 'received' ? h(0).slice(0, 10) : undefined, jejak, team: st === 'in' || st === 'plan' ? undefined : T, sg: st === 'prod' ? 1 : undefined, chk: st === 'out' ? [] : undefined}, o || {})); };
   X('L1031', 'Patient K', 'Dr Yasrin', 'PROSmile', 'Fixed', 'Fabricate · Crown 36 · Zirconia · A2', 'in', 250, 1);
@@ -407,15 +534,16 @@ function benih() {
   X('L1002', 'Patient B', 'Dr Bobby', 'PROSmile', 'Fixed', 'Crown 26 · 3D Printed · A3', 'shipped', 200, 5, {cara: 'PROSmile box'});
   X('L0988', 'Patient G', 'Dr Yasrin', 'PROSmile', 'Removable', 'Repair · Add tooth', 'received', 62, 9); X('L0995', 'Patient F', 'Dr Amir', 'Klinik Mesra', 'Fixed', 'Crown 14 · Zirconia · A3', 'shipped', 250, 8, {cara: 'Courier · JT6300098'});
   X('L0990', 'Patient T', 'Dr Hana', 'Klinik Sinar', 'Fixed', 'Crown 11 · Emax · A1', 'received', 345, 30); X('L0980', 'Patient S', 'Dr Bobby', 'PROSmile', 'Fixed', 'Crown 26 · Zirconia · A3', 'received', 250, 14);
+  X('L0975', 'Patient V', 'Dr Amir', 'Klinik Mesra', 'Removable', 'Denture · Flexible · 10 teeth', 'received', 780, 26);
   const pl = (st, o) => Object.assign({st, fee: 0, slip: false, mula: h(2).slice(0, 10), U: '', L: '', ipr: '', att: '', link: '', nota: '', rev: 0, fail: []}, o || {});
   X('L1027', 'Patient AC', 'Dr Yasrin', 'PROSmile', 'Ortho', 'Aligner planning · Upper + Lower', 'plan', 0, 2, {plan: pl('new')}); X('L1022', 'Patient AE', 'Dr Bobby', 'PROSmile', 'Ortho', 'Aligner planning · Upper + Lower', 'plan', 0, 5, {plan: pl('review', {U: '18', L: '18', hantar: h(1).slice(0, 10), link: 'https://example.com/plan'})});
   X('L1009', 'Patient P', 'Dr Bobby', 'PROSmile', 'Ortho', 'Aligner · Batch 2 · Upper + Lower', 'prod', 0, 6, {aligner: true, batch: 2, arch: 'UL', trays: [5, 5, 4, 3, 3, 3, 1, 1, 0, 0], hist: [{batch: 1, trays: 10, hantar: h(70), inv: ''}], plan: pl('prod', {U: '28', L: '26'})});
   setSimpan_('kodAkhir', 1040); setSimpan_('shpAkhir', 113);
-  [['S112', 'Klinik Mesra', 'Dr Amir', 'L0995', 'J&T JT6300098', 7], ['S113', 'Klinik Sinar', 'Dr Hana', 'L0990', 'J&T JT6300041', 28]].forEach(s => letak_('Shp', {ID: s[0], Status: 'ready', Klinik: s[1], Ubah: kini_(), d: {id: s[0], klinik: s[1], dr: s[2], kes: [s[3]], cara: s[4], kurier: '', st: 'ready', slip: false, t: h(s[5])}}));
-  const v = invJana_(me, {kod: 'L0990', kurier: 12}).inv, r = invCari_(v.no); r.d.t = h(20).slice(0, 10); invLetak_(r.d, r); const w = invJana_(me, {kod: 'L0980'}).inv; invTolak_(me, w.no, {t: h(3), dr: 'x', so: 'x'}); simpanDB();
+  [['S112', 'Klinik Mesra', 'Dr Amir', 'L0995', 'J&T JT6300098', 7], ['S113', 'Klinik Sinar', 'Dr Hana', 'L0990', 'J&T JT6300041', 28], ['S111', 'Klinik Mesra', 'Dr Amir', 'L0975', 'J&T JT6300022', 24]].forEach(s => letak_('Shp', {ID: s[0], Status: 'ready', Klinik: s[1], Ubah: kini_(), d: {id: s[0], klinik: s[1], dr: s[2], kes: [s[3]], cara: s[4], kurier: '', st: 'ready', slip: false, t: h(s[5])}}));
+  const v = invJana_(me, {kod: 'L0990', kurier: 12}).inv, r = invCari_(v.no); r.d.t = h(20).slice(0, 10); invLetak_(r.d, r); const w = invJana_(me, {kod: 'L0980'}).inv; invTolak_(me, w.no, {t: h(3), dr: 'x', so: 'x'}); const z = invJana_(me, {kod: 'L0975', kurier: 8}).inv, rz = invCari_(z.no); rz.d.t = h(16).slice(0, 10); invLetak_(rz.d, rz); simpanDB();
 }
-function simpanDB() { try { localStorage.setItem(KUNCI_DB, JSON.stringify({v: 1, tab: TIRUAN.tab})); } catch (e) {} }
-function muatDB() { try { const z = JSON.parse(localStorage.getItem(KUNCI_DB) || 'null'); if (z && z.v === 1) { TIRUAN.tab = z.tab; return; } } catch (e) {} benih(); }
+function simpanDB() { try { localStorage.setItem(KUNCI_DB, JSON.stringify({v: 2, tab: TIRUAN.tab})); } catch (e) {} }
+function muatDB() { try { const z = JSON.parse(localStorage.getItem(KUNCI_DB) || 'null'); if (z && z.v === 2) { TIRUAN.tab = z.tab; return; } } catch (e) {} benih(); }
 muatDB();
 return {
   call(watak, fn, args) { MEMO_ = {}; const me = bentukSaya_(orang_((ORANG[watak] || ORANG.owner)[0])), r = API[fn].apply(null, [me].concat(JSON.parse(JSON.stringify(args || [])))); simpanDB(); return JSON.parse(JSON.stringify(r === undefined ? null : r)); },

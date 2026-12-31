@@ -10,12 +10,12 @@ PLB.kes = f => PLB.d.kes.filter(k => plAl(k) === (PLB.sisi === 'al') && f(k));
 PLB.menuL = function () {
   const me = PLB.d.me, al = PLB.sisi === 'al', n = st => PLB.kes(k => k.st === st).length, M = [['in', 'Case in', n('in')]];
   if (al) M.push(['plan', 'Planning', 0]); M.push(['prod', 'Production', 0]); if (al) M.push(['track', 'Patient tracking', 0, 1]);
-  M.push(['ship', 'Shipment', PLB.d.kes.filter(k => k.st === 'out').length], ['inv', 'Invoices', PLB.nInv || 0], ['stock', 'Stock ↗', 0]);
+  M.push(['ship', 'Shipment', PLB.d.kes.filter(k => k.st === 'out').length], ['inv', 'Invoices', PLB.nInv || 0], ['klien', 'Clients', 0], ['stock', 'Stock ↗', 0]);
   if (me.urus) M.push(['akaun', 'Accounting ↗', 0]); if (me.owner) M.push(['set', 'Settings', 0]); return M;
 };
 PLB.lukis = function () {
   const d = PLB.d, me = d.me, M = PLB.menuL(); if (!M.some(m => m[0] === PLB.menu)) PLB.menu = 'in';
-  const T = {in: ['Case in', PLB.sisi === 'al' ? 'Aligner forms from doctors' : 'Lab forms from doctors, except aligner'], plan: ['Planning', 'Follows the Planner app. View only here.'], prod: ['Production', ''], ship: ['Shipment', 'Lab and aligner cases go out from one list'], inv: ['Invoices', 'One case, one invoice, no matter who issues it'], set: ['Settings', 'Change any number here']}[PLB.menu];
+  const T = {in: ['Case in', PLB.sisi === 'al' ? 'Aligner forms from doctors' : 'Lab forms from doctors, except aligner'], plan: ['Planning', 'Follows the Planner app. View only here.'], prod: ['Production', ''], ship: ['Shipment', 'Lab and aligner cases go out from one list'], inv: ['Invoices', 'One case, one invoice, no matter who issues it'], klien: ['Clients', 'Outside doctors and clinics: who owes, and who can send cases'], set: ['Settings', 'Change any number here']}[PLB.menu];
   document.getElementById('pl').innerHTML = '<nav class="pl-m"><h1><small>BDL</small>Pusat Lab</h1>' + M.map((m, i) => (m[0] === 'ship' ? '<h3>Shared by Lab and Aligner</h3>' : '') + '<button data-m="' + m[0] + '"' + (PLB.menu === m[0] ? ' class="on"' : '') + (m[3] ? ' disabled title="Next phase"' : '') + '><i>' + (i + 1) + '</i><span>' + m[1] + (m[3] ? ' (next)' : '') + '</span>' + (m[2] ? '<em>' + m[2] + '</em>' : '') + '</button>').join('') +
     '<footer>' + labE(me.nama) + (labLatihOn() ? '<br>Practice as' + [['owner', 'Owner'], ['ruby', 'Ruby'], ['staf', 'Daus']].map(w => '<button data-w="' + w[0] + '"' + (LabInv.watak === w[0] ? ' class="on"' : '') + '>' + w[1] + '</button>').join('') : '') + '</footer></nav>' +
     '<main class="pl-v">' + (labLatihOn() ? '<div class="pl-lt"><span>PRACTICE MODE · sample cases on this device only. Nothing is sent to the lab.</span><button class="pl-b" data-lr>Reset</button><button class="pl-b k" data-lk>Go live</button></div>' : '') +
@@ -41,7 +41,7 @@ PLB.gagal = m => { document.getElementById('pl').innerHTML = '<div class="pl-c" 
 PLB.mula = async function () {
   if (labPcKaunter()) return PLB.gagal(LAB_PC_TEKS);
   if (!LabInv.ada()) return PLB.gagal(APP_CONFIG.LAB_UJI ? 'Pusat Lab is open to the owner first. Owner: log in again once to connect.' : 'The Pusat Lab server is not installed yet. You can try everything in Practice mode first.');
-  try { PLB.sisi = localStorage.getItem('plSisi') || 'lab'; } catch (e) {} const h = location.hash.slice(1); if (h === 'inv') PLB.menu = 'inv';
+  try { PLB.sisi = localStorage.getItem('plSisi') || 'lab'; } catch (e) {} const h = location.hash.slice(1); if (h === 'inv' || h === 'klien') PLB.menu = h;
   await PLB.muat(); if (PLB.d && PLB.d.me.owner && !labLatihOn()) labAksesHari();
-  setInterval(() => { if (!document.hidden && !document.querySelector('.lbL') && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName) && ['set', 'inv'].indexOf(PLB.menu) < 0) PLB.muat(); }, 60000);
+  setInterval(() => { if (!document.hidden && !document.querySelector('.lbL') && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName) && ['set', 'inv', 'klien'].indexOf(PLB.menu) < 0) PLB.muat(); }, 60000);
 };

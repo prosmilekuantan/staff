@@ -25,6 +25,25 @@ function labLive(Base, jenis) {
       if (jenis === 'dr') { const dr = labLS('psLabDraf'); if (dr) this.state.drafts = dr; }
     }
     siapa() { return labPendek(); }
+    // ---------- Dr: had hutang, lab tutup, klinik luar, dan data sebenar (bukan contoh) ----------
+    get luarTetap() { return jenis === 'dr' && !!(LAB.me && LAB.me.luar); }
+    get klinikSaya() { return (LAB.me && LAB.me.klinik) || ''; }
+    get klinikL() { return LAB.klinikL || []; }
+    namaDr() { return labNama() + (this.luarTetap ? ' (' + this.klinikSaya + ')' : ' (PROSmile Kuantan)'); }
+    /** Sekat atau amaran sebelum borang diisi. Server semak sekali lagi masa hantar. */
+    halang(F) {
+      const st = F.asal === 'luar' && !this.luarTetap ? (LAB.stK || {})[(F.klinik || '').trim().toLowerCase()] : LAB.hantar; if (!st || !st.teks) return null;
+      const tahan = st.st === 'tutup' || (st.st === 'tahan' && !F.redo); return { tahan, teks: st.teks, pendek: st.st === 'tutup' ? 'New cases are closed right now' : 'New cases are on hold. Pay in More › Invoices' };
+    }
+    async pilihAsal(a) { if (a !== 'luar' || !LabInv.ada() || LAB.klinikL) return; try { LAB.klinikL = (await labApi('klienPilih')).klinik; this.setState({}); } catch (e) { LAB.klinikL = []; } }
+    async semakKlinik(n) { try { const r = await labApi('klienPilih', n); (LAB.stK = LAB.stK || {})[n.trim().toLowerCase()] = r.status; this.setState({}); } catch (e) {} }
+    masaSt(k, j) { const c = k._c || k, N = [['in'], ['prod'], ['qc', 'out'], ['shipped'], ['received']][j] || [], x = (c.jejak || []).filter(y => N.indexOf(y[0]) >= 0).pop(); return x ? labTk(x[1]) + ', ' + String(x[1]).slice(11, 16) : ''; }
+    /** Updates sebenar: perubahan status kes 14 hari lepas. */
+    updL() {
+      const N = { prod: 'Lab accepted the case', qc: 'In quality check', out: 'Passed QC, ready to send', shipped: 'On the way. Confirm when you receive it' }, had = new Date(Date.now() - 14 * 864e5 + 288e5).toISOString().slice(0, 10), baca = labLS('psLabBaca') || '', L = [];
+      (this.state.kes || []).forEach(k => ((k._c || k).jejak || []).forEach(j => { if (N[j[0]] && String(j[1]).slice(0, 10) >= had) L.push([k.kod, k.p + ' · ' + k.kod, N[j[0]], labTk(j[1]) + ', ' + String(j[1]).slice(11, 16), j[1] > baca, j[1]]); }));
+      return L.sort((a, b) => b[5].localeCompare(a[5])).slice(0, 20);
+    }
     setState(o) { const prev = this.state; super.setState(o); if (!this._diam) this._lepas(prev, this.state); }
     _lepas(prev, now) {
       if (jenis === 'dr' && prev.drafts !== now.drafts) labLS('psLabDraf', now.drafts || []);
@@ -57,7 +76,7 @@ function labLive(Base, jenis) {
       });
     }
     _terima(d, awal) {
-      LAB.me = d.me; this.isOwner = !!d.me.owner; if (d.set) LAB.set = d.set;   // V73: settings (terms, tier) dari Pusat
+      LAB.me = d.me; LAB.hantar = d.hantar || null; LAB.bank = d.bank || ''; this.isOwner = !!d.me.owner; if (d.set) LAB.set = d.set;   // V73: settings (terms, tier) dari Pusat
       const o = jenis === 'dr' ? { kes: d.kes.filter(c => c.saya).map(labKeDr), seq: d.seq } : { kes: d.kes, shp: d.shp || [] }; if (jenis === 'plan' && d.set) o.set = d.set;
       if (awal) { this.state = Object.assign({}, this.state, o); return; }
       this._diam = true; super.setState(o); this._diam = false;
@@ -77,7 +96,7 @@ function labLive(Base, jenis) {
     }
     keDr() { labWin('dr'); }
     keStaf() { labWin('staf'); }
-    bukaChat(kod) { if (LAB.latih) return this.setState({ chat: kod, msgs: [] }); location.href = 'staf.html#chat'; }
+    bukaChat(kod) { if (LAB.me && LAB.me.luar) { window.open('https://wa.me/601120510944?text=' + encodeURIComponent(labNama() + (kod ? ' · ' + kod : '') + ': '), '_blank'); return; } if (LAB.latih) return this.setState({ chat: kod, msgs: [] }); location.href = 'staf.html#chat'; }
     labSet() { return LAB.set || {}; }
     jualBulan() {
       const bln = new Date(Date.now() + 288e5).toISOString().slice(0, 7);
@@ -92,9 +111,15 @@ function labLive(Base, jenis) {
         modeTukar: () => { if (typeof psLatihOn === 'function' && psLatihOn()) return this.say('Practice mode is on in the Staff app. Turn it off there first.'); localStorage.setItem('psLabLatih', lat ? '0' : '1'); location.reload(); },
         latihReset: async () => { (await labEnjin()).semula(); location.reload(); },
         winOn: jenis !== 'plan' && (lat || (!!(LAB.me && LAB.me.owner) && jenis !== 'owner')), winBtn: lat ? 'Switch view' : 'Owner view',
-        tukarWin: () => { const O = ['owner', 'dr', 'staf']; labWin(lat ? O[(O.indexOf(jenis) + 1) % 3] : 'owner'); }
+        tukarWin: () => { const O = ['owner', 'dr', 'luar', 'staf'], k = this.luarTetap ? 'luar' : jenis; labWin(lat ? O[(O.indexOf(k) + 1) % 4] : 'owner'); }
       });
-      if (jenis === 'dr') Object.assign(v, { drNama: nama, tukar: () => { location.href = 'staf.html#utama'; } });
+      if (jenis === 'dr') {
+        const tk = v.openInbox, inbox = (v.inTabs || [])[1], lu = this.luarTetap;
+        Object.assign(v, { drNama: nama, tukar: () => { location.href = 'staf.html#utama'; }, openInbox: () => { tk(); setTimeout(() => labLS('psLabBaca', new Date(Date.now() + 288e5).toISOString().slice(0, 16).replace('T', ' ')), 0); },
+          lagi: (v.lagi || []).filter(x => /^(Lab fees|Price list)$/.test(x.n)).map(x => lu && x.n === 'Lab fees' ? Object.assign(x, { n: 'Invoices', d: 'What you owe, bank details, upload the slip' }) : x) });
+        if (inbox) { inbox.n = lu ? 'WhatsApp the lab' : 'Chat with lab'; if (!lat || lu) inbox.go = () => this.bukaChat(''); }
+        if (v.d && v.d.goChat && (!lat || lu)) { const b = this.state.buka; v.d.goChat = () => this.bukaChat(b); }
+      }
       else if (jenis === 'plan') Object.assign(v, { nama: labPendek() });
       else if (jenis === 'owner') Object.assign(v, { tukar: () => { location.href = 'staf.html#utama'; } });
       else {
@@ -120,8 +145,8 @@ async function labMula() {
   const akar = document.getElementById('lab');
   LAB.latih = labLatihOn();
   if (labPcKaunter()) { akar.innerHTML = '<div class="lbmsg"><b>Counter PC</b><p>' + LAB_PC_TEKS + '</p><button onclick="labLoginSemula()">Log in again</button><a href="staf.html#utama">Back to Staff app</a></div>'; return; }
-  const q = new URLSearchParams(location.search), pilih = q.get('win') || sessionStorage.getItem('psLabWin'), W = ['owner', 'dr', 'staf'];
-  if (LAB.latih) LabInv.watak = !window.LAB_FORCE && pilih === 'staf' ? 'staf' : 'owner';   // watak latihan ikut window: Daus, atau Dr Bobby (owner + Dr)
+  const q = new URLSearchParams(location.search), pilih0 = q.get('win') || sessionStorage.getItem('psLabWin'), pilih = pilih0 === 'luar' ? 'dr' : pilih0, W = ['owner', 'dr', 'staf'];
+  if (LAB.latih) LabInv.watak = !window.LAB_FORCE && pilih === 'staf' ? 'staf' : !window.LAB_FORCE && pilih0 === 'luar' ? 'drluar' : 'owner';   // watak latihan ikut window: Daus, atau Dr Bobby (owner + Dr)
   // Buka laju: kalau pernah buka, window keluar terus (borang boleh diisi), data masuk di belakang.
   const dulu = !LAB.latih && Sess.get() && (labMod() !== 'lab' || Sess.get().sids.lab) && labLS('psLabMe'), lekas = dulu && dulu.email && dulu.email === String(Sess.get().email || '').toLowerCase(); let segera = null;
   if (lekas) { LAB.me = dulu; LAB.muat = true; segera = labApi('labMuat'); segera.catch(() => {}); }
