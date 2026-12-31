@@ -1,7 +1,9 @@
 // Lab · sambungan ke server Pusat Lab (Apps Script sendiri), Practice mode, dan dialog kecil. Dikongsi oleh app Lab, Pusat Lab dan Accounting.
 // APP_CONFIG.API.lab kosong = server Pusat Lab belum dipasang → app Lab guna server Pusat lama seperti biasa, butang invois tersembunyi.
 const labMod = () => APP_CONFIG.API.lab ? 'lab' : 'pusat';
-const labLatihOn = () => !window.LAB_SAHIH && ((typeof psLatihOn === 'function' && psLatihOn()) || localStorage.getItem('psLabLatih') === '1');   // Accounting (LAB_SAHIH): tak pernah guna data latihan
+/** Page ujian (uji-denture.html): Practice mode untuk tab ni sahaja, tak sentuh app sebenar pada laptop yang sama. */
+const labUji = () => { try { return sessionStorage.getItem('psUjiLab') === '1'; } catch (e) { return false; } };
+const labLatihOn = () => !window.LAB_SAHIH && (labUji() || (typeof psLatihOn === 'function' && psLatihOn()) || localStorage.getItem('psLabLatih') === '1');   // Accounting (LAB_SAHIH): tak pernah guna data latihan
 const LabInv = {ada: () => labLatihOn() || !!APP_CONFIG.API.lab, watak: 'owner'};
 let _labEnjin = null;
 function labEnjin() {

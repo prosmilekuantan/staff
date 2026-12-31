@@ -1,5 +1,5 @@
 // Practice mode Lab · data contoh + watak. Disambung selepas kod server oleh build_latih_lab.py.
-const KUNCI_DB = 'psPusatLabDB', ORANG = {owner: ['bobby@latih', 'Dr Bobby', 'owner', 'Ya'], ruby: ['ruby@latih', 'Ruby', 'manager', 'Ya'], staf: ['daus@latih', 'Daus', 'staf', 'Ya'], drlain: ['yasrin@latih', 'Dr Yasrin', 'dr', ''], drluar: ['amir@latih']};
+const KUNCI_DB = 'psPusatLabDB', ORANG = {owner: ['bobby@latih', 'Dr Bobby', 'owner', 'Ya'], ruby: ['ruby@latih', 'Ruby', 'manager', 'Ya'], staf: ['daus@latih', 'Daus', 'staf', 'Ya'], drlain: ['yasrin@latih', 'Dr Yasrin', 'dr', ''], drluar: ['amir@latih'], cs: ['wana@latih', 'Wana', 'staf', '']};
 function benih() {
   Object.keys(TAB).forEach(n => { TIRUAN.tab[n] = [TAB[n].slice()]; }); TIRUAN.fail = {}; TIRUAN.cache = {}; MEMO_ = {};
   Object.keys(ORANG).filter(k => k !== 'drluar').forEach(k => { const o = ORANG[k]; letak_('Akses', {Email: o[0], Nama: o[1], Window: o[2], Lab: o[3], Aktif: 'Ya'}); });
@@ -26,12 +26,22 @@ function benih() {
   X('L1009', 'Patient P', 'Dr Bobby', 'PROSmile', 'Ortho', 'Aligner · Batch 2 · Upper + Lower', 'prod', 0, 6, {aligner: true, batch: 2, arch: 'UL', trays: [5, 5, 4, 3, 3, 3, 1, 1, 0, 0], hist: [{batch: 1, trays: 10, hantar: h(70), inv: ''}], plan: pl('prod', {U: '28', L: '26'})});
   setSimpan_('kodAkhir', 1040); setSimpan_('shpAkhir', 113);
   [['S112', 'Klinik Mesra', 'Dr Amir', 'L0995', 'J&T JT6300098', 7], ['S113', 'Klinik Sinar', 'Dr Hana', 'L0990', 'J&T JT6300041', 28], ['S111', 'Klinik Mesra', 'Dr Amir', 'L0975', 'J&T JT6300022', 24]].forEach(s => letak_('Shp', {ID: s[0], Status: 'ready', Klinik: s[1], Ubah: kini_(), d: {id: s[0], klinik: s[1], dr: s[2], kes: [s[3]], cara: s[4], kurier: '', st: 'ready', slip: false, t: h(s[5])}}));
-  const v = invJana_(me, {kod: 'L0990', kurier: 12}).inv, r = invCari_(v.no); r.d.t = h(20).slice(0, 10); invLetak_(r.d, r); const w = invJana_(me, {kod: 'L0980'}).inv; invTolak_(me, w.no, {t: h(3), dr: 'x', so: 'x'}); const z = invJana_(me, {kod: 'L0975', kurier: 8}).inv, rz = invCari_(z.no); rz.d.t = h(16).slice(0, 10); invLetak_(rz.d, rz); simpanDB();
+  const v = invJana_(me, {kod: 'L0990', kurier: 12}).inv, r = invCari_(v.no); r.d.t = h(20).slice(0, 10); invLetak_(r.d, r); const w = invJana_(me, {kod: 'L0980'}).inv; invTolak_(me, w.no, {t: h(3), dr: 'x', so: 'x'}); benihDenture(X, me, h); const z = invJana_(me, {kod: 'L0975', kurier: 8}).inv, rz = invCari_(z.no); rz.d.t = h(16).slice(0, 10); invLetak_(rz.d, rz); simpanDB();
 }
-function simpanDB() { try { localStorage.setItem(KUNCI_DB, JSON.stringify({v: 2, tab: TIRUAN.tab})); } catch (e) {} }
-function muatDB() { try { const z = JSON.parse(localStorage.getItem(KUNCI_DB) || 'null'); if (z && z.v === 2) { TIRUAN.tab = z.tab; return; } } catch (e) {} benih(); }
+/** Denture: satu pesakit tengah jalan (tray + bite rim siap lama), satu belum ada plan. */
+function benihDenture(X, me, h) {
+  const F = (svc, arch) => ({asal: 'prosmile', rm: {svc, arch}});
+  X('L1033', 'Pak Ali', 'Dr Bobby', 'PROSmile', 'Removable', 'Special tray · Upper', 'shipped', 30, 9, {dent: '', f: F('Special tray', 'Upper'), cara: 'PROSmile box'});
+  X('L1034', 'Pak Ali', 'Dr Bobby', 'PROSmile', 'Removable', 'Bite rim · Upper', 'shipped', 20, 9, {dent: '', f: F('Bite rim', 'Upper'), cara: 'PROSmile box'});
+  X('L1036', 'Mak Cik Senah', 'Dr Bobby', 'PROSmile', 'Removable', 'Special tray · Upper + Lower', 'in', 60, 1, {dent: '', f: F('Special tray', 'Upper + Lower'), i: '4410'});
+  X('L0970', 'Puan Rohani', 'Dr Yasrin', 'PROSmile', 'Removable', 'Denture · Acrylic 3D Print · 6 teeth', 'received', 150, 44, {dent: '', f: F('Denture', ''), tHantar: h(36), i: '9072'});
+  const t = n => h(-n).slice(0, 10), id = dentSimpan_(me, {kes: ['L1033', 'L1034'], harga: 1200, visit: [{t: t(-13), stage: '1st impression', item: []}, {t: t(0), stage: '2nd impression', item: ['L1033', 'L1034']}, {t: '', stage: 'Try-in', item: []}, {t: '', stage: 'Issue', item: []}]}).id;
+  dentHantar_(me, id, dentCari_(id).d.visit[0].id); const r = dentCari_(id); dentBayar_(me, id, r.d.visit[0].id, {rm: 100, cara: 'QR'}); const b = dentCari_(id); b.d.bayar[0].t = h(13); b.d.bayar[0].oleh = 'Wana'; dentLetak_(b.d, b);
+}
+function simpanDB() { try { localStorage.setItem(KUNCI_DB, JSON.stringify({v: 3, tab: TIRUAN.tab})); } catch (e) {} }
+function muatDB() { try { const z = JSON.parse(localStorage.getItem(KUNCI_DB) || 'null'); if (z && z.v === 3) { TIRUAN.tab = z.tab; return; } } catch (e) {} benih(); }
 muatDB();
 return {
-  call(watak, fn, args) { MEMO_ = {}; const me = bentukSaya_(orang_((ORANG[watak] || ORANG.owner)[0])), r = API[fn].apply(null, [me].concat(JSON.parse(JSON.stringify(args || [])))); simpanDB(); return JSON.parse(JSON.stringify(r === undefined ? null : r)); },
+  call(watak, fn, args) { MEMO_ = {}; muatDB(); if (!orang_('wana@latih')) letak_('Akses', {Email: 'wana@latih', Nama: 'Wana', Window: 'staf', Lab: '', Aktif: 'Ya'}); const me = bentukSaya_(orang_((ORANG[watak] || ORANG.owner)[0])), r = API[fn].apply(null, [me].concat(JSON.parse(JSON.stringify(args || [])))); simpanDB(); return JSON.parse(JSON.stringify(r === undefined ? null : r)); },
   semula() { benih(); }
 };

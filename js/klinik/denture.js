@@ -2,7 +2,11 @@
 // Setiap visit kutip sekurang-kurangnya kos lab visit tu + RM50 (Setting). Server: Pusat 58_Denture.gs
 KN.denture = ['denture', ''];
 let DN = null, dnPil = 'Aktif';
-KV.denture = async () => { DN = await api('dentSenarai'); dnLukis(); };
+// V153: denture baru duduk dalam Lab (Dr: visit plan) dan denture.html (kaunter). Skrin lama ni dibuka hanya selagi server Pusat Lab belum ada fungsi baru.
+KV.denture = async () => {
+  const s = Sess.get(); if (APP_CONFIG.API.lab && s && s.sids.lab) try { const d = await psApi('lab', 'dentMuat', []); return location.replace(d.kutip ? 'denture.html' : 'lab.html?win=dr'); } catch (e) {}
+  DN = await api('dentSenarai'); dnLukis();
+};
 function dnLukis(d) {
   if (d) DN = d; const D = DN, L = D.list.filter(x => dnPil === 'Semua' || (dnPil === 'Aktif' ? x.status === 'Aktif' : x.status !== 'Aktif'));
   const bar = x => '<div class="dnb">' + D.langkah.map((n, j) => '<span class="' + (j < x.langkah ? 'on' : '') + '" title="' + esc(n) + '"></span>').join('') + '</div>';

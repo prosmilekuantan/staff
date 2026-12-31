@@ -31,6 +31,7 @@ const TAB = {
   Invois: ['ID', 'No', 'Tarikh', 'Jenis', 'Klinik', 'Dr', 'Pesakit', 'Jumlah', 'Status', 'Data'],
   Akses: ['Email', 'Nama', 'Window', 'Lab', 'Aktif'],
   Klien: ['ID', 'Jenis', 'Nama', 'Klinik', 'Email', 'Aktif', 'Data'],
+  Denture: ['ID', 'Status', 'Dr', 'Pesakit', 'Ubah', 'Data'],
   Tetap: ['Kunci', 'Nilai'],
   Sesi: ['Hash', 'Email', 'Dibuat', 'Nama', 'Gambar'],
   Log: ['Masa', 'Siapa', 'Aksi', 'Butir']
@@ -38,6 +39,7 @@ const TAB = {
 // Nilai asal. Semua boleh diubah dalam Pusat Lab › Settings.
 const ASAL = {terms: 14, sla: 3, fee: 300, batch: 10, due: 7, invAwal: 'INV', invMula: 1001, kodMula: 1041, lambat: 7,
   hadDr: 1000, hadKlinik: 3000, hadHari: 30, tutup: {on: false, siapa: 'luar', hingga: '', teks: ''},
+  dentTambah: 50, dentLama: 30,   // denture: tambahan atas kos lab setiap visit (RM) · amaran item siap tapi belum digunakan (hari)
   tier: [[5000, 500], [8000, 800], [10000, 1000]],
   syarikat: {n: 'Bobby Dental Lab', reg: '', a: '', bank: '', tel: ''}};
 
@@ -94,7 +96,9 @@ const API = {
   labFailNaik: labFailNaik_, labFailAmbil: labFailAmbil_,
   invSenarai: invSenarai_, invJana: invJana_, invJanaTerus: invJanaTerus_, invTolak: invTolak_, invTolakBatal: invTolakBatal_,
   invSlip: invSlip_, invSlipLihat: invSlipLihat_, invBayar: invBayar_, invIngat: invIngat_, invBatal: invBatal_, invPdf: invPdf_,
-  klienPilih: klienPilih_, klienSenarai: klienSenarai_, klienSimpan: klienSimpan_, klienKawal: klienKawal_, labTutupSimpan: labTutupSimpan_
+  klienPilih: klienPilih_, klienSenarai: klienSenarai_, klienSimpan: klienSimpan_, klienKawal: klienKawal_, labTutupSimpan: labTutupSimpan_,
+  dentMuat: dentMuat_, dentSimpan: dentSimpan_, dentTakPerlu: dentTakPerlu_, dentHantar: dentHantar_, dentUndur: dentUndur_, dentBatal: dentBatal_,
+  dentBayar: dentBayar_, dentBatalBayar: dentBatalBayar_, dentMinta: dentMinta_, dentLulus: dentLulus_
 };
 function doPost(e) {
   let out; MEMO_ = {};
@@ -171,7 +175,7 @@ function labAksesSync_(me, L) {
 // PUSAT LAB · 4. Kes: borang Dr → accept → production → QC → dispatch → received.
 // st: plan (di Planner) · in · prod · qc · out · shipped · received
 const SELESAI_ = ['received'];
-const KUNCI_SERVER_ = ['kod', 'email', 'masa', 'tMula', 'tHantar', 'tTerima', 'inv', 'hist', 'jejak'];   // medan yang app tak boleh ubah
+const KUNCI_SERVER_ = ['kod', 'email', 'masa', 'tMula', 'tHantar', 'tTerima', 'inv', 'hist', 'jejak', 'dent', 'guna'];   // medan yang app tak boleh ubah
 
 function kesRow_(k) { return {Kod: k.kod, Status: k.st, Klinik: k.klinik, Dr: k.dr, Pesakit: k.p, RM: k.rm, Invois: (k.inv || {}).no || '', Ubah: kini_(), d: k}; }
 function kesLetak_(k, lama) { return letak_('Kes', Object.assign(lama || {}, kesRow_(k))); }
@@ -217,6 +221,7 @@ function kesBaru_(me, x) {
     due: x.due || '', dueISO: x.dueISO || '', urg: !!x.urg, pct: Number(x.pct) || 0, sub: x.sub || '', file: x.sub === 'cloud', redo: redo, f: f, st: 'in', masa: kini_(), jejak: [['in', kini_(), me.nama]]};
   const o = f.or || {};
   if (x.dept === 'Ortho' && o.svc === 'Aligner planning') { k.st = 'plan'; k.plan = {st: luar ? 'pay' : 'new', fee: luar ? Number(set_().fee) : 0, slip: false, mula: luar ? '' : hariIni_(), U: '', L: '', ipr: '', att: '', link: '', nota: '', rev: 0, fail: []}; }
+  if (dentKes_(k)) k.dent = '';   // denture: ikut visit plan, invois keluar pada hari item digunakan (Denture.gs)
   kesLetak_(k); log_(me, 'Kes baru', kod + ' · ' + k.p); return k;
 }
 /** Tukar status + rekod masa setiap peringkat (untuk Analysis: di mana kes tersangkut). */
@@ -255,7 +260,7 @@ function shpUbah_(me, x) {
 
 function labSetSimpan_(me, o) {
   perlu_(me.owner, 'Settings');
-  kunci_(() => { ['terms', 'sla', 'fee', 'batch', 'due', 'lambat', 'hadDr', 'hadKlinik', 'hadHari', 'tier', 'syarikat'].forEach(k => { if (o && o[k] !== undefined) setSimpan_(k, o[k]); }); log_(me, 'Settings', Object.keys(o || {}).join(', ')); });
+  kunci_(() => { ['terms', 'sla', 'fee', 'batch', 'due', 'lambat', 'hadDr', 'hadKlinik', 'hadHari', 'dentTambah', 'dentLama', 'tier', 'syarikat'].forEach(k => { if (o && o[k] !== undefined) setSimpan_(k, o[k]); }); log_(me, 'Settings', Object.keys(o || {}).join(', ')); });
   return labMuat_(me);
 }
 /** Pindahkan kes daripada server Pusat lama (sekali). Kes yang dah ada tak disentuh. */
@@ -274,6 +279,8 @@ function labImport_(me, D) {
 // PUSAT LAB · 5. Invois lab. SATU KES = SATU INVOIS, tak kira siapa yang jana (lab staff, Pusat Lab, atau Ruby di Daily sale).
 // Dalaman (PROSmile): keluar → ditolak dari Dr (hari pasang) → bayar 8065 ke 0244.   Klinik luar: keluar → slip → owner sahkan → bayar.
 // st: keluar · bayar · batal
+/** Item denture dalam visit plan yang belum digunakan pada pesakit: invois belum patut keluar. */
+const dentTunggu_ = k => !!k.dent && k.dent !== '-' && !k.guna;
 const invCari_ = no => semua_('Invois').find(x => x.No === no);
 function invLetak_(v, lama) {
   return letak_('Invois', Object.assign(lama || {ID: v.id}, {No: v.no, Tarikh: v.t, Jenis: v.dal ? 'PROSmile' : 'Klinik luar', Klinik: v.klinik, Dr: v.dr, Pesakit: v.baris.map(b => b.p).filter((x, i, a) => a.indexOf(x) === i).join(', '), Jumlah: v.jum, Status: v.st, d: v}));
@@ -312,6 +319,7 @@ function invJana_(me, o) {
     const r = kesCari_(o.kod); if (!r) throw new Error('Kes ' + o.kod + ' tak dijumpai');
     if (r.d.inv) { v = invCari_(r.d.inv.no).d; sedia = true; return; }
     if (r.d.st === 'plan') throw new Error('Kes ni masih di Planner');
+    if (dentTunggu_(r.d) && !me.urus) throw new Error('Denture: the invoice comes out by itself on the day the doctor uses it');
     if (Number(o.rm) > 0 && (!(r.d.rm > 0) || me.urus)) { if (rm_(o.rm) !== r.d.rm) log_(me, 'Harga', r.d.kod + ': RM ' + (r.d.rm || 0) + ' → RM ' + rm_(o.rm)); r.d.rm = rm_(o.rm); }
     if (r.d.dal) v = invKeluar_(me, {kes: [r]});
     else { const h = semua_('Shp').find(x => x.d.st === 'ready' && x.d.kes.indexOf(o.kod) >= 0); if (!h) throw new Error('Kes klinik luar: dispatch dulu, baru jana invois'); v = invKeluar_(me, {shp: h.d, kurier: o.kurier}); }
@@ -331,7 +339,7 @@ function invSenarai_(me) {
   const L = semua_('Invois').map(x => x.d).filter(v => (me.lab || v.email === me.email) && (v.st === 'keluar' || bezaHari_(v.t, ini) <= 366)).map(v => Object.assign({}, v, {hari: bezaHari_(v.t, ini)})).reverse();
   if (!me.lab) return {list: L, belum: [], me: me, terms: s.terms, bank: L.some(v => !v.dal) ? (s.syarikat || {}).bank || '' : ''};
   const belum = semua_('Kes').map(x => x.d).filter(k => !k.inv && k.st !== 'plan' && bezaHari_(k.masa || ini, ini) <= 366)
-    .map(k => ({kod: k.kod, p: k.p, dr: k.dr, email: k.email, klinik: k.klinik, dal: k.dal, sum: k.dept + ' · ' + k.sum, rm: k.rm, st: k.st, redo: !!k.redo, t: (k.tHantar || k.masa || '').slice(0, 10), hantar: !!k.tHantar, hari: bezaHari_(k.tHantar || k.masa || ini, ini)}));
+    .map(k => ({kod: k.kod, p: k.p, dr: k.dr, email: k.email, klinik: k.klinik, dal: k.dal, sum: k.dept + ' · ' + k.sum, rm: k.rm, st: k.st, redo: !!k.redo, dent: dentTunggu_(k), t: (k.tHantar || k.masa || '').slice(0, 10), hantar: !!k.tHantar, hari: bezaHari_(k.tHantar || k.masa || ini, ini)}));
   return {list: L, belum: belum, me: me, terms: s.terms, lambat: s.lambat, syarikat: s.syarikat};
 }
 
@@ -512,8 +520,145 @@ function labTutupSimpan_(me, o) {
   return klienSenarai_(me);
 }
 
+// PUSAT LAB · 8. Denture: visit plan Dr + kutipan kaunter. Kes PROSmile sahaja.
+// Dr submit kes lab → isi visit plan → siap satu visit ("Send to counter") → invois lab keluar pada TARIKH ITEM DIGUNAKAN → kaunter kutip sekurang-kurangnya minimum.
+// Minimum = kos lab yang digunakan visit tu + dentTambah (Settings), tak lebih dari baki. Stage Issue = semua baki.
+// Visit: plan (belum) · hantar (tunggu kaunter) · bayar (kaunter dah rekod).   Plan: aktif · siap · batal
+const DENT_SVC_ = ['Denture', 'Special tray', 'Bite rim'], DENT_STAGE_ = ['1st impression', '2nd impression', 'MMR', 'Try-in', 'Issue', 'Review'], DENT_CARA_ = ['QR', 'Kad', 'Tunai'];
+
+const dentKes_ = k => !!k.dal && k.dept === 'Removable' && DENT_SVC_.indexOf((((k.f || {}).rm) || {}).svc || String(k.sum || '').split(' · ')[0]) >= 0;
+const dentKaunter_ = me => me.urus || (me.win === 'staf' && !me.lab);   // staf lab tak nampak harga pesakit
+const dentCari_ = id => { const r = semua_('Denture').find(x => x.ID === id); if (!r) throw new Error('Visit plan not found'); return r; };
+const dentLetak_ = (d, r) => letak_('Denture', Object.assign(r || {ID: d.id}, {Status: d.st, Dr: d.dr, Pesakit: d.p, Ubah: kini_(), d: d}));
+const dentBayar1_ = d => rm_((d.bayar || []).filter(b => !b.batal).reduce((a, b) => a + b.rm, 0));
+const dentBaki_ = d => rm_((Number(d.harga) || 0) - dentBayar1_(d));
+const dentPunya_ = (me, r) => { if (r.d.email !== me.email && !me.owner) throw new Error('This plan belongs to ' + r.d.dr); return r.d; };
+const dentVisit_ = (d, vid) => { const v = d.visit.find(x => x.id === vid); if (!v) throw new Error('Visit not found'); return v; };
+/** Kos lab + minimum satu visit. Visit yang dah dihantar guna angka masa dihantar. */
+function dentKira_(d, v, s) {
+  const kos = v.kos !== undefined ? v.kos : rm_(v.item.reduce((a, kod) => { const r = kesCari_(kod); return a + (r ? Number(r.d.rm) || 0 : 0); }, 0));
+  const baki = Math.max(0, dentBaki_(d)), min = v.stage === 'Issue' ? baki : Math.min(baki, rm_(kos + Number(v.tambah !== undefined ? v.tambah : s.dentTambah)));
+  return {kos: kos, min: v.st === 'bayar' ? v.min : min};
+}
+
+/** Semua untuk skrin Dr dan kaunter. Dr: pesakit sendiri. Kaunter / Ruby / owner: semua. */
+function dentMuat_(me) {
+  perlu_(me.dr || dentKaunter_(me), 'Denture'); const s = set_(), ini = hariIni_(), K = semua_('Kes').map(x => x.d).filter(dentKes_), semua = dentKaunter_(me);
+  const it = k => ({kod: k.kod, sum: k.sum, rm: rm_(k.rm), st: k.st, siap: (k.tHantar || '').slice(0, 10), guna: k.guna || '', inv: (k.inv || {}).no || ''});
+  const plan = semua_('Denture').map(x => x.d).filter(d => (semua || d.email === me.email) && (d.st === 'aktif' || bezaHari_(d.t, ini) <= 366)).map(d => Object.assign({}, d, {saya: d.email === me.email, dibayar: dentBayar1_(d), baki: dentBaki_(d), item: K.filter(k => k.dent === d.id).map(it), visit: d.visit.map(v => Object.assign({}, v, dentKira_(d, v, s)))})).reverse();
+  const tiada = K.filter(k => k.email === me.email && !k.dent && !k.guna && !(k.inv || {}).tolak && bezaHari_(k.masa || ini, ini) <= 60).map(k => Object.assign(it(k), {p: k.p, i: k.i, t: String(k.masa).slice(0, 10)}));
+  const lama = me.urus ? K.filter(k => k.tHantar && !k.guna && !(k.inv || {}).tolak && bezaHari_(k.tHantar, ini) > Number(s.dentLama)).map(k => Object.assign(it(k), {p: k.p, dr: k.dr, hari: bezaHari_(k.tHantar, ini)})) : [];
+  return {me: me, hari: ini, plan: plan, tiada: tiada, lama: lama, set: {tambah: Number(s.dentTambah), lama: Number(s.dentLama)}, stage: DENT_STAGE_, cara: DENT_CARA_, kutip: semua};
+}
+
+/** Dr simpan plan. o = {id (kosong = baru), kes: [kod], harga, visit: [{id, t, stage, item}]}. Visit yang dah dihantar tak boleh diubah. */
+function dentSimpan_(me, o) {
+  perlu_(me.dr, 'Visit plan'); let id;
+  kunci_(() => {
+    let r = o.id ? dentCari_(o.id) : null, d = r ? dentPunya_(me, r) : null; if (d && d.st === 'batal') throw new Error('This plan was cancelled');
+    if (!d) {
+      const k0 = (o.kes || []).map(kesCari_).find(Boolean); if (!k0) throw new Error('Submit the lab case first');
+      if (k0.d.email !== me.email && !me.owner) throw new Error('This case belongs to ' + k0.d.dr);
+      d = {id: id_('D'), p: k0.d.p, i: k0.d.i || '', dr: k0.d.dr, email: k0.d.email, harga: 0, st: 'aktif', t: hariIni_(), visit: [], bayar: []};
+    }
+    (o.kes || []).forEach(kod => dentSambung_(me, d, kod));
+    if (o.harga !== undefined) { const h = rm_(o.harga); if (!(h >= 0)) throw new Error('Patient price must be a number'); if (h < dentBayar1_(d)) throw new Error('The patient has already paid RM ' + dentBayar1_(d).toFixed(2)); if (d.harga && h !== d.harga) log_(me, 'Denture harga', d.p + ': RM ' + d.harga + ' → RM ' + h); d.harga = h; }
+    if (o.visit) {
+      const tetap = d.visit.filter(v => v.st !== 'plan'), guna = {}; tetap.forEach(v => v.item.forEach(k => { guna[k] = 1; }));
+      if (o.visit.length > 12) throw new Error('Too many visits');
+      const L = o.visit.map(x => { const v = tetap.find(y => y.id === x.id); if (v) return v;
+        if (x.t && !/^\d{4}-\d\d-\d\d$/.test(x.t)) throw new Error('Check the visit date');   // kosong = tarikh diisi sendiri bila dihantar
+        if (DENT_STAGE_.indexOf(x.stage) < 0) throw new Error('Choose the stage for every visit');
+        const item = (x.item || []).filter(k => { const c = kesCari_(k); if (guna[k] || !c || c.d.dent !== d.id) return false; guna[k] = 1; return true; });   // satu item sekali guna sahaja
+        return {id: x.id || id_('W'), t: x.t || '', stage: x.stage, item: item, st: 'plan'}; });
+      tetap.forEach(v => { if (L.indexOf(v) < 0) L.push(v); }); d.visit = L; if (d.st === 'siap' && L.some(v => v.st !== 'bayar')) d.st = 'aktif';
+    }
+    dentLetak_(d, r); id = d.id;
+  });
+  return Object.assign(dentMuat_(me), {id: id});
+}
+/** Kaitkan kes lab dengan plan. Panggil dalam kunci_ sahaja. */
+function dentSambung_(me, d, kod) {
+  const c = kesCari_(kod); if (!c || !dentKes_(c.d)) throw new Error(kod + ' is not a denture case'); if (c.d.email !== d.email) throw new Error(kod + ' belongs to ' + c.d.dr);
+  if (c.d.dent === d.id) return; if (c.d.dent && c.d.dent !== '-') throw new Error(kod + ' is already in another plan'); c.d.dent = d.id; kesLetak_(c.d, c);
+}
+/** Kes yang tak perlu visit plan (contoh denture lama yang dah separuh jalan). */
+function dentTakPerlu_(me, kod) { kunci_(() => { const c = kesCari_(kod); if (!c || c.d.email !== me.email || c.d.dent) return; c.d.dent = '-'; kesLetak_(c.d, c); }); return dentMuat_(me); }
+
+/** Dr siap satu visit. Invois lab keluar hari ni untuk setiap item yang digunakan, walaupun lab siap lama dulu. */
+function dentHantar_(me, id, vid) {
+  perlu_(me.dr, 'Visit plan');
+  kunci_(() => {
+    const r = dentCari_(id), d = dentPunya_(me, r), v = dentVisit_(d, vid), s = set_(); if (d.st === 'batal') throw new Error('This plan was cancelled'); if (v.st !== 'plan') return;
+    if (!(d.harga > 0)) throw new Error('Fill in the patient price first'); if (!v.t || v.t > hariIni_()) v.t = hariIni_();   // siap lebih awal / tarikh kosong: guna hari ni
+    const K = v.item.map(kesCari_), kosong = K.find(c => !(c.d.rm > 0) && !c.d.redo && !c.d.inv); if (kosong) throw new Error('Lab price for ' + kosong.d.kod + ' is empty. Ask the lab to fill it in first.');
+    v.auto = [];
+    K.forEach(c => { c.d.guna = v.t; if (c.d.st === 'shipped') tukarSt_(me, c.d, 'received'); kesLetak_(c.d, c);
+      if (!c.d.inv) { const n = invKeluar_(me, {kes: [c]}); if (n.t !== v.t) { n.t = v.t; invLetak_(n, invCari_(n.no)); } v.auto.push(n.no); } });
+    v.kos = rm_(K.reduce((a, c) => a + (Number(c.d.rm) || 0), 0)); v.tambah = Number(s.dentTambah); v.st = 'hantar'; v.tHantar = kini_(); v.min = dentKira_(d, v, s).min;
+    dentLetak_(d, r); log_(me, 'Denture ke kaunter', d.p + ' · ' + v.stage + ' · min RM ' + v.min.toFixed(2));
+  });
+  return dentMuat_(me);
+}
+/** Dr undur (tersalah tekan). Boleh selagi kaunter belum rekod bayaran. Invois yang keluar tadi dibatalkan. */
+function dentUndur_(me, id, vid) {
+  perlu_(me.dr, 'Visit plan');
+  kunci_(() => {
+    const r = dentCari_(id), d = dentPunya_(me, r), v = dentVisit_(d, vid); if (v.st === 'plan') return; if (v.st === 'bayar') throw new Error('The counter has recorded the payment. Ask Ruby to cancel the payment first.');
+    const V = (v.auto || []).map(invCari_).filter(x => x && x.d.st !== 'batal'), t = V.find(x => x.d.tolak || x.d.st === 'bayar' && x.d.jum); if (t) throw new Error(t.No + ' is already deducted or paid. Ask Ruby to undo it first.');
+    V.forEach(x => { x.d.st = 'batal'; x.d.sebab = 'Denture visit undone'; jejakInv_(me, x.d, 'Dibatalkan: visit diundur'); invLetak_(x.d, x); invSegar_(x.d); });
+    v.item.forEach(kod => { const c = kesCari_(kod); if (c) { delete c.d.guna; kesLetak_(c.d, c); } });
+    ['kos', 'tambah', 'min', 'auto', 'tHantar', 'minta', 'lulus'].forEach(k => { delete v[k]; }); v.st = 'plan'; dentLetak_(d, r); log_(me, 'Denture undur', d.p + ' · ' + v.stage);
+  });
+  return dentMuat_(me);
+}
+
+/** Kaunter rekod bayaran. vid kosong = bayaran tambahan luar visit. o = {rm, cara, sebab} */
+function dentBayar_(me, id, vid, o) {
+  perlu_(dentKaunter_(me), 'Kutipan denture');
+  kunci_(() => {
+    const r = dentCari_(id), d = r.d, rm = rm_(o.rm), sebab = String(o.sebab || '').trim().slice(0, 200), v = vid ? dentVisit_(d, vid) : null, baki = dentBaki_(d); let min = 0;
+    if (d.st === 'batal') throw new Error('Plan ni dah dibatalkan'); if (!(Number(o.rm) >= 0)) throw new Error('Isi jumlah dibayar'); if (rm > baki) throw new Error('Baki pesakit RM ' + baki.toFixed(2) + ' sahaja'); if (rm > 0 && DENT_CARA_.indexOf(o.cara) < 0) throw new Error('Pilih cara bayaran');
+    if (v) {
+      if (v.st === 'plan') throw new Error('Dr belum hantar visit ni'); if (v.st === 'bayar') throw new Error('Visit ni dah direkod oleh ' + v.oleh);
+      min = dentKira_(d, v, set_()).min; if (rm < min && !sebab) throw new Error('Kurang dari minimum RM ' + min.toFixed(2) + '. Tulis sebab.');
+      if (v.stage === 'Issue' && rm < baki && !v.lulus) throw new Error('Issue mesti bayar penuh, atau minta owner luluskan dulu');
+      v.st = 'bayar'; v.min = min; v.tBayar = kini_(); v.oleh = me.nama;
+    } else if (!rm) throw new Error('Isi jumlah dibayar');
+    d.bayar.push({id: id_('B'), v: vid || '', t: kini_(), rm: rm, cara: rm ? o.cara : '-', min: min, sebab: rm < min ? sebab : '', oleh: me.nama});
+    dentHabis_(d); dentLetak_(d, r); log_(me, 'Denture bayar', d.p + ' · RM ' + rm.toFixed(2) + (rm < min ? ' (min RM ' + min.toFixed(2) + ': ' + sebab + ')' : ''));
+  });
+  return dentMuat_(me);
+}
+function dentHabis_(d) { d.st = d.visit.some(v => v.stage === 'Issue' && v.st === 'bayar') && dentBaki_(d) <= 0 && d.visit.every(v => v.st === 'bayar') ? 'siap' : 'aktif'; }
+/** Betulkan rekod tersalah: Ruby / owner batalkan dengan sebab. Rekod asal kekal, visit dibuka semula untuk kaunter. */
+function dentBatalBayar_(me, id, bid, sebab) {
+  perlu_(me.urus, 'Batal bayaran denture'); if (!String(sebab || '').trim()) throw new Error('Tulis sebab');
+  kunci_(() => { const r = dentCari_(id), d = r.d, b = d.bayar.find(x => x.id === bid); if (!b || b.batal) return; b.batal = {t: kini_(), oleh: me.nama, sebab: String(sebab).slice(0, 200)};
+    const v = b.v && d.visit.find(x => x.id === b.v); if (v) { v.st = 'hantar'; delete v.tBayar; delete v.oleh; } dentHabis_(d); dentLetak_(d, r); log_(me, 'Denture batal bayaran', d.p + ' · RM ' + b.rm.toFixed(2) + ' · ' + b.batal.sebab); });
+  return dentMuat_(me);
+}
+/** Issue dengan baki: kaunter minta, owner luluskan. */
+function dentMinta_(me, id, vid, sebab) {
+  perlu_(dentKaunter_(me), 'Kutipan denture'); if (!String(sebab || '').trim()) throw new Error('Tulis sebab');
+  kunci_(() => { const r = dentCari_(id), v = dentVisit_(r.d, vid); if (v.st !== 'hantar') return; v.minta = {t: kini_(), oleh: me.nama, sebab: String(sebab).slice(0, 200)}; delete v.lulus; dentLetak_(r.d, r); log_(me, 'Denture minta lulus', r.d.p + ' · ' + v.minta.sebab); });
+  return dentMuat_(me);
+}
+function dentLulus_(me, id, vid, ya) {
+  perlu_(me.owner, 'Luluskan Issue dengan baki');
+  kunci_(() => { const r = dentCari_(id), v = dentVisit_(r.d, vid); if (v.st !== 'hantar') return; if (ya) v.lulus = {t: kini_(), oleh: me.nama}; else delete v.lulus; if (v.minta) v.minta.jwb = ya ? 'lulus' : 'tolak'; dentLetak_(r.d, r); log_(me, ya ? 'Denture lulus baki' : 'Denture tolak baki', r.d.p); });
+  return dentMuat_(me);
+}
+/** Batalkan plan (pesakit tak jadi). Kes lab dilepaskan dari plan. */
+function dentBatal_(me, id, sebab) {
+  perlu_(me.dr, 'Visit plan'); if (!String(sebab || '').trim()) throw new Error('Write a reason');
+  kunci_(() => { const r = dentCari_(id), d = dentPunya_(me, r); if (dentBayar1_(d) > 0) throw new Error('The patient has already paid RM ' + dentBayar1_(d).toFixed(2) + '. Settle the refund first.'); if (d.visit.some(v => v.st === 'hantar')) throw new Error('Undo the visit that is waiting at the counter first');
+    semua_('Kes').filter(c => c.d.dent === id).forEach(c => { c.d.dent = c.d.guna ? '-' : ''; kesLetak_(c.d, c); }); d.st = 'batal'; d.sebab = String(sebab).slice(0, 200); dentLetak_(d, r); log_(me, 'Denture batal', d.p + ' · ' + d.sebab); });
+  return dentMuat_(me);
+}
+
 // Practice mode Lab · data contoh + watak. Disambung selepas kod server oleh build_latih_lab.py.
-const KUNCI_DB = 'psPusatLabDB', ORANG = {owner: ['bobby@latih', 'Dr Bobby', 'owner', 'Ya'], ruby: ['ruby@latih', 'Ruby', 'manager', 'Ya'], staf: ['daus@latih', 'Daus', 'staf', 'Ya'], drlain: ['yasrin@latih', 'Dr Yasrin', 'dr', ''], drluar: ['amir@latih']};
+const KUNCI_DB = 'psPusatLabDB', ORANG = {owner: ['bobby@latih', 'Dr Bobby', 'owner', 'Ya'], ruby: ['ruby@latih', 'Ruby', 'manager', 'Ya'], staf: ['daus@latih', 'Daus', 'staf', 'Ya'], drlain: ['yasrin@latih', 'Dr Yasrin', 'dr', ''], drluar: ['amir@latih'], cs: ['wana@latih', 'Wana', 'staf', '']};
 function benih() {
   Object.keys(TAB).forEach(n => { TIRUAN.tab[n] = [TAB[n].slice()]; }); TIRUAN.fail = {}; TIRUAN.cache = {}; MEMO_ = {};
   Object.keys(ORANG).filter(k => k !== 'drluar').forEach(k => { const o = ORANG[k]; letak_('Akses', {Email: o[0], Nama: o[1], Window: o[2], Lab: o[3], Aktif: 'Ya'}); });
@@ -540,13 +685,23 @@ function benih() {
   X('L1009', 'Patient P', 'Dr Bobby', 'PROSmile', 'Ortho', 'Aligner · Batch 2 · Upper + Lower', 'prod', 0, 6, {aligner: true, batch: 2, arch: 'UL', trays: [5, 5, 4, 3, 3, 3, 1, 1, 0, 0], hist: [{batch: 1, trays: 10, hantar: h(70), inv: ''}], plan: pl('prod', {U: '28', L: '26'})});
   setSimpan_('kodAkhir', 1040); setSimpan_('shpAkhir', 113);
   [['S112', 'Klinik Mesra', 'Dr Amir', 'L0995', 'J&T JT6300098', 7], ['S113', 'Klinik Sinar', 'Dr Hana', 'L0990', 'J&T JT6300041', 28], ['S111', 'Klinik Mesra', 'Dr Amir', 'L0975', 'J&T JT6300022', 24]].forEach(s => letak_('Shp', {ID: s[0], Status: 'ready', Klinik: s[1], Ubah: kini_(), d: {id: s[0], klinik: s[1], dr: s[2], kes: [s[3]], cara: s[4], kurier: '', st: 'ready', slip: false, t: h(s[5])}}));
-  const v = invJana_(me, {kod: 'L0990', kurier: 12}).inv, r = invCari_(v.no); r.d.t = h(20).slice(0, 10); invLetak_(r.d, r); const w = invJana_(me, {kod: 'L0980'}).inv; invTolak_(me, w.no, {t: h(3), dr: 'x', so: 'x'}); const z = invJana_(me, {kod: 'L0975', kurier: 8}).inv, rz = invCari_(z.no); rz.d.t = h(16).slice(0, 10); invLetak_(rz.d, rz); simpanDB();
+  const v = invJana_(me, {kod: 'L0990', kurier: 12}).inv, r = invCari_(v.no); r.d.t = h(20).slice(0, 10); invLetak_(r.d, r); const w = invJana_(me, {kod: 'L0980'}).inv; invTolak_(me, w.no, {t: h(3), dr: 'x', so: 'x'}); benihDenture(X, me, h); const z = invJana_(me, {kod: 'L0975', kurier: 8}).inv, rz = invCari_(z.no); rz.d.t = h(16).slice(0, 10); invLetak_(rz.d, rz); simpanDB();
 }
-function simpanDB() { try { localStorage.setItem(KUNCI_DB, JSON.stringify({v: 2, tab: TIRUAN.tab})); } catch (e) {} }
-function muatDB() { try { const z = JSON.parse(localStorage.getItem(KUNCI_DB) || 'null'); if (z && z.v === 2) { TIRUAN.tab = z.tab; return; } } catch (e) {} benih(); }
+/** Denture: satu pesakit tengah jalan (tray + bite rim siap lama), satu belum ada plan. */
+function benihDenture(X, me, h) {
+  const F = (svc, arch) => ({asal: 'prosmile', rm: {svc, arch}});
+  X('L1033', 'Pak Ali', 'Dr Bobby', 'PROSmile', 'Removable', 'Special tray · Upper', 'shipped', 30, 9, {dent: '', f: F('Special tray', 'Upper'), cara: 'PROSmile box'});
+  X('L1034', 'Pak Ali', 'Dr Bobby', 'PROSmile', 'Removable', 'Bite rim · Upper', 'shipped', 20, 9, {dent: '', f: F('Bite rim', 'Upper'), cara: 'PROSmile box'});
+  X('L1036', 'Mak Cik Senah', 'Dr Bobby', 'PROSmile', 'Removable', 'Special tray · Upper + Lower', 'in', 60, 1, {dent: '', f: F('Special tray', 'Upper + Lower'), i: '4410'});
+  X('L0970', 'Puan Rohani', 'Dr Yasrin', 'PROSmile', 'Removable', 'Denture · Acrylic 3D Print · 6 teeth', 'received', 150, 44, {dent: '', f: F('Denture', ''), tHantar: h(36), i: '9072'});
+  const t = n => h(-n).slice(0, 10), id = dentSimpan_(me, {kes: ['L1033', 'L1034'], harga: 1200, visit: [{t: t(-13), stage: '1st impression', item: []}, {t: t(0), stage: '2nd impression', item: ['L1033', 'L1034']}, {t: '', stage: 'Try-in', item: []}, {t: '', stage: 'Issue', item: []}]}).id;
+  dentHantar_(me, id, dentCari_(id).d.visit[0].id); const r = dentCari_(id); dentBayar_(me, id, r.d.visit[0].id, {rm: 100, cara: 'QR'}); const b = dentCari_(id); b.d.bayar[0].t = h(13); b.d.bayar[0].oleh = 'Wana'; dentLetak_(b.d, b);
+}
+function simpanDB() { try { localStorage.setItem(KUNCI_DB, JSON.stringify({v: 3, tab: TIRUAN.tab})); } catch (e) {} }
+function muatDB() { try { const z = JSON.parse(localStorage.getItem(KUNCI_DB) || 'null'); if (z && z.v === 3) { TIRUAN.tab = z.tab; return; } } catch (e) {} benih(); }
 muatDB();
 return {
-  call(watak, fn, args) { MEMO_ = {}; const me = bentukSaya_(orang_((ORANG[watak] || ORANG.owner)[0])), r = API[fn].apply(null, [me].concat(JSON.parse(JSON.stringify(args || [])))); simpanDB(); return JSON.parse(JSON.stringify(r === undefined ? null : r)); },
+  call(watak, fn, args) { MEMO_ = {}; muatDB(); if (!orang_('wana@latih')) letak_('Akses', {Email: 'wana@latih', Nama: 'Wana', Window: 'staf', Lab: '', Aktif: 'Ya'}); const me = bentukSaya_(orang_((ORANG[watak] || ORANG.owner)[0])), r = API[fn].apply(null, [me].concat(JSON.parse(JSON.stringify(args || [])))); simpanDB(); return JSON.parse(JSON.stringify(r === undefined ? null : r)); },
   semula() { benih(); }
 };
 

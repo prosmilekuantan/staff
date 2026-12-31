@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ms"><head><script>window.PS_DIR="mkt";window.PS_HOME="mk.html?app=1";</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Denture · Kutip hari ni</title>
+<link rel="icon" href="../icon-192.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111111">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../css/denture.css">
+<script src="../js/config.js"></script><script src="../js/api.js"></script><script src="../js/lock.js"></script>
+<script>
+if (sessionStorage.getItem('psUjiLab') !== '1' && localStorage.getItem('psLabLatih') !== '1' && (!Sess.get() || !Lock.isOpen())) { sessionStorage.setItem('psReturn', 'denture.html'); location.replace('./'); }
+function onRelock() { sessionStorage.setItem('psReturn', 'denture.html'); location.replace('./'); }
+</script></head>
+<body class="ktb"><div id="kt"><section class="kt-c kt-0" style="margin:60px auto;max-width:420px">Memuatkan…</section></div><div id="ktT" role="status"></div>
+<script src="../js/lab/api-lab.js"></script><script src="../js/denture/kutip.js"></script>
+<script>KT.mula(); if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});</script>
+</body></html>

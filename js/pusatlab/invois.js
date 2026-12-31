@@ -4,7 +4,7 @@ LI.papar = async function (akar) { LI.akar = akar; akar.innerHTML = '<div class=
 LI.muat = async function () { try { LI.d = await labApi('invSenarai'); LI.lukis(); } catch (e) { LI.akar.innerHTML = '<div class="li-e"><b>Cannot load invoices</b><br>' + labE(e.message) + '</div>'; } };
 /** Empat lubang duit. */
 LI.lubang = d => ({
-  belum: d.belum.filter(k => k.hantar), awal: d.belum.filter(k => !k.hantar),
+  belum: d.belum.filter(k => k.hantar && !k.dent), awal: d.belum.filter(k => !k.hantar || k.dent),
   lewat: d.list.filter(v => !v.dal && v.st === 'keluar' && v.hari > d.terms),
   tolak: d.list.filter(v => v.dal && v.st === 'keluar' && !v.tolak),
   bayar: d.list.filter(v => v.dal && v.st === 'keluar' && v.tolak), slip: d.list.filter(v => !v.dal && v.st === 'keluar' && v.slip)

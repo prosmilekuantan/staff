@@ -24,7 +24,7 @@ button,input,select,textarea{font-family:inherit}button{cursor:pointer}
 <script>
 // Dibuka dalam browser: guna folder app Lab sendiri (bdl/), supaya install jadi app BDL Lab, bukan Staf. Dari dalam app Staf: kekal.
 if (!window.PS_DIR && !/[?&]app=1/.test(location.search) && !matchMedia('(display-mode: standalone)').matches && !navigator.standalone) location.replace('bdl/lab.html' + location.search + location.hash);
-else if (localStorage.getItem('psLabLatih') !== '1' && !(typeof psLatihOn === 'function' && psLatihOn())) {
+else if (sessionStorage.getItem('psUjiLab') !== '1' && localStorage.getItem('psLabLatih') !== '1' && !(typeof psLatihOn === 'function' && psLatihOn())) {
   if (Sess.get() && ((!Sess.get().sids.staf && !(window.PS_DIR === 'bdl' && Sess.get().sids.lab)) || (APP_CONFIG.API.pusat && Sess.get().pusat !== APP_CONFIG.API.pusat))) Sess.clear();
   if (!Sess.get() || !Lock.isOpen()) { sessionStorage.setItem('psReturn', 'lab.html' + location.search + location.hash); location.replace('./'); }
 }
@@ -46,12 +46,12 @@ try { localStorage.setItem('psApp', 'lab'); } catch (e) {}
 <script src="../js/lab/dr.js"></script>
 <script src="../js/lab/staf.js"></script>
 <script src="../js/lab/owner.js"></script>
-<script src="../js/lab/inv-app.js"></script><script src="../js/lab/live.js"></script>
+<script src="../js/lab/inv-app.js"></script><script src="../js/lab/visit.js"></script><script src="../js/lab/live.js"></script>
 <script>
 (function () {
   const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const ins = document.getElementById('ins');
-  if (!app && !localStorage.getItem('psLabInsNo')) {
+  if (!app && !labUji() && !localStorage.getItem('psLabInsNo')) {
     let ev = null; ins.hidden = false;
     if (/iPhone|iPad/.test(navigator.userAgent)) document.getElementById('insIos').hidden = false;
     window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; document.getElementById('insGo').hidden = false; });
