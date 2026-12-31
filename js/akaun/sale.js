@@ -8,6 +8,20 @@ AV.sale = async () => { SL.d = await api('saleHari', SL.t); SL.t = SL.d.t; slLuk
 
 const SL_JW = {approved: ['✓ Approved', 'ok'], publish: ['Menunggu Dr', 'on'], upload: ['Belum publish', 'on'], tutup: ['Tutup', 'kl'], belum: ['Belum upload', 'r'], akan: ['', ''], pra: ['', '']};
 const slJalur = d => '<div class="ds-jl">' + (d.jalur || []).map(x => '<button data-jt="' + x.t + '" class="' + (SL_JW[x.st] || ['', ''])[1] + (x.t === d.t ? ' sel' : '') + '"><b>' + akHari(x.t) + '</b><small>' + (x.t === d.ini ? 'Hari ni' : (SL_JW[x.st] || [''])[0] || '—') + '</small></button>').join('') + '<a class="btn sm ghost" href="#kalendar">📅 Kalendar</a></div>';
+// V142: paparan minggu Isnin–Ahad + timeline stage + Tutup minggu (macam roster)
+const SL_ST = [['belum', '🔴', 'Belum upload', 'Upload 3 fail (Service Sales, Payment Detailed, statement)'], ['upload', '🟡', 'Belum publish', 'Reconcile, semak deduction, kemudian Publish ke Dr'], ['publish', '🔵', 'Tunggu approve', 'Tunggu Dr approve (auto approve lepas 48 jam)'], ['approved', '🟢', 'Selesai', '']];
+const slMinggu = d => {
+  const m = d.minggu; if (!m) return slJalur(d);
+  const st = x => x.st === 'tutup' ? ['tutup', '⚪', 'Klinik tutup'] : x.st === 'akan' || x.st === 'pra' ? ['akan', '', x.t === d.ini ? 'Hari ni' : '—'] : SL_ST.find(s => s[0] === x.st) || ['belum', '🔴', 'Belum upload'];
+  const kira = {}; m.hari.forEach(x => { const k = st(x)[0]; kira[k] = (kira[k] || 0) + 1; });
+  const next = m.hari.find(x => ['belum', 'upload', 'publish'].indexOf(x.st) >= 0), ns = next && SL_ST.find(s => s[0] === next.st);
+  const tl = SL_ST.map((s, i) => '<div class="sm-st' + (kira[s[0]] ? ' on' : '') + '"><span class="sm-n">' + (kira[s[0]] || 0) + '</span><b>' + s[1] + ' ' + s[2] + '</b><small>' + (s[3] || 'Dr dah approve semua') + '</small></div><i class="sm-ar">›</i>').join('') +
+    '<div class="sm-st sm-end' + (m.tutup ? ' on' : '') + '"><span class="sm-n">' + (m.tutup ? '🔒' : m.boleh ? '✓' : '—') + '</span><b>🔒 Tutup minggu</b><small>' + (m.tutup ? 'Ditutup' + (m.oleh ? ' oleh ' + esc(m.oleh.split('@')[0]) : '') : m.boleh ? 'Semua dah settle, boleh tutup' : 'Bila 7 hari 🟢 / ⚪') + '</small></div>';
+  return '<div class="sm-w"><div class="sm-hd"><button class="btn sm" data-wk="-7">‹ Minggu lepas</button><b>Minggu ' + slHari(m.isnin) + ' – ' + slHari(slTkh(m.isnin, 6)) + (m.tutup ? ' · 🔒 Ditutup' : '') + '</b><button class="btn sm" data-wk="7"' + (slTkh(m.isnin, 7) > d.ini ? ' disabled' : '') + '>Minggu depan ›</button><a class="btn sm ghost" href="#kalendar">📅 Kalendar</a></div>' +
+    '<div class="ds-jl">' + m.hari.map(x => { const s = st(x); return '<button data-jt="' + x.t + '" class="sm-' + s[0] + (x.t === d.t ? ' sel' : '') + '"><b>' + akHari(x.t) + '</b><small>' + (s[1] ? s[1] + ' ' : '') + s[2] + '</small></button>'; }).join('') + '</div>' +
+    '<div class="sm-tl">' + tl + '</div>' +
+    '<div class="sm-nx">' + (m.tutup ? '🔒 Minggu ni dah ditutup. Semua hari terkunci.' + (d.owner ? ' <a id="smBuka">Buka semula (owner)</a>' : '') : next ? '<b>Seterusnya:</b> ' + slHari(next.t) + ' · ' + ns[3] + (next.t !== d.t ? ' <a data-jt="' + next.t + '">Buka hari ni ›</a>' : '') : m.boleh ? '<b>Semua hari dah settle.</b> <button class="btn sm gold" id="smTutup">🔒 Tutup minggu</button>' : 'Minggu ni belum habis.') + '</div></div>';
+};
 const slHari = t => akHari(t) + '/' + t.slice(2, 4);
 const slTkh = (t, n) => new Date(Date.parse(t + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 /** Baris statement Masuk → kumpulan cara bayar (Ruby boleh tukar; disimpan dalam Remark '#id'). */
@@ -26,7 +40,7 @@ function slLukis() {
   const lk = [['Upload', (f.bayar || jual ? 1 : 0) + (f.servis || jual ? 1 : 0) + (d.stmt.length ? 1 : 0) + '/3 fail', jual && d.stmt.length > 0], ['Reconcile', jual ? (siapR ? 'tally' : 'ada beza') : '—', jual && siapR], ['Kiraan Dr', pub + '/' + d.drs.length + ' dipublish', jual && pub === d.drs.length], ['Ledger', d.drs.filter(x => /Approved|Closed/.test(x.status)).length + '/' + d.drs.length + ' approved', jual && d.drs.every(x => /Approved|Closed/.test(x.status))]];
   const cur = tutup ? -1 : lk.findIndex(x => !x[2]);
   const langkah = '<div class="ds-lk">' + lk.map((l, i) => '<div class="' + (i === cur ? 'on' : '') + '"><span class="' + (l[2] ? 'ok' : '') + '">' + (l[2] ? '✓' : i + 1) + '</span><b>' + l[0] + '</b><small>' + l[1] + '</small></div>').join('') + '</div>';
-  const kepala = '<div class="ds-kp"><div><h1 class="h1">Daily sale</h1><div class="sb">Kerja sehari selepas: jualan semalam disemak dengan bank statement hari ni.</div></div><div class="ds-tkh"><button class="btn sm" id="slP">‹</button><b>' + slHari(d.t) + '</b><button class="btn sm" id="slN"' + (d.t >= slTkh(d.ini, 31) ? ' disabled' : '') + '>›</button></div></div>' + slJalur(d) +
+  const kepala = '<div class="ds-kp"><div><h1 class="h1">Daily sale</h1><div class="sb">Kerja sehari selepas: jualan semalam disemak dengan bank statement hari ni.</div></div><div class="ds-tkh"><button class="btn sm" id="slP">‹</button><b>' + slHari(d.t) + '</b><button class="btn sm" id="slN"' + (d.t >= slTkh(d.ini, 31) ? ' disabled' : '') + '>›</button></div></div>' + slMinggu(d) +
     '<div class="pills"><button class="pill dk' + (SL.tab === 'kerja' ? ' on' : '') + '" data-tab="kerja">Kira & semak</button><button class="pill dk' + (SL.tab === 'pub' ? ' on' : '') + '" data-tab="pub">Published · ' + nTunggu + ' belum approve</button></div>';
   if (SL.tab === 'pub') return slPub(kepala);
   // 1 Upload
@@ -97,6 +111,9 @@ function slPasang(P) {
   const tutupKini = SL.d.status === 'Tutup'; const d = SL.d, ulang = async p => { try { SL.d = await p; slLukis(); } catch (e) { toast(e.message, true); } };
   akOn('[data-tab]', b => { SL.tab = b.dataset.tab; slLukis(); });
   akOn('[data-jt]', b => { SL.t = b.dataset.jt; SL.fail = {}; AV.sale(); });
+  akOn('[data-wk]', b => { SL.t = slTkh(d.minggu ? d.minggu.isnin : d.t, Number(b.dataset.wk)); if (SL.t > d.ini) SL.t = d.ini; SL.fail = {}; AV.sale(); });
+  if ($('smTutup')) $('smTutup').onclick = async () => { if (!confirm('Tutup minggu ' + slHari(d.minggu.isnin) + '?\n\nSemua hari dalam minggu ni akan terkunci (tak boleh upload, ubah deduction atau reset). Owner boleh buka semula.')) return; try { await api('saleTutupMinggu', d.t); toast('🔒 Minggu ditutup'); AV.sale(); } catch (e) { toast(e.message, true); } };
+  if ($('smBuka')) $('smBuka').onclick = async () => { if (!confirm('Buka semula minggu ni?')) return; try { await api('saleBukaMinggu', d.t); toast('Minggu dibuka semula'); AV.sale(); } catch (e) { toast(e.message, true); } };
   $('slP').onclick = () => { SL.t = slTkh(d.t, -1); SL.fail = {}; AV.sale(); }; $('slN').onclick = () => { SL.t = slTkh(d.t, 1); SL.fail = {}; AV.sale(); };
   if ($('slTt')) $('slTt').onclick = () => ulang(api('saleTutup', d.t, !tutupKini));
   if ($('slRs')) $('slRs').onclick = async () => { if (!confirm('Reset ' + slHari(d.t) + '?\n\nSemua jualan CSV, deduction, status semakan Dr, reconcile dan pending dari hari ni akan dibuang. Lepas tu boleh upload semula.\n\nGuna untuk latihan atau tersilap upload sahaja.')) return; const r = await api('saleReset', d.t); toast('Hari ni direset · ' + r.n + ' baris dibuang'); AV.sale(); };
