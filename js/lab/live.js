@@ -106,6 +106,9 @@ function labLive(Base, jenis) {
     naikFoto(L, ubah) { FOTO.banyak(L, ubah, m => this.say(m)); }
     ubahFoto(slot, v, semua, aksi) { FOTO.ubah(slot, v, semua, aksi); }
     lihatFoto(k) { FOTO.galeri(k); }
+    sediaPlan(k) { PLANV.sedia(k, this); }
+    bukaPlan(k) { PLANV.buka(k); }
+    kurangPlan(k) { return PLANV.kurang(k); }
     bukaChat(kod) { if (LAB.me && LAB.me.luar) { window.open('https://wa.me/601120510944?text=' + encodeURIComponent(labNama() + (kod ? ' · ' + kod : '') + ': '), '_blank'); return; } if (LAB.latih) return this.setState({ chat: kod, msgs: [] }); location.href = 'staf.html#chat'; }
     labSet() { return LAB.set || {}; }
     jualBulan() {

@@ -692,9 +692,10 @@ function dentBatal_(me, id, sebab) {
 
 // PUSAT LAB · 9. Aligner: batch ikut pusingan 1 (80%), harga batch, tracking pesakit, refinement.
 // SOP: pusingan 1 = 80% pertama ikut plan (Settings). Selebihnya WAJIB refinement: scan semula, kes baru. Baki set plan asal tak dibuat.
+// k.hr = {tray, aks}: harga tray dan aksesori dikunci masa kes di-submit. Satu pesakit ikut satu harga sampai habis, termasuk refinement.
 // Harga plan (Settings: fee) termasuk refinement pertama (alnRef). Tray dikira setiap batch.
 // k.pt = {mula, hari, beri, kini: {set, t}}   beri = set yang dah diberi kepada pesakit (sampai nombor ni)
-const ALN_KUNCI_ = ['pt', 'minta', 'tamat', 'setDari', 'setHingga', 'penuh', 'aln'];   // app tak boleh ubah terus
+const ALN_KUNCI_ = ['hr', 'pt', 'minta', 'tamat', 'setDari', 'setHingga', 'penuh', 'aln'];   // app tak boleh ubah terus
 
 /** Berapa set jumlah, dan sampai set berapa untuk pusingan 1. Refinement: siap semua terus. */
 function alnKira_(k, s) {
@@ -737,7 +738,8 @@ function alnHantar_(me, kod) {
     if (k.batch) k.hist = (k.hist || []).concat([{batch: k.batch, trays: (k.trays || []).length, hingga: lama, hantar: k.tHantar || '', inv: (k.inv || {}).no || '', rm: k.rm}]);
     delete k.inv; delete k.minta; delete k.tHantar; delete k.tTerima; delete k.tkh;
     const due = new Date(Date.now() + 288e5 + Number(s.due) * 864e5);
-    Object.assign(k, {aligner: true, batch: nb, setDari: dari, setHingga: hingga, trays: Array(hingga - dari + 1).fill(0), arch: U && L ? 'UL' : U ? 'U' : 'L', rm: rm_(biji * Number(s.alnRm) + (nb === 1 && !p.ref ? rahang * Number(s.alnAks) : 0) + planRm), biji: biji,
+    const hr = k.hr = k.hr || {tray: Number(s.alnRm), aks: Number(s.alnAks)};
+    Object.assign(k, {aligner: true, batch: nb, setDari: dari, setHingga: hingga, trays: Array(hingga - dari + 1).fill(0), arch: U && L ? 'UL' : U ? 'U' : 'L', rm: rm_(biji * hr.tray + (nb === 1 && !p.ref ? rahang * hr.aks : 0) + planRm), biji: biji,
       due: due.getUTCDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][due.getUTCMonth()], sum: (p.ref ? 'Refinement' : 'Aligner') + ' · Batch ' + nb + ' · Set ' + dari + '–' + hingga + ' · ' + (U && L ? 'Upper + Lower' : U ? 'Upper only' : 'Lower only') + (planRm ? ' · Treatment plan RM' + planRm : ''), team: {D: '', P: '', F: ''}, chk: [], foto: false, qcNota: ''});
     p.st = 'prod'; tukarSt_(me, k, 'prod'); kesLetak_(k, r); nota = 'Batch ' + nb + ' (set ' + dari + '–' + hingga + ') sent to the lab'; log_(me, 'Aligner', kod + ' · ' + nota + ' · RM ' + k.rm);
   });
@@ -774,11 +776,11 @@ function alnBuat_(me, kod, apa) {
 function alnBaru_(me, k, o, luar, foto) {
   const s = set_(), ref = o.svc === 'Refinement' ? String(o.ref || '').split(' ')[0] : '', p = {st: 'new', fee: Number(s.fee) || 0, slip: false, mula: hariIni_(), U: '', L: '', ipr: '', att: '', link: '', nota: '', rev: 0, fail: []};
   if (o.svc === 'Aligner planning' && (o.cc || []).indexOf('Midline Correction') >= 0 && !(o.mid === 'Upper' || o.mid === 'Lower' || o.mid === 'Others' && String(o.midR || '').trim())) throw new Error('Answer: which midline to follow?');
-  Object.assign(p, fotoSimpan_(me, k.kod, foto));
+  k.hr = {tray: Number(s.alnRm), aks: Number(s.alnAks)}; Object.assign(p, fotoSimpan_(me, k.kod, foto));
   if (o.svc === 'Refinement') {
     const r = kesCari_(ref); if (!r || r.d.email !== me.email || !r.d.plan) throw new Error('Choose the existing aligner case'); if (r.d.tamat && r.d.tamat.kod) throw new Error('Refinement ' + r.d.tamat.kod + ' is already running for this patient');
     p.ref = ref; p.pus = (Number(r.d.plan.pus) || 0) + 1; if (p.pus <= Number(s.alnRef)) p.fee = 0;   // refinement pertama termasuk dalam harga plan
-    r.d.tamat = {t: hariIni_(), kod: k.kod, oleh: me.nama}; delete r.d.minta; kesLetak_(r.d, r);
+    if (r.d.hr) k.hr = r.d.hr; r.d.tamat = {t: hariIni_(), kod: k.kod, oleh: me.nama}; delete r.d.minta; kesLetak_(r.d, r);
   }
   if (k.urg) p.fee = rm_(p.fee * 1.3); if (luar && p.fee > 0) { p.st = 'pay'; p.mula = ''; }
   k.st = 'plan'; k.plan = p; k.rm = p.fee;
