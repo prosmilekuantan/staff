@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ms"><head><script>window.PS_DIR="bdl";window.PS_HOME="lab.html?app=1";</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PROSmile Marketing</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111111">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<script src="../js/config.js"></script><script src="../js/api.js"></script><script src="../js/laju.js"></script><script src="../js/giliran.js"></script><script src="../js/lock.js"></script>
+<script>// Belum login / tiada akses Marketing / app terkunci → ke skrin utama dulu.
+const _s = Sess.get();
+if (!_s || !_s.sids.marketing || !Lock.isOpen()) { sessionStorage.setItem('psReturn', 'marketing.html' + location.hash); location.replace('./'); }
+function onRelock() { sessionStorage.setItem('psReturn', 'marketing.html' + location.hash); location.replace('./'); }</script>
+<link rel="stylesheet" href="../css/staf.css">
+<link rel="stylesheet" href="../marketing/style.css">
+<link rel="stylesheet" href="../css/shell.css">
+<script src="../js/shell/menu.js"></script><script src="../js/shell/user.js"></script><script src="../js/shell/draw.js"></script><script src="../js/shell/phone.js"></script><script src="../js/shell/noti.js"></script><script src="../js/shell/modul.js"></script>
+</head>
+<body><div class="app"><div id="root"><div class="empty">Memuatkan…</div></div></div>
+<div class="toast" id="toast"></div><div class="busy" id="busy"></div>
+<script src="../marketing/core.js"></script>
+<script src="../marketing/live.js"></script>
+<script src="../marketing/review.js"></script>
+<script src="../marketing/semak.js"></script>
+<script src="../marketing/ringkasan.js"></script>
+<script src="../marketing/setting.js"></script>
+<script src="../marketing/prestasi.js"></script>
+<script src="../marketing/planner.js"></script>
+<script src="../marketing/simpan.js"></script>
+<script src="../marketing/archive.js"></script>
+<script src="../marketing/meeting.js"></script>
+<script src="../marketing/shoot.js"></script>
+<script src="../marketing/langkah.js"></script>
+<script src="../marketing/naik.js"></script>
+<script src="../marketing/kitar.js"></script>
+<script src="../marketing/google.js"></script>
+<script src="../marketing/app.js"></script>
+<script>PS.modul('marketing'); start();</script>
+</body></html>

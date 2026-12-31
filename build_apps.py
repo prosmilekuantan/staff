@@ -22,6 +22,7 @@ APPS = {  # folder: (launcher di root, manifest asal, ikon, nama di skrin login)
     'plan': ('planner.html', 'manifest-planner.json', 'planner', 'BDL <span>Planner</span>'),
     'admin': ('mgr.html', 'manifest-mgr.json', 'mgr', 'PRO<span>Smile</span> Admin'),
     'akaun': ('akn.html', 'manifest-akn.json', 'akn', 'PRO<span>Smile</span> Accounting'),   # V105: Accounting install sendiri
+    'bdl': ('lab.html', 'manifest-lab.json', 'lab', 'BDL <span>Lab</span>'),   # app Lab install sendiri (Dr, staf lab, owner)
 }
 PAGES = sorted(f for f in os.listdir(ROOT) if f.endswith('.html'))
 ATTR = re.compile(r'''(\b(?:src|href)=)(["'])([^"'#]*?)\2''')
@@ -73,7 +74,7 @@ for folder, (launcher, man, ik, jenama) in APPS.items():
             t = t.replace('../icon-192.png', '../icon-%s-192.png' % ik).replace('../apple-touch-icon.png', '../apple-touch-icon-%s.png' % ik)
             t = t.replace('PRO<span>Smile</span> Staf', jenama).replace('<title>PROSmile Staf</title>', '<title>%s</title>' % nama)
             t = t.replace('content="PROSmile Staf"', 'content="%s"' % nama)
-            if folder == 'plan':
+            if folder in ('plan', 'bdl'):
                 t = t.replace('Klinik Pergigian PROSmile Kuantan', 'Bobby Dental Lab')
         if p == 'marketing.html' and folder == 'mkt':  # terus rupa Marketing, tiada kilasan header Owner
             t = t.replace('<body>', '<body class="mkapp"><style>body.mkapp .ps-side,body.mkapp .ps-top,body.mkapp .ps-pl,body.mkapp .ps-bot{display:none!important}</style>', 1)

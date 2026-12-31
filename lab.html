@@ -22,7 +22,9 @@ button,input,select,textarea{font-family:inherit}button{cursor:pointer}
 </style>
 <script src="js/config.js"></script><script src="js/api.js"></script><script src="js/lock.js"></script>
 <script>
-if (localStorage.getItem('psLabLatih') !== '1' && !(typeof psLatihOn === 'function' && psLatihOn())) {
+// Dibuka dalam browser: guna folder app Lab sendiri (bdl/), supaya install jadi app BDL Lab, bukan Staf. Dari dalam app Staf: kekal.
+if (!window.PS_DIR && !/[?&]app=1/.test(location.search) && !matchMedia('(display-mode: standalone)').matches && !navigator.standalone) location.replace('bdl/lab.html' + location.search + location.hash);
+else if (localStorage.getItem('psLabLatih') !== '1' && !(typeof psLatihOn === 'function' && psLatihOn())) {
   if (Sess.get() && (!Sess.get().sids.staf || (APP_CONFIG.API.pusat && Sess.get().pusat !== APP_CONFIG.API.pusat))) Sess.clear();
   if (!Sess.get() || !Lock.isOpen()) { sessionStorage.setItem('psReturn', 'lab.html' + location.search + location.hash); location.replace('./'); }
 }
