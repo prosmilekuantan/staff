@@ -64,6 +64,7 @@ button,input,select,textarea{font-family:inherit}
     </sc-if>
     <sc-if value="{{isStatus}}" hint-placeholder-val="{{ false }}">
       <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px"><sc-for list="{{kiraSt}}" as="c" hint-placeholder-count="3"><div style="background: #fff; border-radius: 14px; padding: 10px 4px; text-align: center"><div style="font-size: 20px; font-weight: 900">{{c.n}}</div><div style="font-size: 10.5px; font-weight: 800; color: #555">{{c.l}}</div></div></sc-for></div>
+      <sc-if value="{{alnOn}}" hint-placeholder-val="{{ false }}"><button onClick="{{alnGo}}" style="width: 100%; min-height: 60px; background: #fff; border-radius: 16px; padding: 12px 14px; border: {{alnBd}}; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left"><span><span style="font-weight: 900; font-size: 15px">Aligner patients</span><br><span style="font-size: 12.5px; color: #555">{{alnTeks}}</span></span><span style="font-weight: 900; color: #7a5f00">Open ›</span></button></sc-if>
       <sc-if value="{{planOn}}" hint-placeholder-val="{{ false }}"><div style="background: #fff; border-radius: 16px; padding: 12px 14px; border: 1.5px solid #d4af37"><div style="font-weight: 900">Aligner plans to review · {{planN}}</div><div style="font-size: 12px; color: #555">Watch the simulation, then approve or ask for changes.</div>
         <sc-for list="{{planRev}}" as="k" hint-placeholder-count="1"><div style="border-top: 1px solid #f0f0f0; padding: 10px 0; display: flex; flex-direction: column; gap: 7px">
           <div><div style="font-weight: 800; font-size: 14px">{{k.kod}} · {{k.p}}</div><div style="font-size: 12px; color: #555">{{k.d}}</div></div>
@@ -216,7 +217,7 @@ const nJaw = a => a === 'Upper + Lower' ? 2 : a ? 1 : 0;
 const tSort = o => Object.keys(o).map(Number).sort((a, b) => a - b);
 // ---------- pecahan harga ----------
 const pecahan = () => { const R = [];
-  if ((F.sub === 'cloud' || F.sub === 'stl') && !(F.dept === 'Fixed' && F.fx.svc === 'Design')) R.push(['Printed model (scan digital)', 20]);
+  if (((F.sub === 'cloud' || F.sub === 'stl') && !(F.dept === 'Fixed' && F.fx.svc === 'Design')) && ['Aligner planning', 'Refinement'].indexOf(F.dept === 'Ortho' ? F.or.svc : '') < 0) R.push(['Printed model (scan digital)', 20]);
   if (F.asal === 'luar' && F.pulang === 'Courier' && F.dept) R.push(['Return courier (actual cost)', 0]);
   if (F.dept === 'Fixed') { const tg = tSort(F.fx.teeth);
     if (tg.length && F.fx.svc === 'Design') R.push(['Design (' + tg.length + ' × RM50)', tg.length * 50]);
@@ -234,8 +235,8 @@ const pecahan = () => { const R = [];
   if (F.dept === 'Ortho') { const o = F.or, n = nJaw(o.arch);
     if (o.svc === 'Retainer' && o.rt === 'Essix' && n) { R.push(['Essix standard × ' + n, 50 * n]); if (o.add.length) R.push(['Custom Essix (' + o.add.length + ' teeth × RM80)', o.add.length * 80]); }
     if (o.svc === 'Retainer' && o.rt === 'Hawley' && n) { const L = o.diff && n === 2 ? [['Upper', o.hw], ['Lower', o.hwL]] : [[o.arch, o.hw, n]]; L.forEach(z => { const m = z[2] || 1, a = hwAddOf(z[1]), c = hwCompOf(z[1]); R.push(['Hawley ' + z[0] + (m > 1 ? ' (× ' + m + ')' : ''), 100 * m]); if (a) R.push(['  Add-on ' + a + ' × RM25' + (m > 1 ? ' × ' + m : ''), a * 25 * m]); if (c) R.push(['  Component ' + c + ' × RM25' + (m > 1 ? ' × ' + m : ''), c * 25 * m]); }); }
-    if (o.svc === 'Aligner planning') R.push(['Treatment plan', 300]);
-    if (o.svc === 'Refinement') R.push(['Refinement treatment plan', 300]); }
+    if (o.svc === 'Aligner planning' && F.asal === 'luar') R.push(['Treatment plan', 300]);
+    if (o.svc === 'Refinement' && F.asal === 'luar') R.push(['Refinement treatment plan', 300]); }
   if (F.dueMode === 'Urgent' && F.urg && R.length) R.push(['Urgent (+30%)', Math.round(R.reduce((a, r) => a + (r[2] ? 0 : r[1]), 0) * 0.3)]);
   return R; };
 const PR = pecahan(), jum = PR.reduce((a, r) => a + (r[2] ? 0 : r[1]), 0);
@@ -257,7 +258,7 @@ const B = [], tajuk = t => B.push({ isTajuk: true, t, al: 'left' }), chips = (t,
 const siap = id => btn('Next section ↓', () => upF({ ok: okSet(id, true) }), false);
 // --- langkah 2: case submission ---
 if (F.step === 2) {
-  q('sub', F.sub ? { model: 'Physical model', stl: 'Upload STL', cloud: 'Cloud sharing' }[F.sub] : '', () => { tajuk('How are you sending this case?'); chips('', (F.asal === 'luar' ? [['model', 'Physical model'], ['stl', 'Upload STL'], ['cloud', 'Cloud sharing']] : [['model', 'Physical model'], ['cloud', 'Cloud sharing']]).map(x => chip(x[1], F.sub === x[0], () => upF({ sub: x[0] }))), true); if (F.sub === 'model' && F.asal !== 'luar') note('Put the model / impression in the lab box at the clinic. The lab collects daily.'); });
+  q('sub', F.sub ? { model: 'Physical model', stl: 'Upload STL', cloud: 'Cloud sharing' }[F.sub] : '', () => { tajuk('How are you sending this case?'); chips('', (F.asal === 'luar' ? [['model', 'Physical model']].concat(this.updL ? [] : [['stl', 'Upload STL']], [['cloud', 'Cloud sharing']]) : [['model', 'Physical model'], ['cloud', 'Cloud sharing']]).map(x => chip(x[1], F.sub === x[0], () => upF({ sub: x[0] }))), true); if (F.sub === 'model' && F.asal !== 'luar') note('Put the model / impression in the lab box at the clinic. The lab collects daily.'); });
   q('kurier', F.ok.kurier ? (F.courier || F.track ? (F.courier || 'Courier') + (F.track ? ' · ' + F.track : '') : 'No courier details') : '', () => { tajuk('Courier details (optional)');
     input('Courier', F.courier, e => upF({ courier: e.target.value, edit: 'kurier' }), 'e.g. J&T, Pos Laju'); input('Tracking no.', F.track, e => upF({ track: e.target.value, edit: 'kurier' }), 'e.g. JT6300...');
     note('Disclaimer: BDL is not responsible for any damage or loss caused by the courier. Please pack the model / impression securely.', true); siap('kurier'); }, F.sub === 'model' && F.asal === 'luar');
@@ -342,7 +343,7 @@ if (F.step === 3 && F.dept === 'Ortho') { const o = F.or;
     q('afoto', o.fotoOk ? 'Photo set acknowledged' : '', () => { tajuk('Photos needed'); note('Occlusal (upper, lower) · Buccal (right, left, front) · Smile · Retracted smile · Profile (right, left) · OPG. Send them through WhatsApp or upload in the case.'); check("I'm aware of the photo requirements and will send all of them.", o.fotoOk, () => up('or', { fotoOk: !o.fotoOk })); }, !!o.ipr);
     q('acc', F.ok.acc ? o.cc.join(', ') : '', () => { tajuk('Chief complaint / objective (choose all that apply)'); chips('', CC.map(v => chip(v, o.cc.indexOf(v) >= 0, () => { const n2 = Object.assign({}, F, { edit: 'acc' }); n2.or = Object.assign({}, o, { cc: multi(o.cc, v) }); set({ f: n2 }); }))); if (o.cc.length) siap('acc'); }, o.fotoOk);
   }
-  if (o.svc === 'Refinement') q('aref', o.ref, () => { tajuk('Find the existing aligner case'); chips('', ['L0950 · Pesakit P · batch 2', 'L0901 · Pesakit Q · batch 3'].map(v => chip(v, o.ref === v, () => up('or', { ref: v })))); note('Submit the latest progress scan and photos with this refinement.'); });
+  if (o.svc === 'Refinement') q('aref', o.ref, () => { tajuk('Find the existing aligner case'); chips('', (this.alnRef ? this.alnRef(F.pN) : ['L0950 · Pesakit P · batch 2', 'L0901 · Pesakit Q · batch 3']).map(v => chip(v, o.ref === v, () => up('or', { ref: v })))); if (this.alnRef && !this.alnRef(F.pN).length) note('No aligner case of yours is running for this patient. Choose Aligner planning for a new patient.', true); note('Submit the latest progress scan and photos with this refinement.'); });
 }
 // --- tarikh siap: standard ikut turnaround, atau urgent dengan peratus peluang ---
 const tatHari = () => { const fx = F.fx, r = F.rm, o = F.or;
@@ -425,7 +426,7 @@ const PL = [['Fixed (per unit)', [['3D Printed crown / veneer / onlay / bridge',
 const plRows = []; PL.forEach(g => { plRows.push({ k: g[0], v: '', fs: '13px', fw: 900, c: '#b45309' }); g[1].forEach(r => plRows.push({ k: r[0], v: 'RM ' + r[1], fs: '13px', fw: 600, c: '#111' })); });
 const pcRows = PR.map(r => ({ k: r[0], v: r[2] ? 'Not available' : r[1] ? 'RM ' + r[1].toFixed(2) : 'quote', fs: '13px', fw: 600, c: r[2] ? '#b91c1c' : '#111' })).concat([{ k: 'Estimated total', v: 'RM ' + jum.toFixed(2), fs: '14px', fw: 900, c: '#111' }]);
 return {
-  planOn: PRV.length > 0, planN: PRV.length, planRev, lihatOn: !!s.lihat, lihatNama: s.lihat ? s.lihat.nama : '', lihatSrc: s.lihat ? s.lihat.src : '', tutupLihat: () => set({ lihat: null }),
+  alnOn: false, alnTeks: '', alnBd: '0', alnGo: () => {}, planOn: PRV.length > 0, planN: PRV.length, planRev, lihatOn: !!s.lihat, lihatNama: s.lihat ? s.lihat.nama : '', lihatSrc: s.lihat ? s.lihat.src : '', tutupLihat: () => set({ lihat: null }),
   nav, isHantar: tab === 'hantar', isStatus: tab === 'status', isTerima: tab === 'terima', isBil: tab === 'bil', isLagi: tab === 'lagi',
   formTajuk: F.redo ? 'Redo case' : 'Submit new case', redoOn: !!F.redo, redoKod: F.redo,
   langkah: ["Patient's info", 'Case submission', 'Case details', 'Review'].map((n, i) => ({ n, c: i < F.step ? '#d4af37' : i < (F.max || 1) ? '#f1d58a' : '#eee', f: i < (F.max || 1) ? '#111' : '#999', ol: i === F.step - 1 ? '2px solid #111' : 'none', ul: i < (F.max || 1) && i !== F.step - 1 ? 'underline' : 'none',

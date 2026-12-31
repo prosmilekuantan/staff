@@ -38,6 +38,7 @@ const TAB = {
 };
 // Nilai asal. Semua boleh diubah dalam Pusat Lab › Settings.
 const ASAL = {terms: 14, sla: 3, fee: 300, batch: 10, due: 7, invAwal: 'INV', invMula: 1001, kodMula: 1041, lambat: 7,
+  alnPct: 80, alnAwal: 2, alnHari: 10, alnAmbil: 6, alnRm: 50, alnAks: 200, alnRef: 1,
   hadDr: 1000, hadKlinik: 3000, hadHari: 30, tutup: {on: false, siapa: 'luar', hingga: '', teks: ''},
   dentTambah: 50, dentLama: 30,   // denture: tambahan atas kos lab setiap visit (RM) · amaran item siap tapi belum digunakan (hari)
   tier: [[5000, 500], [8000, 800], [10000, 1000]],
@@ -97,6 +98,7 @@ const API = {
   invSenarai: invSenarai_, invJana: invJana_, invJanaTerus: invJanaTerus_, invTolak: invTolak_, invTolakBatal: invTolakBatal_,
   invSlip: invSlip_, invSlipLihat: invSlipLihat_, invBayar: invBayar_, invIngat: invIngat_, invBatal: invBatal_, invPdf: invPdf_,
   klienPilih: klienPilih_, klienSenarai: klienSenarai_, klienSimpan: klienSimpan_, klienKawal: klienKawal_, labTutupSimpan: labTutupSimpan_,
+  alnHantar: alnHantar_, alnTrack: alnTrack_, alnBuat: alnBuat_,
   dentMuat: dentMuat_, dentSimpan: dentSimpan_, dentTakPerlu: dentTakPerlu_, dentHantar: dentHantar_, dentUndur: dentUndur_, dentBatal: dentBatal_,
   dentBayar: dentBayar_, dentBatalBayar: dentBatalBayar_, dentMinta: dentMinta_, dentLulus: dentLulus_
 };
@@ -185,8 +187,8 @@ const kesCari_ = kod => semua_('Kes').find(x => x.Kod === kod);
 function labMuat_(me) {
   perlu_(me.lab || me.dr, 'Lab');
   const ini = hariIni_(), set = set_(), had = me.lab ? 60 : 180;
-  const kes = semua_('Kes').filter(x => (me.lab || x.d.email === me.email) && (SELESAI_.indexOf(x.Status) < 0 || bezaHari_(x.d.tTerima || x.d.masa || ini, ini) <= had))
-    .map(x => Object.assign({}, x.d, {saya: x.d.email === me.email})).sort((a, b) => String(b.masa).localeCompare(String(a.masa)));
+  const kes = semua_('Kes').filter(x => (me.lab || x.d.email === me.email) && (SELESAI_.indexOf(x.Status) < 0 || (x.d.aligner && !x.d.tamat) || bezaHari_(x.d.tTerima || x.d.masa || ini, ini) <= had))
+    .map(x => Object.assign({}, x.d, {saya: x.d.email === me.email}, x.d.aligner ? {aln: alnStatus_(x.d, set)} : {})).sort((a, b) => String(b.masa).localeCompare(String(a.masa)));
   const shp = me.lab ? semua_('Shp').map(x => Object.assign({}, x.d, {hari: x.d.tBil ? bezaHari_(x.d.tBil, ini) : 0})).filter(x => x.st !== 'paid' || x.hari <= 90).reverse() : [];
   const bank = (set.syarikat || {}).bank || '', hantar = me.luar ? hantarBoleh_({luar: true, klinik: me.klinik, email: me.email}, set) : me.lab ? null : hantarBoleh_({luar: false}, set);
   if (!me.urus) delete set.syarikat; if (!me.lab) { delete set.tier; delete set.hadKlinik; }
@@ -220,7 +222,7 @@ function kesBaru_(me, x) {
   const k = {kod: kod, p: String(x.p).trim().slice(0, 120), i: String(x.i || '').slice(-4), dr: me.nama, email: me.email, klinik: klinik, dal: !luar, dept: x.dept, sum: String(x.sum || '').slice(0, 500), rm: rm_(x.rm),
     due: x.due || '', dueISO: x.dueISO || '', urg: !!x.urg, pct: Number(x.pct) || 0, sub: x.sub || '', file: x.sub === 'cloud', redo: redo, f: f, st: 'in', masa: kini_(), jejak: [['in', kini_(), me.nama]]};
   const o = f.or || {};
-  if (x.dept === 'Ortho' && o.svc === 'Aligner planning') { k.st = 'plan'; k.plan = {st: luar ? 'pay' : 'new', fee: luar ? Number(set_().fee) : 0, slip: false, mula: luar ? '' : hariIni_(), U: '', L: '', ipr: '', att: '', link: '', nota: '', rev: 0, fail: []}; }
+  if (x.dept === 'Ortho' && ['Aligner planning', 'Refinement'].indexOf(o.svc) >= 0) alnBaru_(me, k, o, luar);   // Aligner.gs
   if (dentKes_(k)) k.dent = '';   // denture: ikut visit plan, invois keluar pada hari item digunakan (Denture.gs)
   kesLetak_(k); log_(me, 'Kes baru', kod + ' · ' + k.p); return k;
 }
@@ -236,9 +238,10 @@ function kesUbah_(me, x) {
   if (stLama === 'qc' && stBaru === 'out') perlu_(me.owner, 'Pass QC');
   if (stBaru === 'received' && stLama !== 'received') throw new Error('Dr yang sahkan terima, bukan lab');
   if (x.plan && k.plan && k.plan.st === 'pay' && x.plan.st !== 'pay') perlu_(me.owner, 'Sahkan bayaran plan');
+  if (k.aligner && x.batch !== batch) { delete k.setDari; delete k.setHingga; }
   if (k.aligner && x.batch && batch && x.batch !== batch) k.hist = (k.hist || []).concat([{batch: batch, trays: (k.trays || []).length, hantar: k.tHantar || '', inv: (k.inv || {}).no || ''}]);   // batch lama disimpan, tak ditulis atas
   const invLama = k.aligner && x.batch !== batch ? null : k.inv, simpan = {}; KUNCI_SERVER_.forEach(m => { simpan[m] = k[m]; }); const rm = k.rm;
-  Object.keys(x).forEach(m => { if (KUNCI_SERVER_.indexOf(m) < 0 && m !== 'saya' && m !== 'st') k[m] = x[m]; });
+  Object.keys(x).forEach(m => { if (KUNCI_SERVER_.indexOf(m) < 0 && ALN_KUNCI_.indexOf(m) < 0 && m !== 'saya' && m !== 'st') k[m] = x[m]; });
   if (!me.urus) k.rm = rm;   // harga: owner / Ruby sahaja
   if (invLama) k.inv = invLama; else delete k.inv;
   if (stBaru === 'prod' && stLama === 'in') { k.tiket = 'queue'; k.team = k.team || {D: '', P: '', F: ''}; }   // Print station cetak tiket
@@ -260,7 +263,7 @@ function shpUbah_(me, x) {
 
 function labSetSimpan_(me, o) {
   perlu_(me.owner, 'Settings');
-  kunci_(() => { ['terms', 'sla', 'fee', 'batch', 'due', 'lambat', 'hadDr', 'hadKlinik', 'hadHari', 'dentTambah', 'dentLama', 'tier', 'syarikat'].forEach(k => { if (o && o[k] !== undefined) setSimpan_(k, o[k]); }); log_(me, 'Settings', Object.keys(o || {}).join(', ')); });
+  kunci_(() => { ['terms', 'sla', 'fee', 'batch', 'due', 'lambat', 'hadDr', 'hadKlinik', 'hadHari', 'dentTambah', 'dentLama', 'alnPct', 'alnAwal', 'alnHari', 'alnAmbil', 'alnRm', 'alnAks', 'alnRef', 'tier', 'syarikat'].forEach(k => { if (o && o[k] !== undefined) setSimpan_(k, o[k]); }); log_(me, 'Settings', Object.keys(o || {}).join(', ')); });
   return labMuat_(me);
 }
 /** Pindahkan kes daripada server Pusat lama (sekali). Kes yang dah ada tak disentuh. */
@@ -657,6 +660,96 @@ function dentBatal_(me, id, sebab) {
   return dentMuat_(me);
 }
 
+// PUSAT LAB · 9. Aligner: batch ikut pusingan 1 (80%), harga batch, tracking pesakit, refinement.
+// Pusingan 1 = 80% daripada plan (Settings). Lepas tu pesakit scan semula: Refinement (kes baru) atau, kalau on track, siapkan baki set asal.
+// k.pt = {mula, hari, beri, kini: {set, t}}   beri = set yang dah diberi kepada pesakit (sampai nombor ni)
+const ALN_KUNCI_ = ['pt', 'minta', 'tamat', 'setDari', 'setHingga', 'penuh', 'aln'];   // app tak boleh ubah terus
+
+/** Berapa set jumlah, dan sampai set berapa untuk pusingan 1. Refinement: siap semua terus. */
+function alnKira_(k, s) {
+  const p = k.plan || {}, n = Math.max(Number(p.U) || 0, Number(p.L) || 0), r = k.penuh || p.ref ? n : Math.max(1, Math.floor(n * Number(s.alnPct) / 100));
+  return {n: n, r1: Math.min(n, r), penuh: r >= n};
+}
+const alnHingga_ = (k, s) => k.batch ? Number(k.setHingga) || Math.min(alnKira_(k, s).n, k.batch * Number(s.batch)) : 0;
+
+/** Kedudukan pesakit hari ni dan apa yang perlu dibuat seterusnya. st: mula · ambil · batch · tunggu · scan · siap · ok · tamat */
+function alnStatus_(k, s) {
+  const ini = hariIni_(), z = alnKira_(k, s), pt = k.pt || {}, dibuat = alnHingga_(k, s), sampai = k.st === 'shipped' || k.st === 'received' ? dibuat : (k.hist || []).reduce((a, h) => Math.max(a, Number(h.hingga) || 0), 0);
+  const hari = Number(pt.hari) || Number(s.alnHari), beri = Number(pt.beri) || 0, asas = pt.kini && pt.kini.set ? pt.kini : {set: 1, t: pt.mula};
+  const kini = pt.mula ? Math.max(1, Math.min(z.n, asas.set + Math.max(0, Math.floor(bezaHari_(asas.t, ini) / hari)))) : 0, awal = Number(s.alnAwal);
+  const o = {n: z.n, r1: z.r1, penuh: z.penuh, dibuat: dibuat, sampai: sampai, beri: beri, kini: kini, hari: hari, mula: pt.mula || '', dari: beri + 1, hingga: Math.min(sampai, beri + Number(s.alnAmbil))};
+  if (kini) { const t = new Date(Date.parse(asas.t) + (kini - asas.set + 1) * hari * 864e5); o.tukar = kini < z.n ? t.toISOString().slice(0, 10) : ''; }
+  const bezaR = z.r1 - kini;
+  if (k.tamat) { o.st = 'tamat'; o.teks = k.tamat.kod ? 'Refinement started, case ' + k.tamat.kod : 'Treatment finished ' + k.tamat.t; }
+  else if (!sampai) { o.st = 'tunggu'; o.teks = 'Batch ' + k.batch + ' is in the lab'; }
+  else if (!pt.mula) { o.st = 'mula'; o.teks = 'Enter the start date and how many sets were given'; }
+  else if (z.penuh && kini >= z.n && beri >= z.n) { o.st = 'siap'; o.teks = 'On the last set, ' + z.n + '. Check and close the case, or send a refinement'; }
+  else if (sampai > beri && kini >= beri) { o.st = 'ambil'; o.teks = 'Collect sets ' + o.dari + ' to ' + o.hingga + ' now'; }
+  else if (!z.penuh && bezaR <= awal) { o.st = 'scan'; o.teks = bezaR > 0 ? 'Book the rescan. Round 1 ends at set ' + z.r1 : 'Round 1 finished at set ' + z.r1 + '. Rescan now'; }
+  else if (k.minta) { o.st = 'tunggu'; o.teks = 'Next batch asked by ' + k.minta.oleh + ', waiting for the planner'; }
+  else if (dibuat < z.r1 && kini >= dibuat - awal) { o.st = 'batch'; o.teks = 'Start the next batch. The last set made is ' + dibuat; }
+  else if (dibuat > sampai) { o.st = 'ok'; o.teks = 'Batch ' + k.batch + ' is in the lab'; }
+  else { o.st = 'ok'; o.teks = sampai > beri ? 'Sets ' + o.dari + ' to ' + sampai + ' are ready at the clinic' : 'On track'; }
+  return o;
+}
+
+/** Planner hantar batch seterusnya. Server kira set dan harga: tiada siapa perlu ingat. */
+function alnHantar_(me, kod) {
+  perlu_(me.owner, 'Send batch'); let nota = '';
+  kunci_(() => {
+    const r = kesCari_(kod); if (!r || !r.d.plan) throw new Error('Kes ' + kod + ' tak dijumpai'); const k = r.d, s = set_(), p = k.plan, z = alnKira_(k, s), lama = alnHingga_(k, s);
+    if (!z.n) throw new Error('Enter the number of aligners first'); if (!k.batch && p.st !== 'approved') throw new Error('The doctor has not approved this plan yet'); if (k.tamat) throw new Error('This round is closed');
+    if (k.batch && ['shipped', 'received'].indexOf(k.st) < 0) throw new Error('Batch ' + k.batch + ' is still in the lab');
+    if (lama >= z.r1) throw new Error(z.penuh ? 'All sets are made' : 'Round 1 is finished at set ' + z.r1 + '. Wait for the rescan');
+    const nb = (k.batch || 0) + 1, dari = lama + 1, hingga = Math.min(z.r1, lama + Number(s.batch)), U = Number(p.U) || 0, L = Number(p.L) || 0, kira = x => Math.max(0, Math.min(x, hingga) - dari + 1), biji = kira(U) + kira(L), rahang = (U ? 1 : 0) + (L ? 1 : 0);
+    if (k.batch) k.hist = (k.hist || []).concat([{batch: k.batch, trays: (k.trays || []).length, hingga: lama, hantar: k.tHantar || '', inv: (k.inv || {}).no || '', rm: k.rm}]);
+    delete k.inv; delete k.minta; delete k.tHantar; delete k.tTerima; delete k.tkh;
+    const due = new Date(Date.now() + 288e5 + Number(s.due) * 864e5);
+    Object.assign(k, {aligner: true, batch: nb, setDari: dari, setHingga: hingga, trays: Array(hingga - dari + 1).fill(0), arch: U && L ? 'UL' : U ? 'U' : 'L', rm: rm_(biji * Number(s.alnRm) + (nb === 1 && !p.ref ? rahang * Number(s.alnAks) : 0)), biji: biji,
+      due: due.getUTCDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][due.getUTCMonth()], sum: (p.ref ? 'Refinement' : 'Aligner') + ' · Batch ' + nb + ' · Set ' + dari + '–' + hingga + ' · ' + (U && L ? 'Upper + Lower' : U ? 'Upper only' : 'Lower only'), team: {D: '', P: '', F: ''}, chk: [], foto: false, qcNota: ''});
+    p.st = 'prod'; tukarSt_(me, k, 'prod'); kesLetak_(k, r); nota = 'Batch ' + nb + ' (set ' + dari + '–' + hingga + ') sent to the lab'; log_(me, 'Aligner', kod + ' · ' + nota + ' · RM ' + k.rm);
+  });
+  return Object.assign(labMuat_(me), {nota: nota});
+}
+const alnPunya_ = (me, kod) => { const r = kesCari_(kod); if (!r || !r.d.aligner) throw new Error('Aligner case not found'); if (!me.lab && r.d.email !== me.email) throw new Error('Kes ' + kod + ' bukan kes anda'); return r; };
+/** Rekod pesakit: tarikh mula, hari setiap set, set diberi, set sekarang. Lab atau Dr kes tu. */
+function alnTrack_(me, kod, o) {
+  perlu_(me.lab || me.dr, 'Aligner'); const tarikh = t => { if (!/^\d{4}-\d\d-\d\d$/.test(t)) throw new Error('Enter a date'); return t; };
+  kunci_(() => {
+    const r = alnPunya_(me, kod), k = r.d, s = set_(), a = alnStatus_(k, s), pt = k.pt = Object.assign({}, k.pt), apa = [];
+    if (o.mula !== undefined) { if (pt.mula !== o.mula) delete pt.kini; pt.mula = tarikh(o.mula); apa.push('mula ' + o.mula); }
+    if (o.hari !== undefined) { const h = Number(o.hari); if (!(h >= 5 && h <= 30)) throw new Error('Days per set: 5 to 30'); if (pt.hari !== h && pt.mula && a.kini) pt.kini = {set: a.kini, t: hariIni_()}; pt.hari = h; }
+    if (o.beri !== undefined) { const b = Math.round(Number(o.beri)); if (!(b >= 0 && b <= a.sampai)) throw new Error('Only sets up to ' + a.sampai + ' have left the lab'); pt.beri = b; apa.push('diberi sampai set ' + b); }
+    if (o.kini !== undefined) { const n = Math.round(Number(o.kini)); if (!(n >= 1 && n <= a.n)) throw new Error('Set 1 to ' + a.n); if (!pt.mula) throw new Error('Enter the start date first'); if (n !== a.kini) { pt.kini = {set: n, t: hariIni_()}; apa.push('kini set ' + n); } }
+    pt.log = (pt.log || []).concat(apa.length ? [[kini_(), me.nama, apa.join(', ')]] : []).slice(-40); kesLetak_(k, r);
+  });
+  return labMuat_(me);
+}
+/** apa: 'batch' (Dr minta batch seterusnya) · 'baki' (on track, siapkan baki set asal) · 'tutup' (rawatan siap) · 'buka' */
+function alnBuat_(me, kod, apa) {
+  perlu_(me.lab || me.dr, 'Aligner');
+  kunci_(() => {
+    const r = alnPunya_(me, kod), k = r.d, a = alnStatus_(k, set_());
+    if (apa === 'batch') { if (a.dibuat >= a.r1) throw new Error('All sets of this round are made'); k.minta = {t: hariIni_(), oleh: me.nama}; }
+    else if (apa === 'baki') { if (a.penuh) throw new Error('All sets are already in the plan'); k.penuh = true; k.minta = {t: hariIni_(), oleh: me.nama}; }
+    else if (apa === 'tutup') k.tamat = {t: hariIni_(), kod: '', oleh: me.nama};
+    else if (apa === 'buka') { if (k.tamat && k.tamat.kod) throw new Error('A refinement is already running'); delete k.tamat; }
+    else throw new Error('?');
+    kesLetak_(k, r); log_(me, 'Aligner ' + apa, kod);
+  });
+  return labMuat_(me);
+}
+/** Kes baru aligner / refinement → masuk Planner. Dipanggil oleh kesBaru_. */
+function alnBaru_(me, k, o, luar) {
+  const s = set_(), ref = o.svc === 'Refinement' ? String(o.ref || '').split(' ')[0] : '';
+  const p = {st: luar ? 'pay' : 'new', fee: luar ? Number(s.fee) : 0, slip: false, mula: luar ? '' : hariIni_(), U: '', L: '', ipr: '', att: '', link: '', nota: '', rev: 0, fail: []};
+  if (o.svc === 'Refinement') {
+    const r = kesCari_(ref); if (!r || r.d.email !== me.email || !r.d.plan) throw new Error('Choose the existing aligner case'); if (r.d.tamat && r.d.tamat.kod) throw new Error('Refinement ' + r.d.tamat.kod + ' is already running for this patient');
+    p.ref = ref; p.pus = (Number(r.d.plan.pus) || 0) + 1; r.d.tamat = {t: hariIni_(), kod: k.kod, oleh: me.nama}; delete r.d.minta; kesLetak_(r.d, r);
+  }
+  k.st = 'plan'; k.plan = p; k.rm = luar ? p.fee : 0;
+}
+
 // Practice mode Lab · data contoh + watak. Disambung selepas kod server oleh build_latih_lab.py.
 const KUNCI_DB = 'psPusatLabDB', ORANG = {owner: ['bobby@latih', 'Dr Bobby', 'owner', 'Ya'], ruby: ['ruby@latih', 'Ruby', 'manager', 'Ya'], staf: ['daus@latih', 'Daus', 'staf', 'Ya'], drlain: ['yasrin@latih', 'Dr Yasrin', 'dr', ''], drluar: ['amir@latih'], cs: ['wana@latih', 'Wana', 'staf', '']};
 function benih() {
@@ -682,7 +775,9 @@ function benih() {
   X('L0975', 'Patient V', 'Dr Amir', 'Klinik Mesra', 'Removable', 'Denture · Flexible · 10 teeth', 'received', 780, 26);
   const pl = (st, o) => Object.assign({st, fee: 0, slip: false, mula: h(2).slice(0, 10), U: '', L: '', ipr: '', att: '', link: '', nota: '', rev: 0, fail: []}, o || {});
   X('L1027', 'Patient AC', 'Dr Yasrin', 'PROSmile', 'Ortho', 'Aligner planning · Upper + Lower', 'plan', 0, 2, {plan: pl('new')}); X('L1022', 'Patient AE', 'Dr Bobby', 'PROSmile', 'Ortho', 'Aligner planning · Upper + Lower', 'plan', 0, 5, {plan: pl('review', {U: '18', L: '18', hantar: h(1).slice(0, 10), link: 'https://example.com/plan'})});
-  X('L1009', 'Patient P', 'Dr Bobby', 'PROSmile', 'Ortho', 'Aligner · Batch 2 · Upper + Lower', 'prod', 0, 6, {aligner: true, batch: 2, arch: 'UL', trays: [5, 5, 4, 3, 3, 3, 1, 1, 0, 0], hist: [{batch: 1, trays: 10, hantar: h(70), inv: ''}], plan: pl('prod', {U: '28', L: '26'})});
+  X('L1009', 'Patient P', 'Dr Bobby', 'PROSmile', 'Ortho', 'Aligner · Batch 2 · Upper + Lower', 'prod', 0, 6, {aligner: true, batch: 2, arch: 'UL', trays: [5, 5, 4, 3, 3, 3, 1, 1, 0, 0], setDari: 11, setHingga: 20, hist: [{batch: 1, trays: 10, hingga: 10, hantar: h(70), inv: ''}], pt: {mula: h(66).slice(0, 10), hari: 10, beri: 6}, plan: pl('prod', {U: '28', L: '26'})});
+  const al = (kod, p, dr, nb, dari, hingga, U, L, pt) => X(kod, p, dr, 'PROSmile', 'Ortho', 'Aligner · Batch ' + nb + ' · Set ' + dari + '–' + hingga + ' · Upper + Lower', 'received', 0, 20, {aligner: true, batch: nb, setDari: dari, setHingga: hingga, arch: 'UL', trays: Array(hingga - dari + 1).fill(5), inv: {no: 'INV0900', st: 'bayar', tolak: h(5).slice(0, 10)}, hist: nb > 1 ? [{batch: 1, trays: 10, hingga: 10, hantar: h(150), inv: ''}] : [], pt, plan: pl('prod', {U, L})});
+  al('L0940', 'Patient AL', 'Dr Bobby', 1, 1, 10, '20', '18', undefined); al('L0941', 'Patient AM', 'Dr Yasrin', 1, 1, 10, '22', '22', {mula: h(72).slice(0, 10), hari: 10, beri: 10}); al('L0942', 'Patient AN', 'Dr Bobby', 2, 11, 18, '23', '20', {mula: h(165).slice(0, 10), hari: 10, beri: 18}); al('L0943', 'Patient AO', 'Dr Bobby', 1, 1, 10, '24', '24', {mula: h(24).slice(0, 10), hari: 10, beri: 6});
   setSimpan_('kodAkhir', 1040); setSimpan_('shpAkhir', 113);
   [['S112', 'Klinik Mesra', 'Dr Amir', 'L0995', 'J&T JT6300098', 7], ['S113', 'Klinik Sinar', 'Dr Hana', 'L0990', 'J&T JT6300041', 28], ['S111', 'Klinik Mesra', 'Dr Amir', 'L0975', 'J&T JT6300022', 24]].forEach(s => letak_('Shp', {ID: s[0], Status: 'ready', Klinik: s[1], Ubah: kini_(), d: {id: s[0], klinik: s[1], dr: s[2], kes: [s[3]], cara: s[4], kurier: '', st: 'ready', slip: false, t: h(s[5])}}));
   const v = invJana_(me, {kod: 'L0990', kurier: 12}).inv, r = invCari_(v.no); r.d.t = h(20).slice(0, 10); invLetak_(r.d, r); const w = invJana_(me, {kod: 'L0980'}).inv; invTolak_(me, w.no, {t: h(3), dr: 'x', so: 'x'}); benihDenture(X, me, h); const z = invJana_(me, {kod: 'L0975', kurier: 8}).inv, rz = invCari_(z.no); rz.d.t = h(16).slice(0, 10); invLetak_(rz.d, rz); simpanDB();
@@ -697,8 +792,8 @@ function benihDenture(X, me, h) {
   const t = n => h(-n).slice(0, 10), id = dentSimpan_(me, {kes: ['L1033', 'L1034'], harga: 1200, visit: [{t: t(-13), stage: '1st impression', item: []}, {t: t(0), stage: '2nd impression', item: ['L1033', 'L1034']}, {t: '', stage: 'Try-in', item: []}, {t: '', stage: 'Issue', item: []}]}).id;
   dentHantar_(me, id, dentCari_(id).d.visit[0].id); const r = dentCari_(id); dentBayar_(me, id, r.d.visit[0].id, {rm: 100, cara: 'QR'}); const b = dentCari_(id); b.d.bayar[0].t = h(13); b.d.bayar[0].oleh = 'Wana'; dentLetak_(b.d, b);
 }
-function simpanDB() { try { localStorage.setItem(KUNCI_DB, JSON.stringify({v: 3, tab: TIRUAN.tab})); } catch (e) {} }
-function muatDB() { try { const z = JSON.parse(localStorage.getItem(KUNCI_DB) || 'null'); if (z && z.v === 3) { TIRUAN.tab = z.tab; return; } } catch (e) {} benih(); }
+function simpanDB() { try { localStorage.setItem(KUNCI_DB, JSON.stringify({v: 4, tab: TIRUAN.tab})); } catch (e) {} }
+function muatDB() { try { const z = JSON.parse(localStorage.getItem(KUNCI_DB) || 'null'); if (z && z.v === 4) { TIRUAN.tab = z.tab; return; } } catch (e) {} benih(); }
 muatDB();
 return {
   call(watak, fn, args) { MEMO_ = {}; muatDB(); if (!orang_('wana@latih')) letak_('Akses', {Email: 'wana@latih', Nama: 'Wana', Window: 'staf', Lab: '', Aktif: 'Ya'}); const me = bentukSaya_(orang_((ORANG[watak] || ORANG.owner)[0])), r = API[fn].apply(null, [me].concat(JSON.parse(JSON.stringify(args || [])))); simpanDB(); return JSON.parse(JSON.stringify(r === undefined ? null : r)); },

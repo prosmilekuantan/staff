@@ -41,8 +41,8 @@ if (tab === 'baru') {
     rows = PAY.map(k => row(k, { c: 'Planning fee RM ' + k.plan.fee, tag: k.plan.slip ? 'Slip uploaded' : 'Not paid', tbg: k.plan.slip ? '#e0e7ff' : '#fff7e0', tfg: k.plan.slip ? '#3730a3' : '#92400e',
       btn: k.plan.slip ? [B('Reject slip', () => { upP(k.kod, { slip: false }); this.say('Slip rejected. Dr notified.'); }, 'red'), B('Verify → start SLA ✓', () => { upP(k.kod, { st: 'new', mula: today }); this.say(k.kod + ' paid. Moved to Ready.'); }, 'gold', '2')]
         : [B('Remind Dr', () => this.say('Reminder noted for ' + k.dr)), B('Mark paid (cash / transfer)', () => { upP(k.kod, { st: 'new', mula: today, slip: true }); this.say(k.kod + ' marked paid. Moved to Ready.'); }, 'dark', '2')] })); }
-  else { tip = 'Paid cases. Open the STL, then start planning.';
-    rows = NEW.map(k => { const q = sla(k); return row(k, { c: (k.dal ? 'PROSmile case · no fee' : 'Fee paid RM ' + k.plan.fee) + ' · STL / scan from the form', tag: q[0], tbg: q[1], tfg: q[2], btn: [B('Open STL', () => this.say('Opens the scan link from the Dr form')), B('Start planning ›', () => { upP(k.kod, { st: 'doing' }); this.say(k.kod + ' moved to Planning'); }, 'gold', '2')] }); }); }
+  else { tip = 'Read the form, find the scan, then start planning.';
+    rows = NEW.map(k => { const q = sla(k); return row(k, { c: (k.plan.ref ? 'Refinement of ' + k.plan.ref + ' · ' : '') + (k.dal ? 'PROSmile case · no fee' : 'Fee paid RM ' + k.plan.fee), info: this.borangAln ? this.borangAln(k) : 'STL / scan from the form', tag: q[0], tbg: q[1], tfg: q[2], btn: [B('Start planning ›', () => { upP(k.kod, { st: 'doing' }); this.say(k.kod + ' moved to Planning'); }, 'gold', '2')] }); }); }
 }
 if (tab === 'doing') { tip = 'Fill in the plan, then send it to the doctor.';
   rows = by('doing').map(k => { const q = sla(k); return row(k, { c: k.plan.rev ? 'Revision ' + k.plan.rev + ' · Dr: "' + k.plan.komen + '"' : 'New plan', tag: q[0], tbg: q[1], tfg: q[2], info: k.plan.rev ? 'Dr asked for changes. Update the plan and send again.' : '', ibg: '#fff7e0', ifg: '#92400e',
@@ -53,19 +53,20 @@ if (tab === 'review') { tip = 'Waiting for the doctor. Record the reply here if 
   rows = by('review').map(k => row(k, { c: 'U ' + (k.plan.U || 0) + ' · L ' + (k.plan.L || 0) + ' aligners · sent ' + hari(k.plan.hantar) + ' day(s) ago', tag: k.plan.rev ? 'Revision ' + k.plan.rev : 'First plan', tbg: '#e0e7ff', tfg: '#3730a3',
     in: [{ l: 'Dr comment (if revision)', v: s.komen[k.kod] || '', ph: 'What the Dr wants changed', im: 'text', set: e => set({ komen: Object.assign({}, s.komen, { [k.kod]: e.target.value }) }) }],
     btn: [B('Remind', () => this.say('Reminder noted for ' + k.dr)), B('↩ Revision', () => { const c = (s.komen[k.kod] || '').trim(); if (!c) return this.say('Write the Dr comment first'); upP(k.kod, { st: 'doing', rev: (k.plan.rev || 0) + 1, komen: c }); this.say(k.kod + ' back to Planning'); }, 'red'), B('Dr approved ✓', () => { upP(k.kod, { st: 'approved' }); this.say(k.kod + ' approved'); }, 'gold')] })); }
-const kirim = (k, nb) => { const U = Number(k.plan.U) || 0, L = Number(k.plan.L) || 0, n = Math.max(U, L), b = Math.max(0, Math.min(SET.batch, n - (nb - 1) * SET.batch)), x = new Date(Date.now() + 288e5 + SET.due * 864e5);
+const pus1 = k => this.alnR1 ? this.alnR1(k) : Math.max(Number(k.plan.U) || 0, Number(k.plan.L) || 0);   // berhenti di sini sebelum rescan
+const kirim = (k, nb) => { if (this.hantarBatch) return this.hantarBatch(k); const U = Number(k.plan.U) || 0, L = Number(k.plan.L) || 0, n = Math.max(U, L), b = Math.max(0, Math.min(SET.batch, n - (nb - 1) * SET.batch)), x = new Date(Date.now() + 288e5 + SET.due * 864e5);
   upP(k.kod, { st: 'prod' }, { aligner: true, st: 'prod', batch: nb, arch: U && L ? 'UL' : U ? 'U' : 'L', trays: Array(b).fill(0), due: x.getUTCDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][x.getUTCMonth()], sum: 'Aligner · Batch ' + nb + ' · ' + (U && L ? 'Upper + Lower' : U ? 'Upper only' : 'Lower only'), team: { D: '', P: '', F: '' }, chk: [], foto: false });
   this.say('Batch ' + nb + ' (' + b + ' sets) sent to the lab'); };
 if (tab === 'approved') {
   const PRD = by('prod'), STL = { prod: 'in production', qc: 'waiting QC', out: 'packing', shipped: 'shipped', received: 'received by Dr' };
   pills = [{ id: '', n: 'To send · ' + by('approved').length }, { id: 'prod', n: 'In production · ' + PRD.length }].map(x => ({ n: x.n, bg: s.pp === x.id ? '#111' : '#fff', fg: s.pp === x.id ? '#d4af37' : '#111', bd: s.pp === x.id ? '#111' : '#ddd', go: () => set({ pp: x.id }) }));
   if (s.pp === 'prod') { tip = 'Send the next batch when the current one has been shipped.';
-    rows = PRD.map(k => { const n = Math.max(Number(k.plan.U) || 0, Number(k.plan.L) || 0), N = Math.ceil(n / SET.batch), b = k.batch || 1, siap = k.st === 'shipped' || k.st === 'received';
-      return row(k, { c: 'Batch ' + b + ' of ' + N + ' · ' + (STL[k.st] || k.st), tag: b >= N && siap ? 'All batches sent' : 'Batch ' + b + '/' + N, tbg: '#e0e7ff', tfg: '#3730a3',
-        btn: b < N ? [B(siap ? 'Send batch ' + (b + 1) + ' ›' : 'Batch ' + b + ' still in the lab', () => siap ? kirim(k, b + 1) : this.say('Wait until batch ' + b + ' is shipped'), siap ? 'gold' : '')] : [] }); }); }
+    rows = PRD.map(k => { const n = Math.max(Number(k.plan.U) || 0, Number(k.plan.L) || 0), r1 = pus1(k), N = Math.ceil(r1 / SET.batch), b = k.batch || 1, siap = k.st === 'shipped' || k.st === 'received';
+      return row(k, { c: 'Batch ' + b + ' of ' + N + ' · ' + (STL[k.st] || k.st) + (r1 < n ? ' · round 1 ends at set ' + r1 + ' of ' + n : ''), info: k.minta && siap ? (k.minta.oleh || 'Dr') + ' asked for the next batch' : '', ibg: '#fff7e0', ifg: '#92400e', tag: k.tamat ? 'Closed' : b >= N && siap ? (r1 < n ? 'Round 1 sent' : 'All batches sent') : 'Batch ' + b + '/' + N, tbg: '#e0e7ff', tfg: '#3730a3',
+        btn: b < N && !k.tamat ? [B(siap ? 'Send batch ' + (b + 1) + ' ›' : 'Batch ' + b + ' still in the lab', () => siap ? kirim(k, b + 1) : this.say('Wait until batch ' + b + ' is shipped'), siap ? 'gold' : '')] : [] }); }); }
   else { tip = 'Send approved plans to the lab. Batch 1 is created for the lab staff.';
-  rows = by('approved').map(k => { const U = Number(k.plan.U) || 0, L = Number(k.plan.L) || 0, n = Math.max(U, L), b = Math.min(SET.batch, n);
-    return row(k, { c: 'U ' + U + ' · L ' + L + ' aligners · ' + Math.ceil(n / SET.batch) + ' batch(es) of ' + SET.batch, tag: 'Approved', tbg: '#dcfce7', tfg: '#166534',
+  rows = by('approved').map(k => { const U = Number(k.plan.U) || 0, L = Number(k.plan.L) || 0, n = Math.max(U, L), r1 = pus1(k);
+    return row(k, { c: 'U ' + U + ' · L ' + L + ' aligners · make ' + r1 + ' of ' + n + ' sets first, in ' + Math.ceil(r1 / SET.batch) + ' batch(es)', tag: 'Approved', tbg: '#dcfce7', tfg: '#166534',
       btn: [B('Send batch 1 to production ›', () => kirim(k, 1), 'gold')] }); }); } }
 const done = PL.filter(k => k.plan.st === 'approved' || k.plan.st === 'prod'), revAvg = done.length ? (done.reduce((a, k) => a + (k.plan.rev || 0), 0) / done.length).toFixed(1) : '0';
 const ubahSet = (k, l) => { const v = window.prompt(l, SET[k]); if (v === null) return; const n = Number(v); if (!(n > 0 && n < 10000)) return this.say('Enter a number'); set({ set: Object.assign({}, SET, { [k]: n }) }); this.say(l + ' saved'); };

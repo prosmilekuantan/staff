@@ -7,21 +7,22 @@ const plLuar = k => /cocr|zirconia|e\.?max|pfm|pfz|ceramic/i.test(k.sum || ''); 
 const PL_LKH = {Fixed: ['Design', 'Print / mill', 'Finishing'], Removable: ['Setup', 'Processing', 'Finishing'], Ortho: ['Model', 'Forming', 'Trim & polish'], Luar: ['STL sent', 'Partner making', 'Back at lab']};
 const PL_ALS = ['Download STL', 'Print model', 'Thermoform', 'Trim', 'Polish'];
 PLB.kes = f => PLB.d.kes.filter(k => plAl(k) === (PLB.sisi === 'al') && f(k));
+/** Sidebar ikut bahagian. [bahagian, [[menu, nama, nombor merah, sisi]]]. Tiada suis: setiap benda ada tempat sendiri. */
 PLB.menuL = function () {
-  const me = PLB.d.me, al = PLB.sisi === 'al', n = st => PLB.kes(k => k.st === st).length, M = [['in', 'Case in', n('in')]];
-  if (al) M.push(['plan', 'Planning', 0]); M.push(['prod', 'Production', 0]); if (al) M.push(['track', 'Patient tracking', 0, 1]);
-  M.push(['ship', 'Shipment', PLB.d.kes.filter(k => k.st === 'out').length], ['inv', 'Invoices', PLB.nInv || 0], ['klien', 'Clients', 0], ['stock', 'Stock ↗', 0]);
-  if (me.urus) M.push(['akaun', 'Accounting ↗', 0]); if (me.owner) M.push(['set', 'Settings', 0]); return M;
+  const me = PLB.d.me, K = PLB.d.kes, al = K.filter(plAl), n = f => K.filter(f).length;
+  return [['Lab', [['in', 'Case in', n(k => k.st === 'in'), 'lab'], ['prod', 'Production', 0, 'lab']]],
+    ['Aligner', [['plan', 'Planning', al.filter(k => k.st === 'plan' && k.plan && (['new', 'approved'].indexOf(k.plan.st) >= 0 || (k.plan.st === 'pay' && k.plan.slip))).length, 'al'], ['prod', 'Production', 0, 'al'], ['track', 'Patient tracking', ALN.perlu(K).length, 'al']]],
+    ['Lab + Aligner', [['ship', 'Shipment', n(k => k.st === 'out')], ['inv', 'Invoices', PLB.nInv || 0], ['klien', 'Clients', 0]]],
+    ['Opens another app', [['stock', 'Stock ↗', 0]].concat(me.urus ? [['akaun', 'Accounting ↗', 0]] : [])]].concat(me.owner ? [['', [['set', 'Settings', 0]]]] : []);
 };
 PLB.lukis = function () {
-  const d = PLB.d, me = d.me, M = PLB.menuL(); if (!M.some(m => m[0] === PLB.menu)) PLB.menu = 'in';
-  const T = {in: ['Case in', PLB.sisi === 'al' ? 'Aligner forms from doctors' : 'Lab forms from doctors, except aligner'], plan: ['Planning', 'Follows the Planner app. View only here.'], prod: ['Production', ''], ship: ['Shipment', 'Lab and aligner cases go out from one list'], inv: ['Invoices', 'One case, one invoice, no matter who issues it'], klien: ['Clients', 'Who pays, and which doctors are under each payor'], set: ['Settings', 'Change any number here']}[PLB.menu];
-  document.getElementById('pl').innerHTML = '<nav class="pl-m"><h1><small>BDL</small>Pusat Lab</h1>' + M.map((m, i) => (m[0] === 'ship' ? '<h3>Shared by Lab and Aligner</h3>' : '') + '<button data-m="' + m[0] + '"' + (PLB.menu === m[0] ? ' class="on"' : '') + (m[3] ? ' disabled title="Next phase"' : '') + '><i>' + (i + 1) + '</i><span>' + m[1] + (m[3] ? ' (next)' : '') + '</span>' + (m[2] ? '<em>' + m[2] + '</em>' : '') + '</button>').join('') +
+  const d = PLB.d, me = d.me, G = PLB.menuL(), semua = [].concat(...G.map(g => g[1])); if (!semua.some(m => m[0] === PLB.menu && (!m[3] || m[3] === PLB.sisi))) { PLB.menu = 'in'; PLB.sisi = 'lab'; }
+  const al = PLB.sisi === 'al', T = {in: ['Case in', 'Lab forms from doctors. Aligner forms go to Planning.'], plan: ['Aligner · Planning', 'New aligner and refinement forms, until the doctor approves the plan'], prod: al ? ['Aligner · Production', 'By batch'] : ['Production', 'Lab cases, except aligner'], track: ['Aligner · Patient tracking', 'Which set each patient is on, and what to do next'], ship: ['Shipment', 'Lab and aligner cases go out from one list'], inv: ['Invoices', 'One case, one invoice, no matter who issues it'], klien: ['Clients', 'Who pays, and which doctors are under each payor'], set: ['Settings', 'Change any number here']}[PLB.menu];
+  document.getElementById('pl').innerHTML = '<nav class="pl-m"><h1><small>BDL</small>Pusat Lab</h1>' + G.map(g => (g[0] ? '<h3>' + g[0] + '</h3>' : '<hr>') + g[1].map(m => '<button data-m="' + m[0] + '"' + (m[3] ? ' data-sd="' + m[3] + '"' : '') + (PLB.menu === m[0] && (!m[3] || m[3] === PLB.sisi) ? ' class="on" aria-current="page"' : '') + '><span>' + m[1] + '</span>' + (m[2] ? '<em>' + m[2] + '</em>' : '') + '</button>').join('')).join('') +
     '<footer>' + labE(me.nama) + (labLatihOn() ? '<br>Practice as' + [['owner', 'Owner'], ['ruby', 'Ruby'], ['staf', 'Daus']].map(w => '<button data-w="' + w[0] + '"' + (LabInv.watak === w[0] ? ' class="on"' : '') + '>' + w[1] + '</button>').join('') : '') + '</footer></nav>' +
     '<main class="pl-v">' + (labLatihOn() ? '<div class="pl-lt"><span>PRACTICE MODE · sample cases on this device only. Nothing is sent to the lab.</span><button class="pl-b" data-lr>Reset</button><button class="pl-b k" data-lk>Go live</button></div>' : '') +
-    '<div class="pl-h"><div><h2>' + T[0] + '</h2><p>' + T[1] + '</p></div><div class="pl-w">' + [['lab', 'Lab'], ['al', 'Aligner']].map(s => '<button data-s="' + s[0] + '"' + (PLB.sisi === s[0] ? ' class="on"' : '') + '>' + s[1] + '</button>').join('') + '</div></div><div id="plI" style="display:flex;flex-direction:column;gap:16px"></div></main>';
-  PLB.on('[data-m]', b => { const m = b.dataset.m; if (m === 'stock') { location.href = 'stock.html#inv'; return; } if (m === 'akaun') { localStorage.setItem('akBiz', 'lab'); location.href = 'akaun.html#lab'; return; } PLB.menu = m; PLB.pilih = ''; PLB.lukis(); });
-  PLB.on('[data-s]', b => { PLB.sisi = b.dataset.s; PLB.menu = 'in'; PLB.pilih = ''; try { localStorage.setItem('plSisi', PLB.sisi); } catch (e) {} PLB.lukis(); });
+    '<div class="pl-h"><div><h2>' + T[0] + '</h2><p>' + T[1] + '</p></div></div><div id="plI" style="display:flex;flex-direction:column;gap:16px"></div></main>';
+  PLB.on('[data-m]', b => { const m = b.dataset.m; if (m === 'stock') { location.href = 'stock.html#inv'; return; } if (m === 'akaun') { localStorage.setItem('akBiz', 'lab'); location.href = 'akaun.html#lab'; return; } PLB.menu = m; if (b.dataset.sd) { PLB.sisi = b.dataset.sd; try { localStorage.setItem('plSisi', PLB.sisi); } catch (e) {} } PLB.pilih = ''; PLB.lukis(); });
   PLB.on('[data-w]', async b => { LabInv.watak = b.dataset.w; await PLB.muat(); }); PLB.on('[data-lr]', async () => { (await labEnjin()).semula(); PLB.muat(); }); PLB.on('[data-lk]', () => { localStorage.setItem('psLabLatih', '0'); location.reload(); });
   const I = document.getElementById('plI'); PLB.V[PLB.menu](I);
 };

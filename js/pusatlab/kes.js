@@ -1,7 +1,7 @@
 // Pusat Lab · Case in, Planning, Production, Shipment.
 const plKe = k => k.sum + (k.urg ? '' : '');
 PLB.V.in = function (I) {
-  const L = PLB.kes(k => k.st === 'in'); PLB.pil.in = PLB.pil.in || 'tunggu';
+  const L = PLB.d.kes.filter(k => k.st === 'in'); PLB.pil.in = PLB.pil.in || 'tunggu';
   const P = PLB.pills('in', [['an', 'Analysis'], ['tunggu', 'Pending acceptance · ' + L.length]]);
   if (PLB.pil.in === 'an') { I.innerHTML = P + PLB.analisa(); return PLB.pilOn('in'); }
   const k = L.find(x => x.kod === PLB.pilih) || L[0];
@@ -12,9 +12,11 @@ PLB.V.in = function (I) {
   PLB.on('[data-ac]', () => k.file ? PLB.simpan(k, {st: 'prod', sg: 0, team: {D: '', P: '', F: ''}}, k.kod + ' accepted. The job ticket prints at the print station.') : PLB.say('The model or files are not here yet'));
 };
 PLB.V.plan = function (I) {
-  const N = {pay: 'Waiting for plan fee', new: 'Ready to plan', doing: 'Planning', review: 'Dr is reviewing', approved: 'Approved, waiting for planner to send batch 1'}, L = PLB.kes(k => k.st === 'plan' && k.plan);
-  I.innerHTML = L.length ? L.map(k => '<div class="pl-r"><div><b>' + labE(k.kod + ' · ' + k.p) + '</b><small>' + labE(k.dr + (k.plan.U || k.plan.L ? ' · U ' + (k.plan.U || 0) + ' · L ' + (k.plan.L || 0) : '')) + '</small></div><span class="li-p" style="background:#fff7e0;color:#7a3d0a">' + (N[k.plan.st] || k.plan.st) + '</span></div>').join('') : '<div class="li-e">No plan in progress.</div>';
+  const N = {pay: ['Waiting for plan fee', '#f0f0f0', '#333'], new: ['Ready to plan', '#fee2e2', '#991b1b'], doing: ['Planning', '#fff7e0', '#7a3d0a'], review: ['Dr is reviewing', '#e0e7ff', '#3730a3'], approved: ['Approved, send batch 1', '#fee2e2', '#991b1b']}, U = {new: 0, approved: 1, doing: 2, review: 3, pay: 4}, me = PLB.d.me, L = PLB.kes(k => k.st === 'plan' && k.plan).sort((a, b) => U[a.plan.st] - U[b.plan.st]);
+  I.innerHTML = (L.length ? L.map(k => { const n = N[k.plan.st] || [k.plan.st, '#f0f0f0', '#333']; return '<div class="pl-r"><div><b>' + labE(k.kod + ' · ' + k.p) + '</b><small>' + labE(k.dr + ' · ' + k.klinik + ' · ' + (k.plan.ref ? 'Refinement of ' + k.plan.ref : 'New plan') + (k.plan.U || k.plan.L ? ' · U ' + (k.plan.U || 0) + ' · L ' + (k.plan.L || 0) : '')) + '</small></div><span class="li-p" style="background:' + n[1] + ';color:' + n[2] + '">' + n[0] + '</span></div>'; }).join('') : '<div class="li-e"><b>No plan in progress</b><br>A new aligner form from a doctor appears here.</div>') +
+    (me.owner ? '<p class="pl-ke"><b>To plan or send batch 1:</b> use the <b>BDL Planner app</b>. <a href="planner.html" target="_blank" rel="noopener">Go to Planner</a></p>' : '');
 };
+PLB.V.track = function (I) { I.innerHTML = '<div id="alP"></div>'; ALN.papar(document.getElementById('alP'), {kes: PLB.d.kes, me: PLB.d.me, set: PLB.d.set, say: PLB.say, terima: PLB.terima, refine: k => PLB.say('The doctor sends the refinement in the BDL Lab app: Submit › Ortho › Refinement')}); };
 PLB.V.prod = function (I) {
   if (PLB.sisi === 'al') return PLB.aligner(I);
   const A = PLB.kes(k => k.st === 'prod' || k.st === 'qc'), D = A.filter(k => !plLuar(k)), X = A.filter(plLuar); PLB.pil.prod = PLB.pil.prod || 'dlm'; const L = PLB.pil.prod === 'dlm' ? D : X, me = PLB.d.me;
@@ -29,7 +31,7 @@ PLB.V.prod = function (I) {
 };
 /** Aligner ikut batch: rekod batch lama kekal. */
 PLB.aligner = function (I) {
-  const L = PLB.kes(k => k.aligner), me = PLB.d.me, k = L.find(x => x.kod === PLB.pilih) || L[0]; if (!k) { I.innerHTML = '<div class="li-e">No aligner batch yet. Batches start from the Planner app.</div>'; return; }
+  const L = PLB.kes(k => k.aligner && ['prod', 'qc', 'out'].indexOf(k.st) >= 0), me = PLB.d.me, k = L.find(x => x.kod === PLB.pilih) || L[0]; if (!k) { I.innerHTML = '<div class="li-e">No aligner batch yet. Batches start from the Planner app.</div>'; return; }
   const N = {prod: 'in production', qc: 'waiting QC', out: 'ready to pack', shipped: 'shipped', received: 'received by Dr'}, tr = PLB.tanda[k.kod] || k.trays || [], T = tr.map(Number), siap = T.length && T.every(v => v >= PL_ALS.length), ubah = tr !== k.trays && PLB.tanda[k.kod];
   I.innerHTML = '<div class="pl-g" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"><div class="pl-l">' + L.map(x => '<button class="pl-i' + (x === k ? ' on' : '') + '" data-k="' + labE(x.kod) + '"><b>' + labE(x.p) + '</b><small>' + labE(x.kod + ' · ' + x.dr) + '</small>Batch ' + x.batch + ' · ' + (N[x.st] || x.st) + '</button>').join('') + '</div><section class="pl-c" style="grid-column:span 2"><h3>' + labE(k.kod + ' · ' + k.p) + '</h3><p>' + labE(k.dr) + (k.plan ? ' · U ' + (k.plan.U || 0) + ' · L ' + (k.plan.L || 0) : '') + '</p>' +
     (k.hist || []).map(h => '<div class="pl-d"><span>Batch ' + h.batch + '</span><b>✓ Done · ' + h.trays + ' sets' + (h.hantar ? ' · shipped ' + labTk(h.hantar) : '') + (h.inv ? ' · ' + labE(h.inv) : '') + '</b></div>').join('') +

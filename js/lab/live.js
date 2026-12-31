@@ -38,6 +38,14 @@ function labLive(Base, jenis) {
     async pilihAsal(a) { if (a !== 'luar' || !LabInv.ada() || LAB.klinikL) return; try { LAB.klinikL = (await labApi('klienPilih')).klinik; this.setState({}); } catch (e) { LAB.klinikL = []; } }
     async semakKlinik(n) { try { const r = await labApi('klienPilih', n); (LAB.stK = LAB.stK || {})[n.trim().toLowerCase()] = r.status; this.setState({}); } catch (e) {} }
     masaSt(k, j) { const c = k._c || k, N = [['in'], ['prod'], ['qc', 'out'], ['shipped'], ['received']][j] || [], x = (c.jejak || []).filter(y => N.indexOf(y[0]) >= 0).pop(); return x ? labTk(x[1]) + ', ' + String(x[1]).slice(11, 16) : ''; }
+    /** Kes aligner Dr ni yang boleh dihantar refinement. Nama pesakit dalam borang didahulukan. */
+    alnRef(nama) { const q = String(nama || '').trim().toLowerCase(), L = (this.state.kes || []).map(k => k._c || k).filter(k => k.plan && k.aligner && !(k.tamat && k.tamat.kod)), P = q ? L.filter(k => k.p.toLowerCase() === q) : []; return (P.length ? P : L).map(k => k.kod + ' · ' + k.p); }
+    /** Dari Patient tracking: buka borang Refinement yang dah siap diisi pesakit dan kes asal. */
+    refine(k) { const f = this.kosong(); Object.assign(f, { asal: k.dal === false ? 'luar' : 'prosmile', klinik: k.dal === false ? k.klinik : '', pN: k.p, pI: k.i || '', step: 2, max: 2, dept: 'Ortho' }); f.or = Object.assign({}, f.or, { svc: 'Refinement', ref: k.kod + ' · ' + k.p }); this.setState({ tab: 'hantar', buka: '', f }); this.say('Refinement form opened. Choose how you send the new scan.'); }
+    // ---------- Planner: pusingan 1 dan batch dikira server (Aligner.gs) ----------
+    alnR1(k) { const n = Math.max(Number(k.plan.U) || 0, Number(k.plan.L) || 0), p = Number((LAB.set || {}).alnPct); return k.aln ? k.aln.r1 : k.penuh || k.plan.ref || !p ? n : Math.max(1, Math.floor(n * p / 100)); }
+    borangAln(k) { const f = k.f || {}, o = f.or || {}, t = Object.keys(o.teeth || {}); return ['Scan: ' + (f.sub === 'cloud' ? (f.cloud || 'scanner') + ' cloud' : 'physical model'), o.arch, o.ipr ? 'IPR ' + o.ipr : '', t.length ? t.map(n => n + ' ' + o.teeth[n]).join(', ') : '', (o.cc || []).join(', '), f.nota].filter(Boolean).join(' · '); }
+    async hantarBatch(k) { if (this._sibuk) return; this._sibuk = true; try { const d = await labApi('alnHantar', k.kod); this._terima(d); this.say(d.nota); } catch (e) { this.say(/Fungsi tiada/.test(e.message) ? 'Server update needed: paste the new Pusat Lab files first' : e.message); } this._sibuk = false; }
     /** Updates sebenar: perubahan status kes 14 hari lepas. */
     updL() {
       const N = { prod: 'Lab accepted the case', qc: 'In quality check', out: 'Passed QC, ready to send', shipped: 'On the way. Confirm when you receive it' }, had = new Date(Date.now() - 14 * 864e5 + 288e5).toISOString().slice(0, 10), baca = labLS('psLabBaca') || '', L = [];
@@ -114,6 +122,7 @@ function labLive(Base, jenis) {
         tukarWin: () => { const O = ['owner', 'dr', 'luar', 'staf'], k = this.luarTetap ? 'luar' : jenis; labWin(lat ? O[(O.indexOf(k) + 1) % 4] : 'owner'); }
       });
       if (jenis === 'dr' && typeof DV !== 'undefined') DV.kad(v);
+      if (jenis === 'dr' && typeof ALN !== 'undefined') { const K = (this.state.kes || []).map(k => k._c || k), S = ALN.senarai(K).filter(k => k.aln.st !== 'tamat'), P = ALN.perlu(K).length; Object.assign(v, { alnOn: S.length > 0, alnBd: P ? '1.5px solid #d4af37' : '0', alnTeks: P ? P + ' need action · ' + S.length + ' patient' + (S.length > 1 ? 's' : '') : S.length + ' on track', alnGo: () => ALN.bukaDr(this) }); }
       if (jenis === 'dr') {
         const tk = v.openInbox, inbox = (v.inTabs || [])[1], lu = this.luarTetap;
         Object.assign(v, { drNama: nama, tukar: () => { if (labUji()) return this.say('Test page: only the Lab and Denture screens work here'); location.href = 'staf.html#utama'; }, openInbox: () => { tk(); setTimeout(() => labLS('psLabBaca', new Date(Date.now() + 288e5).toISOString().slice(0, 16).replace('T', ' ')), 0); },
