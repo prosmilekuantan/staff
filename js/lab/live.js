@@ -43,10 +43,8 @@ function labLive(Base, jenis) {
     alnRef(nama) { const q = String(nama || '').trim().toLowerCase(), L = (this.state.kes || []).map(k => k._c || k).filter(k => k.plan && k.aligner && !(k.tamat && k.tamat.kod)), P = q ? L.filter(k => k.p.toLowerCase() === q) : []; return (P.length ? P : L).map(k => k.kod + ' · ' + k.p); }
     /** Dari Patient tracking: buka borang Refinement yang dah siap diisi pesakit dan kes asal. */
     refine(k) { const f = this.kosong(); Object.assign(f, { asal: k.dal === false ? 'luar' : 'prosmile', klinik: k.dal === false ? k.klinik : '', pN: k.p, pI: k.i || '', step: 2, max: 2, dept: 'Ortho' }); f.or = Object.assign({}, f.or, { svc: 'Refinement', ref: k.kod + ' · ' + k.p }); this.setState({ tab: 'hantar', buka: '', f }); this.say('Refinement form opened. Choose how you send the new scan.'); }
-    // ---------- Planner: pusingan 1 dan batch dikira server (Aligner.gs) ----------
-    alnR1(k) { const n = Math.max(Number(k.plan.U) || 0, Number(k.plan.L) || 0), p = Number((LAB.set || {}).alnPct); return k.aln ? k.aln.r1 : k.penuh || k.plan.ref || !p ? n : Math.max(1, Math.floor(n * p / 100)); }
-    borangAln(k) { const f = k.f || {}, o = f.or || {}, t = Object.keys(o.teeth || {}); return ['Scan: ' + (f.sub === 'cloud' ? (f.cloud || 'scanner') + ' cloud' : 'physical model'), o.arch, o.ipr ? 'IPR ' + o.ipr : '', t.length ? t.map(n => n + ' ' + o.teeth[n]).join(', ') : '', (o.cc || []).join(', '), o.mid && (o.cc || []).indexOf('Midline Correction') >= 0 ? 'MIDLINE: ' + (o.mid === 'Others' ? o.midR : 'follow ' + o.mid.toLowerCase()) : '', f.nota].filter(Boolean).join(' · '); }
-    async hantarBatch(k) { if (this._sibuk) return; this._sibuk = true; try { const d = await labApi('alnHantar', k.kod); this._terima(d); this.say(d.nota); } catch (e) { this.say(/Fungsi tiada/.test(e.message) ? 'Server update needed: paste the new Pusat Lab files first' : e.message); } this._sibuk = false; }
+    // ---------- Planner phone: ingatan sahaja. Kerja dibuat di Pusat Lab › Aligner › Planning (js/pusatlab/plan.js) ----------
+    borangAln(k) { return FOTO.borang(k).join(' · '); }
     /** Updates sebenar: perubahan status kes 14 hari lepas. */
     updL() {
       const N = { prod: 'Lab accepted the case', qc: 'In quality check', out: 'Passed QC, ready to send', shipped: 'On the way. Confirm when you receive it' }, had = new Date(Date.now() - 14 * 864e5 + 288e5).toISOString().slice(0, 10), baca = labLS('psLabBaca') || '', L = [];
@@ -106,9 +104,7 @@ function labLive(Base, jenis) {
     naikFoto(L, ubah) { FOTO.banyak(L, ubah, m => this.say(m)); }
     ubahFoto(slot, v, semua, aksi) { FOTO.ubah(slot, v, semua, aksi); }
     lihatFoto(k) { FOTO.galeri(k); }
-    sediaPlan(k) { PLANV.sedia(k, this); }
     bukaPlan(k) { PLANV.buka(k); }
-    kurangPlan(k) { return PLANV.kurang(k); }
     bukaChat(kod) { if (LAB.me && LAB.me.luar) { window.open('https://wa.me/601120510944?text=' + encodeURIComponent(labNama() + (kod ? ' · ' + kod : '') + ': '), '_blank'); return; } if (LAB.latih) return this.setState({ chat: kod, msgs: [] }); location.href = 'staf.html#chat'; }
     labSet() { return LAB.set || {}; }
     jualBulan() {

@@ -3,6 +3,8 @@ const FOTO = {
   susun: ['Occlusal upper', 'Occlusal lower', 'Buccal right', 'Buccal left', 'Buccal front', 'Smile', 'Retracted smile', 'Profile right', 'Profile left', 'OPG'],
   /** Nama yang dipapar (nama simpanan kekal supaya kes lama masih boleh dibaca). */
   nama: s => ({Smile: 'Front, neutral smile', 'Retracted smile': 'Front, retracted smile'})[s] || s,
+  /** Isi borang aligner dari Dr, satu perkara satu baris. */
+  borang(k) { const f = k.f || {}, o = f.or || {}, t = Object.keys(o.teeth || {}); return ['Scan: ' + (f.sub === 'cloud' ? (f.cloud || 'scanner') + ' cloud' : 'physical model'), o.arch, o.ipr ? 'IPR ' + o.ipr : '', t.length ? t.map(n => n + ' ' + o.teeth[n]).join(', ') : '', (o.cc || []).join(', '), o.mid && (o.cc || []).indexOf('Midline Correction') >= 0 ? 'MIDLINE: ' + (o.mid === 'Others' ? o.midR : 'follow ' + o.mid.toLowerCase()) : '', f.nota].filter(Boolean); },
   /** Baca gambar → jpeg sisi panjang maksimum px. */
   async kecil(file, px, q) {
     let b; try { b = await createImageBitmap(file, {imageOrientation: 'from-image'}); } catch (e) { throw new Error('Cannot read ' + file.name + '. Use a JPG or PNG photo.'); }

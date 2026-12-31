@@ -18,7 +18,8 @@ const Utilities = {
   getUuid: () => (Math.random().toString(16).slice(2, 10).padEnd(8, '0') + (++_uid).toString(16) + Date.now().toString(16) + Math.random().toString(16).slice(2) + '00000000000000').slice(0, 32),
   base64Decode: s => s, base64Encode: s => s, newBlob: (b, t, n) => ({b, t, n, getAs: () => ({getBytes: () => 'PDF:' + b}), getContentType: () => t, getBytes: () => b, getDataAsString: () => b})
 };
-const DriveApp = {getFolderById: () => ({createFile: b => { const id = 'F' + Date.now().toString(36) + (++_uid); TIRUAN.fail[id] = b; return {getId: () => id}; }}), getFileById: id => ({getBlob: () => TIRUAN.fail[id]})};
+const _folder = () => ({getId: () => 'f', createFolder: _folder, createFile: b => { const id = 'F' + Date.now().toString(36) + (++_uid); TIRUAN.fail[id] = b; return {getId: () => id}; }});
+const DriveApp = {getFolderById: _folder, getFileById: id => ({getBlob: () => TIRUAN.fail[id], setTrashed: () => { delete TIRUAN.fail[id]; }})};
 const Logger = {log: () => {}};
 
 const OWNER = [];
@@ -232,7 +233,7 @@ function kesBaru_(me, x) {
   if (x.dept === 'Ortho' && ['Aligner planning', 'Refinement'].indexOf(o.svc) >= 0) alnBaru_(me, k, o, luar, x.foto);   // Aligner.gs
   if (dentKes_(k)) k.dent = '';   // denture: ikut visit plan, invois keluar pada hari item digunakan (Denture.gs)
   kesLetak_(k); log_(me, 'Kes baru', kod + ' · ' + k.p);
-  if (k.plan) noti_(me, notiOwner_(), 'planbaru', 'New aligner form', kod + ' from ' + me.nama); else noti_(me, notiLab_(), 'kesbaru', k.urg ? 'New case · URGENT' : 'New case', kod + ' from ' + me.nama);
+  if (k.plan) noti_(me, notiOwner_(), 'planbaru', k.plan.ref ? 'Refinement requested' : 'New aligner case', kod + ' from ' + me.nama + (k.plan.ref ? ' · refinement of ' + k.plan.ref : '')); else noti_(me, notiLab_(), 'kesbaru', k.urg ? 'New case · URGENT' : 'New case', kod + ' from ' + me.nama);
   return k;
 }
 /** Tukar status + rekod masa setiap peringkat (untuk Analysis: di mana kes tersangkut). */
@@ -764,7 +765,7 @@ function alnBuat_(me, kod, apa) {
   perlu_(me.lab || me.dr, 'Aligner');
   kunci_(() => {
     const r = alnPunya_(me, kod), k = r.d, a = alnStatus_(k, set_());
-    if (apa === 'batch') { if (a.dibuat >= a.r1) throw new Error('All sets of this round are made'); k.minta = {t: hariIni_(), oleh: me.nama}; }
+    if (apa === 'batch') { if (a.dibuat >= a.r1) throw new Error('All sets of this round are made'); k.minta = {t: hariIni_(), oleh: me.nama}; noti_(me, notiOwner_(), 'aln', 'Next batch requested', kod + ' · ' + me.nama); }
     else if (apa === 'tutup') k.tamat = {t: hariIni_(), kod: '', oleh: me.nama};
     else if (apa === 'buka') { if (k.tamat && k.tamat.kod) throw new Error('A refinement is already running'); delete k.tamat; }
     else throw new Error('?');
@@ -789,7 +790,7 @@ function alnBaru_(me, k, o, luar, foto) {
 function alnIngat_(me) {
   const p = PropertiesService.getScriptProperties(), ini = hariIni_(); if (p.getProperty('ALN_HARI') === ini) return; p.setProperty('ALN_HARI', ini); const s = set_();
   const L = semua_('Kes').filter(r => r.d.aligner && !r.d.tamat && r.d.email).map(r => ({r: r, a: alnStatus_(r.d, s)})).filter(x => { const g = (x.r.d.pt || {}).ing; return ['scan', 'batch'].indexOf(x.a.st) >= 0 && !(g && g.st === x.a.st && bezaHari_(g.t, ini) < 7); }); if (!L.length) return;
-  kunci_(() => L.forEach(x => { const r = kesCari_(x.r.Kod), k = r.d; k.pt = Object.assign({}, k.pt, {ing: {st: x.a.st, t: ini}}); kesLetak_(k, r); noti_({email: ''}, [k.email], 'aln', x.a.st === 'batch' ? 'Aligner: next batch' : x.a.lewat ? 'Refinement is late' : 'Aligner: rescan and refinement', k.kod + ' · open Status › Aligner patients'); }));
+  kunci_(() => L.forEach(x => { const r = kesCari_(x.r.Kod), k = r.d; k.pt = Object.assign({}, k.pt, {ing: {st: x.a.st, t: ini}}); kesLetak_(k, r); noti_({email: ''}, [k.email], 'aln', x.a.st === 'batch' ? 'Aligner: next batch' : x.a.lewat ? 'Refinement is late' : 'Aligner: rescan and refinement', k.kod + ' · open Status › Aligner patients'); if (x.a.st === 'batch') noti_({email: ''}, notiOwner_(), 'aln', 'Aligner: next batch', k.kod + ' · make the STL for the next batch'); }));
 }
 
 // PUSAT LAB · 10. Noti: push notification ke phone (percuma, tanpa Firebase).
@@ -924,6 +925,43 @@ function gcm_(kunci, iv, data) {
   for (let i = 0; i < out.length; i += 16) serap(out.slice(i, i + 16));
   const n = out.length * 8; serap([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, (n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255]);
   const t0 = E(kira(1)), h = y.toString(16).padStart(32, '0'); return out.concat(t0.map((x, i) => x ^ parseInt(h.substr(i * 2, 2), 16)));
+}
+
+// PUSAT LAB · 12. STL aligner: planner upload ikut batch, staf lab download di Production. Letak fail ni PALING BAWAH dalam project.
+// k.stl = {nombor batch: [{i: id Drive, n: nama, b: saiz asal, z: 1 kalau dimampatkan}]}. Fail duduk dalam Drive › Pusat Lab › STL.
+ALN_KUNCI_.push('stl');   // app tak boleh ubah terus
+API.stlNaik = stlNaik_; API.stlAmbil = stlAmbil_; API.stlBuang = stlBuang_;
+
+function stlFolder_() {
+  const p = PropertiesService.getScriptProperties(), id = p.getProperty('FOLDER_STL'); if (id) try { return DriveApp.getFolderById(id); } catch (e) {}
+  const f = folder_().createFolder('STL'); p.setProperty('FOLDER_STL', f.getId()); return f;
+}
+/** STL yang diupload sekarang untuk batch mana: batch 1 kalau belum hantar, batch seterusnya kalau yang lama dah keluar. */
+const stlBatch_ = k => !k.batch ? 1 : ['shipped', 'received'].indexOf(k.st) >= 0 ? k.batch + 1 : k.batch;
+const stlKes_ = kod => { const r = kesCari_(kod); if (!r || !r.d.plan) throw new Error('Case not found'); return r; };
+const stlTrash_ = id => { try { DriveApp.getFileById(id).setTrashed(true); } catch (e) {} };
+
+/** o = {n: nama, b: saiz asal, z: dimampatkan}. Nama sama = ganti yang lama. */
+function stlNaik_(me, kod, o, b64) {
+  perlu_(me.owner, 'Upload STL'); const n = String((o || {}).n || '').replace(/[\\/:*?"<>|]/g, ' ').slice(0, 60);
+  if (!/\.(stl|zip|3mf|obj|ply)$/i.test(n)) throw new Error(n + ': STL, 3MF, OBJ, PLY or ZIP only'); if (!b64 || b64.length > 38e6) throw new Error(n + ' is too large');
+  stlKes_(kod); const id = stlFolder_().createFile(Utilities.newBlob(Utilities.base64Decode(b64), o.z ? 'application/gzip' : 'application/octet-stream', kod + ' ' + n + (o.z ? '.gz' : ''))).getId();
+  let ganti = [], hasil;
+  try { kunci_(() => {
+    const r = stlKes_(kod), k = r.d, B = stlBatch_(k), S = k.stl = Object.assign({}, k.stl), L = S[B] || []; if (L.filter(f => f.n !== n).length >= 80) throw new Error('80 files at most per batch. Use a ZIP');
+    ganti = L.filter(f => f.n === n).map(f => f.i); S[B] = L.filter(f => f.n !== n).concat([Object.assign({i: id, n: n, b: Math.round(Number(o.b)) || 0}, o.z ? {z: 1} : {})]); kesLetak_(k, r); hasil = {b: B, L: S[B]};
+  }); } catch (e) { stlTrash_(id); throw e; }
+  ganti.forEach(stlTrash_); return hasil;
+}
+function stlAmbil_(me, kod, id) {
+  perlu_(me.lab, 'STL'); const S = stlKes_(kod).d.stl || {}; if (!Object.keys(S).some(b => S[b].some(f => f.i === id))) throw new Error('File not found');
+  return Utilities.base64Encode(DriveApp.getFileById(id).getBlob().getBytes());
+}
+/** id kosong = buang semua STL batch tu. */
+function stlBuang_(me, kod, b, id) {
+  perlu_(me.owner, 'Remove STL'); let buang = [], hasil;
+  kunci_(() => { const r = stlKes_(kod), S = r.d.stl = Object.assign({}, r.d.stl), L = S[b] || []; buang = L.filter(f => !id || f.i === id).map(f => f.i); S[b] = L.filter(f => buang.indexOf(f.i) < 0); if (!S[b].length) delete S[b]; kesLetak_(r.d, r); hasil = {b: b, L: S[b] || []}; });
+  buang.forEach(stlTrash_); return hasil;
 }
 
 // Practice mode Lab · data contoh + watak. Disambung selepas kod server oleh build_latih_lab.py.

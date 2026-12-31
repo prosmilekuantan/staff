@@ -11,13 +11,13 @@ PLB.kes = f => PLB.d.kes.filter(k => plAl(k) === (PLB.sisi === 'al') && f(k));
 PLB.menuL = function () {
   const me = PLB.d.me, K = PLB.d.kes, al = K.filter(plAl), n = f => K.filter(f).length;
   return [['Lab', [['in', 'Case in', n(k => k.st === 'in'), 'lab'], ['prod', 'Production', 0, 'lab']]],
-    ['Aligner', [['plan', 'Planning', al.filter(k => k.st === 'plan' && k.plan && (['new', 'approved'].indexOf(k.plan.st) >= 0 || (k.plan.st === 'pay' && k.plan.slip))).length, 'al'], ['prod', 'Production', 0, 'al'], ['track', 'Patient tracking', ALN.perlu(K).length, 'al']]],
+    ['Aligner', [['plan', 'Planning', PLN.senarai().filter(x => x.s[0] === 'kau').length, 'al'], ['prod', 'Production', 0, 'al'], ['track', 'Patient tracking', ALN.perlu(K).length, 'al']]],
     ['Lab + Aligner', [['ship', 'Shipment', n(k => k.st === 'out')], ['inv', 'Invoices', PLB.nInv || 0], ['klien', 'Clients', 0]]],
     ['Opens another app', [['stock', 'Stock ↗', 0]].concat(me.urus ? [['akaun', 'Accounting ↗', 0]] : [])]].concat(me.owner ? [['', [['set', 'Settings', 0]]]] : []);
 };
 PLB.lukis = function () {
   const d = PLB.d, me = d.me, G = PLB.menuL(), semua = [].concat(...G.map(g => g[1])); if (!semua.some(m => m[0] === PLB.menu && (!m[3] || m[3] === PLB.sisi))) { PLB.menu = 'in'; PLB.sisi = 'lab'; }
-  const al = PLB.sisi === 'al', T = {in: ['Case in', 'Lab forms from doctors. Aligner forms go to Planning.'], plan: ['Aligner · Planning', 'New aligner and refinement forms, until the doctor approves the plan'], prod: al ? ['Aligner · Production', 'By batch'] : ['Production', 'Lab cases, except aligner'], track: ['Aligner · Patient tracking', 'Which set each patient is on, and what to do next'], ship: ['Shipment', 'Lab and aligner cases go out from one list'], inv: ['Invoices', 'One case, one invoice, no matter who issues it'], klien: ['Clients', 'Who pays, and which doctors are under each payor'], set: ['Settings', 'Change any number here']}[PLB.menu];
+  const al = PLB.sisi === 'al', T = {in: ['Case in', 'Lab forms from doctors. Aligner forms go to Planning.'], plan: ['Aligner · Planning', 'Plan, upload the simulation and STL, send to the doctor and to production'], prod: al ? ['Aligner · Production', 'By batch'] : ['Production', 'Lab cases, except aligner'], track: ['Aligner · Patient tracking', 'Which set each patient is on, and what to do next'], ship: ['Shipment', 'Lab and aligner cases go out from one list'], inv: ['Invoices', 'One case, one invoice, no matter who issues it'], klien: ['Clients', 'Who pays, and which doctors are under each payor'], set: ['Settings', 'Change any number here']}[PLB.menu];
   document.getElementById('pl').innerHTML = '<nav class="pl-m"><h1><small>BDL</small>Pusat Lab</h1>' + G.map(g => (g[0] ? '<h3>' + g[0] + '</h3>' : '<hr>') + g[1].map(m => '<button data-m="' + m[0] + '"' + (m[3] ? ' data-sd="' + m[3] + '"' : '') + (PLB.menu === m[0] && (!m[3] || m[3] === PLB.sisi) ? ' class="on" aria-current="page"' : '') + '><span>' + m[1] + '</span>' + (m[2] ? '<em>' + m[2] + '</em>' : '') + '</button>').join('')).join('') +
     '<footer>' + labE(me.nama) + (labLatihOn() ? '<br>Practice as' + [['owner', 'Owner'], ['ruby', 'Ruby'], ['staf', 'Daus']].map(w => '<button data-w="' + w[0] + '"' + (LabInv.watak === w[0] ? ' class="on"' : '') + '>' + w[1] + '</button>').join('') : '') + '</footer></nav>' +
     '<main class="pl-v">' + (labLatihOn() ? '<div class="pl-lt"><span>PRACTICE MODE · sample cases on this device only. Nothing is sent to the lab.</span><button class="pl-b" data-lr>Reset</button><button class="pl-b k" data-lk>Go live</button></div>' : '') +
@@ -26,7 +26,7 @@ PLB.lukis = function () {
   PLB.on('[data-w]', async b => { LabInv.watak = b.dataset.w; await PLB.muat(); }); PLB.on('[data-lr]', async () => { (await labEnjin()).semula(); PLB.muat(); }); PLB.on('[data-lk]', () => { localStorage.setItem('psLabLatih', '0'); location.reload(); });
   const I = document.getElementById('plI'); PLB.V[PLB.menu](I);
   // Owner juga seorang Dr: page ni untuk lab terima kes, jadi tunjuk di mana dia hantar kes sendiri.
-  if (me.owner && (PLB.menu === 'in' || PLB.menu === 'plan')) I.insertAdjacentHTML('beforebegin', '<p class="pl-ke"><b>Sending your own case?</b> This page is where the lab receives cases. Doctors send them from <b>BDL Dr › Submit</b>. <a href="' + (window.PS_DIR ? '../' : '') + 'bdldr/lab.html">Go to Submit</a></p>');
+  if (me.owner && PLB.menu === 'in') I.insertAdjacentHTML('beforebegin', '<p class="pl-ke"><b>Sending your own case?</b> This page is where the lab receives cases. Doctors send them from <b>BDL Dr › Submit</b>. <a href="' + (window.PS_DIR ? '../' : '') + 'bdldr/lab.html">Go to Submit</a></p>');
 };
 PLB.on = (s, f, akar) => (akar || document.getElementById('pl')).querySelectorAll(s).forEach(b => b.onclick = () => f(b));
 PLB.pills = (k, L) => '<div class="pl-p">' + L.map(x => '<button data-pil="' + x[0] + '"' + (PLB.pil[k] === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>').join('') + '</div>';
@@ -44,7 +44,7 @@ PLB.gagal = m => { document.getElementById('pl').innerHTML = '<div class="pl-c" 
 PLB.mula = async function () {
   if (labPcKaunter()) return PLB.gagal(LAB_PC_TEKS);
   if (!LabInv.ada()) return PLB.gagal(APP_CONFIG.LAB_UJI ? 'Pusat Lab is open to the owner first. Owner: log in again once to connect.' : 'The Pusat Lab server is not installed yet. You can try everything in Practice mode first.');
-  try { PLB.sisi = localStorage.getItem('plSisi') || 'lab'; } catch (e) {} const h = location.hash.slice(1); if (h === 'inv' || h === 'klien') PLB.menu = h;
+  try { PLB.sisi = localStorage.getItem('plSisi') || 'lab'; } catch (e) {} const h = location.hash.slice(1); if (h === 'inv' || h === 'klien') PLB.menu = h; if (h === 'plan') { PLB.menu = h; PLB.sisi = 'al'; }
   await PLB.muat(); if (PLB.d && PLB.d.me.owner && !labLatihOn()) labAksesHari();
-  setInterval(() => { if (!document.hidden && !document.querySelector('.lbL') && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName) && ['set', 'inv', 'klien'].indexOf(PLB.menu) < 0) PLB.muat(); }, 60000);
+  setInterval(() => { if (!document.hidden && !document.querySelector('.lbL') && !PLN.n && !STL.sibuk() && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName) && ['set', 'inv', 'klien'].indexOf(PLB.menu) < 0) PLB.muat(); }, 60000);
 };

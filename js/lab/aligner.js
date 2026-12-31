@@ -11,8 +11,8 @@ ALN.jalur = a => { const p = n => Math.min(100, n / a.n * 100) + '%'; return '<d
 ALN.butang = function (k, me) {
   const a = k.aln, saya = k.saya || me.lab;
   if (a.st === 'mula') return ['Enter start date', 'mula']; if (a.st === 'ambil') return ['Given sets ' + a.dari + '–' + a.hingga, 'beri'];
-  if (a.st === 'batch') return me.owner ? ['Send batch ' + (k.batch + 1), 'hantar'] : saya ? ['Ask for batch ' + (k.batch + 1), 'minta'] : null;
-  if (a.st === 'tunggu' && k.minta && me.owner && ['shipped', 'received'].indexOf(k.st) >= 0) return ['Send batch ' + (k.batch + 1), 'hantar'];
+  if (a.st === 'batch') return me.owner ? ['STL for batch ' + (k.batch + 1), 'hantar'] : saya ? ['Ask for batch ' + (k.batch + 1), 'minta'] : null;
+  if (a.st === 'tunggu' && k.minta && me.owner && ['shipped', 'received'].indexOf(k.st) >= 0) return ['STL for batch ' + (k.batch + 1), 'hantar'];
   if (a.st === 'scan') return [me.lab ? 'What to do' : 'Send refinement', 'scan']; if (a.st === 'siap') return ['Close the case', 'tutup']; return null;
 };
 /** o = {kes, me, terima(d), say(m), refine(k)} */
@@ -35,7 +35,7 @@ ALN.buat = async function (k, apa) {
     const x = await labTanya(k.p, a.mula ? k.kod + ' · correct the record' : 'Fill in on the day the attachments are bonded and the first sets are given.', F, 'Save'); if (!x) return; if (a.mula && x.kini === a.kini) delete x.kini; if (x.mula === a.mula) delete x.mula; return ALN.api('Saved', 'alnTrack', k.kod, x);
   }
   if (apa === 'beri') { const x = await labTanya('Sets given to ' + k.p, 'Sets ' + a.dari + ' to ' + a.sampai + ' are ready. Give up to ' + (a.hingga - a.beri) + ' at a time.', [{k: 'beri', l: 'Given up to set no.', t: 'number', v: String(a.hingga)}], 'Save'); return x && ALN.api('Saved: sets up to ' + x.beri, 'alnTrack', k.kod, x); }
-  if (apa === 'hantar') return confirm('Send batch ' + (k.batch + 1) + ' of ' + k.p + ' to the lab?') && ALN.api('Sent', 'alnHantar', k.kod);
+  if (apa === 'hantar') { PLB.menu = 'plan'; PLB.sisi = 'al'; PLB.pil.plan = 'kau'; PLB.pilih = k.kod; return PLB.lukis(); }   // STL dan hantar batch: satu tempat, Planning
   if (apa === 'minta') return confirm('Ask the lab to make batch ' + (k.batch + 1) + ' for ' + k.p + '?\n\nCheck first that the current sets fit well.') && ALN.api('Asked. The planner will send it to the lab.', 'alnBuat', k.kod, 'batch');
   if (apa === 'tutup') return confirm('Treatment finished for ' + k.p + '?') && ALN.api('Case closed', 'alnBuat', k.kod, 'tutup');
   if (apa === 'scan') {
