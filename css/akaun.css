@@ -120,3 +120,10 @@ body.ak-lab .ds-bdl{border-top-color:#14b8a6}
 
 /* Invois lab dalam Daily sale */
 .lb-c{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;width:100%;text-align:left;border:1.5px solid #ddd;background:#fff;border-radius:12px;padding:10px 12px;margin-top:8px;cursor:pointer;font:14px Inter,system-ui,sans-serif;color:#111}.lb-c:hover{border-color:#d4af37}.lb-c small{display:block;color:#555;font-size:12.5px}.lb-c em{grid-column:1/-1;font-style:normal;font-weight:800;font-size:12.5px;color:#7a3d0a}.lb-c em.ok{color:#166534}.lb-c:disabled{opacity:.5}.lbK summary{cursor:pointer;font-weight:700;padding:12px 0 2px;font-size:14px}
+/* V140: Daily sale lebih rapat; deduction 3 column (Lab | Procedure | Product) */
+.ds-dr{grid-template-columns:minmax(140px,1fr) minmax(200px,1.25fr) 85px 110px 80px 95px minmax(420px,2.6fr) 95px!important;column-gap:14px!important}
+@media(max-width:1500px){.ds-dr{grid-template-columns:minmax(110px,.9fr) minmax(160px,1.2fr) 80px 95px 72px 85px minmax(330px,2.4fr) 85px!important;column-gap:10px!important}}
+.ds-dr>div:nth-child(2) .ds-ln{justify-content:space-between;max-width:330px}
+.ds-d3{display:grid;grid-template-columns:1fr 1fr 1fr;column-gap:10px;min-height:22px;align-items:center;font-size:12.5px}
+.ds-d3>div{border-left:1px dashed #e4e2dc;padding-left:8px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ds-d3 .ds-lab{font-size:11px;padding:1px 7px;line-height:18px}
+.ds-d3h{font-size:11.5px;font-weight:700;color:#666}.ds-d3h span{border-left:1px dashed #d9d6cc;padding-left:8px}
