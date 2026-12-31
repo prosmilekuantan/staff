@@ -18,6 +18,7 @@ import json, os, re, shutil
 ROOT = os.path.dirname(os.path.abspath(__file__))
 APPS = {  # folder: (launcher di root, manifest asal, ikon, nama di skrin login)
     'owner': ('owner.html', 'manifest-owner.json', 'owner', 'PRO<span>Smile</span> Owner'),
+    'dr': ('dr.html', 'manifest-dr.json', 'dr', 'PRO<span>Smile</span> Dr'),   # Dr, dan Owner sebagai Dr (gaji sendiri, hantar kes)
     'mkt': ('mk.html', 'manifest-mk.json', 'mk', 'PRO<span>Smile</span> Marketing'),
     'plan': ('planner.html', 'manifest-planner.json', 'planner', 'BDL <span>Planner</span>'),
     'admin': ('mgr.html', 'manifest-mgr.json', 'mgr', 'PRO<span>Smile</span> Admin'),

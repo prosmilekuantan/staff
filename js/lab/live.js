@@ -118,7 +118,7 @@ function labLive(Base, jenis) {
         modeBtn: lat ? 'Go live' : 'Practice mode',
         modeTukar: () => { if (typeof psLatihOn === 'function' && psLatihOn()) return this.say('Practice mode is on in the Staff app. Turn it off there first.'); localStorage.setItem('psLabLatih', lat ? '0' : '1'); location.reload(); },
         latihReset: async () => { (await labEnjin()).semula(); location.reload(); },
-        winOn: jenis !== 'plan' && (lat || (!!(LAB.me && LAB.me.owner) && jenis !== 'owner')), winBtn: lat ? 'Switch view' : 'Owner view',
+        winOn: jenis !== 'plan' && window.PS_DIR !== 'dr' && (lat || (!!(LAB.me && LAB.me.owner) && jenis !== 'owner')), winBtn: lat ? 'Switch view' : 'Owner view',
         tukarWin: () => { const O = ['owner', 'dr', 'luar', 'staf'], k = this.luarTetap ? 'luar' : jenis; labWin(lat ? O[(O.indexOf(k) + 1) % 4] : 'owner'); }
       });
       if (jenis === 'dr' && typeof DV !== 'undefined') DV.kad(v);
@@ -155,7 +155,7 @@ async function labMula() {
   const akar = document.getElementById('lab');
   LAB.latih = labLatihOn();
   if (labPcKaunter()) { akar.innerHTML = '<div class="lbmsg"><b>Counter PC</b><p>' + LAB_PC_TEKS + '</p><button onclick="labLoginSemula()">Log in again</button><a href="staf.html#utama">Back to Staff app</a></div>'; return; }
-  const q = new URLSearchParams(location.search), pilih0 = q.get('win') || sessionStorage.getItem('psLabWin'), pilih = pilih0 === 'luar' ? 'dr' : pilih0, W = ['owner', 'dr', 'staf'];
+  const q = new URLSearchParams(location.search), pilih0 = window.PS_DIR === 'dr' ? 'dr' : q.get('win') || sessionStorage.getItem('psLabWin'), pilih = pilih0 === 'luar' ? 'dr' : pilih0, W = ['owner', 'dr', 'staf'];
   if (LAB.latih) LabInv.watak = !window.LAB_FORCE && pilih === 'staf' ? 'staf' : !window.LAB_FORCE && pilih0 === 'luar' ? 'drluar' : 'owner';   // watak latihan ikut window: Daus, atau Dr Bobby (owner + Dr)
   // Buka laju: kalau pernah buka, window keluar terus (borang boleh diisi), data masuk di belakang.
   const dulu = !LAB.latih && Sess.get() && (labMod() !== 'lab' || Sess.get().sids.lab) && labLS('psLabMe'), lekas = dulu && dulu.email && dulu.email === String(Sess.get().email || '').toLowerCase(); let segera = null;
