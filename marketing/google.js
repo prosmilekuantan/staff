@@ -1,4 +1,4 @@
-// PROSmile Marketing · google.js (V143) · Prestasi › Google: report SEO bulanan dari agency
+// PROSmile Marketing · google.js (V145) · Prestasi › Google: report SEO bulanan dari agency
 // Upload PDF → app baca nombor sendiri (dalam browser) → sahkan → simpan → analisis automatik.
 // Simpan dalam rekod 'Ads' di Pusat, bawah kunci _seo: {'2026-12': {...}}. Tiada perubahan server.
 const GO = {b: '', y: 0, semak: null, sibuk: ''};
@@ -113,7 +113,7 @@ V['prestasi.google'] = function () {
     '<div class="card"><h3>Report Google (SEO)</h3>' + (goEd() ? '<button class="btn gold" onclick="goPilih()"' + (GO.sibuk ? ' disabled' : '') + '>' + (GO.sibuk || '⬆ Upload PDF dari agency') + '</button>' : '') +
     '<div class="goY"><button class="pill" aria-label="Tahun sebelum" onclick="GO.y=' + (y - 1) + ';draw()">‹</button><b>' + y + '</b><button class="pill" aria-label="Tahun depan" onclick="GO.y=' + (y + 1) + ';draw()">›</button></div>' +
     '<div class="goM">' + BS.map((n, i) => { const k = y + '-' + String(i + 1).padStart(2, '0'), ada = !!S[k]; return '<button class="' + (ada ? 'ada' : '') + (k === b ? ' on' : '') + '"' + (ada ? ' onclick="GO.b=\'' + k + '\';draw()"' : ' disabled') + '><b>' + n + '</b><small>' + (ada ? '✓' : k > kini ? '' : 'Belum') + '</small></button>'; }).join('') + '</div>' +
-    (goTunda() ? '<div class="small" style="color:#b42318">Belum sampai ke server. Ada dalam peranti ni sahaja, app akan cuba sendiri.</div>' : '') + '</div>' + (semak || '') + (b ? goPapar(S[b]) : GO.semak ? '' : '<div class="empty">Belum ada report. Upload PDF bulanan dari agency, app akan baca dan analisis sendiri.</div>');
+    (goTunda() ? PL.hantar > 0 ? '<div class="small" role="status"><b>Menyimpan ke server…</b> Salinan dah ada dalam phone.</div>' : '<div class="small" style="color:#b42318">Belum sampai ke server. Ada dalam peranti ni sahaja, app akan cuba sendiri.</div>' : '') + '</div>' + (semak || '') + (b ? goPapar(S[b]) : GO.semak ? '' : '<div class="empty">Belum ada report. Upload PDF bulanan dari agency, app akan baca dan analisis sendiri.</div>');
 };
 function goPapar(R) {
   const L = goLead(R), A = goAnalisis(R), P = goSbm(R.bulan), S = goSemua(), B3 = Object.keys(S).filter(k => k <= R.bulan).sort().slice(-3);

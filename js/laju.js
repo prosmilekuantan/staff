@@ -61,7 +61,7 @@ LAJU.panas = async function () {
 };
 // Versi baru app dah sampai → segarkan sekali bila user tak tengah buat kerja.
 if ('serviceWorker' in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => {
-  const t = setInterval(() => { if (!LAJU.sibuk()) { clearInterval(t); location.reload(); } }, 2000);
+  const t = setInterval(() => { if (!LAJU.sibuk() && !(LAJU.tahan && LAJU.tahan())) { clearInterval(t); location.reload(); } }, 2000);
 });
 
 /** V37: beberapa bacaan Pusat dalam SATU panggilan server (44_Banyak.gs). L = [[fungsi, args], ...].

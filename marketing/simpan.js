@@ -86,9 +86,12 @@ function plHantar(k) {
       const kita = PL.O[k];
       try {
         const S = await psApi('pusat', 'mkAmbil', []), g = plMuatkan(k, plGabungTeks((PL.asas || {})[k], kita, S[k]));
-        if (g !== S[k]) await psApi('pusat', 'mkSimpan', [k, g]);
+        if (g !== S[k]) {
+          const R = await psApi('pusat', 'mkSimpan', [k, g]);
+          if (!plObj(R) || R[k] !== g) { const S2 = await psApi('pusat', 'mkAmbil', []); if (!plObj(S2) || S2[k] !== g) throw new Error('Server belum simpan'); }   // V145: sahkan betul-betul masuk
+        }
         PL.O[k] = PL.O[k] === kita ? g : plGabungTeks(kita, PL.O[k], g);   // kalau berubah lagi masa menghantar, perubahan tu kekal
-        plAsasSet(k, g); plTundaBuang(k); return true;
+        plAsasSet(k, g); plTundaBuang(k); if (PL.O[k] !== g) plTunda(k, PL.O[k]); return true;
       } catch (e) {
         const m = String(e.message || ''); if (/terlalu besar/.test(m)) toast(m, true);
         if (cuba || /Kunci tak dikenali|terlalu besar/.test(m)) { plTunda(k, PL.O[k]); return false; }
@@ -99,8 +102,8 @@ function plHantar(k) {
   plBaris = r.catch(() => 0); return r;
 }
 async function plSet(k, v) {
-  PL.O[k] = typeof v === 'string' ? v : JSON.stringify(v); draw();
-  if (PL.pusat) { if (await plHantar(k)) return; } else plTunda(k, PL.O[k]);
+  PL.O[k] = typeof v === 'string' ? v : JSON.stringify(v); plTunda(k, PL.O[k]); draw();   // V145: simpan dalam phone DULU. Kalau app reload / ditutup sebelum server siap, rekod tak hilang
+  if (PL.pusat) { PL.hantar = (PL.hantar || 0) + 1; try { if (await plHantar(k)) return; } finally { PL.hantar--; } }
   if (!PL.amaran++) toast('Internet lemah · disimpan dalam phone dulu, akan sync sendiri');
   clearTimeout(PL.ulang); PL.ulang = setTimeout(plMuat, 15000);
 }
@@ -134,3 +137,8 @@ async function plPulih() {
     const z = SUSUN2.find(q => q.th && plNorm(s.tajuk).indexOf(q.c) >= 0); if (z && !M._th[id]) M._th[id] = z.th; });
   M._pulih = 'v136'; await plSet('PostStat', M); PL.th = Object.assign({}, M._th, PL.th); draw();
 }
+
+// ---------- V145: versi baru app jangan reload masa tengah menyimpan, upload atau membaca ----------
+['touchstart', 'scroll', 'mousemove', 'keydown'].forEach(e => document.addEventListener(e, () => { PL.sentuh = Date.now(); }, {passive: true, capture: true}));
+LAJU.tahan = () => PL.hantar > 0 || (typeof NK !== 'undefined' && (NK.jalan || NK.L.length > 0)) || (typeof GO !== 'undefined' && !!(GO.sibuk || GO.semak)) || (!document.hidden && Date.now() - (PL.sentuh || PL.buka) < 3e5);
+PL.buka = Date.now();
