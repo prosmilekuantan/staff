@@ -1,4 +1,4 @@
-// PROSmile Marketing · google.js (V142) · Prestasi › Google: report SEO bulanan dari agency
+// PROSmile Marketing · google.js (V143) · Prestasi › Google: report SEO bulanan dari agency
 // Upload PDF → app baca nombor sendiri (dalam browser) → sahkan → simpan → analisis automatik.
 // Simpan dalam rekod 'Ads' di Pusat, bawah kunci _seo: {'2026-12': {...}}. Tiada perubahan server.
 const GO = {b: '', y: 0, semak: null, sibuk: ''};
@@ -78,11 +78,24 @@ async function goMasuk(F) {
   for (const f of F) { try { L.push({f: f, R: goBaca(await goItem(f))}); } catch (e) { L.push({f: f, err: /^(Ini|Bukan|Nombor)/.test(e.message) ? e.message : 'PDF tak dapat dibuka.'}); } }
   GO.sibuk = ''; GO.semak = L; draw();
 }
+/** Datang dari Share (email → PROSmile Marketing): ambil PDF yang service worker simpan, terus ke skrin semak. */
+async function goKongsi() {
+  if (!B || !('caches' in window) || !(await caches.has('kongsi-seo'))) return;
+  if (!goEd()) return void caches.delete('kongsi-seo');
+  const c = await caches.open('kongsi-seo'), F = []; for (const k of await c.keys()) { const r = await c.match(k); F.push(new File([await r.blob()], decodeURIComponent(r.headers.get('x-nama') || 'report.pdf'), {type: 'application/pdf'})); }
+  if (!F.length) return void caches.delete('kongsi-seo');
+  SUB.prestasi = 'google'; await tab('prestasi'); await goMasuk(F);
+}
+const goLupa = () => { if ('caches' in window) caches.delete('kongsi-seo'); };
+const _goStart = start; start = async function () { await _goStart(); try { await goKongsi(); } catch (e) { toast('PDF yang dikongsi tak dapat dibuka. Cuba Share sekali lagi', true); } };
+function goBatal() { GO.semak = null; goLupa(); draw(); }
+/** Pilihan bulan (app dah pilih ikut tarikh report, boleh tukar). */
+function goBulan(R) { const L = [R.bulan]; for (let i = 1; i >= -14; i--) { const m = plBulan(B.today.slice(0, 7), i); if (L.indexOf(m) < 0) L.push(m); } return L.sort().reverse(); }
 async function goSimpan() {
   const L = GO.semak.filter(x => x.R); GO.semak = null; GO.sibuk = 'Menyimpan…'; draw(); let tiada = 0;
   for (const x of L) { try { const o = await nkHantar('SEO-' + x.R.bulan, x.f, () => 0, Promise.resolve()), a = (o || {})['SEO-' + x.R.bulan] || [], z = a[a.length - 1]; if (z && z.u) x.R.u = z.u; else tiada++; } catch (e) { tiada++; } }
   const A = plJ('Ads', {}); A._seo = Object.assign({}, A._seo); L.forEach(x => { A._seo[x.R.bulan] = x.R; });
-  GO.b = L.map(x => x.R.bulan).sort().pop(); GO.y = 0; await plSet('Ads', A); GO.sibuk = ''; draw();
+  GO.b = L.map(x => x.R.bulan).sort().pop(); GO.y = 0; await plSet('Ads', A); goLupa(); GO.sibuk = ''; draw();
   toast(goTunda() ? 'Disimpan dalam peranti ni dulu' : tiada ? 'Nombor disimpan. Salinan PDF tak dapat masuk Drive' : L.length + ' report disimpan');
 }
 const goTunda = () => !!((plLokal()._tunda || {}).Ads);
@@ -94,8 +107,8 @@ function goSalin(b) { const t = 'Salam, saya dah tengok report SEO ' + bulanNama
 V['prestasi.google'] = function () {
   if (!PL.O) { plMuat(); return '<div class="empty">Memuat…</div>'; }
   const S = goSemua(), K = Object.keys(S).sort(), b = S[GO.b] ? GO.b : K[K.length - 1], y = GO.y || Number((b || B.today).slice(0, 4)), kini = B.today.slice(0, 7);
-  const semak = GO.semak && '<div class="card goS"><h3>Semak sebelum simpan</h3>' + GO.semak.map(x => x.R ? '<div class="goR"><b>✓ ' + bulanNama(x.R.bulan) + '</b><small>' + tkhP(x.R.dari) + ' – ' + tkhP(x.R.hingga) + ' · ' + goF(x.R.k.ses[0]) + ' sesi · ' + x.R.kw.length + ' keyword' + (S[x.R.bulan] ? ' · <i>ganti report sedia ada</i>' : '') + '</small></div>' : '<div class="goR no"><b>✕ ' + esc(x.f.name) + '</b><small>' + esc(x.err) + '</small></div>').join('') +
-    '<div class="acts"><button class="btn ghost" onclick="GO.semak=null;draw()">Batal</button>' + (GO.semak.some(x => x.R) ? '<button class="btn gold" onclick="goSimpan()">Simpan</button>' : '') + '</div></div>';
+  const semak = GO.semak && '<div class="card goS"><h3>Semak sebelum simpan</h3>' + GO.semak.map((x, i) => x.R ? '<div class="goR"><label>Report untuk bulan<select class="in" onchange="GO.semak[' + i + '].R.bulan=this.value;draw()">' + goBulan(x.R).map(m => '<option value="' + m + '"' + (m === x.R.bulan ? ' selected' : '') + '>' + bulanNama(m) + '</option>').join('') + '</select></label><small>' + tkhP(x.R.dari) + ' – ' + tkhP(x.R.hingga) + ' · ' + goF(x.R.k.ses[0]) + ' sesi · ' + x.R.kw.length + ' keyword' + (S[x.R.bulan] ? ' · <i>ganti report sedia ada</i>' : '') + '</small></div>' : '<div class="goR no"><b>✕ ' + esc(x.f.name) + '</b><small>' + esc(x.err) + '</small></div>').join('') +
+    '<div class="acts"><button class="btn ghost" onclick="goBatal()">Batal</button>' + (GO.semak.some(x => x.R) ? '<button class="btn gold" onclick="goSimpan()">Simpan</button>' : '') + '</div></div>';
   return (typeof plAmaran === 'function' ? plAmaran() : '') +
     '<div class="card"><h3>Report Google (SEO)</h3>' + (goEd() ? '<button class="btn gold" onclick="goPilih()"' + (GO.sibuk ? ' disabled' : '') + '>' + (GO.sibuk || '⬆ Upload PDF dari agency') + '</button>' : '') +
     '<div class="goY"><button class="pill" aria-label="Tahun sebelum" onclick="GO.y=' + (y - 1) + ';draw()">‹</button><b>' + y + '</b><button class="pill" aria-label="Tahun depan" onclick="GO.y=' + (y + 1) + ';draw()">›</button></div>' +
@@ -121,6 +134,6 @@ function goTrend(X) {
 }
 document.head.insertAdjacentHTML('beforeend', '<style>.goY{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:4px}.goM{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.goM button{border:1.5px dashed #d4d4d8;background:#fafafa;border-radius:12px;min-height:52px;padding:4px 0;font-family:inherit;color:#6b6b6b}.goM b{display:block;font-size:13px}.goM small{font-size:10.5px;font-weight:700}' +
   '.goM .ada{border:1.5px solid #d4af37;background:#fff8e1;color:#111;cursor:pointer}.goM .ada small{color:#166534;font-size:14px;font-weight:900}.goM .on{background:#111;color:#d4af37;border-color:#111}.goM .on small{color:#d4af37}' +
-  '.goS{border:2px solid #d4af37}.goR small{display:block;color:#555;font-size:12.5px}.goR i{font-style:normal;color:#b45309;font-weight:800}.goR.no b,.goR.no small{color:#b42318;overflow-wrap:anywhere}.mga em{font-style:normal;font-size:12px;font-weight:800}.mga .goU{color:#166534}.mga .goD{color:#b42318}' +
+  '.goS{border:2px solid #d4af37}.goR label{font-size:12.5px;font-weight:800;color:#555}.goR select{font-size:16px;font-weight:800;margin:4px 0}.goR small{display:block;color:#555;font-size:12.5px}.goR i{font-style:normal;color:#b45309;font-weight:800}.goR.no b,.goR.no small{color:#b42318;overflow-wrap:anywhere}.mga em{font-style:normal;font-size:12px;font-weight:800}.mga .goU{color:#166534}.mga .goD{color:#b42318}' +
   '.goA{padding:9px 0 9px 20px;border-bottom:1px solid #f0f0f0;position:relative}.goA:last-child{border-bottom:0}.goA:before{content:"";position:absolute;left:2px;top:15px;width:9px;height:9px;border-radius:9px;background:#d99a00}.goA.ok:before{background:#16a34a}.goA.no:before{background:#dc2626}.goA b{display:block;font-size:14.5px}.goA span{font-size:13px;color:#444;line-height:1.45}' +
   '.goT{margin:0;padding-left:20px;font-size:13.5px;line-height:1.5}.goT li{margin-bottom:6px}.goK i{font-style:normal;font-weight:900;border-radius:7px;padding:2px 7px;background:#f1f1f1;color:#666;white-space:nowrap}.goK i.a{background:#dcfce7;color:#166534}.goK i.b{background:#fff1d6;color:#7a4b00}.goB{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 4px}</style>');

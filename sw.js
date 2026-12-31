@@ -1,5 +1,5 @@
 // PROSmile Staf: simpan fail app supaya buka laju. Tukar versi setiap kali fail app dikemas kini.
-const V = 'staf-v142';
+const V = 'staf-v143';
 const FILES = ['./', 'index.html', 'cs.html', 'icon-192.png', 'css/app.css',
   'js/config.js', 'js/api.js', 'js/laju.js', 'js/lock.js', 'js/home.js', 'js/cs-bridge.js', 'cs/style.css', 'cs/core.js',
   'cs/dashboard.js', 'cs/leads.js', 'cs/fta.js', 'cs/reminder.js', 'cs/queue.js', 'cs/settings.js', 'cs/start.js',
@@ -23,7 +23,7 @@ const FILES = ['./', 'index.html', 'cs.html', 'icon-192.png', 'css/app.css',
   'lab.html', 'manifest-lab.json', 'icon-lab-192.png', 'js/lab/dc.js', 'js/lab/dr.js', 'js/lab/staf.js', 'js/lab/owner.js', 'js/lab/live.js', 'planner.html', 'manifest-planner.json', 'icon-planner-192.png', 'js/lab/planner.js', 'invoice.html', 'js/lab/invoice.js', 'js/lab/inv-live.js', 'tetapan.html', 'pusat-lab.html', 'css/pusatlab.css', 'js/lab/api-lab.js', 'js/lab/inv-satu.js', 'js/lab/inv-app.js', 'js/pusatlab/asas.js', 'js/pusatlab/kes.js', 'js/pusatlab/tetapan.js', 'js/pusatlab/invois.js', 'js/akaun/lab.js', 'mgr.html', 'manifest-mgr.json', 'icon-mgr-192.png'];
 const ADA = new Set(FILES.map(f => new URL(f, self.registration ? self.registration.scope : location.href).href));
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'}))))); });
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V && x !== 'kongsi').map(x => caches.delete(x)))).then(() => self.clients.claim())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V && x !== 'kongsi' && x !== 'kongsi-seo').map(x => caches.delete(x)))).then(() => self.clients.claim())));
 // Fail app (senarai di atas): terus dari simpanan, laju. Versi baru masuk bila V di atas bertukar, jadi upload sw.js sekali setiap kali ada update.
 // Fail lain (SOP, gambar): internet dulu; tiada line → guna simpanan.
 self.addEventListener('fetch', e => {
@@ -33,6 +33,12 @@ self.addEventListener('fetch', e => {
     try { const f = await e.request.formData(), c = await caches.open('kongsi'), L = f.getAll('resit').filter(x => x && x.size);
       await Promise.all(L.map((x, i) => c.put('./kongsi/' + Date.now() + '-' + i, new Response(x, {headers: {'content-type': x.type || 'application/octet-stream', 'x-nama': encodeURIComponent(x.name || 'resit')}})))); } catch (x) {}
     return Response.redirect(new URL('staf.html?kongsi=1#resit', self.registration.scope).href, 303);
+  })());
+  // V143: Share → PROSmile Marketing (PDF report agency dari email). Simpan sementara, buka Prestasi › Google. Fail dibuang lepas Simpan / Batal.
+  if (e.request.method === 'POST' && u.pathname.endsWith('/kongsi-seo')) return e.respondWith((async () => {
+    try { const f = await e.request.formData(); await caches.delete('kongsi-seo'); const c = await caches.open('kongsi-seo'), L = f.getAll('seo').filter(x => x && x.size);
+      await Promise.all(L.map((x, i) => c.put('./kongsi-seo/' + Date.now() + '-' + i, new Response(x, {headers: {'content-type': 'application/pdf', 'x-nama': encodeURIComponent(x.name || 'report.pdf')}})))); } catch (x) {}
+    return Response.redirect(new URL('mkt/marketing.html?app=mk&kongsi=1#prestasi', self.registration.scope).href, 303);
   })());
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   const net = () => fetch(e.request, {cache: 'no-cache'}).then(r => { if (r.ok && r.status === 200) { const c = r.clone(); caches.open(V).then(x => x.put(e.request, c)); } return r; });
