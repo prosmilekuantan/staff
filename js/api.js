@@ -45,7 +45,12 @@ if (typeof window !== 'undefined') { setTimeout(lajuHantar, 8000); setInterval(l
 async function psApi(mod, action, args) {
   const s = Sess.get();
   const sid = s && s.sids[mod];
-  if (!sid) { location.href = './'; throw new Error('Sila login'); }
+  // V157: modul yang tak bersambung JANGAN lompat ke skrin login semasa sesi masih ada: skrin login hantar balik ke sini, jadi app berulang-alik tanpa henti.
+  if (!sid) {
+    if (!s || (mod === 'staf' && !s.sids.lab)) { Sess.clear(); location.href = './'; throw new Error('Sila login'); }
+    if (mod === 'pusat' && s.sids.staf) psBarLogin();
+    throw new Error('Sambungan ' + mod + ' terputus. Log masuk semula.');
+  }
   try { return await apiPost(mod, {action: action, args: args || [], sid: sid}); }
   catch (e) {
     if (String(e.message).indexOf('SESSION_EXPIRED') >= 0) {
@@ -55,6 +60,18 @@ async function psApi(mod, action, args) {
     }
     throw e;
   }
+}
+
+/** Log masuk semula, kemudian balik ke skrin yang sama. */
+function psLoginSemula() { sessionStorage.setItem('psReturn', location.pathname.split('/').pop() + location.search + location.hash); Sess.clear(); location.href = './'; }
+/** Jalur kuning bila server Pusat tak bersambung. Clock in guna server HR, jadi masih boleh dibuat. */
+function psBarLogin() {
+  if (!document.body || document.getElementById('psBarL')) return;
+  const d = document.createElement('div'), b = document.createElement('button'), t = document.createElement('span'); d.id = 'psBarL';
+  d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:9000;background:#fff7dc;border:1.5px solid #d4af37;border-radius:14px;padding:12px;display:flex;gap:10px;align-items:center;font:600 14px/1.35 system-ui,sans-serif;color:#111;box-shadow:0 6px 20px rgba(0,0,0,.15)';
+  t.style.flex = '1'; t.textContent = 'Jadual dan chat tak bersambung. Clock in masih boleh.';
+  b.textContent = 'Log masuk semula'; b.style.cssText = 'background:#111;color:#fff;border:0;border-radius:10px;padding:11px 12px;font:700 14px system-ui,sans-serif'; b.onclick = psLoginSemula;
+  d.append(t, b); document.body.appendChild(d);
 }
 
 /** Sebab login modul gagal (disimpan masa login). Untuk dipapar kepada pengguna. */
@@ -74,6 +91,7 @@ async function lengkapLogin() {
   const s = Sess.get(); if (!s) return; let salah = {}; try { salah = JSON.parse(localStorage.getItem('psLoginErr') || '{}'); } catch (e) {}
   res.forEach(r => { if (r.u) { s.sids[r.m] = r.u.sid; if (r.u.role) s.roles[r.m] = r.u.role; delete salah[r.m]; } else salah[r.m] = String(r.e.message || r.e).slice(0, 200); });
   Sess.set(s); localStorage.setItem('psLoginErr', JSON.stringify(salah)); localStorage.removeItem('psInfo');
+  if (document.getElementById('psBarL') && s.sids.pusat) return location.reload();   // Pusat dah bersambung: muat semula skrin
   if (typeof PS !== 'undefined' && PS.draw) try { PS.draw(); } catch (e) {}
 }
 if (typeof window !== 'undefined' && !/index\.html$|\/$/.test(location.pathname)) setTimeout(lengkapLogin, 300);

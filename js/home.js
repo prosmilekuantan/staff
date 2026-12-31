@@ -17,7 +17,7 @@ async function next() {
   if (back.indexOf('cogs.html') === 0 && !s.sids.cogs) back = 'staf.html';
   if (back.indexOf('quotation.html') === 0 && !s.sids.quotation) back = 'staf.html';
   if (!s.sids.staf) back = 'lab.html';   // akaun Lab sahaja (Dr klinik luar)
-  if (/^(arahan|employee|gaji)\.html/.test(back) && !s.sids.pusat) back = 'staf.html';
+  if (/^(arahan|employee|gaji|adm|klinik|ledger|akaun)\.html/.test(back) && !s.sids.pusat) back = 'staf.html';
   location.replace(back);
 }
 
@@ -37,11 +37,13 @@ async function onGoogle(resp) {
   // Login ke setiap modul serentak. Staf (HR) wajib; CS / Stock ikut akses dalam tab Staff modul itu.
   const mods = Object.keys(APP_CONFIG.API).filter(m => APP_CONFIG.API[m]), siap = {};
   // Tunggu HR (staf) dan Pusat sahaja. Modul lain diberi 1.5 saat lagi; yang belum siap disambung di belakang dalam staf.html (lengkapLogin).
-  const janji = mods.map(m => apiPost(m, {action: 'login', idToken: resp.credential}).then(u => (siap[m] = {m, u}), e => (siap[m] = {m, e})));
+  // V157: HR dan Pusat dicuba sekali lagi kalau server tersangkut (bukan sebab tiada akses).
+  const masuk = m => apiPost(m, {action: 'login', idToken: resp.credential});
+  const janji = mods.map(m => masuk(m).catch(e => { if (['staf', 'pusat'].indexOf(m) < 0 || /NO_ACCESS/.test(e.message)) throw e; return new Promise(ok => setTimeout(ok, 1200)).then(() => masuk(m)); }).then(u => (siap[m] = {m, u}), e => (siap[m] = {m, e})));
   await Promise.all(janji.filter((p, i) => ['staf', 'pusat'].indexOf(mods[i]) >= 0));
   await Promise.race([Promise.all(janji), new Promise(ok => setTimeout(ok, 1500))]);
   if ((window.PS_DIR === 'bdl' || /^(pusat-)?lab\.html/.test(sessionStorage.getItem('psReturn') || '')) && mods.indexOf('lab') >= 0) await Promise.race([janji[mods.indexOf('lab')], new Promise(ok => setTimeout(ok, 20000))]);   // nak buka Lab: tunggu akses Lab siap
-  const res = mods.filter(m => siap[m]).map(m => siap[m]), lagi = mods.filter(m => !siap[m]);
+  const res = mods.filter(m => siap[m]).map(m => siap[m]), lagi = mods.filter(m => !siap[m] || (m === 'pusat' && siap[m].e && !/NO_ACCESS/.test(siap[m].e.message)));
   if (lagi.length) sessionStorage.setItem('psLoginLagi', JSON.stringify({c: resp.credential, m: lagi, t: Date.now()})); else sessionStorage.removeItem('psLoginLagi');
   let cs = res.find(r => r.m === 'staf');
   if (cs.e && window.PS_DIR === 'bdl') { const lb = res.find(r => r.m === 'lab' && r.u); if (lb) cs = lb; }   // app BDL Lab: Dr klinik luar masuk guna akaun Lab sahaja

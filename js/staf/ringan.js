@@ -19,7 +19,8 @@ V.rhari = {tab: 'hari', async render() {
   const h = HOME || await loadHome();
   page('<div class="view rg"><div class="rg-hi"><small>' + esc(tarikh(h.date, h.hari)) + '</small><b>Hai, ' + esc(h.me.nama) + '</b></div>' + clockCard(h) +
     '<div id="rgJd"><div class="card muted">Memuat jadual…</div></div>' + taskCard(h).replace('Tugas hari ni', 'Tugasan hari ini').replace("go('chat')", "go('rchat')") + '<div id="rgTdH"></div><div id="rgOff"></div></div>');
-  RG.h = await rgP('ringanHari'); rgHari();
+  try { RG.h = await rgP('ringanHari'); } catch (e) { if ($('rgJd')) $('rgJd').innerHTML = '<div class="card muted">Jadual tak dapat dimuatkan.</div>'; throw e; }
+  rgHari();
   api('listTodo').then(L => { RG.todoLama = L || []; rgLencana(); }).catch(() => {});
 }};
 function rgHari() {
