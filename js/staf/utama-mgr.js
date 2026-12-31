@@ -36,9 +36,14 @@ function akArahan(n) {
 PS.onNoti = n => { if ($('akBox')) akArahan(n); if ($('drBox')) drLoad(); };
 
 // ---------- Dr ----------
+/** Orang lama yang masih buka app Staf: tunjuk app yang betul. */
+function appBetul() {
+  if (window.PS_DIR || (typeof psLatihOn === 'function' && psLatihOn())) return ''; const r = PS.real(), a = r === 'dr' ? ['PROSmile Dr', 'dr/dr.html', 'Dr sekarang ada app sendiri. Clock in, cuti dan gaji semua di'] : r === 'manager' ? ['PROSmile Admin', 'admin/mgr.html', 'Kerja admin (roster, kelulusan, surat) sekarang di'] : null;
+  return a ? '<div class="card" style="display:block;border:1.5px solid #d4af37"><p style="margin:0;line-height:1.55">' + a[2] + ' app <b>' + a[0] + '</b>. <a href="' + PS.root + a[1] + '" style="font-weight:800;color:#8a6a00;text-decoration:underline">Tekan sini untuk install</a></p></div>' : '';
+}
 function drCard() {
   if (!APP_CONFIG.API.pusat) return '';
-  return '<a class="btn gold" style="text-align:center" href="arahan.html#baru">+ Arahan baru ke CS</a><div class="card"><h3>Arahan saya ke CS</h3><div id="drBox" class="ak"><div class="muted">Memuatkan…</div></div></div>' +
+  return appBetul() + '<a class="btn gold" style="text-align:center" href="arahan.html#baru">+ Arahan baru ke CS</a><div class="card"><h3>Arahan saya ke CS</h3><div id="drBox" class="ak"><div class="muted">Memuatkan…</div></div></div>' +
     (APP_CONFIG.API.lab ? '<div class="card" style="display:block"><p style="margin:0;line-height:1.55">Nak hantar kes lab (aligner, crown, denture) atau tengok progress? Buka app <b>BDL Dr</b> › Submit. <a href="' + PS.root + 'bdldr/lab.html" style="font-weight:800;color:#8a6a00;text-decoration:underline">Tekan sini</a></p></div>' : '');
 }
 async function drLoad() {

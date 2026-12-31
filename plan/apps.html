@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ms"><head><script>window.PS_DIR="plan";window.PS_HOME="planner.html?app=1";</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>App PROSmile dan BDL</title><link rel="icon" href="../icon-192.png"><meta name="theme-color" content="#111111">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4f4;color:#111;font:15px/1.5 Inter,system-ui,-apple-system,sans-serif}button{font:inherit;cursor:pointer}[hidden]{display:none!important}
+header{background:#111;color:#fff;padding:22px 18px 18px}header h1{margin:0;font-size:24px;font-weight:900;letter-spacing:-.01em}header p{margin:4px 0 0;color:#ccc;max-width:60ch}
+.s{display:flex;gap:8px;overflow-x:auto;padding:12px 18px;background:#fff;border-bottom:1px solid #ddd;position:sticky;top:0;z-index:2}.s button{flex:none;min-height:44px;border:1px solid #bbb;border-radius:99px;background:#fff;padding:0 16px;font-weight:800}.s button.on{background:#111;color:#d4af37;border-color:#111}
+main{display:flex;gap:28px;max-width:1180px;margin:0 auto;padding:18px}#l{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+.a{background:#fff;border-radius:16px;padding:16px;display:grid;grid-template-columns:56px 1fr;gap:4px 14px;align-items:start}.a.on{outline:2px solid #d4af37}.a img{width:56px;height:56px;border-radius:14px;grid-row:span 2;border:1px solid #e5e5e5}.a h2{margin:0;font-size:18px;font-weight:900}.a p{margin:0;color:#444}.a .b{grid-column:2;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:8px}
+.a a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:#d4af37;color:#111;font-weight:900;text-decoration:none}.a .t{display:none;min-height:44px;border:1px solid #111;border-radius:12px;background:#fff;font-weight:800;padding:0 16px}
+#f{display:none}.n{background:#fff6da;border-radius:12px;padding:12px 14px;font-size:14px}
+@media(min-width:900px){.a .t{display:inline-block}#f{display:flex;flex-direction:column;gap:8px;width:390px;flex:none;position:sticky;top:84px;height:calc(100vh - 205px);min-height:600px}#f iframe{flex:1;min-height:0;width:100%;border:8px solid #111;border-radius:30px;background:#fff}#f b{font-size:15px}}
+button:focus-visible,a:focus-visible{outline:3px solid #d4af37;outline-offset:2px}
+</style></head><body>
+<header><h1>App mana untuk anda?</h1><p>Pilih siapa anda. Install app yang keluar di bawah sahaja.</p></header>
+<nav class="s" aria-label="Siapa anda"></nav>
+<main><section id="l" aria-live="polite"></section><aside id="f"><b></b><iframe title="Paparan phone"></iframe><div class="n">Ini app sebenar dengan akaun yang login di laptop ni. Apa yang ditekan di sini masuk ke sistem.</div></aside></main>
+<script src="../js/app-info.js"></script>
+<script>
+const O = [['staf', 'Staf', ['staf']], ['dr', 'Dr PROSmile', ['dr', 'bdldr']], ['luar', 'Dr klinik luar', ['bdldr']], ['lab', 'Staf lab', ['staf', 'bdl']], ['ruby', 'Manager', ['staf', 'admin', 'akaun']], ['owner', 'Owner', ['owner', 'dr', 'mkt', 'bdldr', 'bdl', 'plan', 'admin', 'akaun']]];
+const E = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]), $ = q => document.querySelector(q); let kini = O.some(o => '#' + o[0] === location.hash) ? location.hash.slice(1) : 'staf', papar = '';
+function lukis() {
+  const o = O.find(x => x[0] === kini); $('.s').innerHTML = O.map(x => '<button data-o="' + x[0] + '" aria-pressed="' + (x[0] === kini) + '"' + (x[0] === kini ? ' class="on"' : '') + '>' + x[1] + '</button>').join('');
+  $('#l').innerHTML = o[2].map(k => { const a = APP_INFO[k]; return '<article class="a' + (papar === k ? ' on' : '') + '"><img src="' + a.ik + '" alt=""><h2>' + E(a.n) + '</h2><p>' + E(a.buatBM || a.buat.map((x, i) => i ? x[0].toLowerCase() + x.slice(1) : x).join(", ")) + '</p><div class="b"><a href="' + a.pasang + '">Install</a><button class="t" data-p="' + k + '">Tengok paparan phone</button></div></article>'; }).join('') + '<div class="n">Android: buka dalam Chrome.<br>iPhone: buka dalam Safari, tekan Share, kemudian Add to Home Screen.</div>';
+  document.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { kini = b.dataset.o; papar = ''; history.replaceState(null, '', '#' + kini); lukis(); }); document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { papar = b.dataset.p; lukis(); });
+  const p = papar || o[2][0], a = APP_INFO[p], u = a.pasang.replace(/[^/]*$/, '') + a.url; $('#f b').textContent = a.n; const f = $('#f iframe'); if (innerWidth >= 900 && f.dataset.k !== p) { f.dataset.k = p; f.src = u; }
+}
+lukis(); addEventListener('resize', lukis);
+</script></body></html>

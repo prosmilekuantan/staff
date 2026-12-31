@@ -12,7 +12,7 @@ V.saya = {tab: 'saya', async render() {
     (APP_CONFIG.API.pusat && h.me.peranan === 'Staf' ? '<div class="g2"><a class="btn ghost" style="text-align:center" href="#gaji">Gaji & payslip</a><a class="btn ghost" style="text-align:center" href="#mohon">Advance & claim</a></div>' : '') +
     (APP_CONFIG.API.pusat && h.me.peranan !== 'Doktor' ? '<a class="btn ghost" style="text-align:center" href="#failsaya">📁 Fail saya (kontak kecemasan, aset, sejarah)</a>' : '') +
     (APP_CONFIG.API.pusat ? '<button class="btn ghost" onclick="latihBuka()">' + (psLatihOn() ? '🎓 Mode latihan sedang berjalan' : '🎓 Mode latihan (cuba app tanpa usik data sebenar)') + '</button>' : '') +
-    '<button class="btn ghost" id="lockBtn" onclick="lockToggle()">' + (Lock.has() ? 'Buang kunci cap jari' : 'Aktifkan cap jari') + '</button>' +
+    '<a class="btn ghost" style="text-align:center" href="app.html">Setting app: kunci dan noti</a>' +
     '<button class="btn ghost" onclick="logout()">Log keluar</button></div>');
   if (h.me.peranan === 'Staf') leaveCard();
 }};
@@ -33,10 +33,6 @@ async function leaveCard() {
     '<div class="small">' + tier + '</div></div>';
 }
 
-async function lockToggle() {
-  if (Lock.has()) { if (confirm('Buang kunci cap jari di phone ini?')) { Lock.remove(); sessionStorage.setItem('psOpenAt', Date.now()); show(); } }
-  else { localStorage.removeItem('psLockAsked'); sessionStorage.setItem('psReturn', 'staf.html#saya'); location.href = './'; }
-}
 function logout() { PS.logout(); }
 
 /** Mode latihan: staf cuba semua butang dengan data olok-olok. Owner boleh pilih latih sebagai Staf / Manager / Dr. */

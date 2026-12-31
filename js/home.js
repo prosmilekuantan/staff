@@ -18,6 +18,8 @@ async function next() {
   if (back.indexOf('quotation.html') === 0 && !s.sids.quotation) back = 'staf.html';
   if (!s.sids.staf) back = 'lab.html';   // akaun Lab sahaja (Dr klinik luar)
   if (/^(arahan|employee|gaji|adm|klinik|ledger|akaun)\.html/.test(back) && !s.sids.pusat) back = 'staf.html';
+  // Skrin mula: apa app ni boleh buat (sekali sahaja setiap app)
+  if (!localStorage.getItem('psKenal_' + (window.PS_DIR || 'staf')) && !localStorage.getItem('psQr') && String(s.role || '').toUpperCase() !== 'PC' && back.indexOf('app.html') !== 0) { sessionStorage.setItem('psReturn', back); back = 'app.html#mula'; }
   location.replace(back);
 }
 
@@ -79,7 +81,7 @@ $('unlockBtn').onclick = async () => {
   try { await Lock.unlock(); next(); }
   catch (e) { $('lockMsg').textContent = e.name === 'NotAllowedError' ? 'Dibatalkan. Tekan Buka kunci untuk cuba lagi.' : e.message; }
 };
-function onRelock() { show('scrLock'); $('lockMsg').textContent = 'Dikunci selepas 1 minit tidak digunakan.'; }
+function onRelock() { show('scrLock'); $('lockMsg').textContent = 'Dikunci kerana app ditinggalkan. Tukar masa di Setting app.'; }
 
 // ---------- Install + mula ----------
 if ('serviceWorker' in navigator) navigator.serviceWorker.register((window.PS_DIR ? '../' : '') + 'sw.js');

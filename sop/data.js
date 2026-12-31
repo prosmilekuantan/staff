@@ -6,7 +6,7 @@
 
 // 1) PANDUAN PENGGUNA BARU — cara guna app PROSmile Staf
 const PANDUAN = [
-  { tajuk: 'App mana untuk siapa · V161', ringkas: 'Satu app satu kerja: PROSmile (Owner, Dr, Staf, Marketing, Admin) dan BDL (Dr, Planner, Lab, Pusat Lab).', masa: '1 minit baca', video: '', pdf: 'SOP-App-Mana.pdf' },
+  { tajuk: 'App mana untuk siapa, kunci dan noti · V162', ringkas: 'Satu app satu kerja: PROSmile (Owner, Dr, Staf, Marketing, Admin) dan BDL (Dr, Planner, Lab, Pusat Lab). Setting kunci dan notification.', masa: '1 minit baca', video: '', pdf: 'SOP-App-Mana.pdf' },
   { tajuk: 'Stock', ringkas: 'Kira stok, request barang, terima barang, seller cancel, gambar item dan rak.', masa: '1 minit', video: 'SOP-Stock-Staf.mp4', pdf: 'SOP-Stock-Staf.pdf' },
   { tajuk: 'Mula guna app PROSmile Staf', ringkas: 'Install app (Android / iPhone), login dengan Gmail, kunci cap jari dan menu utama.', masa: '1 minit', video: 'mula.html', pdf: 'SOP-Mula-Guna-App.pdf' },
   { tajuk: 'CS Portal (Leads, No Show, reminder)', ringkas: 'Susunan phone baru: Pagi, Petang, Reminder, daftar lead baru, upload report dan checklist tutup hari. Buka di laptop (tak keluar dalam menu phone).', masa: '2.5 minit', video: 'cs.html', pdf: 'SOP-CS-Portal.pdf' },

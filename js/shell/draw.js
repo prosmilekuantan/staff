@@ -39,7 +39,7 @@ PS.draw = function () {
   side.innerHTML = '<div class="ps-logo"><img src="' + PS.root + 'icon-192.png" alt=""><b>PRO<i>Smile</i></b></div>' +
     '<div class="ps-me"><span>' + E((nama.replace(/^Dr /, '') || '?')[0]) + '</span><div><b>' + E(nama) + '</b><small>' + E(tajuk) + '</small></div></div>' +
     G.filter(g => g[1].length).map(g => '<div class="ps-g">' + (g[0] ? '<h6>' + g[0] + '</h6>' : '') + g[1].map(item).join('') + '</div>').join('') +
-    '<div class="ps-w">' + (W2 = (PS.qr() ? '<button data-qr="1" class="qr">Papar QR clock in</button>' : '') + (W.length ? '<h6>TUKAR WINDOW</h6>' : '') + W.map(z => '<button data-w="' + z[0] + '">' + z[1] + '</button>').join('') + '' +
+    '<div class="ps-w">' + (W2 = '<button data-app="1">Setting app: kunci dan noti</button>' + (PS.qr() ? '<button data-qr="1" class="qr">Papar QR clock in</button>' : '') + (W.length ? '<h6>TUKAR WINDOW</h6>' : '') + W.map(z => '<button data-w="' + z[0] + '">' + z[1] + '</button>').join('') + '' +
     (real === 'owner' ? '<button data-v2="1">Layout baru (Staff / Dr): ' + (PS.v2pref() === '1' ? 'ON' : 'OFF') + '</button>' : '') + '<button data-out="1" class="out">Log keluar</button>') + '</div>';
   side.scrollTop = y;
   const u = {nama: nama, tajuk: tajuk, win: 'Window ' + {owner: 'Owner', manager: 'Manager', dr: 'Dr', staf: 'Staf', pc: 'Laptop kaunter'}[w], gambar: s.picture, aksi: W2};
@@ -51,6 +51,7 @@ PS.v2pref = () => { try { return localStorage.getItem('psV2') || ''; } catch (e)
 PS.click = function (e) {
   const a = e.target.closest('a,button'); if (!a) return;
   if (a.dataset.out) return PS.logout();
+  if (a.dataset.app) { location.href = PS.base + 'app.html'; return; }
   if (a.dataset.v2) { try { localStorage.setItem('psV2', PS.v2pref() === '1' ? '0' : '1'); } catch (x) {} document.getElementById('psAk').innerHTML = ''; PS.draw(); if (typeof toast === 'function') toast(PS.v2pref() === '1' ? 'Layout baru ON (Owner, Staf, Dr, Marketing)' : 'Layout lama'); return; }
   if (a.dataset.qr) { window.open(PS.base + 'qr.html', 'psQrTab'); return; }
   if (a.dataset.w) return PS.setWin(a.dataset.w);

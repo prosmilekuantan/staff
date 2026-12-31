@@ -52,6 +52,10 @@ PS.learn = function () {
 PS.logout = async function () {
   if (!confirm('Log keluar dari app?')) return;
   const s = Sess.get();
+  try {   // phone ni berhenti terima noti untuk orang yang log keluar
+    const r = s && s.sids.lab && 'serviceWorker' in navigator && await navigator.serviceWorker.getRegistration(), n = r && r.pushManager && await r.pushManager.getSubscription();
+    if (n) { await Promise.race([apiPost('lab', {action: 'notiSimpan', args: [n.toJSON(), {}, ''], sid: s.sids.lab}), new Promise(ok => setTimeout(ok, 4000))]).catch(() => {}); await n.unsubscribe(); }
+  } catch (e) {}
   if (s) await Promise.all(Object.keys(s.sids).map(m => apiPost(m, {action: 'logout', sid: s.sids[m]}).catch(() => {})));
   Sess.clear(); ['psInfo', 'psWin', 'psNoti', 'psLatih', 'psLatihDB'].forEach(k => localStorage.removeItem(k));
   sessionStorage.removeItem('psPt'); sessionStorage.removeItem('psNoti');

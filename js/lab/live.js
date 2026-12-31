@@ -115,6 +115,7 @@ function labLive(Base, jenis) {
         stripTeks: lat ? 'PRACTICE MODE · sample data, nothing is sent to the lab' : (LAB.muat ? '⏳ Updating your cases…' : '● Live · ' + nama),
         modeBtn: lat ? 'Go live' : 'Practice mode',
         modeTukar: () => { if (typeof psLatihOn === 'function' && psLatihOn()) return this.say('Practice mode is on in the Staff app. Turn it off there first.'); localStorage.setItem('psLabLatih', lat ? '0' : '1'); location.reload(); },
+        bukaTetap: () => { location.href = 'app.html'; },
         latihReset: async () => { (await labEnjin()).semula(); location.reload(); },
         winOn: lat && jenis !== 'plan', winBtn: 'Switch view', stafOn: !window.PS_DIR,   // V161: tukar view hanya dalam Practice
         tukarWin: () => { const O = window.PS_DIR === 'bdldr' ? ['dr', 'luar'] : window.PS_DIR === 'bdl' ? ['owner', 'staf'] : ['owner', 'dr', 'luar', 'staf'], k = this.luarTetap ? 'luar' : jenis; labWin(O[(O.indexOf(k) + 1) % O.length]); }

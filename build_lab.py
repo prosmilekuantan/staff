@@ -9,6 +9,7 @@ STRIP = ('<sc-if value="{{stripOn}}" hint-placeholder-val="{{ true }}"><div styl
          '<span style="flex: 1; min-width: 140px">{{stripTeks}}</span>'
          '<sc-if value="{{winOn}}" hint-placeholder-val="{{ false }}"><button onClick="{{tukarWin}}" style="min-height: 30px; padding: 0 10px; border: 1px solid #111; border-radius: 8px; background: #fff; font-weight: 800; font-size: 11.5px">{{winBtn}}</button></sc-if>'
          '<sc-if value="{{latihOn}}" hint-placeholder-val="{{ false }}"><button onClick="{{latihReset}}" style="min-height: 30px; padding: 0 10px; border: 1px solid #111; border-radius: 8px; background: transparent; font-weight: 800; font-size: 11.5px">Reset</button></sc-if>'
+         '<button onClick="{{bukaTetap}}" style="min-height: 30px; padding: 0 10px; border: 1px solid #111; border-radius: 8px; background: transparent; font-weight: 800; font-size: 11.5px">Settings</button>'
          '<button onClick="{{modeTukar}}" style="min-height: 30px; padding: 0 10px; border: 0; border-radius: 8px; background: #111; color: #fff; font-weight: 800; font-size: 11.5px">{{modeBtn}}</button></div></sc-if>\n')
 
 def tampal(t, ganti):

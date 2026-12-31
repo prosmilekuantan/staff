@@ -100,18 +100,21 @@ const API = {
   klienPilih: klienPilih_, klienSenarai: klienSenarai_, klienSimpan: klienSimpan_, klienKawal: klienKawal_, labTutupSimpan: labTutupSimpan_,
   alnHantar: alnHantar_, alnTrack: alnTrack_, alnBuat: alnBuat_,
   dentMuat: dentMuat_, dentSimpan: dentSimpan_, dentTakPerlu: dentTakPerlu_, dentHantar: dentHantar_, dentUndur: dentUndur_, dentBatal: dentBatal_,
-  dentBayar: dentBayar_, dentBatalBayar: dentBatalBayar_, dentMinta: dentMinta_, dentLulus: dentLulus_
+  dentBayar: dentBayar_, dentBatalBayar: dentBatalBayar_, dentMinta: dentMinta_, dentLulus: dentLulus_,
+  notiMuat: notiMuat_, notiSimpan: notiSimpan_, notiUji: notiUji_, notiSambung: notiSambung_
 };
 function doPost(e) {
-  let out; MEMO_ = {};
+  let out; MEMO_ = {}; NOTI_ = [];
   try {
     const q = JSON.parse(e.postData.contents);
     if (q.action === 'login') out = login_(q.idToken);
     else if (q.action === 'logout') out = logout_(q.sid);
+    else if (q.action === 'kabar') out = notiMasuk_(q.kunci, q.L);   // noti dari server PROSmile
     else {
       const me = saya_(q.sid), fn = Object.prototype.hasOwnProperty.call(API, q.action) && API[q.action];
       if (!fn) throw new Error('Fungsi tiada: ' + q.action);
       out = fn.apply(null, [me].concat(q.args || []));
+      try { notiHantar_(); } catch (x) { try { log_(me, 'Noti gagal', x.message); } catch (y) {} }
     }
     out = {ok: true, data: out === undefined ? null : out};
   } catch (err) { out = {ok: false, error: String(err && err.message || err)}; }
@@ -204,7 +207,7 @@ function labSimpan_(me, P) {
     const punya = kod => { const r = kesCari_(kod); if (!r || r.d.email !== me.email) throw new Error('Kes ' + kod + ' bukan kes anda'); return r; };
     (P.terima || []).forEach(kod => { const r = punya(kod); if (r.d.st !== 'shipped') return; tukarSt_(me, r.d, 'received'); kesLetak_(r.d, r); });
     (P.rate || []).forEach(x => { const r = punya(x.kod); r.d.bintang = Math.max(1, Math.min(5, Number(x.n) || 0)); r.d.ulasan = String(x.nota || '').slice(0, 300); kesLetak_(r.d, r); });
-    (P.plan || []).forEach(x => { const r = punya(x.kod); if (!r.d.plan) return; Object.assign(r.d.plan, x.ok ? {st: 'approved'} : {st: 'doing', rev: (r.d.plan.rev || 0) + 1, komen: String(x.komen || '').slice(0, 500)}); kesLetak_(r.d, r); });
+    (P.plan || []).forEach(x => { const r = punya(x.kod); if (!r.d.plan) return; Object.assign(r.d.plan, x.ok ? {st: 'approved'} : {st: 'doing', rev: (r.d.plan.rev || 0) + 1, komen: String(x.komen || '').slice(0, 500)}); kesLetak_(r.d, r); noti_(me, notiOwner_(), 'planjawab', x.ok ? 'Plan approved' : 'Plan: changes asked', x.kod + ' · ' + me.nama); });
     if ((P.kes || []).length || (P.shp || []).length) perlu_(me.lab, 'Lab');
     (P.kes || []).forEach(x => { const n = kesUbah_(me, x); if (n) notis.push(n); });
     (P.shp || []).forEach(x => shpUbah_(me, x));
@@ -224,7 +227,9 @@ function kesBaru_(me, x) {
   const o = f.or || {};
   if (x.dept === 'Ortho' && ['Aligner planning', 'Refinement'].indexOf(o.svc) >= 0) alnBaru_(me, k, o, luar);   // Aligner.gs
   if (dentKes_(k)) k.dent = '';   // denture: ikut visit plan, invois keluar pada hari item digunakan (Denture.gs)
-  kesLetak_(k); log_(me, 'Kes baru', kod + ' · ' + k.p); return k;
+  kesLetak_(k); log_(me, 'Kes baru', kod + ' · ' + k.p);
+  if (k.plan) noti_(me, notiOwner_(), 'planbaru', 'New aligner form', kod + ' from ' + me.nama); else noti_(me, notiLab_(), 'kesbaru', k.urg ? 'New case · URGENT' : 'New case', kod + ' from ' + me.nama);
+  return k;
 }
 /** Tukar status + rekod masa setiap peringkat (untuk Analysis: di mana kes tersangkut). */
 function tukarSt_(me, k, st) {
@@ -234,7 +239,7 @@ function tukarSt_(me, k, st) {
   if (st === 'received') { k.tTerima = kini_(); k.tkh = hariIni_(); }
 }
 function kesUbah_(me, x) {
-  const r = kesCari_(x.kod); if (!r) throw new Error('Kes ' + x.kod + ' tak dijumpai'); const k = r.d, stLama = k.st, stBaru = x.st, batch = k.batch;
+  const r = kesCari_(x.kod); if (!r) throw new Error('Kes ' + x.kod + ' tak dijumpai'); const k = r.d, stLama = k.st, stBaru = x.st, batch = k.batch, planLama = (k.plan || {}).st;
   if (stLama === 'qc' && stBaru === 'out') perlu_(me.owner, 'Pass QC');
   if (stBaru === 'received' && stLama !== 'received') throw new Error('Dr yang sahkan terima, bukan lab');
   if (x.plan && k.plan && k.plan.st === 'pay' && x.plan.st !== 'pay') perlu_(me.owner, 'Sahkan bayaran plan');
@@ -247,6 +252,8 @@ function kesUbah_(me, x) {
   if (stBaru === 'prod' && stLama === 'in') { k.tiket = 'queue'; k.team = k.team || {D: '', P: '', F: ''}; }   // Print station cetak tiket
   tukarSt_(me, k, stBaru); kesLetak_(k, r);
   if (stBaru !== stLama) log_(me, stLama + ' → ' + stBaru, k.kod);
+  if (k.plan && k.plan.st === 'review' && planLama !== 'review') noti_(me, [k.email], 'plan', 'Aligner plan is ready', k.kod + ' · watch it, then approve');
+  if (stBaru !== stLama) { if (stBaru === 'qc') noti_(me, notiOwner_(), 'qc', 'Waiting for QC', k.kod); const N = {prod: 'The lab accepted your case', shipped: 'Your case is on the way'}; if (N[stBaru]) noti_(me, [k.email], 'kes', N[stBaru], k.kod); }
   return stBaru === 'shipped' && stLama !== 'shipped' && k.dal ? {kod: k.kod, p: k.p, dr: k.dr, sum: k.sum} : null;
 }
 function shpUbah_(me, x) {
@@ -362,7 +369,7 @@ function invTolakBatal_(me, no) {
 function invSlip_(me, no, nama, jenis, b64) {
   invSlipBoleh_(me, no); if (!/^(image\/|application\/pdf)/.test(jenis)) throw new Error('Gambar atau PDF sahaja');
   const id = failSimpan_('Slip ' + no + ' ' + nama, jenis, b64); let v;
-  kunci_(() => { const r = invCari_(no); if (!r) throw new Error('Invois tak dijumpai'); v = r.d; if (v.st !== 'keluar') throw new Error(no + ' dah selesai'); v.slip = {id: id, t: kini_(), oleh: me.nama}; jejakInv_(me, v, 'Slip dimuat naik'); invLetak_(v, r); invSegar_(v); }); return v;
+  kunci_(() => { const r = invCari_(no); if (!r) throw new Error('Invois tak dijumpai'); v = r.d; if (v.st !== 'keluar') throw new Error(no + ' dah selesai'); v.slip = {id: id, t: kini_(), oleh: me.nama}; jejakInv_(me, v, 'Slip dimuat naik'); invLetak_(v, r); invSegar_(v); }); noti_(me, notiOwner_(), 'slip', 'Payment slip uploaded', no); return v;
 }
 /** Lab, atau Dr klinik luar untuk invois dia sendiri. */
 function invSlipBoleh_(me, no) { if (me.lab) return; const r = invCari_(no); perlu_(r && !r.d.dal && r.d.email === me.email, 'Slip'); }
@@ -748,6 +755,140 @@ function alnBaru_(me, k, o, luar) {
     p.ref = ref; p.pus = (Number(r.d.plan.pus) || 0) + 1; r.d.tamat = {t: hariIni_(), kod: k.kod, oleh: me.nama}; delete r.d.minta; kesLetak_(r.d, r);
   }
   k.st = 'plan'; k.plan = p; k.rm = luar ? p.fee : 0;
+}
+
+// PUSAT LAB · 10. Noti: push notification ke phone (percuma, tanpa Firebase).
+// Setiap orang pilih sendiri noti apa yang dia nak, dalam Setting app masing-masing. Tiada pilihan = tiada noti.
+// Noti tak pernah tulis nama pesakit atau jumlah RM, sebab ia keluar di skrin kunci phone.
+TAB.Noti = ['ID', 'Email', 'Peranti', 'Dibuat', 'Data'];   // Data: {ep, k, a, j: {jenis: app}}
+const NOTI_JENIS_ = ['kesbaru', 'qc', 'slip', 'plan', 'kes', 'planbaru', 'planjawab', 'chat', 'cuti', 'gaji', 'lulus', 'am'];
+const NOTI_HOS_ = /^https:\/\/(fcm\.googleapis\.com|android\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.-]+\.push\.apple\.com|[a-z0-9.-]+\.notify\.windows\.com)\//;
+let NOTI_ = [];   // giliran dalam satu panggilan, dihantar selepas data disimpan
+
+/** Beratur satu noti. L = email. Pengirim sendiri tak dapat. */
+function noti_(me, L, jenis, tajuk, teks) { L = L.filter((e, i) => e && e !== me.email && L.indexOf(e) === i); if (L.length) NOTI_.push({L: L, j: jenis, t: tajuk, b: teks}); }
+const notiOwner_ = () => semua_('Akses').filter(x => x.Aktif === 'Ya' && x.Window === 'owner').map(x => x.Email.toLowerCase());
+const notiLab_ = () => semua_('Akses').filter(x => x.Aktif === 'Ya' && (x.Lab === 'Ya' || x.Window === 'owner')).map(x => x.Email.toLowerCase());
+
+/** App: kunci awam untuk daftar phone, dan pilihan semasa phone ni. */
+function notiMuat_(me, ep) { const r = semua_('Noti').find(x => x.Email === me.email && x.d.ep === ep); return {kunci: notiKunci_().awam, j: r ? r.d.j : {}}; }
+/** Simpan pilihan phone ni. j = {jenis: app}. Kosong = phone ni berhenti terima noti. */
+function notiSimpan_(me, sub, j, peranti) {
+  sub = sub || {}; const k = sub.keys || {}, ep = String(sub.endpoint || ''), pilih = {};
+  Object.keys(j || {}).forEach(x => { if (NOTI_JENIS_.indexOf(x) >= 0) pilih[x] = String(j[x]).replace(/[^a-z]/g, '').slice(0, 10); });
+  if (!NOTI_HOS_.test(ep) || !/^[\w-]{80,100}$/.test(k.p256dh || '') || !/^[\w-]{16,40}$/.test(k.auth || '')) throw new Error('Phone ini tidak menyokong notification');
+  return kunci_(() => {
+    const L = semua_('Noti').filter(x => x.d.ep === ep), r = L.find(x => x.Email === me.email) || {ID: id_('N')}, s = tab_('Noti');
+    if (Object.keys(pilih).length) letak_('Noti', Object.assign(r, {Email: me.email, Peranti: String(peranti || '').slice(0, 40), Dibuat: kini_(), d: {ep: ep, k: k.p256dh, a: k.auth, j: pilih}}));
+    L.filter(x => x !== r || !Object.keys(pilih).length).map(x => x._r).sort((a, b) => b - a).forEach(n => s.deleteRow(n)); MEMO_ = {};
+    return {j: pilih};
+  });
+}
+/** Noti ujian ke phone ni sahaja. */
+function notiUji_(me, ep, app) {
+  const r = semua_('Noti').find(x => x.Email === me.email && x.d.ep === ep); if (!r) throw new Error('Hidupkan satu noti dahulu');
+  const n = notiKirim_([{r: r, m: {t: 'Noti berfungsi', b: 'Phone ni dah boleh terima noti.', a: String(app || '').replace(/[^a-z]/g, ''), k: 'uji'}}]); if (!n) throw new Error('Noti tak sampai. Matikan dan hidupkan semula noti.');
+  return {ok: true};
+}
+/** Hantar semua yang beratur. Gagal di sini tak ganggu kerja yang dah disimpan. */
+function notiHantar_() {
+  const Q = NOTI_; NOTI_ = []; if (!Q.length) return 0;
+  const D = semua_('Noti'), L = []; if (!D.length) return 0;
+  Q.forEach(q => D.forEach(r => { if (q.L.indexOf(r.Email) >= 0 && r.d.j[q.j]) L.push({r: r, m: {t: q.t, b: q.b, a: r.d.j[q.j], k: q.j}}); }));
+  return L.length ? notiKirim_(L.slice(0, 60)) : 0;
+}
+function notiKirim_(L) {
+  const K = notiKunci_(), jwt = {}, R = L.map(x => {
+    const d = x.r.d, aud = d.ep.match(/^https:\/\/[^\/]+/)[0]; jwt[aud] = jwt[aud] || notiJwt_(K, aud);
+    return {url: d.ep, method: 'post', contentType: 'application/octet-stream', payload: isyarat_(notiKunciMesej_(JSON.stringify(x.m), d.k, d.a)), muteHttpExceptions: true,
+      headers: {'Content-Encoding': 'aes128gcm', TTL: '86400', Urgency: 'high', Authorization: 'vapid t=' + jwt[aud] + ', k=' + K.awam}};
+  });
+  const st = UrlFetchApp.fetchAll(R).map(r => r.getResponseCode()), mati = L.filter((x, i) => st[i] === 404 || st[i] === 410).map(x => x.r.ID);   // app dah dibuang dari phone
+  if (mati.length) kunci_(() => { semua_('Noti').filter(x => mati.indexOf(x.ID) >= 0).map(x => x._r).sort((a, b) => b - a).forEach(n => tab_('Noti').deleteRow(n)); MEMO_ = {}; });
+  return st.filter(c => c >= 200 && c < 300).length;
+}
+
+/** Sambungan dari server PROSmile (NotiKlinik.gs). Kunci rahsia diberi kepada owner sahaja, melalui app. */
+function notiSambung_(me) { perlu_(me.owner, 'Noti'); const p = PropertiesService.getScriptProperties(); let k = p.getProperty('NOTI_SAMBUNG'); if (!k) { k = Utilities.getUuid() + Utilities.getUuid(); p.setProperty('NOTI_SAMBUNG', k); } return {kunci: k}; }
+/** L = [{untuk: [email], j, t, b}] */
+function notiMasuk_(kunci, L) {
+  const k = PropertiesService.getScriptProperties().getProperty('NOTI_SAMBUNG'); if (!k || String(kunci) !== k) throw new Error('Kunci noti salah');
+  (L || []).slice(0, 60).forEach(x => { if (NOTI_JENIS_.indexOf(x.j) >= 0) NOTI_.push({L: (x.untuk || []).map(e => String(e).toLowerCase()), j: x.j, t: String(x.t || '').slice(0, 80), b: String(x.b || '').slice(0, 160)}); });
+  return {n: notiHantar_()};
+}
+
+// PUSAT LAB · 11. Noti: matematik kunci (standard Web Push: RFC 8291, 8188, 8292). Tak perlu diubah.
+const PQ_ = BigInt('0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff'), NQ_ = BigInt('0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551');
+const GQ_ = [BigInt('0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296'), BigInt('0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5')];
+const S0_ = BigInt(0), S1_ = BigInt(1), S2_ = BigInt(2), S3_ = BigInt(3), S8_ = BigInt(8);
+const mod_ = (a, m) => { const r = a % m; return r < S0_ ? r + m : r; };
+function songsang_(a, m) { let [r0, r1, s0, s1] = [m, mod_(a, m), S0_, S1_]; while (r1) { const q = r0 / r1; [r0, r1] = [r1, r0 - q * r1]; [s0, s1] = [s1, s0 - q * s1]; } return mod_(s0, m); }
+function ganda_(P) {   // titik Jacobian
+  const [x, y, z] = P; if (!y) return [S0_, S1_, S0_]; const a = mod_(y * y, PQ_), b = mod_(BigInt(4) * x * a, PQ_), zz = mod_(z * z, PQ_), m = mod_(S3_ * (x - zz) * (x + zz), PQ_), X = mod_(m * m - S2_ * b, PQ_);
+  return [X, mod_(m * (b - X) - S8_ * a * a, PQ_), mod_(S2_ * y * z, PQ_)];
+}
+function campur_(P, Q) {   // Q = titik biasa [x, y]
+  const [x, y, z] = P; if (!z) return [Q[0], Q[1], S1_]; const zz = mod_(z * z, PQ_), h = mod_(Q[0] * zz - x, PQ_), r = mod_(Q[1] * zz * z - y, PQ_);
+  if (!h) return r ? [S0_, S1_, S0_] : ganda_(P); const hh = mod_(h * h, PQ_), hhh = mod_(h * hh, PQ_), v = mod_(x * hh, PQ_), X = mod_(r * r - hhh - S2_ * v, PQ_);
+  return [X, mod_(r * (v - X) - y * hhh, PQ_), mod_(z * h, PQ_)];
+}
+function darab_(k, Q) { let P = [S0_, S1_, S0_]; const b = k.toString(2); for (let i = 0; i < b.length; i++) { P = ganda_(P); if (b[i] === '1') P = campur_(P, Q); } const zi = songsang_(P[2], PQ_), z2 = mod_(zi * zi, PQ_); return [mod_(P[0] * z2, PQ_), mod_(P[1] * z2 * zi, PQ_)]; }
+
+const isyarat_ = b => b.map(x => x > 127 ? x - 256 : x), bait_ = b => b.map(x => x & 255), teksBait_ = s => bait_(Utilities.newBlob(s).getBytes());
+const besar_ = b => BigInt('0x' + (b.map(x => ('0' + x.toString(16)).slice(-2)).join('') || '0')), kecil32_ = n => { const h = n.toString(16).padStart(64, '0'), o = []; for (let i = 0; i < 64; i += 2) o.push(parseInt(h.substr(i, 2), 16)); return o; };
+const b64u_ = b => Utilities.base64EncodeWebSafe(isyarat_(b)).replace(/=+$/, ''), dariB64u_ = s => bait_(Utilities.base64DecodeWebSafe(s + '==='.slice((s.length + 3) % 4)));
+const sha_ = b => bait_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, isyarat_(b))), hmac_ = (k, b) => bait_(Utilities.computeHmacSha256Signature(isyarat_(b), isyarat_(k)));
+/** 32 bait rawak daripada UUID Google (penjana rawak selamat). */
+const rawak_ = () => sha_(teksBait_(Utilities.getUuid() + Utilities.getUuid() + Utilities.getUuid()));
+const rahsia_ = () => mod_(besar_(rawak_()), NQ_ - S1_) + S1_, titikBait_ = P => [4].concat(kecil32_(P[0]), kecil32_(P[1]));
+
+/** Kunci server, dibuat sekali dan disimpan dalam Script Properties. */
+function notiKunci_() {
+  const p = PropertiesService.getScriptProperties(), a = p.getProperty('NOTI_KUNCI'); if (a) return JSON.parse(a);
+  return kunci_(() => { const b = p.getProperty('NOTI_KUNCI'); if (b) return JSON.parse(b); const d = rahsia_(), k = {awam: b64u_(titikBait_(darab_(d, GQ_))), d: b64u_(kecil32_(d))}; p.setProperty('NOTI_KUNCI', JSON.stringify(k)); return k; });
+}
+/** Tandatangan ES256, sah 12 jam, disimpan 5 jam. */
+function notiJwt_(K, aud) {
+  const c = CacheService.getScriptCache(), n = 'jwt' + aud, ada = c.get(n); if (ada) return ada;
+  const s = b64u_(teksBait_(JSON.stringify({typ: 'JWT', alg: 'ES256'}))) + '.' + b64u_(teksBait_(JSON.stringify({aud: aud, exp: Math.floor(Date.now() / 1000) + 43200, sub: 'mailto:bobbydentallab25@gmail.com'})));
+  const e = besar_(sha_(teksBait_(s))), d = besar_(dariB64u_(K.d)); let r, t;
+  do { const k = rahsia_(); r = mod_(darab_(k, GQ_)[0], NQ_); t = mod_(songsang_(k, NQ_) * (e + r * d), NQ_); } while (!r || !t);
+  const j = s + '.' + b64u_(kecil32_(r).concat(kecil32_(t))); c.put(n, j, 18000); return j;
+}
+/** Kunci mesej supaya phone penerima sahaja boleh baca. */
+function notiKunciMesej_(teks, p256dh, auth) {
+  const ua = dariB64u_(p256dh), U = [besar_(ua.slice(1, 33)), besar_(ua.slice(33))]; if (ua.length !== 65 || mod_(U[1] * U[1] - (U[0] * U[0] * U[0] - S3_ * U[0] + BigInt('0x5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604b')), PQ_)) throw new Error('Kunci phone tak sah');
+  const d = rahsia_(), as = titikBait_(darab_(d, GQ_)), ecdh = kecil32_(darab_(d, U)[0]), garam = rawak_().slice(0, 16), T = teksBait_, N = '\u0000';
+  const ikm = hmac_(hmac_(dariB64u_(auth), ecdh), T('WebPush: info' + N).concat(ua, as, [1])), prk = hmac_(garam, ikm);
+  const cek = hmac_(prk, T('Content-Encoding: aes128gcm' + N).concat([1])).slice(0, 16), iv = hmac_(prk, T('Content-Encoding: nonce' + N).concat([1])).slice(0, 12);
+  return garam.concat([0, 0, 16, 0, 65], as, gcm_(cek, iv, T(teks).concat([2])));
+}
+
+let SBOX_ = null;
+const x2_ = a => ((a << 1) ^ (a & 128 ? 27 : 0)) & 255;
+function sbox_() { if (SBOX_) return SBOX_; const s = [99]; let p = 1, q = 1; do { p = p ^ x2_(p); q ^= q << 1; q ^= q << 2; q ^= q << 4; q &= 255; if (q & 128) q ^= 9; const r = (v, n) => ((v << n) | (v >> (8 - n))) & 255; s[p] = q ^ r(q, 1) ^ r(q, 2) ^ r(q, 3) ^ r(q, 4) ^ 99; } while (p !== 1); return SBOX_ = s; }
+function aes_(kunci) {
+  const S = sbox_(), w = []; for (let i = 0; i < 4; i++) w.push(kunci.slice(i * 4, i * 4 + 4));
+  for (let i = 4, rc = 1; i < 44; i++) { let t = w[i - 1].slice(); if (i % 4 === 0) { t = [S[t[1]] ^ rc, S[t[2]], S[t[3]], S[t[0]]]; rc = x2_(rc); } w.push(w[i - 4].map((x, j) => x ^ t[j])); }
+  const rk = r => [].concat(w[r * 4], w[r * 4 + 1], w[r * 4 + 2], w[r * 4 + 3]);
+  return blok => {
+    let s = blok.map((x, i) => x ^ rk(0)[i]);
+    for (let r = 1; r <= 10; r++) {
+      const t = s.map((_, i) => S[s[(i + 4 * (i % 4)) % 16]]), k = rk(r); s = t;
+      if (r < 10) { s = []; for (let c = 0; c < 16; c += 4) { const a = t.slice(c, c + 4), e = a[0] ^ a[1] ^ a[2] ^ a[3]; a.forEach((x, i) => s.push(x ^ e ^ x2_(x ^ a[(i + 1) % 4]))); } }
+      s = s.map((x, i) => x ^ k[i]);
+    }
+    return s;
+  };
+}
+/** AES-128-GCM → teks terkunci + tag 16 bait. */
+function gcm_(kunci, iv, data) {
+  const E = aes_(kunci), R = BigInt('0xe1000000000000000000000000000000'), H = besar_(E(new Array(16).fill(0))), kira = n => iv.concat([(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255]), out = [];
+  for (let i = 0; i < data.length; i += 16) { const k = E(kira(i / 16 + 2)); data.slice(i, i + 16).forEach((x, j) => out.push(x ^ k[j])); }
+  let y = S0_; const serap = b => { const x = besar_(b.concat(new Array(16 - b.length).fill(0))) ^ y; let z = S0_, v = H; for (let i = 127; i >= 0; i--) { if ((x >> BigInt(i)) & S1_) z ^= v; v = v & S1_ ? (v >> S1_) ^ R : v >> S1_; } y = z; };
+  for (let i = 0; i < out.length; i += 16) serap(out.slice(i, i + 16));
+  const n = out.length * 8; serap([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, (n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255]);
+  const t0 = E(kira(1)), h = y.toString(16).padStart(32, '0'); return out.concat(t0.map((x, i) => x ^ parseInt(h.substr(i * 2, 2), 16)));
 }
 
 // Practice mode Lab · data contoh + watak. Disambung selepas kod server oleh build_latih_lab.py.

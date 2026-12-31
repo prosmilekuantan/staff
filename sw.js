@@ -1,5 +1,5 @@
 // PROSmile Staf: simpan fail app supaya buka laju. Tukar versi setiap kali fail app dikemas kini.
-const V = 'staf-v161';
+const V = 'staf-v162';
 const FILES = ['./', 'index.html', 'cs.html', 'icon-192.png', 'css/app.css',
   'js/config.js', 'js/api.js', 'js/laju.js', 'js/lock.js', 'js/home.js', 'js/cs-bridge.js', 'cs/style.css', 'cs/core.js',
   'cs/dashboard.js', 'cs/leads.js', 'cs/fta.js', 'cs/reminder.js', 'cs/queue.js', 'cs/settings.js', 'cs/start.js',
@@ -20,7 +20,7 @@ const FILES = ['./', 'index.html', 'cs.html', 'icon-192.png', 'css/app.css',
   'marketing.html', 'marketing/style.css', 'marketing/core.js', 'marketing/live.js', 'marketing/review.js',
   'marketing/semak.js', 'marketing/ringkasan.js', 'marketing/setting.js', 'marketing/prestasi.js', 'marketing/planner.js', 'marketing/video.js',
   'marketing/archive.js', 'marketing/meeting.js', 'marketing/shoot.js', 'marketing/langkah.js', 'marketing/simpan.js', 'marketing/naik.js', 'marketing/kitar.js', 'marketing/google.js', 'marketing/app.js', 'js/staf/owner.js',
-  'lab.html', 'manifest-lab.json', 'icon-lab-192.png', 'js/lab/dc.js', 'js/lab/dr.js', 'js/lab/staf.js', 'js/lab/owner.js', 'js/lab/visit.js', 'js/lab/live.js', 'denture.html', 'css/denture.css', 'js/denture/kutip.js', 'planner.html', 'manifest-planner.json', 'icon-planner-192.png', 'js/lab/planner.js', 'invoice.html', 'js/lab/invoice.js', 'js/lab/inv-live.js', 'tetapan.html', 'pusat-lab.html', 'css/pusatlab.css', 'js/lab/api-lab.js', 'js/lab/aligner.js', 'js/lab/inv-satu.js', 'js/lab/inv-app.js', 'js/pusatlab/asas.js', 'js/pusatlab/kes.js', 'js/pusatlab/tetapan.js', 'js/pusatlab/klien.js', 'js/pusatlab/invois.js', 'js/akaun/lab.js', 'mgr.html', 'manifest-mgr.json', 'icon-mgr-192.png'];
+  'app.html', 'css/app-tetap.css', 'js/app-info.js', 'js/app-tetap.js', 'lab.html', 'manifest-lab.json', 'icon-lab-192.png', 'js/lab/dc.js', 'js/lab/dr.js', 'js/lab/staf.js', 'js/lab/owner.js', 'js/lab/visit.js', 'js/lab/live.js', 'denture.html', 'css/denture.css', 'js/denture/kutip.js', 'planner.html', 'manifest-planner.json', 'icon-planner-192.png', 'js/lab/planner.js', 'invoice.html', 'js/lab/invoice.js', 'js/lab/inv-live.js', 'tetapan.html', 'pusat-lab.html', 'css/pusatlab.css', 'js/lab/api-lab.js', 'js/lab/aligner.js', 'js/lab/inv-satu.js', 'js/lab/inv-app.js', 'js/pusatlab/asas.js', 'js/pusatlab/kes.js', 'js/pusatlab/tetapan.js', 'js/pusatlab/klien.js', 'js/pusatlab/invois.js', 'js/akaun/lab.js', 'mgr.html', 'manifest-mgr.json', 'icon-mgr-192.png'];
 const ADA = new Set(FILES.map(f => new URL(f, self.registration ? self.registration.scope : location.href).href));
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'}))))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V && x !== 'kongsi' && x !== 'kongsi-seo').map(x => caches.delete(x)))).then(() => self.clients.claim())));
@@ -44,4 +44,16 @@ self.addEventListener('fetch', e => {
   const net = () => fetch(e.request, {cache: 'no-cache'}).then(r => { if (r.ok && r.status === 200) { const c = r.clone(); caches.open(V).then(x => x.put(e.request, c)); } return r; });
   if (ADA.has(u.origin + u.pathname)) e.respondWith(caches.open(V).then(c => c.match(u.origin + u.pathname)).then(r => r || net()));
   else e.respondWith(net().catch(() => caches.match(e.request)));
+});
+
+// ---------- Push notification (enjin: Pusat Lab › Noti.gs). a = app, k = jenis ----------
+const NOTI_APP = {staf: ['PROSmile Staf', 'icon-192.png', 'staf.html'], dr: ['PROSmile Dr', 'icon-dr-192.png', 'dr/dr.html?app=1'], owner: ['PROSmile Owner', 'icon-owner-192.png', 'owner/owner.html?app=1'], admin: ['PROSmile Admin', 'icon-mgr-192.png', 'admin/mgr.html?app=1'],
+  bdl: ['BDL Lab', 'icon-lab-192.png', 'bdl/lab.html?app=1'], bdldr: ['BDL Dr', 'icon-bdldr-192.png', 'bdldr/lab.html?app=1&tab=status'], plan: ['BDL Planner', 'icon-planner-192.png', 'plan/planner.html?app=1']};
+self.addEventListener('push', e => {
+  let m = {}; try { m = e.data.json(); } catch (x) {} const a = NOTI_APP[m.a] || NOTI_APP.staf, u = p => new URL(p, self.registration.scope).href;
+  e.waitUntil(self.registration.showNotification(m.t || a[0], {body: (m.b ? m.b + '\n' : '') + a[0], icon: u(a[1]), tag: (m.a || 'staf') + '-' + (m.k || '') + '-' + (m.b || ''), data: {u: u(a[2])}}));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close(); const u = e.notification.data.u, asas = u.replace(/[^/]*$/, '');
+  e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(L => { const c = L.find(x => x.url.replace(/[?#].*$/, '').replace(/[^/]*$/, '') === asas); return c ? c.focus().then(w => w && w.navigate ? w.navigate(u) : null).catch(() => self.clients.openWindow(u)) : self.clients.openWindow(u); }));
 });
