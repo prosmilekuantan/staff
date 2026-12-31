@@ -4,7 +4,7 @@ KN.denture = ['denture', ''];
 let DN = null, dnPil = 'Aktif';
 // V153: denture baru duduk dalam Lab (Dr: visit plan) dan denture.html (kaunter). Skrin lama ni dibuka hanya selagi server Pusat Lab belum ada fungsi baru.
 KV.denture = async () => {
-  const s = Sess.get(); if (APP_CONFIG.API.lab && s && s.sids.lab) try { const d = await psApi('lab', 'dentMuat', []); return location.replace(d.kutip ? 'denture.html' : 'lab.html?win=dr'); } catch (e) {}
+  const s = Sess.get(); if (APP_CONFIG.API.lab && s && s.sids.lab) try { const d = await psApi('lab', 'dentMuat', []); return location.replace(d.kutip ? 'denture.html' : PS.root + 'bdldr/lab.html'); } catch (e) {}
   DN = await api('dentSenarai'); dnLukis();
 };
 function dnLukis(d) {

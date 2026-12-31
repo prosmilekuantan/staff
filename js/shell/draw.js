@@ -34,7 +34,7 @@ PS.draw = function () {
       PS.svg(PS.ICON[i[0]] || PS.ICON.utama, 19) + '<span class="ps-l">' + E(i[1]) + ((PS.LAP || []).indexOf(i[0]) >= 0 ? '<i class="ps-lap" title="Lebih sesuai di laptop">' + PS.svg('M4 5h16v10H4zM2 19h20', 12) + '</i>' : '') + '</span><span class="ps-r">' + E(i[2]) + '</span>' + bdg(o.b, o.red) + (o.soon ? soon : '') + (has ? chev : '') + '</a>' +
       (has ? '<div class="ps-s">' + i[4].map(z => '<a href="' + E(PS.url(z[1])) + '" data-z="1" class="' + (cur && at[1] === z[0] ? 'on' : '') + '"><span>' + E(z[0]) + '</span>' + (PS.bil(o, z[0]) ? bdg(PS.bil(o, z[0]), o.red) : '') + (z[2] ? soon : '') + '</a>').join('') + '</div>' : '') + '</div>';
   };
-  const W = [['owner', 'Window Owner'], ['manager', 'Window Manager'], ['dr', 'Window Dr'], ['staf', 'Window Staf']].filter(z => real === 'owner' && z[0] !== w), lab = real === 'owner' || x.me.lab;
+  const W = [['owner', 'Window Owner'], ['manager', 'Window Manager'], ['dr', 'Window Dr'], ['staf', 'Window Staf']].filter(z => real === 'owner' && z[0] !== w && typeof psLatihOn === 'function' && psLatihOn())   /* V161: satu app satu kerja. Tukar window hanya dalam Mode latihan */, lab = real === 'owner' || x.me.lab;
   const y = side.scrollTop;
   side.innerHTML = '<div class="ps-logo"><img src="' + PS.root + 'icon-192.png" alt=""><b>PRO<i>Smile</i></b></div>' +
     '<div class="ps-me"><span>' + E((nama.replace(/^Dr /, '') || '?')[0]) + '</span><div><b>' + E(nama) + '</b><small>' + E(tajuk) + '</small></div></div>' +

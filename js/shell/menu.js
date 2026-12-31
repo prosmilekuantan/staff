@@ -86,7 +86,7 @@ PS.menu = function (w, x) {
   const CSf = fon ? false : CS, QUf = fon ? false : QU;
   if (w === 'dr') return [
     g('HARIAN', [UT, CHT, RS([]), UP, SY, pusat && ['suratsaya', 'Surat saya', 'Surat', 'staf.html#suratsaya', [], {}], AKD, MT]),
-    g('MODUL', [KS ? ['kes', 'Cuti Dr', 'Cuti Dr', 'klinik.html#cutidr', [], KS[5]] : false, pusat && ['denture', 'Denture', 'Denture', 'klinik.html#denture', []],   // V52   // V47: kes, CPD, scorecard diketepikan
+    g('MODUL', [KS ? ['kes', 'Cuti Dr', 'Cuti Dr', 'klinik.html#cutidr', [], KS[5]] : false, pusat && !C.API.lab && ['denture', 'Denture', 'Denture', 'klinik.html#denture', []],   // V52 · V161: kes lab (denture juga) dihantar dari app BDL Dr   // V47: kes, CPD, scorecard diketepikan
       L(LS), pusat && ['arahan', 'Arahan ke CS', 'Arahan', 'arahan.html#saya', [['Arahan baru', 'arahan.html#baru'], ['Arahan saya', 'arahan.html#saya'], ['Log patient', 'arahan.html#log']], {b: x.balas || 0, sub: 'Arahan saya'}], BY, QUf, L(has('stock') && !x.contoh && ST)]),
     g('BANTUAN', [SOP])];
   return [

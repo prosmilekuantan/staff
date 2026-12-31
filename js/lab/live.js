@@ -102,8 +102,6 @@ function labLive(Base, jenis) {
       if (/pdf/.test(f.jenis)) { const w = window.open(u, '_blank'); if (!w) location.href = u; return; }
       this.setState({ lihat: { nama: f.nama, src: u } });
     }
-    keDr() { labWin('dr'); }
-    keStaf() { labWin('staf'); }
     bukaChat(kod) { if (LAB.me && LAB.me.luar) { window.open('https://wa.me/601120510944?text=' + encodeURIComponent(labNama() + (kod ? ' · ' + kod : '') + ': '), '_blank'); return; } if (LAB.latih) return this.setState({ chat: kod, msgs: [] }); location.href = 'staf.html#chat'; }
     labSet() { return LAB.set || {}; }
     jualBulan() {
@@ -118,8 +116,8 @@ function labLive(Base, jenis) {
         modeBtn: lat ? 'Go live' : 'Practice mode',
         modeTukar: () => { if (typeof psLatihOn === 'function' && psLatihOn()) return this.say('Practice mode is on in the Staff app. Turn it off there first.'); localStorage.setItem('psLabLatih', lat ? '0' : '1'); location.reload(); },
         latihReset: async () => { (await labEnjin()).semula(); location.reload(); },
-        winOn: jenis !== 'plan' && window.PS_DIR !== 'dr' && (lat || (!!(LAB.me && LAB.me.owner) && jenis !== 'owner')), winBtn: lat ? 'Switch view' : 'Owner view',
-        tukarWin: () => { const O = ['owner', 'dr', 'luar', 'staf'], k = this.luarTetap ? 'luar' : jenis; labWin(lat ? O[(O.indexOf(k) + 1) % 4] : 'owner'); }
+        winOn: lat && jenis !== 'plan', winBtn: 'Switch view', stafOn: !window.PS_DIR,   // V161: tukar view hanya dalam Practice
+        tukarWin: () => { const O = window.PS_DIR === 'bdldr' ? ['dr', 'luar'] : window.PS_DIR === 'bdl' ? ['owner', 'staf'] : ['owner', 'dr', 'luar', 'staf'], k = this.luarTetap ? 'luar' : jenis; labWin(O[(O.indexOf(k) + 1) % O.length]); }
       });
       if (jenis === 'dr' && typeof DV !== 'undefined') DV.kad(v);
       if (jenis === 'dr' && typeof ALN !== 'undefined') { const K = (this.state.kes || []).map(k => k._c || k), S = ALN.senarai(K).filter(k => k.aln.st !== 'tamat'), P = ALN.perlu(K).length; Object.assign(v, { alnOn: S.length > 0, alnBd: P ? '1.5px solid #d4af37' : '0', alnTeks: P ? P + ' need action · ' + S.length + ' patient' + (S.length > 1 ? 's' : '') : S.length + ' on track', alnGo: () => ALN.bukaDr(this) }); }
@@ -155,7 +153,9 @@ async function labMula() {
   const akar = document.getElementById('lab');
   LAB.latih = labLatihOn();
   if (labPcKaunter()) { akar.innerHTML = '<div class="lbmsg"><b>Counter PC</b><p>' + LAB_PC_TEKS + '</p><button onclick="labLoginSemula()">Log in again</button><a href="staf.html#utama">Back to Staff app</a></div>'; return; }
-  const q = new URLSearchParams(location.search), pilih0 = window.PS_DIR === 'dr' ? 'dr' : q.get('win') || sessionStorage.getItem('psLabWin'), pilih = pilih0 === 'luar' ? 'dr' : pilih0, W = ['owner', 'dr', 'staf'];
+  const q = new URLSearchParams(location.search), DIR = window.PS_DIR || '', minta = q.get('win') || sessionStorage.getItem('psLabWin') || '', siapa = labLS('psLabMe') || {},
+    // BDL Dr sentiasa borang Dr. BDL Lab sentiasa ikut kerja: owner lab atau staf lab.
+    pilih0 = DIR === 'bdldr' ? (LAB.latih && (minta === 'luar' || !minta && siapa.luar) ? 'luar' : 'dr') : DIR === 'bdl' ? (LAB.latih && (minta === 'staf' || !minta && siapa.lab && !siapa.owner) ? 'staf' : '') : minta, pilih = pilih0 === 'luar' ? 'dr' : pilih0, W = ['owner', 'dr', 'staf'];
   if (LAB.latih) LabInv.watak = !window.LAB_FORCE && pilih === 'staf' ? 'staf' : !window.LAB_FORCE && pilih0 === 'luar' ? 'drluar' : 'owner';   // watak latihan ikut window: Daus, atau Dr Bobby (owner + Dr)
   // Buka laju: kalau pernah buka, window keluar terus (borang boleh diisi), data masuk di belakang.
   const dulu = !LAB.latih && Sess.get() && (labMod() !== 'lab' || Sess.get().sids.lab) && labLS('psLabMe'), lekas = dulu && dulu.email && dulu.email === String(Sess.get().email || '').toLowerCase(); let segera = null;
@@ -168,6 +168,8 @@ async function labMula() {
   if (window.LAB_FORCE) { if (!me.owner) { akar.innerHTML = '<div class="lbmsg"><b>Planner</b><p>The planner app is for the aligner planner only.</p><button onclick="localStorage.setItem(\'psLabLatih\',\'1\');location.reload()">Try Practice mode</button></div>'; return; } }
   let win = window.LAB_FORCE ? window.LAB_FORCE : me.owner || LAB.latih ? (W.indexOf(pilih) >= 0 ? pilih : asal || 'owner') : asal;
   if (!win) { akar.innerHTML = '<div class="lbmsg"><b>No Lab access</b><p>This account is not set as a doctor or lab staff. Ask the owner, or try Practice mode.</p><button onclick="localStorage.setItem(\'psLabLatih\',\'1\');location.reload()">Try Practice mode</button><a href="staf.html#utama">Back to Staff app</a></div>'; return; }
+  if (DIR === 'bdldr') win = me.owner || me.dr || LAB.latih ? 'dr' : 'x';
+  if (win === 'x' || DIR === 'bdl' && win === 'dr') { const d = win === 'dr'; akar.innerHTML = '<div class="lbmsg"><b>' + (d ? 'You are a doctor' : 'This app is for doctors') + '</b><p>' + (d ? 'Send and follow your cases in the BDL Dr app.' : 'Lab staff use the BDL Lab app.') + '</p><a href="../' + (d ? 'bdldr' : 'bdl') + '/lab.html">Open ' + (d ? 'BDL Dr' : 'BDL Lab') + '</a></div>'; return; }
   LAB.win = win; akar.innerHTML = '';
   const ada = (a, b) => typeof window[a] !== 'undefined' || (function () { try { return eval('typeof ' + a) !== 'undefined'; } catch (e) { return false; } })();
   const pk = { dr: ['LAB_TPL_DR', 'LabDrBase'], staf: ['LAB_TPL_STAF', 'LabStafBase'], owner: ['LAB_TPL_OWNER', 'LabOwnerBase'], plan: ['LAB_TPL_PLAN', 'LabPlannerBase'] }[win];

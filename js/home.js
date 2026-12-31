@@ -42,16 +42,16 @@ async function onGoogle(resp) {
   const janji = mods.map(m => masuk(m).catch(e => { if (['staf', 'pusat'].indexOf(m) < 0 || /NO_ACCESS/.test(e.message)) throw e; return new Promise(ok => setTimeout(ok, 1200)).then(() => masuk(m)); }).then(u => (siap[m] = {m, u}), e => (siap[m] = {m, e})));
   await Promise.all(janji.filter((p, i) => ['staf', 'pusat'].indexOf(mods[i]) >= 0));
   await Promise.race([Promise.all(janji), new Promise(ok => setTimeout(ok, 1500))]);
-  if ((window.PS_DIR === 'bdl' || /^(pusat-)?lab\.html/.test(sessionStorage.getItem('psReturn') || '')) && mods.indexOf('lab') >= 0) await Promise.race([janji[mods.indexOf('lab')], new Promise(ok => setTimeout(ok, 20000))]);   // nak buka Lab: tunggu akses Lab siap
+  if ((/^bdl/.test(window.PS_DIR || '') || /^(pusat-)?lab\.html/.test(sessionStorage.getItem('psReturn') || '')) && mods.indexOf('lab') >= 0) await Promise.race([janji[mods.indexOf('lab')], new Promise(ok => setTimeout(ok, 20000))]);   // nak buka Lab: tunggu akses Lab siap
   const res = mods.filter(m => siap[m]).map(m => siap[m]), lagi = mods.filter(m => !siap[m] || (m === 'pusat' && siap[m].e && !/NO_ACCESS/.test(siap[m].e.message)));
   if (lagi.length) sessionStorage.setItem('psLoginLagi', JSON.stringify({c: resp.credential, m: lagi, t: Date.now()})); else sessionStorage.removeItem('psLoginLagi');
   let cs = res.find(r => r.m === 'staf');
-  if (cs.e && window.PS_DIR === 'bdl') { const lb = res.find(r => r.m === 'lab' && r.u); if (lb) cs = lb; }   // app BDL Lab: Dr klinik luar masuk guna akaun Lab sahaja
+  if (cs.e && /^bdl/.test(window.PS_DIR || '')) { const lb = res.find(r => r.m === 'lab' && r.u); if (lb) cs = lb; }   // app BDL Lab: Dr klinik luar masuk guna akaun Lab sahaja
   if (cs.e) {
     const m = String(cs.e.message);
     $('loginMsg').style.color = '#b42318';
     $('loginMsg').textContent = m.indexOf('NO_ACCESS') >= 0
-      ? 'Akaun ' + m.split('NO_ACCESS:')[1] + (window.PS_DIR === 'bdl' ? ' is not registered. Ask Bobby Dental Lab to add your Gmail (WhatsApp 011-2051 0944).' : ' belum didaftar. Minta Dr / Manager tambah email anda.')
+      ? 'Akaun ' + m.split('NO_ACCESS:')[1] + (/^bdl/.test(window.PS_DIR || '') ? ' is not registered. Ask Bobby Dental Lab to add your Gmail (WhatsApp 011-2051 0944).' : ' belum didaftar. Minta Dr / Manager tambah email anda.')
       : 'Gagal login: ' + m;
     google.accounts.id.disableAutoSelect();
     return;

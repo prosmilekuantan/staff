@@ -59,7 +59,7 @@ PS.TAB = function (w, x) {
   if (w === 'dr') return [
     ['hari', 'Hari ini', 'M12 8v4l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', [['Hari ini', 'staf.html#utama'], ['Pending', 'staf.html#pending']]],
     ['cuti', 'Cuti', 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4', [['Cuti & pengganti', 'klinik.html#cutidr'], ['Roster', 'staf.html#roster']]],
-    ['kes', 'Kes', 'M8 3v4a4 4 0 0 0 8 0V3M12 11v4a4 4 0 0 0 8 0v-1M20 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', [['Denture', 'klinik.html#denture'], ['Bincang kes', 'klinik.html#kes'], ['Arahan ke CS', 'arahan.html#saya']]],
+    ['kes', 'Kes', 'M8 3v4a4 4 0 0 0 8 0V3M12 11v4a4 4 0 0 0 8 0v-1M20 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', (APP_CONFIG.API.lab ? [] : [['Denture', 'klinik.html#denture']]).concat([['Bincang kes', 'klinik.html#kes'], ['Arahan ke CS', 'arahan.html#saya']])],
     ['gaji', 'Gaji Dr', 'M3 7h18v12H3zM16 13h2M3 7l3-4h12l3 4', [['Gaji saya', 'akaun.html#saya'], ['Braces (BB)', 'akaun.html#bb']].concat(has('bayaran') ? [['Payslip', 'bayaran.html#slip']] : [])],
     ['saya', 'Saya', 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', [['Profil', 'staf.html#saya'], ['Surat saya', 'staf.html#suratsaya'], ['Lesen & APC', 'klinik.html#lesen']]]];
   // V101: app staf ringan — 4 menu: Hari ni · Chat · Cuti · Saya (Kalendar ke Admin, Stock dalam Saya)
@@ -96,8 +96,8 @@ PS.bawah = function (x, u) {
   // Kepala: tengah = PROSmile Staff / Dr · kanan = Peti masuk, SOP, profil
   const inbox = (x.me.unread || 0) + (x.chatB || 0) + (x.chatT || 0), cs = x.contoh || !!x.sid.marketing && w === 'staf' && /cs|kaunter/i.test(x.me.bahagian || '');
   document.getElementById('psHd').innerHTML = '<div class="v2t"><small>PROSMILE</small><b>' + (w === 'dr' ? (PS.labPg() ? 'Lab' : 'Dr') : w === 'owner' ? 'Owner' : w === 'manager' ? 'Admin' : 'Staff') + '</b></div><div class="v2b">' +
-    (PS.real() === 'manager' ? '<button type="button" class="v2i gold v2sw" id="psMgrSw" aria-label="Tukar window">⇄ ' + (w === 'manager' ? 'Staff' : 'Admin') + '</button>' : '') +
-    (w === 'dr' || w === 'owner' || /lab/i.test(x.me.bahagian || '') ? '<a href="' + E(PS.base + (w !== 'dr' && APP_CONFIG.API.lab && window.innerWidth >= 1000 && !/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'pusat-lab.html' : 'lab.html?win=' + (w === 'owner' ? 'owner' : w === 'dr' ? 'dr' : 'staf'))) + '" class="v2i gold v2sw" aria-label="Buka Lab">⇄ Lab</a>' : '') +   // V55: Lab app (lab.html)
+    (PS.real() === 'manager' && !window.PS_DIR ? '<button type="button" class="v2i gold v2sw" id="psMgrSw" aria-label="Tukar window">⇄ ' + (w === 'manager' ? 'Staff' : 'Admin') + '</button>' : '') +
+    (/^bdl/.test(window.PS_DIR || '') ? '<a href="lab.html" class="v2i gold v2sw" aria-label="Balik ke Lab">‹ Lab</a>' : '') +   // V161: butang ⇄ Lab dibuang. Dalam app BDL sahaja: balik ke Lab dari Chat / Stock
     (cs ? '<a href="' + E(PS.base + 'marketing.html#lapor') + '" class="v2i gold" aria-label="Live &amp; review">' + PS.svg('M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10', 18) + '</a>' : '') +
     '<button type="button" class="v2i" id="psIn" aria-label="Peti masuk">' + PS.svg('M21 12a8 8 0 0 1-12 7l-5 1 1-4a8 8 0 1 1 16-4z', 18) + (inbox ? '<i>' + inbox + '</i>' : '') + '</button>' +
     '<a href="' + E(PS.root + 'sop/#p') + '" class="v2i sop" aria-label="SOP">SOP</a>' +

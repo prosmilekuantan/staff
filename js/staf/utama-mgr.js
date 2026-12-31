@@ -38,7 +38,8 @@ PS.onNoti = n => { if ($('akBox')) akArahan(n); if ($('drBox')) drLoad(); };
 // ---------- Dr ----------
 function drCard() {
   if (!APP_CONFIG.API.pusat) return '';
-  return '<a class="btn gold" style="text-align:center" href="arahan.html#baru">+ Arahan baru ke CS</a><div class="card"><h3>Arahan saya ke CS</h3><div id="drBox" class="ak"><div class="muted">Memuatkan…</div></div></div>';
+  return '<a class="btn gold" style="text-align:center" href="arahan.html#baru">+ Arahan baru ke CS</a><div class="card"><h3>Arahan saya ke CS</h3><div id="drBox" class="ak"><div class="muted">Memuatkan…</div></div></div>' +
+    (APP_CONFIG.API.lab ? '<div class="card" style="display:block"><p style="margin:0;line-height:1.55">Nak hantar kes lab (aligner, crown, denture) atau tengok progress? Buka app <b>BDL Dr</b> › Submit. <a href="' + PS.root + 'bdldr/lab.html" style="font-weight:800;color:#8a6a00;text-decoration:underline">Tekan sini</a></p></div>' : '');
 }
 async function drLoad() {
   if (!$('drBox')) return;

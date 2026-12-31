@@ -25,6 +25,8 @@ PLB.lukis = function () {
   PLB.on('[data-m]', b => { const m = b.dataset.m; if (m === 'stock') { location.href = 'stock.html#inv'; return; } if (m === 'akaun') { localStorage.setItem('akBiz', 'lab'); location.href = 'akaun.html#lab'; return; } PLB.menu = m; if (b.dataset.sd) { PLB.sisi = b.dataset.sd; try { localStorage.setItem('plSisi', PLB.sisi); } catch (e) {} } PLB.pilih = ''; PLB.lukis(); });
   PLB.on('[data-w]', async b => { LabInv.watak = b.dataset.w; await PLB.muat(); }); PLB.on('[data-lr]', async () => { (await labEnjin()).semula(); PLB.muat(); }); PLB.on('[data-lk]', () => { localStorage.setItem('psLabLatih', '0'); location.reload(); });
   const I = document.getElementById('plI'); PLB.V[PLB.menu](I);
+  // Owner juga seorang Dr: page ni untuk lab terima kes, jadi tunjuk di mana dia hantar kes sendiri.
+  if (me.owner && (PLB.menu === 'in' || PLB.menu === 'plan')) I.insertAdjacentHTML('beforebegin', '<p class="pl-ke"><b>Sending your own case?</b> This page is where the lab receives cases. Doctors send them from <b>BDL Dr › Submit</b>. <a href="' + (window.PS_DIR ? '../' : '') + 'bdldr/lab.html">Go to Submit</a></p>');
 };
 PLB.on = (s, f, akar) => (akar || document.getElementById('pl')).querySelectorAll(s).forEach(b => b.onclick = () => f(b));
 PLB.pills = (k, L) => '<div class="pl-p">' + L.map(x => '<button data-pil="' + x[0] + '"' + (PLB.pil[k] === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>').join('') + '</div>';

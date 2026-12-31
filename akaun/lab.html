@@ -23,9 +23,17 @@ button,input,select,textarea{font-family:inherit}button{cursor:pointer}
 <script src="../js/config.js"></script><script src="../js/api.js"></script><script src="../js/lock.js"></script>
 <script>
 // Dibuka dalam browser: guna folder app Lab sendiri (bdl/), supaya install jadi app BDL Lab, bukan Staf. Dari dalam app Staf: kekal.
-if (!window.PS_DIR && !/[?&]app=1/.test(location.search) && !matchMedia('(display-mode: standalone)').matches && !navigator.standalone) location.replace('bdl/lab.html' + location.search + location.hash);
+// V161: BDL Dr (bdldr/) = Dr hantar kes. BDL Lab (bdl/) = owner lab + staf lab. Link lama dihala ke app yang betul.
+const LAB_AR = (function () {
+  const d = window.PS_DIR || ''; if (/^bdl/.test(d) || sessionStorage.getItem('psUjiLab') === '1') return '';
+  let r = ''; try { r = String((JSON.parse(localStorage.getItem('psInfo') || '{}').me || {}).peranan || ''); } catch (e) {}
+  const app = /[?&]app=1/.test(location.search) || matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (d === 'dr' || /[?&]win=(dr|luar)/.test(location.search) || /^(dr|doktor)$/i.test(r)) return (d ? '../' : '') + 'bdldr/';
+  return d || !app ? (d ? '../' : '') + 'bdl/' : '';
+})();
+if (LAB_AR) location.replace(LAB_AR + 'lab.html' + location.search + location.hash);
 else if (sessionStorage.getItem('psUjiLab') !== '1' && localStorage.getItem('psLabLatih') !== '1' && !(typeof psLatihOn === 'function' && psLatihOn())) {
-  if (Sess.get() && ((!Sess.get().sids.staf && !(window.PS_DIR === 'bdl' && Sess.get().sids.lab)) || (APP_CONFIG.API.pusat && Sess.get().pusat !== APP_CONFIG.API.pusat))) Sess.clear();
+  if (Sess.get() && ((!Sess.get().sids.staf && !(/^bdl/.test(window.PS_DIR || '') && Sess.get().sids.lab)) || (APP_CONFIG.API.pusat && Sess.get().pusat !== APP_CONFIG.API.pusat))) Sess.clear();
   if (!Sess.get() || !Lock.isOpen()) { sessionStorage.setItem('psReturn', 'lab.html' + location.search + location.hash); location.replace('./'); }
 }
 function onRelock() { sessionStorage.setItem('psReturn', 'lab.html' + location.search + location.hash); location.replace('./'); }
