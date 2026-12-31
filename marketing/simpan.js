@@ -80,6 +80,10 @@ function plLukis() { if (LAJU.sibuk() && document.querySelector('.view input,.vi
 const plJ = (k, asal) => { try { const v = JSON.parse((PL.O || {})[k] || 'null'); return v == null ? asal : v; } catch (e) { return asal; } };
 
 let plBaris = Promise.resolve();   // simpan satu demi satu
+/** Server pulangkan nilai yang sama? (isi sama walaupun susunan teks lain) */
+const plSama = (R, k, g) => plObj(R) && (R[k] === g || (plUrai(g) !== undefined && JSON.stringify(plUrai(R[k])) === JSON.stringify(plUrai(g))));
+/** Nota merah bila rekod k belum masuk server, dengan sebab sebenar. */
+const plNota = k => !(plLokal()._tunda || {})[k] ? '' : PL.hantar > 0 ? '<div class="small" role="status"><b>Menyimpan ke server…</b> Salinan dah ada dalam phone.</div>' : '<div class="small" style="color:#b42318">Belum sampai ke server, ada dalam peranti ni sahaja. Sebab: ' + esc((PL.sebab || {})[k] || 'belum dicuba') + '</div>';
 function plHantar(k) {
   const r = plBaris.then(async () => {
     for (let cuba = 0; ; cuba++) {
@@ -88,12 +92,12 @@ function plHantar(k) {
         const S = await psApi('pusat', 'mkAmbil', []), g = plMuatkan(k, plGabungTeks((PL.asas || {})[k], kita, S[k]));
         if (g !== S[k]) {
           const R = await psApi('pusat', 'mkSimpan', [k, g]);
-          if (!plObj(R) || R[k] !== g) { const S2 = await psApi('pusat', 'mkAmbil', []); if (!plObj(S2) || S2[k] !== g) throw new Error('Server belum simpan'); }   // V145: sahkan betul-betul masuk
+          if (!plSama(R, k, g)) { const S2 = await psApi('pusat', 'mkAmbil', []); if (!plSama(S2, k, g)) throw new Error('Server belum simpan'); }   // V145: sahkan betul-betul masuk
         }
         PL.O[k] = PL.O[k] === kita ? g : plGabungTeks(kita, PL.O[k], g);   // kalau berubah lagi masa menghantar, perubahan tu kekal
         plAsasSet(k, g); plTundaBuang(k); if (PL.O[k] !== g) plTunda(k, PL.O[k]); return true;
       } catch (e) {
-        const m = String(e.message || ''); if (/terlalu besar/.test(m)) toast(m, true);
+        const m = String(e.message || ''); (PL.sebab = PL.sebab || {})[k] = m; if (/terlalu besar/.test(m)) toast(m, true);
         if (cuba || /Kunci tak dikenali|terlalu besar/.test(m)) { plTunda(k, PL.O[k]); return false; }
         await plTidur(1500);
       }

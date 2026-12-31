@@ -106,7 +106,7 @@ V.ads = function () {
   const bln = PT ? PT.bulan : B.today.slice(0, 7), A = plJ('Ads', {}), o = A[bln] || {}, canEd = B.me.role === 'Owner' || B.me.role === 'Marketing';
   const n = (p, f) => Number((o[p] || {})[f]) || 0, sum = f => AD_P.reduce((a, p) => a + n(p[0], f), 0), rm2 = v => 'RM' + Number(v || 0).toLocaleString('en-MY', {minimumFractionDigits: 2, maximumFractionDigits: 2});
   const cpl = sum('leads') ? sum('rm') / sum('leads') : 0, cpp = sum('pt') ? sum('rm') / sum('pt') : 0;
-  return (PT ? bulanBar() : '') +
+  return (PT ? bulanBar() : '') + plNota('Ads') +
     '<div class="card"><h3>Ringkasan ' + esc(bulanNama(bln)) + '</h3><div class="mga">' +
     [['Belanja', rm2(sum('rm'))], ['Leads', sum('leads')], ['Kos / lead', cpl ? rm2(cpl) : '–'], ['Kos / pesakit', cpp ? rm2(cpp) : '–']].map(x => '<div><small>' + x[0] + '</small><b>' + x[1] + '</b></div>').join('') + '</div></div>' +
     AD_P.map(p => '<div class="card"><h3>' + p[1] + '</h3><div class="mge">' + AD_F.map(f => '<label>' + f[1] + '<input class="in" inputmode="decimal" id="ad_' + p[0] + '_' + f[0] + '" value="' + esc((o[p[0]] || {})[f[0]] || '') + '"' + (canEd ? '' : ' disabled') + '></label>').join('') + '</div>' +
