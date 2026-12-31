@@ -2,7 +2,7 @@
 // Kerja Accounting tak dibuat di sini: dalam checklist ia jadi peringatan "buka Accounting di laptop".
 // Data: Pusat 72_Admin.gs (adm*), 30_Minggu.gs (rosterMinggu, rosterUbahHari, rosterTerbitMinggu), 41_Surat.gs (surat*), 21_Lesen.gs (APC).
 const ADM = [['☀', 'Hari ni', 'perlu tindakan', 'hari'], ['W', 'Mingguan', 'roster · kehadiran', 'minggu'], ['B', 'Bulanan', 'gaji · tutup akaun', 'bulan'], ['T', 'Tahunan', 'FYE · lesen', 'tahun'],
-  ['📅', 'Kalendar klinik', 'roster · daily task', 'kalendar'], ['👥', 'Staf & Dr', 'profil · timeline', 'staf'], ['🗂', 'Arkib surat', 'log semua surat', 'arkib'], ['📁', 'Dokumen', 'SSM · lesen · cukai', 'dokumen'], ['⚙', 'Setting', 'item · preset', 'setting']];
+  ['📅', 'Kalendar klinik', 'roster · daily task', 'kalendar'], ['👥', 'Staf & Dr', 'profil · timeline', 'staf'], ['🗂', 'Arkib surat', 'log semua surat', 'arkib'], ['🏛', 'Lawatan', 'CKAPS · SSM · sejarah', 'lawatan'], ['📁', 'Dokumen', 'SSM · lesen · cukai', 'dokumen'], ['⚙', 'Setting', 'item · preset', 'setting']];
 const AV2 = {};
 const admBoleh = () => PS.win() === 'owner' || PS.win() === 'manager' || PS.real() === 'manager';
 const admApa = () => { const p = laluan()[0]; return ADM.some(m => m[3] === p) ? p : 'hari'; };

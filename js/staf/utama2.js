@@ -130,11 +130,12 @@ function lhKotak() { return '<div id="lhBox"><div class="card"><b>📝 Log hari 
 function lhLukis(L, ralat) {
   if (!$('lhBox')) return;
   $('lhBox').innerHTML = '<div class="card lhk"><b>📝 Log hari ni</b>' +
-    '<form id="lhF" style="display:flex;gap:8px;margin-top:10px"><input class="in" id="lhT" maxlength="300" placeholder="Contoh: Kastam datang, SSM datang…" style="flex:1 1 auto;min-width:0;width:auto"><button class="btn gold" style="flex:0 0 56px;width:56px;margin:0">+</button></form>' +
+    '<form id="lhF" style="margin-top:10px"><div style="display:flex;gap:8px"><input class="in" id="lhT" maxlength="1000" placeholder="Apa yang berlaku? Lawatan: tulis arahan / teguran" style="flex:1 1 auto;min-width:0;width:auto"><button class="btn gold" style="flex:0 0 56px;width:56px;margin:0">+</button></div>' +
+    '<input class="in" id="lhP" list="lhPL" maxlength="30" placeholder="Lawatan dari? (pilihan: CKAPS, SSM, Bomba…)" style="margin-top:6px"><datalist id="lhPL">' + ['CKAPS', 'SSM', 'BOMBA', 'MOH', 'JKKP', 'LHDN', 'MBK', 'PERKESO'].map(p => '<option value="' + p + '">').join('') + '</datalist></form>' +
     (ralat ? '<div class="muted" style="margin-top:8px">' + esc(ralat) + '</div>' : !L.length ? '<div class="muted" style="margin-top:8px">Belum ada catatan hari ni.</div>' :
-      '<div style="margin-top:8px">' + L.map(x => '<div class="row" style="justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #eee"><span><b>' + esc(x.masa) + '</b> ' + esc(x.t) + '<br><small class="muted">' + esc(x.oleh) + '</small></span><button class="btn ghost" data-lhb="' + esc(x.id) + '" aria-label="Buang" style="min-height:32px;padding:0 10px">×</button></div>').join('') + '</div>') + '</div>';
+      '<div style="margin-top:8px">' + L.map(x => '<div class="row" style="justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #eee"><span><b>' + esc(x.masa) + '</b> ' + (x.pihak ? '<span class="chip dark">' + esc(x.pihak) + '</span> ' : '') + esc(x.t) + '<br><small class="muted">' + esc(x.oleh) + '</small></span><button class="btn ghost" data-lhb="' + esc(x.id) + '" aria-label="Buang" style="min-height:32px;padding:0 10px">×</button></div>').join('') + '</div>') + '</div>';
   $('lhF').onsubmit = async e => { e.preventDefault(); const t = $('lhT').value.trim(); if (!t) return; $('lhT').disabled = true;
-    try { lhLukis(await psApi('pusat', 'logTambah', [t])); toast('Dicatat'); } catch (er) { toast(er.message, true); $('lhT').disabled = false; } };
+    try { lhLukis(await psApi('pusat', 'logTambah', [t, ($('lhP') || {}).value || ''])); toast('Dicatat'); } catch (er) { toast(er.message, true); $('lhT').disabled = false; } };
   document.querySelectorAll('[data-lhb]').forEach(b => b.onclick = async () => { if (!confirm('Buang catatan ni?')) return;
     try { lhLukis(await psApi('pusat', 'logBuang', [b.dataset.lhb])); } catch (er) { toast(er.message, true); } });
 }

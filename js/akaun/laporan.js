@@ -8,7 +8,7 @@ function pdLukis() {
   const d = PD.d, L = d.belum.filter(x => PD.f === 'Semua' || x.jenis === PD.f), jum = d.belum.reduce((a, x) => a + x.rm, 0);
   const pil = ['Semua'].concat(d.jenis).map(j => '<button class="pill dk' + (PD.f === j ? ' on' : '') + '" data-pf="' + esc(j) + '">' + esc(j) + ' · ' + d.belum.filter(x => j === 'Semua' || x.jenis === j).length + '</button>').join('');
   const warna = h => h > 21 ? 'r' : h > 7 ? 'y' : '';
-  page('<div class="view gj ds">' + akKp('Pending terima', 'Duit kita, orang hold: panel belum bayar, cash belum bank-in, refund supplier, baki staf. Kejar sampai masuk.') +
+  page('<div class="view gj ds">' + akKp('Pending terima', 'Duit kita, orang hold: panel belum bayar, cash belum bank-in, refund supplier, baki staf. Kejar sampai masuk.', '<div class="row" style="gap:6px"><select class="in" id="pdSo" style="width:220px"><option value="">Pilih siapa…</option>' + [...new Set(d.belum.map(x => x.dari))].sort().map(n => '<option>' + esc(n) + '</option>').join('') + '</select><button class="btn sm dark" id="pdSoB">📄 Statement of outstanding</button></div>') +
     '<div class="ds-kad"><div class="kw"><small>BELUM TERIMA</small><b>' + akRM(jum) + '</b><span>' + d.belum.length + ' item</span></div><div class="kr"><small>LEBIH 3 MINGGU</small><b>' + d.belum.filter(x => x.h > 21).length + '</b><span>kena kejar</span></div></div>' +
     '<section class="card ds-s ds-add"><h2>+ Tambah manual</h2><div class="ds-fr"><input class="in" id="pdDari" placeholder="Dari siapa (cth: PM Care, Supplier X)"><select class="in" id="pdJ">' + d.jenis.map(j => '<option>' + esc(j) + '</option>').join('') + '</select><input class="in" id="pdRm" placeholder="RM" inputmode="decimal"><input class="in" id="pdU" placeholder="Untuk (pilihan)"><input class="in" id="pdN" placeholder="Nota"><button class="btn gold sm" id="pdT">Tambah</button></div></section>' +
     '<div class="pills">' + pil + '</div><section class="card ds-s"><div class="ds-g ds-pd ds-h"><span>Tarikh</span><span>Dari siapa</span><span>Jenis</span><span>Untuk</span><span class="r">Jumlah</span><span>Berapa hari</span><span>Nota</span><span></span></div>' +
@@ -17,6 +17,7 @@ function pdLukis() {
     '<div class="small">Dari Daily sale › Reconcile (butang → Pending terima) atau tambah manual. Merah = lebih 3 minggu.</div></div>');
   const ulang = async p => { try { PD.d = await p; pdLukis(); } catch (e) { toast(e.message, true); } };
   akOn('[data-pf]', b => { PD.f = b.dataset.pf; pdLukis(); });
+  $('pdSoB').onclick = () => { const n = $('pdSo').value; if (!n) return toast('Pilih siapa dulu (panel / syarikat)', true); pdStatement(n, d.belum.filter(x => x.dari === n), d.ini); };
   akOn('[data-tr]', b => ulang(api('pendingTerima', b.dataset.tr, '')));
   akOn('[data-bg]', b => { if (confirm('Buang rekod ni?')) ulang(api('pendingBuang', b.dataset.bg)); });
   $('pdT').onclick = () => ulang(api('pendingTambah', {dari: $('pdDari').value, jenis: $('pdJ').value, rm: $('pdRm').value, untuk: $('pdU').value, nota: $('pdN').value}));
@@ -77,4 +78,18 @@ function anLukis() {
   akOn('[data-q]', b => { const q = b.dataset.q, i = A.per.indexOf(q); if (i >= 0) { if (A.per.length > 1) A.per.splice(i, 1); } else A.per = A.per.concat([q]).sort(); anLukis(); });
   akOn('[data-mt]', b => { const k = b.dataset.mt; if (suku) A.met1 = k; else { const i = A.mets.indexOf(k); if (i >= 0) { if (A.mets.length > 1) A.mets.splice(i, 1); } else if (A.mets.length >= 4) return toast('Maksimum 4 metrik'); else A.mets.push(k); } anLukis(); });
   $('anP').onclick = () => { A.th = String(Number(d.th) - 1); AV.analisa(); }; $('anN').onclick = () => { A.th = String(Number(d.th) + 1); AV.analisa(); };
+}
+
+/** V143: Statement of outstanding untuk satu pihak (panel / syarikat). Buka tetingkap cetak → Save as PDF → hantar. */
+function pdStatement(n, L, ini) {
+  const tk = d => d ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : '', jum = L.reduce((a, x) => a + x.rm, 0);
+  const umur = [['0–30 hari', x => x.h <= 30], ['31–60 hari', x => x.h > 30 && x.h <= 60], ['61–90 hari', x => x.h > 60 && x.h <= 90], ['Lebih 90 hari', x => x.h > 90]];
+  const h = '<html><head><meta charset="utf-8"><title>Statement of outstanding · ' + esc(n) + '</title><style>body{font-family:Arial,sans-serif;font-size:11pt;margin:36px 44px;color:#111}h1{font-size:16pt;margin:0}.kp{border-bottom:2px solid #b8932f;padding-bottom:8px;margin-bottom:16px}table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border:1px solid #ccc;padding:6px 8px;text-align:left}th{background:#f3f3f3}.r{text-align:right}.tot td{font-weight:bold;background:#fafafa}small{color:#555}</style></head><body>' +
+    '<div class="kp"><h1>Klinik Pergigian PROSmile Kuantan</h1><small>STATEMENT OF OUTSTANDING</small></div>' +
+    '<p><b>Kepada:</b> ' + esc(n) + '<br><b>Tarikh:</b> ' + tk(ini) + '</p>' +
+    '<table><tr><th>Tarikh</th><th>Butiran</th><th>Nota</th><th class="r">Hari</th><th class="r">Jumlah (RM)</th></tr>' + L.slice().sort((a, b) => a.d.localeCompare(b.d)).map(x => '<tr><td>' + tk(x.d) + '</td><td>' + esc(x.untuk || x.jenis) + '</td><td>' + esc(x.nota || '') + '</td><td class="r">' + x.h + '</td><td class="r">' + x.rm.toFixed(2) + '</td></tr>').join('') +
+    '<tr class="tot"><td colspan="4">Jumlah tertunggak</td><td class="r">' + jum.toFixed(2) + '</td></tr></table>' +
+    '<table><tr>' + umur.map(u => '<th>' + u[0] + '</th>').join('') + '</tr><tr>' + umur.map(u => '<td class="r">' + L.filter(u[1]).reduce((a, x) => a + x.rm, 0).toFixed(2) + '</td>').join('') + '</tr></table>' +
+    '<p style="margin-top:22px">Mohon jelaskan baki di atas. Sila abaikan jika bayaran telah dibuat.</p><p style="margin-top:30px">Terima kasih.</p><script>setTimeout(()=>print(),300)<\/script></body></html>';
+  const w = window.open('', '_blank'); if (!w) return toast('Benarkan pop-up untuk cetak statement', true); w.document.write(h); w.document.close();
 }
