@@ -1,6 +1,5 @@
 // Pusat Lab · STL aligner. Planner upload (dimampatkan dalam browser), staf lab download satu ZIP.
 const STL = {
-  langkau: {},   // kod → ayat fail yang tak diupload
   kerja: {},   // kod → {nama fail: {st: 'tunggu' | 'jalan' | 'gagal', f, m}}
   mb: n => n >= 1048576 ? (n / 1048576).toFixed(n > 1e8 ? 0 : 1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB',
   b64: b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => no(new Error('Cannot read the file')); r.readAsDataURL(b); }),
@@ -13,11 +12,6 @@ const STL = {
   nama(n) {
     const a = STL.arch(n), x = (n.match(/\.[a-z0-9]+$/i) || [''])[0], J = a && (a.j === 'U' ? 'Upper' : 'Lower'); if (a) return J + (a.jenis === 'aligner' ? ' aligner ' + String(a.n).padStart(2, '0') + ' of ' + a.N : a.jenis === 'template' ? ' attachment template' : ' retainer') + x.toLowerCase();
     const b = n.slice(0, n.length - x.length); return n.length <= 60 ? n : b.slice(0, 24) + '~' + b.slice(-(35 - x.length)) + x;   // hujung nama selalunya ada nombor set
-  },
-  /** ArchForm export semua set sekali. Ambil yang batch ni perlu sahaja. Balik {F: fail untuk upload, L: [ayat apa yang dilangkau]} */
-  tapis(k, F) {
-    const z = PLN.bat(k), n = Math.max(Number(k.plan.U) || 0, Number(k.plan.L) || 0), luar = [], ret = [], tem = [], ok = F.filter(f => { const h = STL.khas(f.name); if (h) { if (h.jenis === 'template' ? z.dari === 1 : z.hingga >= n) return true; (h.jenis === 'template' ? tem : ret).push(f); return false; } const s = (a => a ? {n: a.n} : STL.set(f.name, n))(STL.arch(f.name)); if (s && (s.n < z.dari || s.n > z.hingga)) { luar.push(s.n); return false; } return true; }), L = [];
-    if (luar.length) L.push(luar.length + ' files outside set ' + z.dari + ' to ' + z.hingga); if (tem.length) L.push('attachment template, used in batch 1'); if (ret.length) L.push('retainer, made after the last set'); return {F: ok, L: L};
   },
   /** Teka set dan rahang daripada nama fail. U3.stl, Lower_03.stl, 3-upper.stl, "Ali set 3 L.stl". null = tak pasti, jangan teka. maks = nombor set terbesar. */
   set(nama, maks) {
@@ -40,19 +34,13 @@ const STL = {
   jum: L => L.reduce((a, f) => a + (Number(f.b) || 0), 0),
   sibuk: () => Object.values(STL.kerja).some(o => Object.values(o).some(x => x.st !== 'gagal')),
   siap(kod, r) { const k = PLB.d.kes.find(x => x.kod === kod); if (k) { k.stl = Object.assign({}, k.stl, {[r.b]: r.L}); if (!r.L.length) delete k.stl[r.b]; } },
-  async satu(kod, f) {
+  /** b = nombor batch akan datang, kosong = batch sekarang. */
+  async satu(kod, f, b) {
+    const fn = b ? 'stlNaikB' : 'stlNaik', bt = b ? {bt: b} : {};
     let isi = f, z = !/\.(zip|3mf)$/i.test(f.name) && typeof CompressionStream !== 'undefined';
-    if (labLatihOn()) return labApi('stlNaik', kod, {n: STL.nama(f.name), b: f.size}, 'practice');   // practice: nama fail sahaja
+    if (labLatihOn()) return labApi(fn, kod, Object.assign({n: STL.nama(f.name), b: f.size}, bt), 'practice');   // practice: nama fail sahaja
     if (z) isi = await new Response(f.stream().pipeThrough(new CompressionStream('gzip'))).blob();
-    if (isi.size > 26 * 1048576) throw new Error('Too large, ' + STL.mb(isi.size)); return labApi('stlNaik', kod, {n: STL.nama(f.name), b: f.size, z: z}, await STL.b64(isi));
-  },
-  /** Upload banyak fail, 3 serentak. lukis() dipanggil setiap kali ada perubahan. */
-  async naik(kod, F, lukis) {
-    const O = STL.kerja[kod] = STL.kerja[kod] || {}, elok = F.filter(f => /\.(stl|zip|3mf|obj|ply)$/i.test(f.name)); if (elok.length < F.length) PLB.say((F.length - elok.length) + ' file skipped. STL, 3MF, OBJ, PLY or ZIP only');
-    const k = PLB.d.kes.find(x => x.kod === kod), T = STL.tapis(k, elok); elok.splice(0, elok.length, ...T.F); STL.langkau[kod] = T.L; if (!elok.length) { if (!Object.keys(O).length) delete STL.kerja[kod]; lukis(); return; }
-    elok.forEach(f => { O[STL.nama(f.name)] = {st: 'tunggu', f: f}; }); lukis(); const Q = elok.slice();
-    await Promise.all([0, 1, 2].map(async () => { let f; while ((f = Q.shift())) { const n = STL.nama(f.name); O[n] = {st: 'jalan', f: f}; lukis(); try { STL.siap(kod, await STL.satu(kod, f)); delete O[n]; } catch (e) { O[n] = {st: 'gagal', f: f, m: /Fungsi tiada/.test(e.message) ? 'Server update needed: paste Stl.gs in Pusat BDL' : e.message}; } lukis(); } }));
-    if (!Object.keys(O).length) delete STL.kerja[kod]; if (elok.length) PLB.say(STL.kerja[kod] ? 'Some files failed. Try again' : elok.length + ' file' + (elok.length > 1 ? 's' : '') + ' uploaded');
+    if (isi.size > 26 * 1048576) throw new Error('Too large, ' + STL.mb(isi.size)); return labApi(fn, kod, Object.assign({n: STL.nama(f.name), b: f.size, z: z}, bt), await STL.b64(isi));
   },
   crc(d) { const T = STL._t = STL._t || Uint32Array.from({length: 256}, (_, n) => { for (let i = 0; i < 8; i++) n = n & 1 ? 3988292384 ^ n >>> 1 : n >>> 1; return n >>> 0; }); let c = 4294967295; for (let i = 0; i < d.length; i++) c = T[(c ^ d[i]) & 255] ^ c >>> 8; return (c ^ 4294967295) >>> 0; },
   /** ZIP tanpa mampatan. L = [{n: nama, d: Uint8Array}] */

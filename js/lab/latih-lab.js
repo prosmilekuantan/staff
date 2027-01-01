@@ -1115,6 +1115,24 @@ function labelSimpan_(me, j, d) {
   PropertiesService.getScriptProperties().setProperty('LABEL_' + j, t); log_(me, 'Label', j + (d ? ' design saved' : ' back to original')); return labelMuat_(me);
 }
 
+// PUSAT LAB · 16. Simpan STL untuk batch akan datang (contoh batch 2 semasa batch 1 masih dibuat). Fail baru, letak PALING BAWAH dalam project.
+// ArchForm export semua set sekali, jadi planner upload sekali sahaja. Batch sekarang tetap guna stlNaik dalam Stl.gs.
+API.stlNaikB = stlNaikB_;
+
+/** o = {bt: nombor batch, n, b, z}. o.cuba = semak fail ni dah dipasang. */
+function stlNaikB_(me, kod, o, b64) {
+  perlu_(me.owner, 'Upload STL'); o = o || {}; if (o.cuba) return {ok: 1}; const n = String(o.n || '').replace(/[\\/:*?"<>|]/g, ' ').slice(0, 60), B = Number(o.bt);
+  if (!/\.(stl|zip|3mf|obj|ply)$/i.test(n)) throw new Error(n + ': STL, 3MF, OBJ, PLY or ZIP only'); if (!b64 || b64.length > 38e6) throw new Error(n + ' is too large');
+  const semak = k => { const s = set_(), kini = stlBatch_(k), baki = alnKira_(k, s).r1 - (alnHingga_(k, s) || 0); if (kini === 'dr') throw new Error('The doctor makes these aligners'); if (k.tamat) throw new Error('This round is closed'); const akhir = kini + Math.ceil(baki / Number(s.batch)) - (k.batch && k.batch === kini ? 0 : 1); if (B !== Math.floor(B) || B <= kini || B > akhir) throw new Error('Batch ' + o.bt + ' is not part of this plan'); };
+  semak(stlKes_(kod).d); const id = stlFolder_().createFile(Utilities.newBlob(Utilities.base64Decode(b64), o.z ? 'application/gzip' : 'application/octet-stream', kod + ' ' + n + (o.z ? '.gz' : ''))).getId();
+  let ganti = [], hasil;
+  try { kunci_(() => {
+    const r = stlKes_(kod), k = r.d; semak(k); const S = k.stl = Object.assign({}, k.stl), L = S[B] || []; if (L.filter(f => f.n !== n).length >= 120) throw new Error('120 files at most per batch');
+    ganti = L.filter(f => f.n === n).map(f => f.i); S[B] = L.filter(f => f.n !== n).concat([Object.assign({i: id, n: n, b: Math.round(Number(o.b)) || 0}, o.z ? {z: 1} : {})]); kesLetak_(k, r); hasil = {b: B, L: S[B]};
+  }); } catch (e) { stlTrash_(id); throw e; }
+  ganti.forEach(stlTrash_); return hasil;
+}
+
 // Practice mode Lab · data contoh + watak. Disambung selepas kod server oleh build_latih_lab.py.
 const KUNCI_DB = 'psPusatLabDB', ORANG = {owner: ['bobby@latih', 'Dr Bobby', 'owner', 'Ya'], ruby: ['ruby@latih', 'Ruby', 'manager', 'Ya'], staf: ['daus@latih', 'Daus', 'staf', 'Ya'], drlain: ['yasrin@latih', 'Dr Yasrin', 'dr', ''], drluar: ['amir@latih'], cs: ['wana@latih', 'Wana', 'staf', '']};
 function benih() {
