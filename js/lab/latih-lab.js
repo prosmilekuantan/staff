@@ -1069,6 +1069,31 @@ function bgKekal_(pilih) {
   F.slice(0, 300).forEach(f => { try { DriveApp.getFileById(f).setTrashed(true); } catch (e) {} }); return n;
 }
 
+// PUSAT LAB · 14. IPR visit dan pusing gambar. Fail baru, letak PALING BAWAH dalam project.
+// Planner simpan preset dalam plan.iprP (ikut labSimpan biasa). Dr ubah hari visit dengan iprDr → k.iprD. Preset planner tak ditulis atas.
+ALN_KUNCI_.push('iprD');   // app tak boleh ubah terus
+API.iprDr = iprDr_; API.fotoPusing = fotoPusing_;
+
+/** o = {v: [set mula setiap visit], p: {kontak: nombor visit}, asal: cap masa preset}. null = balik kepada preset. IPR tak boleh lewat dari collision. */
+function iprDr_(me, kod, o) {
+  kunci_(() => {
+    const r = kesCari_(kod), k = r && r.d, P = k && (k.plan || {}).iprP; if (!k || !(me.owner || k.email === me.email)) throw new Error('Case not found'); if (!P) throw new Error('This plan has no IPR visits');
+    if (!o) { delete k.iprD; kesLetak_(k, r); return; }
+    if (o.asal !== P.t) throw new Error('The planner changed this plan. Close it and open it again');
+    const n = Number(P.n) || 1, v = (o.v || []).map(Number); if (!v.length || v.length > 20 || v[0] !== 1 || v.some((x, i) => x !== Math.floor(x) || x > n || i && x <= v[i - 1])) throw new Error('The visit sets are not in order');
+    const p = {}; Object.keys(o.p || {}).forEach(i => { const c = (P.c || [])[i], j = Number(o.p[i]); if (!c || !(v[j] >= 1)) return; if (v[j] > Number(c[3])) throw new Error(c[0] + '/' + c[1] + ' must be done before set ' + c[3]); p[i] = j; });
+    k.iprD = {v: v, p: p, asal: P.t, oleh: me.nama, t: kini_()}; kesLetak_(k, r); log_(me, 'IPR visits', kod);
+    if (!me.owner) noti_(me, notiOwner_(), 'plan', 'Dr changed the IPR visits', kod);
+  });
+  return labMuat_(me);
+}
+/** Arah gambar borang: 0, 90, 180 atau 270. Fail asal tak diubah. */
+function fotoPusing_(me, kod, id, drj) {
+  drj = ((Math.round(Number(drj) / 90) * 90) % 360 + 360) % 360;
+  kunci_(() => { const r = kesCari_(kod), k = r && r.d, F = k && (k.plan || {}).foto || []; if (!k || !(me.lab || k.email === me.email) || !F.some(f => f.id === id)) throw new Error('Photo not found'); F.forEach(f => { if (f.id === id) f.r = drj; }); kesLetak_(k, r); });
+  return {id: id, r: drj};
+}
+
 // Practice mode Lab · data contoh + watak. Disambung selepas kod server oleh build_latih_lab.py.
 const KUNCI_DB = 'psPusatLabDB', ORANG = {owner: ['bobby@latih', 'Dr Bobby', 'owner', 'Ya'], ruby: ['ruby@latih', 'Ruby', 'manager', 'Ya'], staf: ['daus@latih', 'Daus', 'staf', 'Ya'], drlain: ['yasrin@latih', 'Dr Yasrin', 'dr', ''], drluar: ['amir@latih'], cs: ['wana@latih', 'Wana', 'staf', '']};
 function benih() {

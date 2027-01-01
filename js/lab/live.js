@@ -105,6 +105,7 @@ function labLive(Base, jenis) {
     ubahFoto(slot, v, semua, aksi) { FOTO.ubah(slot, v, semua, aksi); }
     lihatFoto(k) { FOTO.galeri(k); }
     bukaPlan(k) { PLANV.buka(k); }
+    bukaIpr(k) { IPR.buka(k, {simpan: async (P, D) => { this._terima(await labApi('iprDr', k.kod, D && {v: D.v, p: D.p, asal: P.t})); this.say(D ? 'IPR visits saved' : 'Back to the planner\'s visits'); }}); }
     /** Klinik luar: lepas approve, siapa buat aligner. */
     siapaBuat(k, jadi) {
       const d = labLapis('<h2>Who makes the aligners?</h2><p>' + labE(k.kod + ' · ' + k.p) + '</p><div class="lbB" style="flex-direction:column"><button class="g" data-l style="flex:none;min-height:64px">Bobby Dental Lab makes them<br><small style="font-weight:500">We ship each batch after it is paid</small></button><button data-d style="flex:none;min-height:64px">I make them myself<br><small style="font-weight:500">You get the STL files. No tray fee</small></button><button data-x style="flex:none;border:0">Back</button></div>');
