@@ -6,7 +6,7 @@ function renderBuying() {
   if (can('receive') || can('checkout')) subs.push(['rcv', (can('checkout') ? '3. ' : '') + 'Terima Barang · ' + buyLoc().filter(b => b.Status === 'Dibayar').length]);
   if (!subs.some(s => s[0] === S.sub)) S.sub = subs[0][0];
   const pend = buyLoc().filter(b => b.Status === 'Pending');
-  let h = '<div class="bar">' + sortBar();
+  let h = beliBar() + '<div class="bar">' + sortBar();
   if (can('checkout')) h += '<span style="margin-left:auto"></span><span class="badge b-y">' + pend.filter(b => b.Qty === '').length + ' tiada quantity</span>' +
     '<span class="badge b-r">' + pend.filter(b => !favOf(b.ItemID)).length + ' belum ada seller</span>';
   h += '</div><div class="bar">' + subs.map(s => '<button class="chip ' + (S.sub === s[0] ? 'on' : '') + '" onclick="S.sub=\'' + s[0] + '\';render()">' + esc(s[1]) + '</button>').join('') + '</div>';
@@ -14,6 +14,20 @@ function renderBuying() {
   if (S.sub === 'co') return h + buyCheckout(pend);
   if (S.sub === 'rcv') return h + receiveView();
   return h + renderBuyStaff();
+}
+
+// ---------- Tutup Buying List (server: TutupBeli.gs). Bulan baru buka sendiri ----------
+function beliBar() {
+  const k = S.data.beli, own = S.me.role === 'Owner'; if (!k) return '';
+  const t = String(k.masa || ''), bila = t ? Number(t.slice(8, 10)) + '/' + Number(t.slice(5, 7)) : '';
+  if (k.tutup) return '<div class="tutup"><span><b>Buying List ' + esc(k.nama) + ' dah ditutup' + (bila ? ' pada ' + bila : '') + '</b><br>' +
+    (own ? 'Staf tak boleh tambah barang. Bulan depan ia buka sendiri.' : 'Barang baru boleh ditambah bulan depan. Kalau urgent, beritahu Dr dalam Chat.') + '</span>' + (own ? '<button class="btn out" onclick="tutupBeli(false)">Buka semula</button>' : '') + '</div>';
+  return own ? '<div class="tutup buka"><span><b>Buying List ' + esc(k.nama) + ' masih dibuka</b><br>Staf boleh tambah barang.</span><button class="btn" onclick="tutupBeli(true)">Tutup Buying List</button></div>' : '';
+}
+function tutupBeli(t) {
+  const n = S.data.beli.nama;
+  if (!confirm(t ? 'Tutup Buying List ' + n + '?\n\nStaf tak boleh tambah barang lagi bulan ni, dan semua staf dapat noti.' : 'Buka semula Buying List ' + n + '?\n\nStaf boleh tambah barang semula dan dapat noti.')) return;
+  act('beliTutup', t).then(() => toast('Buying List ' + n + (t ? ' ditutup ✓' : ' dibuka semula ✓')));
 }
 
 // ---------- 1. Senarai & Seller ----------

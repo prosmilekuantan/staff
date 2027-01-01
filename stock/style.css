@@ -93,3 +93,4 @@ label.photo{width:96px}
   .tabs{margin-left:0;width:100%}.tabs button{flex:1;padding:10px 6px}
   .top .muted-w,.top .pill-soft,.top .sep{display:none}
 }
+.tutup{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:#fff6da;border-radius:12px;padding:12px 16px;margin-bottom:12px;line-height:1.45}.tutup>span{flex:1 1 220px}.tutup.buka{background:#fff}

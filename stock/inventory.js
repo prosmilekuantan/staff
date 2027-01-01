@@ -65,7 +65,7 @@ function selPanel(ids) {
     });
   }
   h += '<div class="bar" style="border-top:1px solid #E5E7EB;padding-top:10px">' +
-    (can('request') ? '<button class="btn" onclick="requestSelected()">Masukkan ke Buying List</button>' : '') +
+    (can('request') ? (S.data.beli && S.data.beli.tutup && S.me.role !== 'Owner' ? '<span class="tutup" style="margin:0"><span><b>Buying List ' + esc(S.data.beli.nama) + ' dah ditutup.</b> Kalau urgent, beritahu Dr dalam Chat.</span></span>' : '<button class="btn" onclick="requestSelected()">Masukkan ke Buying List</button>') : '') +
     (ids.length === 1 && (can('addItem') || can('editItem')) ? '<button class="btn ghost" onclick="S.ieditId=\'' + ids[0] + '\';render()">✎ Edit item</button>' : '') +
     (can('editItem') ? '<button class="btn danger" style="margin-left:auto" onclick="deleteSelected()">Padam ' + ids.length + ' item</button>' : '') + '</div></div>';
   return h;
