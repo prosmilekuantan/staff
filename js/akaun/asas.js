@@ -32,7 +32,7 @@ function akPesakit(p, ekor) {
 }
 // V95: laptop owner & Ruby → sidebar Accounting ikut mockup (Klinik | Lab). Phone kekal menu bawah.
 const AK_BIZ = () => { try { return localStorage.getItem('akBiz') || 'klinik'; } catch (e) { return 'klinik'; } };
-const AK_MENU = [['1', 'Daily sale', 'duit masuk', 'sale'], ['2', 'Pending terima', 'orang hold', 'pending'], ['3', 'Expenses', 'duit keluar', 'x', [['x/inbox', '📥 Resit masuk'], ['x/claim', 'Claim'], ['x/supp', 'Supplier'], ['x/lab', 'Lab'], ['x/shopee', 'Shopee'], ['pv', 'Payment voucher'], ['x/petty', 'Petty cash']]],
+const AK_MENU = [['1', 'Daily sale', 'duit masuk', 'sale'], ['2', 'Pending terima', 'orang hold', 'pending'], ['3', 'Expenses', 'duit keluar', 'x', [['x/inbox', '📥 Resit masuk'], ['x/claim', 'Claim'], ['x/supp', 'Supplier'], ['x/lab', 'Lab'], ['x/shopee', 'Shopee'], ['x/swipey', 'Kad Swipey'], ['pv', 'Payment voucher'], ['x/petty', 'Petty cash']]],
   ['4', 'Gaji', 'Dr · staf', 'gaji', [['gaji', 'Tutup bulan'], ['gajidr', 'Gaji Dr harian'], ['bb', 'Braces patient (BB)']]], ['5', 'Ledger bulanan', 'laporan', 'ledger'], ['6', 'Laporan tahunan', 'arkib', 'tahun'], ['7', 'Analisa', 'graf · banding', 'analisa'], ['8', 'Kalendar', 'status · FYE', 'kalendar'], ['9', 'Setting', 'kadar · Dr', 'setting']];
 const AK_LAB = [['1', 'Billing', 'invois luar & BDL'], ['2', 'Pending terima', 'klien belum bayar'], ['3', 'Expenses', 'bahan, courier'], ['4', 'Gaji lab', 'komisen'], ['5', 'Ledger bulanan', '0244'], ['6', 'Laporan tahunan', 'arkib'], ['7', 'Setting', 'harga · terma']];
 function akSisi() {

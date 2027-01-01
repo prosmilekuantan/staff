@@ -1,9 +1,9 @@
 // Accounting › Expenses (laptop · owner & Ruby). Duit keluar ikut kategori: Resit masuk · Claim · Supplier · Lab · Shopee · Petty cash.
 // Guna server Resit (37_Resit) dan Petty cash (63_PettyCash) yang sedia ada. Resit dari app Owner masuk sendiri ke "Resit masuk".
 const XP = {sub: 'inbox', d: null, pc: null, p: {}, kat: {}, fail: null, pil: 'belum'};
-const XP_SUB = [['inbox', '📥 Resit masuk'], ['claim', 'Claim'], ['supp', 'Supplier'], ['lab', 'Lab'], ['shopee', 'Shopee'], ['petty', 'Petty cash']];
+const XP_SUB = [['inbox', '📥 Resit masuk'], ['claim', 'Claim'], ['supp', 'Supplier'], ['lab', 'Lab'], ['shopee', 'Shopee'], ['swipey', 'Kad Swipey'], ['petty', 'Petty cash']];
 const XP_FOLDER = {supp: 'Supplier', lab: 'Lab', shopee: 'Shopee / online'};
-AV.x = async () => { XP.sub = XP_SUB.some(x => x[0] === laluan()[1]) ? laluan()[1] : XP.sub; const [d, pc] = await Promise.all([api('resitSenarai'), XP.sub === 'petty' || XP.sub === 'claim' ? api('pcSenarai') : Promise.resolve(XP.pc)]); XP.d = d; XP.pc = pc; xpLukis(); };
+AV.x = async () => { XP.sub = XP_SUB.some(x => x[0] === laluan()[1]) ? laluan()[1] : XP.sub; if (XP.sub === 'swipey') return swMuat(); const [d, pc] = await Promise.all([api('resitSenarai'), XP.sub === 'petty' || XP.sub === 'claim' ? api('pcSenarai') : Promise.resolve(XP.pc)]); XP.d = d; XP.pc = pc; xpLukis(); };
 const xpRM = v => akRM(v || 0);
 const xpFlow = (L, i) => '<span class="ds-flw">' + L.map((n, k) => '<span class="ds-fl ' + (k < i ? 'ok' : k === i ? (i === L.length - 1 ? 'ok' : 'on') : '') + '">' + (k < i ? '✓ ' : k === i ? '● ' : '○ ') + esc(n) + '</span>').join('<i>›</i>') + '<small>' + (i >= L.length - 1 ? '✓ Selesai' : (L.length - 1 - i) + ' langkah lagi · seterusnya: ' + esc(L[i + 1])) + '</small></span>';
 function xpLukis() {
