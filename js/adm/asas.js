@@ -19,8 +19,8 @@ function admSisi() {
   const lp = window.innerWidth >= 1000; document.body.classList.toggle('ak-lp', lp); let s = $('akSide'); if (!lp) { if (s) s.remove(); return; }
   if (!s) { document.body.insertAdjacentHTML('afterbegin', '<aside id="akSide" class="ak-side"></aside>'); s = $('akSide'); }
   const k = admApa();
-  s.innerHTML = '<div class="ak-lg"><small>PROSMILE</small><b>Admin</b></div><nav>' + ADM.map(m => '<a class="ak-m' + (k === m[3] ? ' on' : '') + '" href="#' + m[3] + '"><span>' + m[0] + '</span><b>' + esc(m[1]) + '</b><small>' + esc(m[2]) + '</small></a>').join('') +
-    '</nav><div class="ak-ft">Owner + Ruby. Edit di laptop; staf nampak hasil di phone.</div>';
+  s.innerHTML = '<div class="ak-lg"><small>PROSMILE</small><b>Pusat Admin</b></div><nav>' + ADM.map(m => '<a class="ak-m' + (k === m[3] ? ' on' : '') + '" href="#' + m[3] + '"><span>' + m[0] + '</span><b>' + esc(m[1]) + '</b><small>' + esc(m[2]) + '</small></a>').join('') +
+    (PS.real && PS.real() === 'owner' ? '<a class="ak-m" href="buang.html#admin"><span>×</span><b>Buang data</b><small>owner sahaja</small></a>' : '') + '</nav><div class="ak-ft">Owner + Ruby. Edit di laptop; staf nampak hasil di phone.</div>';
 }
 const admKp = (t, d, x) => '<div class="row kp"><div><h1 class="h1">' + esc(t) + '</h1>' + (d ? '<div class="sb">' + d + '</div>' : '') + '</div>' + (x || '') + '</div>';
 const admOn = (sel, fn) => document.querySelectorAll('#root ' + sel).forEach(x => x.onclick = ev => fn(x, ev));

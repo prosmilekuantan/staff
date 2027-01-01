@@ -164,6 +164,7 @@ function render() {
   if (!t.some(x => x[0] === S.tab)) S.tab = t[0] ? t[0][0] : 'inv';
   document.getElementById('tabs').innerHTML = t.map(x => '<button class="' + (S.tab === x[0] ? 'on' : '') + '" onclick="S.tab=\'' + x[0] + '\';render()">' + x[1] + '</button>').join('');
   document.getElementById('summary').innerHTML = renderSummary();
+  const bg = document.getElementById('bgL'); if (bg) bg.hidden = S.me.role !== 'Owner';
   document.getElementById('who').textContent = 'Stock ' + S.loc + ' · ' + S.me.nama;
   const v = document.getElementById('view'), sub = document.getElementById('subtitle');
   if (S.tab === 'inv') { sub.textContent = itemsLoc().length + ' item dalam inventory ' + S.loc; v.innerHTML = renderInventory(); }

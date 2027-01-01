@@ -56,7 +56,7 @@ function render(){
  let nav=[['dashboard','Daily Dashboard',contactList().filter(l=>l.sentOn!==S.today).length],['leads','Leads',null],['fta','FTA',(S.fta||[]).filter(l=>l.status==='Semak').length||null]];
  if(isMgr())nav.push(['queue','Queue manager',queue().length]);
  $('nav').innerHTML=nav.map(([k,l,n])=>`<button class="navbtn ${page===k?'active':''}" data-p="${k}">${l}${n?`<span class="navbadge ${k==='queue'?'red':''}">${n}</span>`:''}</button>`).join('');
- $('nav2').innerHTML=isMgr()?`<button class="navbtn ${page==='settings'?'active':''}" data-p="settings">Settings</button>`:'';
+ $('nav2').innerHTML=isMgr()?`<button class="navbtn ${page==='settings'?'active':''}" data-p="settings">Settings</button>`+(S.me.role==='Owner'?'<button class="navbtn" onclick="location.href=\'buang.html#cs\'">Buang data</button>':''):'';
  $('whoami').innerHTML=`<div class="small" style="color:#999">Login</div><div style="color:#fff;font-weight:700">${esc(S.me.name)}</div><div class="small" style="color:#999">${esc(S.me.role)} · ${esc(S.me.email)}</div>`;
  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{page=b.dataset.p;render()});
  try{({dashboard:renderDashboard,leads:renderLeads,fta:renderFta,queue:renderQueue,settings:renderSettings}[page]||renderDashboard)()}catch(e){console.error(e);$('main').innerHTML=`<section class="card">Ralat: ${esc(e.message)}</section>`}

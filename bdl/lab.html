@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="en"><head><script>window.PS_DIR="bdl";window.PS_HOME="lab.html?app=1";</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>BDL Lab</title>
+<title>Pusat Lab</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="../apple-touch-icon-lab.png">
 <link rel="icon" href="../icon-lab-192.png">
 <meta name="theme-color" content="#111111">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BDL Lab">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pusat Lab">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap">
 <style>
 html,body{margin:0;background:#f4f4f4}body{font-family:Inter,system-ui,-apple-system,sans-serif;color:#111}
@@ -22,8 +22,8 @@ button,input,select,textarea{font-family:inherit}button{cursor:pointer}
 </style>
 <script src="../js/config.js"></script><script src="../js/api.js"></script><script src="../js/lock.js"></script>
 <script>
-// Dibuka dalam browser: guna folder app Lab sendiri (bdl/), supaya install jadi app BDL Lab, bukan Staf. Dari dalam app Staf: kekal.
-// V161: BDL Dr (bdldr/) = Dr hantar kes. BDL Lab (bdl/) = owner lab + staf lab. Link lama dihala ke app yang betul.
+// Dibuka dalam browser: guna folder app Lab sendiri (bdl/), supaya install jadi app Pusat Lab, bukan Staf. Dari dalam app Staf: kekal.
+// V161: BDL Dr (bdldr/) = Dr hantar kes. Pusat Lab (bdl/) = owner lab + staf lab. Link lama dihala ke app yang betul.
 const LAB_AR = (function () {
   const d = window.PS_DIR || ''; if (/^bdl/.test(d) || sessionStorage.getItem('psUjiLab') === '1') return '';
   let r = ''; try { r = String((JSON.parse(localStorage.getItem('psInfo') || '{}').me || {}).peranan || ''); } catch (e) {}
@@ -41,10 +41,10 @@ try { localStorage.setItem('psApp', 'lab'); } catch (e) {}
 </script>
 </head>
 <body>
-<div id="lab"><div class="lbmsg"><b>BDL Lab</b><p>Loading…</p></div></div>
+<div id="lab"><div class="lbmsg"><b>Pusat Lab</b><p>Loading…</p></div></div>
 <div id="ins" hidden><div>
-  <img src="../icon-lab-192.png" alt="BDL Lab">
-  <b>Install BDL Lab</b>
+  <img src="../icon-lab-192.png" alt="Pusat Lab">
+  <b>Install Pusat Lab</b>
   <p>Put the Lab app on your home screen so it opens in one tap.</p>
   <p id="insIos" hidden>iPhone: tap the Share button, then <b style="display:inline;font-size:14px">Add to Home Screen</b>.</p>
   <button id="insGo" style="background:#d4af37" hidden>Install app</button>

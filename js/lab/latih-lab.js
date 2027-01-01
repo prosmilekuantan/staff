@@ -992,6 +992,83 @@ function stlHantar_(me, kod) {
   return Object.assign(labMuat_(me), {nota: 'STL sent to the doctor'});
 }
 
+// PUSAT LAB · 13. Buang data (owner, laptop). Letak fail ni PALING BAWAH dalam project, selepas Stl.
+// Rekod masuk tab Tong dulu (30 hari, boleh pulih). Selepas itu rekod, gambar, video dan STL dibuang terus.
+TAB.Tong = ['ID', 'Masa', 'Oleh', 'Jenis', 'Tajuk', 'Data'];
+API.buangSenarai = buangSenarai_; API.buangJalan = buangJalan_; API.buangTong = buangTong_; API.buangPulih = buangPulih_; API.buangKekal = buangKekal_;
+const BG_HARI = 30, BG_ST = {plan: 'Planning', in: 'Case in', prod: 'Production', qc: 'QC', out: 'Ready to pack', shipped: 'Shipped', received: 'Received'};
+// kunci: [nama, tab, tajuk, butiran, tarikh, ada fail?]
+const BG_ = {
+  kes: ['Kes lab dan aligner', 'Kes', d => d.p, d => [d.kod, d.dr, d.sum, BG_ST[d.st] || d.st, d.inv ? d.inv.no + (d.inv.st === 'bayar' ? ' (dah bayar)' : '') : ''], d => d.masa, d => bgFail_(d).length],
+  invois: ['Invois', 'Invois', d => d.no + ' · ' + (d.baris || []).map(b => b.p).join(', '), d => [d.t, d.klinik, d.dr, 'RM ' + rm_(d.jum).toFixed(2), d.tolak ? 'dah ditolak dari Dr' : d.st === 'bayar' ? 'dah bayar' : d.st === 'batal' ? 'batal' : 'belum bayar'], d => d.t, d => d.slip ? 1 : 0],
+  denture: ['Plan visit denture', 'Denture', d => d.p, d => [d.t, d.dr, (d.visit || []).length + ' visit', d.st], d => d.t, () => 0],
+  shp: ['Penghantaran', 'Shp', d => d.id + ' · ' + d.klinik, d => [(d.kes || []).join(', '), d.cara, d.inv], d => d.t, () => 0],
+  klien: ['Client', 'Klien', (d, r) => r.Nama, (d, r) => [r.Jenis === 'dr' ? 'Doktor · ' + r.Klinik : r.Jenis, r.Email], () => '', () => 0]
+};
+/** Semua fail Drive milik satu kes: gambar, video / simulation, STL. */
+const bgFail_ = d => { const p = d.plan || {}, S = d.stl || {}; return [].concat((p.foto || []).map(f => f.id), p.fotoK || [], (p.fail || []).map(f => f.id), ...Object.keys(S).map(b => S[b].map(f => f.i))).filter(Boolean); };
+const bgKunci_ = {Kes: 'Kod', Invois: 'ID', Denture: 'ID', Shp: 'ID', Klien: 'ID'};
+
+function buangSenarai_(me, pusat, k, o) {
+  perlu_(me.owner, 'Buang data'); k = BG_[k] ? k : 'kes'; o = o || {}; const j = BG_[k], q = String(o.cari || '').trim().toLowerCase(), mula = Number(o.lagi) || 0;
+  const L = semua_(j[1]).map(r => ({r: r, d: r.d || {}, t: String(j[4](r.d || {}) || '').slice(0, 10)})).filter(x => (!o.dari || x.t >= o.dari) && (!o.hingga || x.t && x.t <= o.hingga))
+    .map(x => ({id: x.r[bgKunci_[j[1]]], t: String(j[2](x.d, x.r) || '(tiada nama)').slice(0, 120), b: [k === 'kes' ? x.t : ''].concat(j[3](x.d, x.r)).filter(Boolean).join(' · '), f: j[5](x.d) ? 1 : 0})).filter(x => !q || (x.id + ' ' + x.t + ' ' + x.b).toLowerCase().indexOf(q) >= 0).reverse();
+  return {J: Object.keys(BG_).map(n => ({k: n, n: BG_[n][0], bil: semua_(BG_[n][1]).length})), k: k, jum: L.length, L: L.slice(mula, mula + 200)};
+}
+const bgRow_ = (n, id) => semua_(n).find(r => r[bgKunci_[n]] === id);
+const bgSalin_ = (n, r) => { const o = Object.assign({}, r, {d: r.d}); delete o._r; return {n: n, r: JSON.parse(JSON.stringify(o))}; };
+
+/** Kumpul satu rekod dengan semua yang bergantung padanya. Q.padam = rekod yang dipadam, Q.ikat = pautan yang perlu disambung semula bila pulih. */
+function bgKumpul_(n, r, Q) {
+  if (Q.padam.some(x => x.n === n && x.r[bgKunci_[n]] === r[bgKunci_[n]])) return; Q.padam.push(bgSalin_(n, r)); const d = r.d || {};
+  if (n === 'Kes') {
+    semua_('Invois').filter(v => (v.d.baris || []).some(b => b.kod === d.kod)).forEach(v => { const lain = v.d.baris.filter(b => b.kod && b.kod !== d.kod && bgRow_('Kes', b.kod)).map(b => b.kod); if (lain.length && v.d.st !== 'batal') throw new Error(d.kod + ': invois ' + v.d.no + ' dikongsi dengan ' + lain.join(', ') + '. Buang invois tu dulu'); if (!lain.length) bgKumpul_('Invois', v, Q); });
+    semua_('Shp').filter(h => (h.d.kes || []).indexOf(d.kod) >= 0).forEach(h => { if (h.d.kes.every(x => x === d.kod)) bgKumpul_('Shp', h, Q); else { h.d.kes = h.d.kes.filter(x => x !== d.kod); letak_('Shp', h); Q.ikat.push({a: 'shp', id: h.ID, kod: d.kod}); } });
+    semua_('Kes').filter(x => x.d.tamat && x.d.tamat.kod === d.kod).forEach(x => { Q.ikat.push({a: 'tamat', kod: x.Kod, v: x.d.tamat}); delete x.d.tamat; kesLetak_(x.d, x); });   // kes ni refinement: kes asal aktif semula
+  }
+  if (n === 'Invois') {
+    (d.baris || []).forEach(b => { const c = b.kod && bgRow_('Kes', b.kod); if (c && c.d.inv && c.d.inv.no === d.no) { if (!Q.padam.some(x => x.n === 'Kes' && x.r.Kod === b.kod)) Q.ikat.push({a: 'inv', kod: b.kod, v: c.d.inv}); delete c.d.inv; kesLetak_(c.d, c); } });
+    semua_('Shp').filter(h => h.d.inv === d.no).forEach(h => { Q.ikat.push({a: 'shpInv', id: h.ID, v: {inv: h.d.inv, st: h.d.st, tBil: h.d.tBil, kurier: h.d.kurier}}); delete h.d.inv; h.d.st = 'ready'; h.d.tBil = ''; h.d.kurier = ''; letak_('Shp', Object.assign(h, {Status: 'ready'})); });
+  }
+  if (n === 'Denture') semua_('Kes').filter(x => x.d.dent === d.id).forEach(x => { Q.ikat.push({a: 'dent', kod: x.Kod, v: d.id}); delete x.d.dent; kesLetak_(x.d, x); });
+  if (n === 'Klien' && r.Jenis === 'klinik' && semua_('Klien').some(x => x.Jenis === 'dr' && samaNama_(x.Klinik, r.Nama))) throw new Error(r.Nama + ' masih ada doktor. Buang doktor tu dulu');
+}
+function buangJalan_(me, pusat, k, L) {
+  perlu_(me.owner, 'Buang data'); const j = BG_[k]; if (!j) throw new Error('Jenis rekod tak dikenali'); L = (L || []).slice(0, 200); if (!L.length) throw new Error('Pilih rekod dulu'); let bil = 0; const lepas = [];
+  L.forEach(id => { try { kunci_(() => {   // satu rekod satu kunci: kalau satu tak boleh dibuang, yang lain tetap jalan
+    const r = bgRow_(j[1], id); if (!r) return; const Q = {padam: [], ikat: []}, t = String(j[2](r.d || {}, r) || '').slice(0, 120); bgSemak_(j[1], r); bgKumpul_(j[1], r, Q);
+    letak_('Tong', {ID: id_('T'), Masa: kini_(), Oleh: me.nama, Jenis: j[0], Tajuk: t, d: Q}); SpreadsheetApp.flush(); bgPadam_(Q.padam); bil++; log_(me, 'Buang data', j[0] + ' · ' + id + ' · ' + t); }); } catch (e) { lepas.push(e.message); } });
+  if (!bil) throw new Error(lepas[0] || 'Rekod dah tiada. Refresh dan cuba lagi'); return {bil: bil, lepas: lepas};
+}
+/** Semak had saiz sebelum apa-apa berubah (satu sel Sheet muat 50,000 huruf). */
+function bgSemak_(n, r) { if (JSON.stringify(r.d || {}).length > 40000) throw new Error((r.Kod || r.ID) + ' terlalu besar untuk tong sampah'); if (n === 'Kes') { const kod = r.Kod; semua_('Invois').filter(v => v.d.st !== 'batal' && (v.d.baris || []).some(b => b.kod === kod)).forEach(v => { const lain = v.d.baris.filter(b => b.kod && b.kod !== kod && bgRow_('Kes', b.kod)).map(b => b.kod); if (lain.length) throw new Error(kod + ': invois ' + v.d.no + ' dikongsi dengan ' + lain.join(', ') + '. Buang invois tu dulu'); }); } }
+function bgPadam_(P) {
+  const T = {}; P.forEach(x => { const r = bgRow_(x.n, x.r[bgKunci_[x.n]]); if (r) (T[x.n] = T[x.n] || []).push(r._r); });
+  Object.keys(T).forEach(n => { const s = tab_(n); if (s.getMaxRows && T[n].length >= s.getMaxRows() - 1) s.insertRowsAfter(s.getMaxRows(), 1); T[n].sort((a, b) => b - a).forEach(i => s.deleteRow(i)); delete MEMO_[n]; });
+}
+function buangTong_(me) {
+  perlu_(me.owner, 'Buang data'); try { bgTamat_(); } catch (e) {}
+  return {hari: BG_HARI, L: semua_('Tong').map(r => ({id: r.ID, m: r.Masa, o: r.Oleh, p: 'lab', j: r.Jenis, t: r.Tajuk, n: (r.d.padam || []).length, baki: Math.max(0, BG_HARI - bezaHari_(r.Masa, hariIni_()))})).reverse()};
+}
+function buangPulih_(me, ids) {
+  perlu_(me.owner, 'Buang data'); let bil = 0;
+  (ids || []).forEach(id => kunci_(() => {
+    const t = semua_('Tong').find(x => x.ID === id); if (!t) return;
+    t.d.padam.forEach(x => { const kk = x.r[bgKunci_[x.n]]; if (bgRow_(x.n, kk)) throw new Error(kk + ' dah ada dalam sistem'); }); t.d.padam.forEach(x => letak_(x.n, Object.assign({}, x.r)));
+    t.d.ikat.forEach(x => { const c = x.kod && bgRow_('Kes', x.kod), h = x.id && bgRow_('Shp', x.id);
+      if (x.a === 'shp' && h && h.d.kes.indexOf(x.kod) < 0) { h.d.kes.push(x.kod); letak_('Shp', h); } if (x.a === 'shpInv' && h && !h.d.inv) { Object.assign(h.d, x.v); letak_('Shp', Object.assign(h, {Status: h.d.st})); }
+      if (c && ((x.a === 'tamat' && !c.d.tamat) || (x.a === 'inv' && !c.d.inv) || (x.a === 'dent' && !c.d.dent))) { c.d[x.a] = x.v; kesLetak_(c.d, c); } });
+    const s = tab_('Tong'); s.deleteRow(t._r); delete MEMO_.Tong; bil++; log_(me, 'Pulih data', t.Jenis + ' · ' + t.Tajuk);
+  })); return {bil: bil};
+}
+function buangKekal_(me, ids) { perlu_(me.owner, 'Buang data'); const n = bgKekal_(r => ids === 'semua' || (ids || []).indexOf(r.ID) >= 0); log_(me, 'Buang terus', n + ' rekod'); return {bil: n}; }
+function bgTamat_() { const lama = r => bezaHari_(r.Masa, hariIni_()) > BG_HARI; if (semua_('Tong').some(lama)) bgKekal_(lama); }
+function bgKekal_(pilih) {
+  const F = []; let n = 0;
+  kunci_(() => { const s = tab_('Tong'); semua_('Tong').filter(pilih).sort((a, b) => b._r - a._r).forEach(r => { (r.d.padam || []).forEach(x => { if (x.n === 'Kes') F.push(...bgFail_(x.r.d)); if (x.n === 'Invois' && (x.r.d.slip || {}).id) F.push(x.r.d.slip.id); }); s.deleteRow(r._r); n++; }); delete MEMO_.Tong; });
+  F.slice(0, 300).forEach(f => { try { DriveApp.getFileById(f).setTrashed(true); } catch (e) {} }); return n;
+}
+
 // Practice mode Lab · data contoh + watak. Disambung selepas kod server oleh build_latih_lab.py.
 const KUNCI_DB = 'psPusatLabDB', ORANG = {owner: ['bobby@latih', 'Dr Bobby', 'owner', 'Ya'], ruby: ['ruby@latih', 'Ruby', 'manager', 'Ya'], staf: ['daus@latih', 'Daus', 'staf', 'Ya'], drlain: ['yasrin@latih', 'Dr Yasrin', 'dr', ''], drluar: ['amir@latih'], cs: ['wana@latih', 'Wana', 'staf', '']};
 function benih() {

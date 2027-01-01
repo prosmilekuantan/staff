@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ms"><head><script>window.PS_DIR="akaun";window.PS_HOME="akn.html?app=1";</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>PROSmile Admin</title>
+<title>Pusat Admin</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="../apple-touch-icon-mgr.png">
 <link rel="icon" href="../icon-mgr-192.png">
 <meta name="theme-color" content="#111111">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PROSmile Admin">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pusat Admin">
 <style>
 body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:#111;color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center}
 .k{max-width:360px;padding:28px 22px;text-align:center}.k img{width:120px;height:120px;border-radius:28px;background:#fff}
@@ -14,15 +14,15 @@ a,button{display:block;width:100%;margin-top:12px;min-height:50px;border:0;borde
 .g{background:#d4af37;color:#111}.h{background:#222;color:#fff;border:1px solid #444}
 </style></head>
 <body><div class="k">
-<img src="../icon-mgr-192.png" alt="PROSmile Admin">
-<h1>PROSmile Admin</h1>
-<p id="m">App admin: Hari ni, roster, staf & surat. Accounting ada app sendiri (PROSmile Accounting). Ada window Staff untuk clock in, cuti dan payslip.</p>
+<img src="../icon-mgr-192.png" alt="Pusat Admin">
+<h1>Pusat Admin</h1>
+<p id="m">App admin: Hari ni, roster, staf & surat. Accounting ada app sendiri (Pusat Accounting). Ada window Staff untuk clock in, cuti dan payslip.</p>
 <button class="g" id="ins" hidden>Install app di phone ni</button>
 <p id="ios" hidden>iPhone: tekan butang Share, kemudian <b>Add to Home Screen</b>.</p>
 <a class="h" href="index.html">Buka / log masuk</a>
 </div>
 <script>
-// Dibuka dari ikon PROSmile Admin → terus masuk app. Dibuka dalam browser → tunjuk butang install.
+// Dibuka dari ikon Pusat Admin → terus masuk app. Dibuka dalam browser → tunjuk butang install.
 (function () {
   const app = /[?&]app=1/.test(location.search) || matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   let s = null; try { s = JSON.parse(localStorage.getItem('psSess') || 'null'); } catch (e) {}
@@ -32,7 +32,7 @@ a,button{display:block;width:100%;margin-top:12px;min-height:50px;border:0;borde
   if (app) { const lp = innerWidth >= 1000 && !/Mobi|Android/i.test(navigator.userAgent); if (!s && lp) sessionStorage.setItem('psReturn', 'adm.html#hari'); location.replace(s ? (lp ? 'adm.html#hari' : 'staf.html#utama') : 'index.html'); return; }   // V102: laptop terus ke Admin (Accounting: klik kanan ikon › Accounting)
   if (/iPhone|iPad/.test(navigator.userAgent)) document.getElementById('ios').hidden = false;
   let ev = null; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; document.getElementById('ins').hidden = false; });
-  document.getElementById('ins').onclick = async () => { if (!ev) return; ev.prompt(); await ev.userChoice; ev = null; document.getElementById('ins').hidden = true; document.getElementById('m').textContent = 'Siap. Buka ikon PROSmile Admin di home screen.'; };
+  document.getElementById('ins').onclick = async () => { if (!ev) return; ev.prompt(); await ev.userChoice; ev = null; document.getElementById('ins').hidden = true; document.getElementById('m').textContent = 'Siap. Buka ikon Pusat Admin di home screen.'; };
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});
 })();
 </script>

@@ -13,7 +13,7 @@ PLB.menuL = function () {
   return [['Lab', [['in', 'Case in', n(k => k.st === 'in'), 'lab'], ['prod', 'Production', 0, 'lab']]],
     ['Aligner', [['plan', 'Planning', PLN.senarai().filter(x => x.s[0] === 'kau').length, 'al'], ['prod', 'Production', 0, 'al'], ['track', 'Patient tracking', ALN.perlu(K).length, 'al']]],
     ['Lab + Aligner', [['ship', 'Shipment', n(k => k.st === 'out')], ['inv', 'Invoices', PLB.nInv || 0], ['klien', 'Clients', 0]]],
-    ['Opens another app', [['stock', 'Stock ↗', 0]].concat(me.urus ? [['akaun', 'Accounting ↗', 0]] : [])]].concat(me.owner ? [['', [['set', 'Settings', 0]]]] : []);
+    ['Opens another app', [['stock', 'Stock ↗', 0]].concat(me.urus ? [['akaun', 'Accounting ↗', 0]] : [])]].concat(me.owner ? [['', [['set', 'Settings', 0], ['buang', 'Delete data ↗', 0]]]] : []);
 };
 PLB.lukis = function () {
   const d = PLB.d, me = d.me, G = PLB.menuL(), semua = [].concat(...G.map(g => g[1])); if (!semua.some(m => m[0] === PLB.menu && (!m[3] || m[3] === PLB.sisi))) { PLB.menu = 'in'; PLB.sisi = 'lab'; }
@@ -22,7 +22,7 @@ PLB.lukis = function () {
     '<footer>' + labE(me.nama) + (labLatihOn() ? '<br>Practice as' + [['owner', 'Owner'], ['ruby', 'Ruby'], ['staf', 'Daus']].map(w => '<button data-w="' + w[0] + '"' + (LabInv.watak === w[0] ? ' class="on"' : '') + '>' + w[1] + '</button>').join('') : '') + '</footer></nav>' +
     '<main class="pl-v">' + (labLatihOn() ? '<div class="pl-lt"><span>PRACTICE MODE · sample cases on this device only. Nothing is sent to the lab.</span><button class="pl-b" data-lr>Reset</button><button class="pl-b k" data-lk>Go live</button></div>' : '') +
     '<div class="pl-h"><div><h2>' + T[0] + '</h2><p>' + T[1] + '</p></div></div><div id="plI" style="display:flex;flex-direction:column;gap:16px"></div></main>';
-  PLB.on('[data-m]', b => { const m = b.dataset.m; if (m === 'stock') { location.href = 'stock.html#inv'; return; } if (m === 'akaun') { localStorage.setItem('akBiz', 'lab'); location.href = 'akaun.html#lab'; return; } PLB.menu = m; if (b.dataset.sd) { PLB.sisi = b.dataset.sd; try { localStorage.setItem('plSisi', PLB.sisi); } catch (e) {} } PLB.pilih = ''; PLB.lukis(); });
+  PLB.on('[data-m]', b => { const m = b.dataset.m; if (m === 'buang' && labLatihOn()) return PLB.say('Practice data: press Reset at the top to clear it'); if (m === 'buang') { location.href = 'buang.html#lab'; return; } if (m === 'stock') { location.href = 'stock.html#inv'; return; } if (m === 'akaun') { localStorage.setItem('akBiz', 'lab'); location.href = 'akaun.html#lab'; return; } PLB.menu = m; if (b.dataset.sd) { PLB.sisi = b.dataset.sd; try { localStorage.setItem('plSisi', PLB.sisi); } catch (e) {} } PLB.pilih = ''; PLB.lukis(); });
   PLB.on('[data-w]', async b => { LabInv.watak = b.dataset.w; await PLB.muat(); }); PLB.on('[data-lr]', async () => { (await labEnjin()).semula(); PLB.muat(); }); PLB.on('[data-lk]', () => { localStorage.setItem('psLabLatih', '0'); location.reload(); });
   const I = document.getElementById('plI'); PLB.V[PLB.menu](I);
   // Owner juga seorang Dr: page ni untuk lab terima kes, jadi tunjuk di mana dia hantar kes sendiri.

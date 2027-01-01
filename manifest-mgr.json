@@ -1,6 +1,6 @@
 {
   "id": "./mgr.html",
-  "name": "PROSmile Admin",
+  "name": "Pusat Admin",
   "short_name": "Admin",
   "start_url": "./mgr.html?app=1",
   "scope": "./",

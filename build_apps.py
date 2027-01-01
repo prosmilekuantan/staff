@@ -19,11 +19,11 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 APPS = {  # folder: (launcher di root, manifest asal, ikon, nama di skrin login)
     'owner': ('owner.html', 'manifest-owner.json', 'owner', 'PRO<span>Smile</span> Owner'),
     'dr': ('dr.html', 'manifest-dr.json', 'dr', 'PRO<span>Smile</span> Dr'),   # Dr, dan Owner sebagai Dr (gaji sendiri, hantar kes)
-    'mkt': ('mk.html', 'manifest-mk.json', 'mk', 'PRO<span>Smile</span> Marketing'),
+    'mkt': ('mk.html', 'manifest-mk.json', 'mk', 'Pusat <span>Marketing</span>'),
     'plan': ('planner.html', 'manifest-planner.json', 'planner', 'BDL <span>Planner</span>'),
-    'admin': ('mgr.html', 'manifest-mgr.json', 'mgr', 'PRO<span>Smile</span> Admin'),
-    'akaun': ('akn.html', 'manifest-akn.json', 'akn', 'PRO<span>Smile</span> Accounting'),   # V105: Accounting install sendiri
-    'bdl': ('lab.html', 'manifest-lab.json', 'lab', 'BDL <span>Lab</span>'),   # BDL Lab: owner lab + staf lab
+    'admin': ('mgr.html', 'manifest-mgr.json', 'mgr', 'Pusat <span>Admin</span>'),
+    'akaun': ('akn.html', 'manifest-akn.json', 'akn', 'Pusat <span>Accounting</span>'),   # V105: Accounting install sendiri
+    'bdl': ('lab.html', 'manifest-lab.json', 'lab', 'Pusat <span>Lab</span>'),   # Pusat Lab: owner lab + staf lab
     'bdldr': ('lab.html', 'manifest-bdldr.json', 'bdldr', 'BDL <span>Dr</span>'),   # BDL Dr: semua Dr (PROSmile + luar) hantar kes
 }
 PAGES = sorted(f for f in os.listdir(ROOT) if f.endswith('.html'))
@@ -79,7 +79,7 @@ for folder, (launcher, man, ik, jenama) in APPS.items():
             if folder in ('plan', 'bdl', 'bdldr'):
                 t = t.replace('Klinik Pergigian PROSmile Kuantan', 'Bobby Dental Lab')
         if p == 'lab.html' and folder == 'bdldr':
-            t = t.replace('BDL Lab', 'BDL Dr').replace('icon-lab-192', 'icon-bdldr-192').replace('apple-touch-icon-lab', 'apple-touch-icon-bdldr').replace('Put the Lab app', 'Put this app')
+            t = t.replace('Pusat Lab', 'BDL Dr').replace('icon-lab-192', 'icon-bdldr-192').replace('apple-touch-icon-lab', 'apple-touch-icon-bdldr').replace('Put the Lab app', 'Put this app')
         if p == 'marketing.html' and folder == 'mkt':  # terus rupa Marketing, tiada kilasan header Owner
             t = t.replace('<body>', '<body class="mkapp"><style>body.mkapp .ps-side,body.mkapp .ps-top,body.mkapp .ps-pl,body.mkapp .ps-bot{display:none!important}</style>', 1)
         open(os.path.join(d, p), 'w', encoding='utf-8').write(t)
