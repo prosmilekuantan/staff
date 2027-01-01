@@ -3,7 +3,7 @@
   "name": "Pusat Accounting",
   "short_name": "Accounting",
   "start_url": "./akn.html?app=1",
-  "scope": "./",
+  "scope": "./akn.html",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#111111",

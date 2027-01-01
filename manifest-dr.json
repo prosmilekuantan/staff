@@ -3,7 +3,7 @@
   "name": "PROSmile Dr",
   "short_name": "Dr",
   "start_url": "./dr.html?app=1",
-  "scope": "./",
+  "scope": "./dr.html",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#111111",

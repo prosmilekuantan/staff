@@ -49,7 +49,7 @@ try { localStorage.setItem('psApp', 'planner'); } catch (e) {}
 (function () {
   const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const ins = document.getElementById('ins');
-  if (!app && !localStorage.getItem('psLabInsNo')) {
+  if (!app && (!localStorage.getItem('psLabInsNo') || /[?&]pasang=1/.test(location.search))) {
     let ev = null; ins.hidden = false;
     if (/iPhone|iPad/.test(navigator.userAgent)) document.getElementById('insIos').hidden = false;
     window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; document.getElementById('insGo').hidden = false; });

@@ -3,7 +3,7 @@
   "name": "Pusat Lab",
   "short_name": "Pusat Lab",
   "start_url": "./lab.html?app=1",
-  "scope": "./",
+  "scope": "./lab.html",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#111111",

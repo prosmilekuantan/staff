@@ -3,7 +3,7 @@
   "name": "Pusat Admin",
   "short_name": "Admin",
   "start_url": "./mgr.html?app=1",
-  "scope": "./",
+  "scope": "./mgr.html",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#111111",

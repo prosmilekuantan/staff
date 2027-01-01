@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><script>window.PS_DIR="plan";window.PS_HOME="planner.html?app=1";</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><script>window.PS_DIR="plan";window.PS_HOME="planner.html?app=1";</script><script src="../js/pasang.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pusat Lab</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="../apple-touch-icon-lab.png">
@@ -59,7 +59,7 @@ try { localStorage.setItem('psApp', 'lab'); } catch (e) {}
 (function () {
   const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const ins = document.getElementById('ins');
-  if (!app && !labUji() && !localStorage.getItem('psLabInsNo')) {
+  if (!app && !labUji() && (!localStorage.getItem('psLabInsNo') || /[?&]pasang=1/.test(location.search))) {
     let ev = null; ins.hidden = false;
     if (/iPhone|iPad/.test(navigator.userAgent)) document.getElementById('insIos').hidden = false;
     window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; document.getElementById('insGo').hidden = false; });

@@ -44,7 +44,7 @@ def ubah(html, folder, launcher):
     html = ATTR.sub(f, html)
     html = re.sub(r'<link rel="manifest" href="[^"]*">', '<link rel="manifest" href="manifest.json">', html)
     html = html.replace("serviceWorker.register('sw.js')", "serviceWorker.register('../sw.js')")
-    tanda = '<script>window.PS_DIR=%s;window.PS_HOME=%s;</script>' % (json.dumps(folder), json.dumps(launcher + '?app=1'))
+    tanda = '<script>window.PS_DIR=%s;window.PS_HOME=%s;</script>' % (json.dumps(folder), json.dumps(launcher + '?app=1')) + '<script src="../js/pasang.js"></script>'
     html = re.sub(r'(<head[^>]*>)', lambda m: m.group(1) + tanda, html, count=1)
     return html
 

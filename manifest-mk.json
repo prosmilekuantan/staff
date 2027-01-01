@@ -3,7 +3,7 @@
   "name": "Pusat Marketing",
   "short_name": "Marketing",
   "start_url": "./mk.html?app=1",
-  "scope": "./",
+  "scope": "./mk.html",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#111111",

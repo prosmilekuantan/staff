@@ -1,7 +1,7 @@
 // PROSmile Staf: simpan fail app supaya buka laju. Tukar versi setiap kali fail app dikemas kini.
-const V = 'staf-v178';
+const V = 'staf-v179';
 const FILES = ['./', 'index.html', 'cs.html', 'icon-192.png', 'css/app.css',
-  'js/config.js', 'js/api.js', 'js/laju.js', 'js/lock.js', 'js/home.js', 'js/cs-bridge.js', 'cs/style.css', 'cs/core.js',
+  'js/config.js', 'js/api.js', 'js/laju.js', 'js/lock.js', 'js/home.js', 'js/pasang.js', 'js/cs-bridge.js', 'cs/style.css', 'cs/core.js',
   'cs/dashboard.js', 'cs/leads.js', 'cs/fta.js', 'cs/reminder.js', 'cs/queue.js', 'cs/settings.js', 'cs/start.js',
   'stock.html', 'js/stock-bridge.js', 'stock/style.css', 'stock/app.js', 'stock/inventory.js', 'stock/buying.js', 'stock/setting.js', 'stock/boot.js',
   'staf.html', 'qr.html', 'css/staf.css', 'js/qrgen.js', 'js/staf/core.js', 'js/staf/utama.js', 'js/staf/utama2.js', 'js/staf/scan.js', 'js/staf/lewat.js',

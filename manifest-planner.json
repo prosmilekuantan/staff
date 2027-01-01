@@ -3,7 +3,7 @@
   "name": "BDL Planner",
   "short_name": "Planner",
   "start_url": "./planner.html?app=1",
-  "scope": "./",
+  "scope": "./planner.html",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#111111",

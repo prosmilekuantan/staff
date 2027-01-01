@@ -3,7 +3,7 @@
   "name": "PROSmile Owner",
   "short_name": "Owner",
   "start_url": "./owner.html?app=1",
-  "scope": "./",
+  "scope": "./owner.html",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#111111",
