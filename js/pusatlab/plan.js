@@ -39,7 +39,7 @@ PLN.ipr = function (kod, owner) {
   const k = PLN.kes(kod), P = k.plan.iprP, N = Math.max(Number(k.plan.U) || 0, Number(k.plan.L) || 0) || P.N; if (!owner) return IPR.buka(k, {simpan: async () => { throw new Error('Only the planner or the doctor can change this'); }});
   if (N !== P.N) return PLN.bukaIpr(k, Object.assign({}, P, {n: PLN.r1n(k, N), N: N}), 'The number of aligners changed, so the visits were worked out again.', {}); PLN.bukaIpr(k, null, '', {});
 };
-PLN.bukaIpr = (k, baru, nota, isi) => IPR.buka(k, {planner: true, baru: baru, nota: nota, simpan: async (P, D) => {
+PLN.bukaIpr = (k, baru, nota, isi) => IPR.buka(k, {planner: true, baru: baru, nota: nota, att: isi.att, U: isi.U, L: isi.L, simpan: async (P, D) => {
   await PLN.q; const z = Object.assign({}, P, {t: Date.now(), v: D.v, p: D.p}), o = Object.assign({}, isi, {iprP: z, ipr: IPR.teks(z)}); if (PLN.kes(k.kod).plan.st === 'new') o.st = 'doing'; await PLN.tukar(k.kod, o, 'IPR visits saved'); if ((PLN.kes(k.kod).plan.iprP || {}).t !== z.t) throw new Error('Not saved. Try again');
 }});
 PLB.V.plan = function (I) {
