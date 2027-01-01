@@ -5,6 +5,23 @@ const STL = {
   b64: b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => no(new Error('Cannot read the file')); r.readAsDataURL(b); }),
   /** Batch yang sedang disediakan: sama kira dengan server (Stl.gs). */
   batch: k => k.plan && k.plan.buat === 'dr' && !k.batch ? 'dr' : !k.batch ? 1 : ['shipped', 'received'].indexOf(k.st) >= 0 ? k.batch + 1 : k.batch,
+  /** Teka set dan rahang daripada nama fail. U3.stl, Lower_03.stl, 3-upper.stl, "Ali set 3 L.stl". null = tak pasti, jangan teka. maks = nombor set terbesar. */
+  set(nama, maks) {
+    const s = ' ' + String(nama).replace(/\.[a-z0-9]+$/i, '').replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().replace(/(^|[^a-z])l\d{4,}/g, '$1') + ' ', U = /upper|maxill|[^a-z]u(?=[^a-z])/.test(s), L = /lower|mandib|[^a-z]l(?=[^a-z]|$)/.test(s); if (U === L) return null;
+    const sah = x => { const n = Number(x); return n >= 1 && n <= maks && x.length < 4 ? n : 0; }, j = U ? '(?:upper|maxill\\w*|u)' : '(?:lower|mandib\\w*|l)', A = [new RegExp('[^a-z]' + j + '(?: jaw| arch| model)?[ _.-]*(\\d+)(?!\\d)'), /(?:set|stage|step|aligner|tray)[ _.#-]*(\d+)/, new RegExp('(?:^|\\D)(\\d+)[ _.-]*' + j + '(?![a-z])')];
+    for (const r of A) { const m = s.match(r), n = m && sah(m[1]); if (n) return {n: n, j: U ? 'U' : 'L'}; }
+    const N = (s.match(/\d+/g) || []); return N.length === 1 && sah(N[0]) ? {n: sah(N[0]), j: U ? 'U' : 'L'} : null;
+  },
+  /** {ada: {'U3': nama}, asing: [nama yang tak dikenal]} untuk satu batch. */
+  peta(k, b) { const o = {ada: {}, asing: []}, m = Math.max(Number(k.plan.U) || 0, Number(k.plan.L) || 0); ((k.stl || {})[b] || []).forEach(f => { const s = STL.set(f.n, m); if (s) o.ada[s.j + s.n] = f.n; else o.asing.push(f.n); }); return o; },
+  /** Tanda kecil pada butang set: U ✓ L ✓, atau rahang yang belum ada STL. Kosong kalau tiada satu pun fail bernombor. */
+  tanda(k, b, n) { const P = STL.peta(k, b); if (!Object.keys(P.ada).length) return ''; return '<small class="st-t">' + ['U', 'L'].filter(j => n <= (Number(k.plan[j]) || 0)).map(j => P.ada[j + n] ? j + ' ✓' : '<u>' + j + ' no STL</u>').join(' · ') + '</small>'; },
+  /** Ayat ringkas bawah senarai fail. */
+  ringkas(k, b, dari, hingga) {
+    const P = STL.peta(k, b), n = Object.keys(P.ada).length; if (!n && !P.asing.length) return ''; const K = []; for (let i = dari; i <= hingga; i++) ['U', 'L'].forEach(j => { if (i <= (Number(k.plan[j]) || 0) && !P.ada[j + i]) K.push(j + i); });
+    const luar = Object.keys(P.ada).filter(x => Number(x.slice(1)) < dari || Number(x.slice(1)) > hingga), zip = P.asing.length && P.asing.every(x => /\.zip$/i.test(x));
+    return zip && !n ? '<p class="st-n">A ZIP is not opened here, so its files are not matched to sets.</p>' : '<div class="st-n"><b>' + (K.length ? n + ' file' + (n === 1 ? '' : 's') + ' matched to sets' : '✓ Every set has its STL') + '</b>' + (K.length && n ? '<br>Still missing: ' + K.join(', ') : '') + (luar.length ? '<br>Not part of this batch: ' + luar.join(', ') : '') + (P.asing.length ? '<br>' + P.asing.length + ' file' + (P.asing.length > 1 ? 's have' : ' has') + ' no jaw or set number in the name. Name them like <b>U1.stl</b>, <b>L1.stl</b>.' : '') + '</div>';
+  },
   jum: L => L.reduce((a, f) => a + (Number(f.b) || 0), 0),
   sibuk: () => Object.values(STL.kerja).some(o => Object.values(o).some(x => x.st !== 'gagal')),
   siap(kod, r) { const k = PLB.d.kes.find(x => x.kod === kod); if (k) { k.stl = Object.assign({}, k.stl, {[r.b]: r.L}); if (!r.L.length) delete k.stl[r.b]; } },
@@ -32,8 +49,8 @@ const STL = {
   /** Download semua STL satu batch sebagai satu ZIP. kata(teks) = progress pada butang. */
   async ambil(k, b, kata) {
     const L = (k.stl || {})[b] || [], H = []; let i = 0, siap = 0; if (!L.length) return;
-    await Promise.all([0, 1, 2].map(async () => { while (i < L.length) { const j = i++, f = L[j], s = await labApi('stlAmbil', k.kod, f.i); let d; if (labLatihOn()) d = new TextEncoder().encode('Practice file: ' + f.n); else { const r = Uint8Array.from(atob(s), c => c.charCodeAt(0)); d = f.z ? new Uint8Array(await new Response(new Blob([r]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()) : r; } H[j] = {n: f.n, d: d}; kata('Downloading ' + (++siap) + ' of ' + L.length); } }));
-    const satu = H.length === 1, a = document.createElement('a'); a.href = URL.createObjectURL(satu ? new Blob([H[0].d]) : STL.zip(H)); a.download = satu ? H[0].n : k.kod + ' ' + k.p.replace(/[^\w \-@.]/g, '') + (b === 'dr' ? ' STL' : ' batch ' + b) + '.zip'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    await Promise.all([0, 1, 2].map(async () => { while (i < L.length) { const j = i++, f = L[j], s = await labApi('stlAmbil', k.kod, f.i); let d; if (labLatihOn()) d = new TextEncoder().encode('Practice file: ' + f.n); else { const r = Uint8Array.from(atob(s), c => c.charCodeAt(0)); d = f.z ? new Uint8Array(await new Response(new Blob([r]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()) : r; } const q = STL.set(f.n, Math.max(Number(k.plan.U) || 0, Number(k.plan.L) || 0)); H[j] = {n: (q ? 'Set ' + String(q.n).padStart(2, '0') + '/' : '') + f.n, d: d}; kata('Downloading ' + (++siap) + ' of ' + L.length); } }));
+    const satu = H.length === 1, a = document.createElement('a'); a.href = URL.createObjectURL(satu ? new Blob([H[0].d]) : STL.zip(H)); a.download = satu ? H[0].n.split('/').pop() : k.kod + ' ' + k.p.replace(/[^\w \-@.]/g, '') + (b === 'dr' ? ' STL' : ' batch ' + b) + '.zip'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   }
 };
 window.addEventListener('beforeunload', e => { if (STL.sibuk()) { e.preventDefault(); e.returnValue = ''; } });

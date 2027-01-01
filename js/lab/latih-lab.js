@@ -1094,11 +1094,11 @@ function fotoPusing_(me, kod, id, drj) {
   return {id: id, r: drj};
 }
 
-// PUSAT LAB · 15. Design label aligner (ziplock dan kotak). Fail baru, letak PALING BAWAH dalam project.
+// PUSAT LAB · 15. Design semua label dan job ticket. Fail baru, letak PALING BAWAH dalam project.
 // Design disimpan dalam Script properties, satu untuk setiap label, supaya semua PC lab print design yang sama.
 // Setting printer (pusing, anjak mm) kekal dalam PC masing-masing, bukan di sini.
 API.labelMuat = labelMuat_; API.labelSimpan = labelSimpan_;
-const LABEL_JENIS_ = ['zip', 'box'];
+const LABEL_JENIS_ = ['zip', 'box', 'fix', 'den', 'ort', 'tix'];   // ziplock, kotak, fixed, denture, retainer, job ticket
 
 function labelMuat_(me) {
   perlu_(me.lab, 'Labels'); const p = PropertiesService.getScriptProperties(), o = {};
@@ -1159,7 +1159,7 @@ function benihDenture(X, me, h) {
   const t = n => h(-n).slice(0, 10), id = dentSimpan_(me, {kes: ['L1033', 'L1034'], harga: 1200, visit: [{t: t(-13), stage: '1st impression', item: []}, {t: t(0), stage: '2nd impression', item: ['L1033', 'L1034']}, {t: '', stage: 'Try-in', item: []}, {t: '', stage: 'Issue', item: []}]}).id;
   dentHantar_(me, id, dentCari_(id).d.visit[0].id); const r = dentCari_(id); dentBayar_(me, id, r.d.visit[0].id, {rm: 100, cara: 'QR'}); const b = dentCari_(id); b.d.bayar[0].t = h(13); b.d.bayar[0].oleh = 'Wana'; dentLetak_(b.d, b);
 }
-function simpanDB() { try { localStorage.setItem(KUNCI_DB, JSON.stringify({v: 5, tab: TIRUAN.tab, label: {LABEL_zip: TIRUAN.prop.LABEL_zip || '', LABEL_box: TIRUAN.prop.LABEL_box || ''}})); } catch (e) {}
+function simpanDB() { try { localStorage.setItem(KUNCI_DB, JSON.stringify({v: 5, tab: TIRUAN.tab, label: Object.fromEntries(Object.entries(TIRUAN.prop).filter(x => x[0].indexOf('LABEL_') === 0))})); } catch (e) {}
   try { const F = {}; Object.keys(TIRUAN.fail).slice(-40).forEach(k => { const b = TIRUAN.fail[k]; F[k] = [b.b, b.t, b.n]; }); localStorage.setItem(KUNCI_DB + 'F', JSON.stringify(F)); } catch (e) {} }   // gambar latihan
 function muatDB() { try { const z = JSON.parse(localStorage.getItem(KUNCI_DB) || 'null'); if (z && z.v === 5) { TIRUAN.tab = z.tab; Object.assign(TIRUAN.prop, z.label || {}); const F = JSON.parse(localStorage.getItem(KUNCI_DB + 'F') || '{}'); Object.keys(F).forEach(k => { TIRUAN.fail[k] = Utilities.newBlob(F[k][0], F[k][1], F[k][2]); }); return; } } catch (e) {} benih(); }
 muatDB();
