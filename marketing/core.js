@@ -105,9 +105,11 @@ const strip = f => f ? {data: f.data, mime: f.mime, name: f.name} : null;
 
 async function start() {
   try {
+    // V183: owner / marketing → data asas dan data planner diambil serentak, bukan satu lepas satu
+    const awal = /^(owner|marketing)$/i.test(String((PS.info().role || {}).marketing || '')) ? psApi('marketing', 'getPortal', []) : null; if (awal) awal.catch(() => {});
     B = await psApi('marketing', 'getBoot', []);
     const L0 = MAIN[B.me.role] || MAIN.Kaunter, h = location.hash.slice(1); T = L0.indexOf(h) >= 0 ? h : L0[0];   // menu tepi: marketing.html#planner / #prestasi
-    if (needPT(T)) { PT = await psApi('marketing', 'getPortal', []); PM = PT.bulan; }
+    if (needPT(T)) { PT = await (awal || psApi('marketing', 'getPortal', [])); PM = PT.bulan; }
     draw();
   } catch (e) { $('root').innerHTML = '<div class="view"><div class="empty">' + esc(e.message) + '<br><br><a class="lnk2" href="staf.html">← Menu</a></div></div>'; }
 }
