@@ -121,6 +121,7 @@ function labLive(Base, jenis) {
     async ambilStl(k) { try { await STL.ambil(k._c || k, 'dr', m => this.say(m)); this.say('Downloaded. Open the ZIP in Downloads'); } catch (e) { this.say(e.message); } }
     bukaChat(kod) { if (LAB.me && LAB.me.luar) { window.open('https://wa.me/601120510944?text=' + encodeURIComponent(labNama() + (kod ? ' · ' + kod : '') + ': '), '_blank'); return; } if (LAB.latih) return this.setState({ chat: kod, msgs: [] }); location.href = 'staf.html#chat'; }
     labSet() { return LAB.set || {}; }
+    get janaShp() { return jenis === 'staf' ? sh => labInvJana(this, this.state.kes.find(k => sh.kes.indexOf(k.kod) >= 0)) : null; }
     async tandaModel(k) { const d = await MDL.tanya(k, this.labSet()); if (d) { this._terima(d); this.say('Saved'); } }
     jualBulan() {
       const bln = new Date(Date.now() + 288e5).toISOString().slice(0, 7);

@@ -1,22 +1,29 @@
 // Lab · invois: jana, lihat, PDF. SATU fungsi untuk tiga tempat (Lab staff, Pusat Lab, Daily sale Ruby).
 // Server pastikan satu kes = satu invois. Kalau orang lain dah jana, invois yang sama dibuka.
 
-/** Jana invois untuk satu kes. k = {kod, p, sum, rm, dal}. Pulang {inv, sedia} atau null (batal). */
-LabInv.jana = async function (k) {
-  const o = {kod: k.kod};
-  if (typeof MDL !== 'undefined') {   // Fixed / Removable: pastikan model ditanda dulu supaya tak tertinggal caj
-    const pl = typeof PLB !== 'undefined' && PLB.d, s = pl ? PLB.d.set : LAB.set, p = k.sub !== undefined ? k : pl ? PLB.d.kes.find(x => x.kod === k.kod) : null;
-    if (p && !p.model && !p.redo && MDL.boleh(p, s)) { const d = await MDL.tanya(p, s, 'Not marked yet. Choose before the invoice goes out.'); if (!d) return null; if (pl) PLB.terima(d); }
-  }
-  if (!k.dal) { const a = await labTanya('Courier cost', k.p + ' · one courier cost for the whole shipment. Enter 0 if none.', [{k: 'kurier', l: 'Courier (RM)', t: 'number', ph: '0.00'}], 'Issue invoice'); if (!a) return null; o.kurier = a.kurier; }
-  for (;;) {
-    try { return await labApi('invJana', o); }
-    catch (e) {
-      if (String(e.message).indexOf('HARGA_KOSONG') < 0) throw e;
-      const a = await labTanya('Price is empty', k.kod + ' · ' + k.p + ' · ' + k.sum, [{k: 'rm', l: 'Lab fee (RM)', t: 'number', min: 0.01, ph: 'e.g. 200'}], 'Issue invoice'); if (!a) return null; o.rm = a.rm;
-    }
-  }
+/** Ada apa-apa nak diisi? PROSmile dengan harga lengkap dan tiada soalan model = terus jana. */
+LabInv.tanya = (k, s) => !k.dal || !(Number(k.rm) > 0) && !k.redo || typeof MDL !== 'undefined' && MDL.boleh(k, s);
+/** Jana invois. Satu borang: harga kes, model 3D, dan shipping fee. k = kes, D = {kes, shp, set} kalau dah ada dalam skrin. Kes yang dihantar sekali keluar dalam satu invois. */
+LabInv.jana = async function (k, D) {
+  if (k.inv) return labApi('invJana', {kod: k.kod}); D = D || (typeof PLB !== 'undefined' && PLB.d) || await labApi('labMuat');
+  const s = D.set || {}, asal = D.kes.find(x => x.kod === k.kod) || k, sh = !asal.dal && (D.shp || []).find(x => x.st === 'ready' && (x.kes || []).indexOf(k.kod) >= 0), K = sh ? sh.kes.map(kod => D.kes.find(x => x.kod === kod)).filter(Boolean) : [asal];
+  if (!asal.dal && !asal.aligner && !sh) throw new Error('Outside clinic: dispatch the case first, then issue the invoice');
+  if (!LabInv.tanya(asal, s)) return labApi('invJana', {kod: k.kod});
+  const a = await LabInv.borang(K, s, sh); if (!a) return null; const o = {kod: k.kod}; if (!asal.dal) o.kurier = a.kurier;
+  for (const x of a.K) if (x.ubah) { if (x.m) await MDL.simpan(x.k, x.m, s, x.rm); else if (s.mdlV) await labApi('kesModel', x.k.kod, {r: '', rm: x.rm}); else o.rm = x.rm; }
+  return labApi('invJana', o);
 };
+LabInv.borang = (K, s, sh) => new Promise(ok => {
+  const mdl = typeof MDL !== 'undefined', luar = !K[0].dal, X = K.map(k => ({k: k, m: mdl && MDL.boleh(k, s) ? MDL.mula(k) : null, asas: mdl ? MDL.asas(k) : Number(k.rm) || 0, rm: ''})), st = {kurier: sh && /^Self pickup/.test(sh.cara || '') ? '0' : ''}; if (mdl) MDL.css(); let jwb = null;
+  const d = labLapis('<h2>Issue invoice</h2><p>' + labE(K[0].dr + ' · ' + (luar ? K[0].klinik : 'PROSmile')) + (K.length > 1 ? '<br><b>' + K.length + ' cases shipped together, 1 invoice, 1 shipping fee</b>' : '') + '</p><div data-isi></div><div class="ivJ"><span>Total</span><b data-jum></b></div><div class="lbR"></div><div class="lbB"><button data-x>Cancel</button><button class="g" data-ok>Issue invoice</button></div>', () => ok(jwb)), q = z => d.querySelector(z), num = v => String(v).trim() !== '' && Number(v) >= 0;
+  const kira = () => { const j = X.reduce((a, x) => a + (x.asas || Number(x.rm) || 0) + (x.m ? MDL.rm(x.m, s) : 0), 0) + (luar ? Number(st.kurier) || 0 : 0), kurang = X.some(x => x.m && !MDL.siap(x.m)) ? 'Answer: 3D model printed?' : X.some(x => !(x.asas > 0) && !x.k.redo && !(Number(x.rm) > 0)) ? 'Fill in the lab fee' : luar && !num(st.kurier) ? 'Fill in the shipping fee. Enter 0 if none' : ''; q('[data-jum]').textContent = labRM(j); q('[data-ok]').disabled = !!kurang; q('.lbR').textContent = kurang; };
+  const lukis = () => {
+    q('[data-isi]').innerHTML = X.map((x, i) => '<div class="ivK"><div class="ivH"><b style="white-space:normal">' + labE(x.k.kod + ' · ' + x.k.p) + '</b><b>' + (x.asas > 0 ? labRM(x.asas) : x.k.redo ? 'Redo' : '') + '</b></div><small>' + labE(x.k.dept + ' · ' + String(x.k.sum).replace(x.k.model && x.k.model.teks ? ' · ' + x.k.model.teks : '\u0000', '')) + '</small>' + (!(x.asas > 0) && !x.k.redo ? '<label>Lab fee (RM)<input data-hr="' + i + '" inputmode="decimal" placeholder="e.g. 200" value="' + labE(x.rm) + '"></label>' : '') + (x.m ? MDL.html(x.m, s, i) : '') + '</div>').join('') +
+      '<div class="ivK"><b>Shipping fee</b>' + (luar ? '<small>' + labE((sh && sh.cara ? sh.cara + ' · ' : '') + 'Actual cost for this parcel. Enter 0 if none.') + '</small><label style="margin-top:6px">RM<input data-kr inputmode="decimal" placeholder="0.00" value="' + labE(st.kurier) + '"></label>' : '<small>Free for PROSmile</small>') + '</div>';
+    d.querySelectorAll('[data-mq]').forEach(b => b.onclick = () => { const p = b.dataset.mq.split('|'); MDL.tekan(X[p[0]].m, p[1], p[2]); lukis(); }); d.querySelectorAll('[data-hr]').forEach(e => e.oninput = () => { X[e.dataset.hr].rm = e.value; kira(); }); const kr = q('[data-kr]'); if (kr) kr.oninput = () => { st.kurier = kr.value; kira(); }; kira();
+  }; lukis();
+  q('[data-x]').onclick = d.tutup; q('[data-ok]').onclick = () => { jwb = {kurier: Number(st.kurier) || 0, K: X.map(x => { const a = x.k.model, b = x.m; return {k: x.k, m: b, rm: x.asas > 0 || !(Number(x.rm) > 0) ? undefined : Number(x.rm), ubah: !!b && (!a || !!a.n !== b.ya || b.ya && (a.r !== b.r || a.penuh !== b.penuh)) || !(x.asas > 0) && Number(x.rm) > 0}; })}; d.tutup(); };
+});
 /** Kerja lab yang tiada kes dalam sistem. a = {p, dr, email, sum, rm} (nilai awal) */
 LabInv.janaTerus = async function (a, senaraiDr) {
   a = a || {}; const F = [{k: 'p', l: 'Patient', v: a.p}, senaraiDr && senaraiDr.length ? {k: 'dr', l: 'Doctor', v: a.dr, o: senaraiDr} : {k: 'dr', l: 'Doctor', v: a.dr}, {k: 'sum', l: 'Work', v: a.sum, ph: 'e.g. Crown 36 3D printed'}, {k: 'rm', l: 'Lab fee (RM)', t: 'number', min: 0.01, v: a.rm}];

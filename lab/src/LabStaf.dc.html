@@ -241,16 +241,16 @@ if (tab === 'out') {
   kira = [{ n: L.length, l: 'Ready to dispatch', c: '#111' }, { n: S.length, l: 'On the way', c: '#3730a3' }, { n: s.kes.filter(k => k.st === 'received').length, l: 'Received', c: '#166534' }];
   const CKf = k => k.dal && !k.aligner ? ['Proof photo taken'] : ['Label printed', 'Proof photo taken'];
   const nextId = () => 'S' + (Math.max.apply(null, s.shp.map(x => +x.id.slice(1))) + 1);
-  const grp = {}; L.filter(k => !k.dal).forEach(k => { (grp[k.klinik] = grp[k.klinik] || []).push(k); });
-  const kad = (host, ahli) => { const CK = CKf(host), ok = CK.every(c => host.chk.indexOf(c) >= 0) && (host.dal || (host.cara && (host.cara !== 'Courier' || host.trk))), banyak = ahli.length > 1, ada2 = !host.dal && grp[host.klinik].length > 1;
+  const gk = k => k.aligner ? k.kod : k.klinik + '|' + k.dr, grp = {}; L.filter(k => !k.dal).forEach(k => { (grp[gk(k)] = grp[gk(k)] || []).push(k); });   // hantar sekali: Dr dan klinik sama. Aligner asing
+  const kad = (host, ahli) => { const CK = CKf(host), ok = CK.every(c => host.chk.indexOf(c) >= 0) && (host.dal || (host.cara && (host.cara !== 'Courier' || host.trk))), banyak = ahli.length > 1, ada2 = !host.dal && grp[gk(host)].length > 1;
     return Object.assign(asas(host), banyak ? { kod: ahli.length + ' cases', p: host.klinik, sum: ahli.map(k => k.kod + ' · ' + k.p + ' · ' + k.sum).join('  /  '), tag: 'Combined' } : {}, {
       chkOn: true, chk: CK.map(c => { const on = host.chk.indexOf(c) >= 0, lb = c === 'Label printed';
         return { n: lb ? (on ? 'Label printed · ' + host.lbl + (banyak ? ' (all ' + ahli.length + ')' : '') : '🖨 Print label' + (banyak ? 's (' + ahli.length + ')' : '') + ' at print station') : c + (banyak ? ' (all ' + ahli.length + ')' : ''), tick: on ? '✓' : '', box: on ? '#111' : '#fff',
           go: () => { if (lb && on) return this.say('Label already printed by ' + host.lbl + '.'); if (lb) { upK(host.kod, { chk: host.chk.concat([c]), lbl: 'Daus · just now' }); return this.say('Sent to print station · marked as printed'); } upK(host.kod, { chk: on ? host.chk.filter(x => x !== c) : host.chk.concat([c]) }); } }; }),
       optOn: !host.dal, optT: 'Send by', opt: ['Runner', 'Courier', 'Self pickup'].map(v => chipS(v, host.cara === v, () => upK(host.kod, { cara: v }))),
-      info: host.dal ? '📦 Internal: into the PROSmile box. Counter staff get notified. Lab fee goes straight into Dr pay calculation.' : banyak ? '📦 Shipping together: 1 courier cost, 1 invoice for ' + host.klinik + '.' : ada2 ? '💡 ' + grp[host.klinik].length + ' cases for ' + host.klinik + ' are ready. Ship together to save courier cost.' : '', ibg: banyak ? '#dcfce7' : '#fff7e0', ifg: banyak ? '#166534' : '#92400e',
+      info: host.dal ? '📦 Internal: into the PROSmile box. Counter staff get notified. Lab fee goes straight into Dr pay calculation.' : banyak ? '📦 Shipping together: 1 courier cost, 1 invoice for ' + host.klinik + '.' : ada2 ? '💡 ' + grp[gk(host)].length + ' cases for ' + host.dr + ', ' + host.klinik + ' are ready. Ship together to save courier cost.' : '', ibg: banyak ? '#dcfce7' : '#fff7e0', ifg: banyak ? '#166534' : '#92400e',
       inOn: !host.dal && host.cara === 'Courier', inV: host.trk || '', inSet: e => upK(host.kod, { trk: e.target.value }), inPh: 'J&T tracking no.',
-      b: (banyak ? [B('Split', () => set({ gab: Object.assign({}, s.gab, { [host.klinik]: false }) }))] : ada2 ? [B('Ship together', () => set({ gab: Object.assign({}, s.gab, { [host.klinik]: true }) }))] : []).concat([B('Dispatch ›', () => {
+      b: (banyak ? [B('Split', () => set({ gab: Object.assign({}, s.gab, { [gk(host)]: false }) }))] : ada2 ? [B('Ship together', () => set({ gab: Object.assign({}, s.gab, { [gk(host)]: true }) }))] : []).concat([B('Dispatch ›', () => {
         if (!ok) return this.say('Tick all steps and choose how to send');
         const cara = host.dal ? 'PROSmile box' : host.cara + (host.trk ? ' · ' + host.trk : ''), kods = ahli.map(k => k.kod);
         const o = { kes: s.kes.map(k => kods.indexOf(k.kod) >= 0 ? Object.assign({}, k, { st: 'shipped', cara }) : k) };
@@ -272,21 +272,21 @@ if (tab === 'bil') {
   sorts = [['clinic', 'Clinic'], ['amt', 'Amount'], ['old', 'Oldest']].map(x => ({ n: x[1], bg: s.sort === x[0] ? '#111' : '#eee', fg: s.sort === x[0] ? '#d4af37' : '#333', go: () => set({ sort: x[0] }) }));
   const srt = (arr, nm, amt, age) => arr.slice().sort((a, b) => s.sort === 'amt' ? amt(b) - amt(a) : s.sort === 'old' ? age(b) - age(a) : nm(a).localeCompare(nm(b)));
   const shRow = (sh, mode) => { const ready = mode === 'ready', tags = [];
-    if (ready) tags.push(tag('Needs courier cost', '#fff7e0', '#92400e'));
+    if (ready && !this.janaShp) tags.push(tag('Needs courier cost', '#fff7e0', '#92400e'));
     if (mode === 'billed') tags.push(tag('✉ Sent to Dr & clinic · day ' + sh.hari, '#e0f2fe', '#075985'));
     if (mode === 'pend') tags.push(tag('Overdue ' + (sh.hari - TERMS) + ' days', '#fee2e2', '#991b1b'));
     if (sh.slip && mode !== 'paid') tags.push(tag('Slip uploaded · owner to verify', '#e0e7ff', '#3730a3'));
     if (mode === 'paid') tags.push(tag('✓ Paid', '#dcfce7', '#166534'));
     if (sh.kes.length > 1) tags.push(tag(sh.kes.length + ' cases combined', '#f2f2f2', '#444'));
-    return row(Object.assign(mode === 'paid' ? { tog: tog(sh.id), open: s.buka === sh.id } : selRow(sh.id), { a: sh.klinik, amt: ready ? 'RM ' + shAmt(sh) + ' + courier' : 'RM ' + shTot(sh), b: sh.id + ' · ' + sh.dr + ' · ' + sh.kes.length + ' case' + (sh.kes.length > 1 ? 's' : '') + ' · ' + sh.cara, tags,
-      inOn: ready, inV: s.cTmp[sh.id] || '', inSet: e => set({ cTmp: Object.assign({}, s.cTmp, { [sh.id]: e.target.value }) }),
+    return row(Object.assign(mode === 'paid' ? { tog: tog(sh.id), open: s.buka === sh.id } : ready && this.janaShp ? { tog: tog(sh.id), open: true } : mode === 'x' ? { tog: tog(sh.id), open: s.buka === sh.id } : selRow(sh.id), { a: sh.klinik, amt: ready ? 'RM ' + shAmt(sh) + ' + courier' : 'RM ' + shTot(sh), b: sh.id + ' · ' + sh.dr + ' · ' + sh.kes.length + ' case' + (sh.kes.length > 1 ? 's' : '') + ' · ' + sh.cara, tags,
+      inOn: ready && !this.janaShp, inV: s.cTmp[sh.id] || '', inSet: e => set({ cTmp: Object.assign({}, s.cTmp, { [sh.id]: e.target.value }) }),
       det: sh.kes.map(kd => ({ t: kd + ' · ' + K(kd).p + ' · ' + K(kd).sum + ' · RM ' + K(kd).rm })).concat(ready ? [] : [{ t: 'Courier · RM ' + sh.kurier }]),
-      btns: mode === 'billed' || mode === 'pend' ? (sh.slip ? [B('(Demo) Owner verifies → Paid', () => { upSh(sh.id, { st: 'paid' }); this.say('Payment verified. Moved to Paid.'); })] : [B(mode === 'pend' ? 'Send reminder' : 'Resend invoice', () => this.say(mode === 'pend' ? 'Reminder sent to ' + sh.dr + ' and ' + sh.klinik : 'Invoice re-sent by email'))]) : [] })); };
+      btns: ready && this.janaShp ? [B('Issue invoice', () => this.janaShp(sh), 'gold')] : mode === 'billed' || mode === 'pend' ? (sh.slip ? [B('(Demo) Owner verifies → Paid', () => { upSh(sh.id, { st: 'paid' }); this.say('Payment verified. Moved to Paid.'); })] : [B(mode === 'pend' ? 'Send reminder' : 'Resend invoice', () => this.say(mode === 'pend' ? 'Reminder sent to ' + sh.dr + ' and ' + sh.klinik : 'Invoice re-sent by email'))]) : [] })); };
   const shSort = a => srt(a, x => x.klinik, shTot, x => x.hari);
   let SELSH = [];
   if (bp === 'ready') { const A = shSort(RD); SELSH = A.filter(x => selT(x.id));
-    lists.push(lst('Ready for billing', 'Production done and dispatched. Enter the actual courier cost, tick, then issue invoices in one go.', A.map(x => x.id), A.map(x => shRow(x, 'ready'))));
-    if (SELSH.length) bulk = { t: SELSH.length + ' invoice' + (SELSH.length > 1 ? 's' : '') + ' selected', p: [], b: [B('✉ Issue ' + SELSH.length + ' invoice' + (SELSH.length > 1 ? 's' : '') + ' ›', () => {
+    lists.push(lst('Ready for billing', this.janaShp ? 'Dispatched, not billed yet. Issue invoice asks for the 3D model and the shipping fee.' : 'Production done and dispatched. Enter the actual courier cost, tick, then issue invoices in one go.', this.janaShp ? [] : A.map(x => x.id), A.map(x => shRow(x, 'ready'))));
+    if (SELSH.length && !this.janaShp) bulk = { t: SELSH.length + ' invoice' + (SELSH.length > 1 ? 's' : '') + ' selected', p: [], b: [B('✉ Issue ' + SELSH.length + ' invoice' + (SELSH.length > 1 ? 's' : '') + ' ›', () => {
       const miss = SELSH.filter(x => !(s.cTmp[x.id] !== undefined && s.cTmp[x.id] !== '' && Number(s.cTmp[x.id]) >= 0));
       if (miss.length) return this.say('Enter the courier cost for ' + miss.map(x => x.id).join(', '));
       set({ shp: s.shp.map(x => selT(x.id) ? Object.assign({}, x, { kurier: Number(s.cTmp[x.id]), st: 'billed', hari: 0 }) : x), sel: [] }); this.say('Invoices emailed to the doctors and clinics'); }, 'gold')] }; }
