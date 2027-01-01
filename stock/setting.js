@@ -1,13 +1,15 @@
 // ===== Setting — item, kategori, seller, akses staff =====
 function renderSetting() {
+  const pil = '<div class="bar">' + [['item', 'Item'], ['seller', 'Seller & supplier']].map(x => '<button class="chip ' + ((S.ssub || 'item') === x[0] ? 'on' : '') + '" onclick="S.ssub=\'' + x[0] + '\';S.editId=null;render()">' + x[1] + '</button>').join('') + '</div>';
+  if (S.ssub === 'seller') return pil + sellerView();
   const ed = S.editId && S.data.items.find(i => i.ID === S.editId); if (!ed) S.editId = null;
   const cols = 'grid-template-columns:minmax(180px,1fr) 116px 40px ' + '170px' + ' 40px';
-  let h = '<div class="cols setc"><div class="main card tbl scroll"><div class="pad" style="font-weight:700;font-size:16px;border-bottom:1px solid #E5E7EB">Item, Kategori &amp; Seller</div>' +
+  let h = pil + '<div class="cols setc"><div class="main card tbl scroll"><div class="pad" style="font-weight:700;font-size:16px;border-bottom:1px solid #E5E7EB">Item, Kategori &amp; Seller</div>' +
     '<div class="hd" style="' + cols + '"><div>ITEM</div><div>KATEGORI</div><div>MIN</div><div>SELLER (★ = FAVOURITE)</div><div></div></div>';
   sorted(itemsLoc(), x => x.ID).forEach(it => {
     const l = susunSeller(sellersOf(it.ID)), f = favOf(it.ID);
     h += '<div class="rw ' + (ed === it ? 'sel' : '') + '" style="' + cols + '"><span class="nm">' + thumb(it) + '<b>' + rakChip(it) + esc(it.Nama) + (it.Unit ? ' <span class="small muted">(' + esc(it.Unit) + ')</span>' : '') + '</b></span>' + catChip(it.Kategori) + '<span class="muted">' + (it.Min === '' ? '—' : esc(it.Min)) + '</span>' +
-      '<span class="small ' + (l.length ? '' : 'red') + '">' + (l.length ? '★ ' + esc(f.Nama) + (hargaOf(f) ? ' · ' + rm(hargaOf(f)) : '') + (l.length > 1 ? ' <span class="muted">+' + (l.length - 1) + ' lagi</span>' : '') : 'Belum ada seller') + '</span>' +
+      '<span class="small ' + (l.length ? '' : 'red') + '">' + (l.length ? (f.Fav === true ? '★ ' : '') + esc(f.Nama) + (habis(f) ? ' <span class="red">(sold out)</span>' : '') + (hargaOf(f) ? ' · ' + rm(hargaOf(f)) : '') + (l.length > 1 ? ' <span class="muted">+' + (l.length - 1) + ' lagi</span>' : '') : 'Belum ada seller') + '</span>' +
       '<button class="sq" aria-label="Edit ' + esc(it.Nama) + '" onclick="bukaEdit(\'' + it.ID + '\')">✎</button></div>';
   });
   h += '<div class="pad row-wrap" style="background:#F9FAFB"><label class="f" style="flex:2 1 220px">Item baru<input id="niName" placeholder="Nama item"></label>' +

@@ -33,17 +33,17 @@ const dlmLoc = it => S.loc === 'Semua' || locOf(it) === S.loc;
 const locBaru = () => S.loc === 'Semua' ? myLocs()[0] : S.loc;   // item baru masa 'Semua': lokasi pertama (boleh tukar dalam edit item)
 function locSelect(id, cur) { if (cur === 'Semua') cur = myLocs()[0]; return '<select id="' + id + '">' + myLocs().map(l => '<option ' + (l === cur ? 'selected' : '') + '>' + l + '</option>').join('') + '</select>'; }
 function itemsLoc() { return S.data.items.filter(dlmLoc); }
-function item(id) { return S.data.items.find(i => i.ID === id) || { Nama: '(item dipadam)', Kategori: '', Unit: '', Lokasi: S.loc }; }
+function item(id) { const x = S.data.items.find(i => i.ID === id), z = x ? null : S.data.buy.find(b => b.ItemID === id && b.NamaLain); return x || (z && { Nama: z.NamaLain, Kategori: 'Bukan stok', Unit: '', Lokasi: S.loc === 'Semua' ? '' : S.loc }) || { Nama: '(item dipadam)', Kategori: '', Unit: '', Lokasi: S.loc }; }
 function buyLoc() { return S.data.buy.filter(b => dlmLoc(item(b.ItemID))); }
 function sellersOf(id) { return S.data.sellers.filter(s => s.ItemID === id && s.Mati !== true); }   // seller 'tak boleh beli' tak keluar di mana-mana
-function favOf(id) { const l = sellersOf(id); return l.find(s => s.Fav === true) || l[0]; }
+function favOf(id) { const a = sellersOf(id), g = a.filter(s => !habis(s)), l = g.length ? g : a; return l.find(s => s.Fav === true) || (g.length ? susunSeller(g)[0] : a[0]); }   // favourite habis stok: terus guna seller seterusnya
 function buyOf(id) {
   const l = S.data.buy.filter(b => b.ItemID === id);
   return l.find(b => b.Status === 'Pending') || l.find(b => b.Status === 'Dibayar') || l.find(b => b.Status === 'Diterima');
 }
 function u(it) { return it && it.Unit ? ' ' + esc(it.Unit) : ''; }
 function isLow(it) { return it.Min !== '' && Number(it.Stok) <= Number(it.Min); }
-function priceTag(s) { return s && Number(s.LastPrice) > 0 ? 'RM ' + Number(s.LastPrice).toFixed(2) + '/unit (' + esc(String(s.LastPriceDate).slice(5, 10).split('-').reverse().join('/')) + ')' : ''; }
+function priceTag(s) { return s && Number(s.LastPrice) > 0 ? 'RM ' + Number(s.LastPrice).toFixed(2) + '/unit' + (s.LastPriceDate ? ' (' + esc(String(s.LastPriceDate).slice(5, 10).split('-').reverse().join('/')) + ')' : '') : ''; }
 function sugMin(id) { const m = S.data.usage[id]; return m ? Math.max(1, Math.ceil(m / 2)) : null; }
 function sorted(list, getItem) {
   const pad = r => String(r).toUpperCase().replace(/\d+/g, n => n.padStart(4, '0'));
@@ -124,6 +124,7 @@ function rakChip(it) { return it && it.Rak ? '<span class="rak">' + esc(it.Rak) 
 function tagOf(b) {
   if (b.Tag === 'Cancel') return '<span class="tag r">Pernah cancel' + (b.TagKedai ? ' · ' + esc(b.TagKedai) : '') + '</span>';
   if (b.Tag === 'Baki') return '<span class="tag y">Baki dari order sebelum</span>';
+  if (b.Tag === 'Tambahan') return '<span class="tag y">Tambah untuk voucher</span>';
   return '';
 }
 
@@ -144,13 +145,13 @@ function renderSummary() {
   const fresh = pend.filter(b => String(b.Tarikh).slice(0, 10) === S.data.today && String(b.Oleh).indexOf('List staff') < 0).length;
   const low = itemsLoc().filter(i => isLow(i) && !(buyOf(i.ID) && buyOf(i.ID).Status !== 'Diterima')).length;
   const wait = buyLoc().filter(b => b.Status === 'Dibayar').length;
-  const noSel = pend.filter(b => !favOf(b.ItemID)).length;
+  const noSel = pend.filter(b => !sellerOf(b)).length;
   const card = (n, label, js, col) => '<button class="card pad" style="flex:1 1 180px;text-align:left;border-left:0;' + (n ? '' : 'opacity:.6') + '" onclick="' + js + '">' +
     '<div style="font-size:24px;font-weight:700;color:' + col + '">' + n + '</div><div class="small muted"><b>' + label + '</b></div></button>';
   return '<div class="bar" style="gap:12px">' + card(fresh, 'Request baru hari ni', "go('buy','list')", '#111111') +
     card(low, '⚠️ Perlu restock (belum request)', "go('inv',null,true)", '#B91C1C') +
     card(wait, '🚚 Dah bayar, menunggu barang', "go('buy','rcv')", '#92400E') +
-    card(noSel, 'Belum ada seller', "go('set')", '#991B1B') + '</div>';
+    card(noSel, 'Belum ada seller', "go('buy','list')", '#991B1B') + '</div>';
 }
 
 function render() {
