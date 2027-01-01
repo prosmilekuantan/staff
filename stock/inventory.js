@@ -7,18 +7,21 @@ function renderInventory() {
   const lowN = itemsLoc().filter(isLow).length;
   let list = itemsLoc().filter(it => !q || String(it.Nama).toLowerCase().indexOf(q) >= 0 || String(it.Kategori).toLowerCase().indexOf(q) >= 0 || String(it.Rak || '').toLowerCase() === q);
   if (S.lowOnly) list = list.filter(isLow);
+  const own = S.me.role === 'Owner', tiada = i => !sellersOf(i.ID).length, tn = own ? itemsLoc().filter(tiada).length : 0;   // column Seller: owner sahaja
+  if (own && S.noSel) list = list.filter(i => tiada(i) || S.idd === i.ID);
   Object.keys(S.isel).forEach(k => { if (!S.data.items.some(i => i.ID === k)) delete S.isel[k]; });
   const selIds = Object.keys(S.isel).filter(k => S.isel[k]);
 
   let h = '<div class="bar"><input id="invQ" value="' + esc(S.q) + '" oninput="invSearch(this)" placeholder="🔍 Cari nama item, kategori atau kod rak…" style="flex:1 1 260px;padding:10px 12px;border:1px solid #D1D5DB;border-radius:8px">' +
     '<button class="chip ' + (S.lowOnly ? 'on' : '') + '" style="' + (S.lowOnly ? '' : 'border-color:#FCA5A5;color:#991B1B') + '" onclick="S.lowOnly=!S.lowOnly;render()">⚠️ Perlu restock (' + lowN + ')</button>' +
+    (own ? '<button class="chip ' + (S.noSel ? 'on' : '') + '" onclick="S.noSel=!S.noSel;S.idd=null;S.sform=null;render()">Belum ada seller (' + tn + ')</button>' : '') +
     '<button class="chip" onclick="S.tab=\'buy\';render()">📋 View buying list</button></div>';   // V70
   h += '<div class="bar">' + sortBar(true) + '<span class="small muted" style="margin-left:auto">Tekan nombor stok untuk taip jumlah sebenar · ⚠️ = stok sama atau bawah Min</span></div>';
   if (selIds.length) h += selPanel(selIds);
 
-  const cols = 'grid-template-columns:36px minmax(200px,2fr) 130px 170px 60px 200px';
+  const cols = 'grid-template-columns:36px minmax(200px,2fr) 116px 150px 44px ' + (own ? 'minmax(190px,1.3fr) ' : '') + '200px';
   const all = list.length && list.every(it => S.isel[it.ID]);
-  h += '<div class="card tbl scroll"><div class="hd" style="' + cols + '"><input type="checkbox" aria-label="Pilih semua" ' + (all ? 'checked' : '') + ' onchange="invSelAll(this.checked)" style="width:20px;height:20px"><div>ITEM</div><div>KATEGORI</div><div>STOK</div><div>MIN</div><div>STATUS</div></div>';
+  h += '<div class="card tbl scroll"><div class="hd" style="' + cols + '"><input type="checkbox" aria-label="Pilih semua" ' + (all ? 'checked' : '') + ' onchange="invSelAll(this.checked)" style="width:20px;height:20px"><div>ITEM</div><div>KATEGORI</div><div>STOK</div><div>MIN</div>' + (own ? '<div>SELLER</div>' : '') + '<div>STATUS</div></div>';
   S._invList = list;
   sorted(list, x => x.ID).forEach(it => {
     if (S.ieditId === it.ID) { h += invEditRow(it); return; }
@@ -35,7 +38,7 @@ function renderInventory() {
       '<div class="qty">' + (can('use') ? '<button class="sq minus" onclick="act(\'stockMove\',\'' + it.ID + '\',-1)" aria-label="Guna">−</button>' : '') +
       (can('restock') ? '<button class="link ' + (low ? 'red' : '') + '" style="min-width:34px;text-align:center;font-size:15px;text-decoration:underline dotted" onclick="askStock(\'' + it.ID + '\')">' + esc(it.Stok) + '</button>' : '<b class="' + (low ? 'red' : '') + '">' + esc(it.Stok) + '</b>') +
       (can('restock') ? '<button class="sq plus" onclick="act(\'stockMove\',\'' + it.ID + '\',1)" aria-label="Restock">+</button>' : '') + '</div>' +
-      '<span class="muted">' + (it.Min === '' ? '—' : esc(it.Min)) + '</span><div>' + status + '</div></div>';
+      '<span class="muted">' + (it.Min === '' ? '—' : esc(it.Min)) + '</span>' + (own ? invSeller(it) : '') + '<div>' + status + '</div></div>' + (own ? invSellerBuka(it) : '');
   });
   if (!list.length) h += '<div class="pad muted">Tiada item padan.</div>';
   h += '</div>';

@@ -151,7 +151,7 @@ function renderSummary() {
   return '<div class="bar" style="gap:12px">' + card(fresh, 'Request baru hari ni', "go('buy','list')", '#111111') +
     card(low, '⚠️ Perlu restock (belum request)', "go('inv',null,true)", '#B91C1C') +
     card(wait, '🚚 Dah bayar, menunggu barang', "go('buy','rcv')", '#92400E') +
-    card(noSel, 'Belum ada seller', "go('buy','list')", '#991B1B') + '</div>';
+    card(noSel, 'Dalam Buying List, belum ada seller', "go('buy','list')", '#991B1B') + '</div>';
 }
 
 function render() {

@@ -212,3 +212,14 @@ function hantarTambah() {
   if (!L.length) return toast('Isi quantity sekurang-kurangnya satu barang.', true);
   closeDlg(); act('tambahVoucher', k, L).then(() => toast(L.length + ' barang ditambah ✓ Masuk sekali dalam Terima Barang'));
 }
+
+// ---------- Inventory: column Seller (owner sahaja). Tekan = tengok / daftar seller terus di situ ----------
+function invSeller(it) {
+  const l = sellersOf(it.ID), f = favOf(it.ID), on = S.idd === it.ID;
+  return '<button class="selb ' + (f ? 'ada' : '') + '" aria-expanded="' + on + '" onclick="S.idd=' + (on ? 'null' : '\'' + it.ID + '\'') + ';S.sform=null;S.sj=\'Shopee\';render()' + (on || f ? '' : ';formS(\'baru\')') + '"><span>' + (f ? (f.Fav === true ? '★ ' : '') + esc(f.Nama) : '+ Daftar seller') + '</span>' + (l.length > 1 ? '<small class="muted">+' + (l.length - 1) + '</small>' : '') + '<i>' + (on ? '▴' : '▾') + '</i></button>';
+}
+function invSellerBuka(it) {
+  if (S.idd !== it.ID) return ''; const l = susunSeller(sellersOf(it.ID)), x = matiOf(it.ID).length;
+  return '<div class="ddx">' + perluGs() + l.map(s => S.sform === s.ID ? borangSeller(it, s) : barisSeller(it, s)).join('') +
+    (S.sform === 'baru' ? borangSeller(it, null) : '<div class="bar" style="gap:16px"><button class="btn out sm" onclick="formS(\'baru\')">+ Daftar seller</button><a class="small" target="_blank" rel="noopener" href="' + esc(cariShopee(it)) + '">Cari "' + esc(it.Nama) + '" di Shopee ↗</a>' + (x ? '<span class="small muted">' + x + ' seller tak boleh beli: urus di Setting › ✎</span>' : '') + '</div>') + '</div>';
+}
