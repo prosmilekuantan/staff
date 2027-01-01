@@ -19,7 +19,7 @@ Object.assign(STL, {
   /** Upload yang bertick, 3 serentak, batch sekarang dahulu. */
   async hantar(kod, X, lukis) {
     const O = STL.kerja[kod] = STL.kerja[kod] || {}, z = PLN.bat(PLB.d.kes.find(x => x.kod === kod)), Q = X.slice().sort((a, b) => (a.b === z.b ? 0 : 1) - (b.b === z.b ? 0 : 1) || (Number(a.b) || 0) - (Number(b.b) || 0) || ((a.a || {}).n || 0) - ((b.a || {}).n || 0)), P = STL.kira[kod] = {jum: Q.reduce((a, x) => a + x.f.size, 0), siap: 0, n: Q.length, s: 0, t0: Date.now()};
-    Q.forEach(x => { O[x.n] = Object.assign({}, x, {st: 'tunggu'}); }); delete STL.semakan[kod]; lukis(); const jam = setInterval(() => STL.bar(kod), 400);
+    Q.forEach(x => { O[x.n] = Object.assign({}, x, {st: 'tunggu'}); }); delete STL.semakan[kod]; lukis(); const pb = document.querySelector('[data-pb]'); if (pb) pb.closest('.pl-c').scrollIntoView({block: 'start'}); const jam = setInterval(() => STL.bar(kod), 400);
     await Promise.all([0, 1, 2].map(async () => { let x; while ((x = Q.shift())) { const w = O[x.n]; w.st = 'jalan'; w.mula = Date.now(); lukis(); try { STL.siap(kod, await STL.satu(kod, x.f, x.b === z.b ? '' : x.b)); delete O[x.n]; P.s++; } catch (e) { w.st = 'gagal'; w.m = /Fungsi tiada/.test(e.message) ? 'Server update needed: paste ' + (x.b === z.b ? 'Stl.gs' : 'StlBatch.gs') + ' in Pusat BDL' : e.message; } P.siap += x.f.size; lukis(); } }));
     clearInterval(jam); delete STL.kira[kod]; if (!Object.keys(O).length) delete STL.kerja[kod]; lukis(); PLB.say(STL.kerja[kod] ? 'Some files failed. Try again' : P.n + ' file' + (P.n > 1 ? 's' : '') + ' uploaded');
   },
