@@ -166,7 +166,7 @@ const s = this.state, set = o => this.setState(o), tab = s.tab, TERMS = 14;
 const upK = (kod, o) => set({ kes: s.kes.map(k => k.kod === kod ? Object.assign({}, k, o) : k) });
 const upSh = (id, o) => set({ shp: s.shp.map(x => x.id === id ? Object.assign({}, x, o) : x) });
 const K = kod => s.kes.find(k => k.kod === kod);
-const PSTG = { Fixed: ['Design', 'Print / mill', 'Finishing'], Removable: ['Setup', 'Processing', 'Finishing'], Ortho: ['Model', 'Forming', 'Trim & polish'] };
+const PSTG = { Fixed: ['Design', 'Print / mill', 'Finishing'], Removable: ['Setup', 'Processing', 'Finishing'], Ortho: ['Model', 'Forming', 'Trim & polish'], Others: ['Design', 'Print', 'Finishing'] };
 const ALS = ['Download STL', 'Print model', 'Thermoform', 'Trim', 'Polish'];
 const NA = s.kes.filter(k => k.st === 'prod' && !k.aligner), AL = s.kes.filter(k => k.st === 'prod' && k.aligner), Q = s.kes.filter(k => k.st === 'qc');
 const RD = s.shp.filter(x => x.st === 'ready');
@@ -194,7 +194,7 @@ if (tab === 'in') {
   const L = s.kes.filter(k => k.st === 'in');
   kira = [{ n: L.length, l: 'New cases', c: '#111' }, { n: L.filter(k => k.urg).length, l: 'Urgent', c: '#b91c1c' }, { n: L.filter(k => !k.file).length, l: 'Model not here', c: '#b45309' }];
   sek.push({ t: 'Waiting for acceptance', d: 'Sorted by due date. Check the files, then accept.', k: L.map(k => Object.assign(asas(k), {
-    info: k.sub === 'cloud' ? (k.file ? '☁ Medit cloud · files received ✓' : '☁ Waiting for cloud files') : (k.file ? '📦 Physical model arrived ✓' : '📦 Dr chose physical model · not arrived yet. Tap Model arrived when it reaches the lab.') + (k.urg ? ' · chance quoted to Dr: ' + k.pct + '%' : ''),
+    info: / ?Replace tray/.test(k.sum) ? '✓ No model needed. The STL is in the original aligner case' : k.sub === 'cloud' ? (k.file ? '☁ Medit cloud · files received ✓' : '☁ Waiting for cloud files') : (k.file ? '📦 Physical model arrived ✓' : '📦 Dr chose physical model · not arrived yet. Tap Model arrived when it reaches the lab.') + (k.urg ? ' · chance quoted to Dr: ' + k.pct + '%' : ''),
     ibg: k.file ? '#dcfce7' : '#fff7e0', ifg: k.file ? '#166534' : '#92400e',
     b: (k.file ? [] : [B('Model arrived', () => { upK(k.kod, { file: true }); this.say('Model arrived · ' + k.dr + ' notified'); })]).concat([B('Query Dr', () => set({ chat: k.kod, msgs: [] })), B('Accept job ✓', () => { if (!k.file) return this.say('Files / model not here yet'); upK(k.kod, { st: 'prod', sg: 0, team: { D: '', P: '', F: '' } }); this.say(k.kod + ' accepted. Job ticket printed at the print station.'); }, 'gold', '2')]) })), kosong: !L.length });
 }
@@ -202,7 +202,7 @@ if (tab === 'in') {
 if (tab === 'prod') {
   pills = [pill('non', 'Non-aligner · ' + NA.length, 'pp'), pill('al', 'Aligner · ' + AL.length, 'pp')];
   const isAl = s.pp === 'al';
-  if (!isAl) sek.push({ t: 'In production', d: 'Tap a stage when it is done. Tap a ✓ stage to undo it.', k: NA.map(k => { const ST = PSTG[k.dept], all = k.sg >= ST.length;
+  if (!isAl) sek.push({ t: 'In production', d: 'Tap a stage when it is done. Tap a ✓ stage to undo it.', k: NA.map(k => { const ST = PSTG[k.dept] || PSTG.Fixed, all = k.sg >= ST.length;
     return Object.assign(asas(k), { sgOn: true, sg: ST.map((n, j) => ({ n: (j < k.sg ? '✓ ' : '') + n, bg: j < k.sg ? '#dcfce7' : '#fff', fg: j < k.sg ? '#166534' : j === k.sg ? '#111' : '#aaa', bd: j < k.sg ? '#dcfce7' : j === k.sg ? '#111' : '#e5e5e5', go: () => upK(k.kod, { sg: j < k.sg ? j : j + 1 }) })),
       teamOn: true, team: [['D', 'Designer'], ['P', 'Printer'], ['F', 'Finisher']].map(r => ({ n: r[1] + ': ' + (k.team[r[0]] || 'tap to take'), bg: k.team[r[0]] === 'Daus' ? '#fffaf0' : '#fff', go: () => { const tm = Object.assign({}, k.team); tm[r[0]] = tm[r[0]] === 'Daus' ? '' : 'Daus'; upK(k.kod, { team: tm }); } })),
       info: all ? (k.foto ? '📷 Finished photos attached ✓' : '📷 Finished photo needed before QC' + (k.shade ? ' (shade photo compulsory)' : '')) : '', ibg: k.foto ? '#dcfce7' : '#fff7e0', ifg: k.foto ? '#166534' : '#92400e',

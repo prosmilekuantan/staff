@@ -10,7 +10,7 @@ const labKeDr = c => Object.assign({}, c, { sum: (c.dept ? c.dept + ' · ' : '')
 function labDariDr(x) {
   const F = x.f || {}, dept = F.dept || String(x.sum || '').split(' · ')[0];
   return { kodSementara: x.kod, p: x.p, i: x.i, dept, sum: String(x.sum || '').split(' · ').slice(1).join(' · '), rm: x.rm, due: labTkhP(x.due), dueISO: x.due, urg: !!x.urg, pct: x.pct || 0,
-    sub: F.sub === 'cloud' ? 'cloud' : F.sub === 'stl' ? 'cloud' : 'model', file: F.sub !== 'model', redo: F.redo || '', f: Object.assign({}, F, F.or ? { or: Object.assign({}, F.or, { foto: undefined, fid: undefined }) } : {}),
+    sub: F.sub === 'model' && !(dept === 'Ortho' && F.or && F.or.svc === 'Replace tray') ? 'model' : 'cloud', file: F.sub !== 'model' || dept === 'Ortho' && F.or && F.or.svc === 'Replace tray', redo: F.redo || '', f: Object.assign({}, F, F.or ? { or: Object.assign({}, F.or, { foto: undefined, fid: undefined }) } : {}),
     foto: F.dept === 'Ortho' && F.or ? FOTO.susun.filter(s => (F.or.foto || {})[s]).filter(s => F.or.foto[s].t).map(s => ({ s: s, t: F.or.foto[s].t, k: F.or.foto[s].k })) : undefined,
     aligner: false };
 }
@@ -41,6 +41,12 @@ function labLive(Base, jenis) {
     masaSt(k, j) { const c = k._c || k, N = [['in'], ['prod'], ['qc', 'out'], ['shipped'], ['received']][j] || [], x = (c.jejak || []).filter(y => N.indexOf(y[0]) >= 0).pop(); return x ? labTk(x[1]) + ', ' + String(x[1]).slice(11, 16) : ''; }
     /** Kes aligner Dr ni yang boleh dihantar refinement. Nama pesakit dalam borang didahulukan. */
     alnRef(nama) { const q = String(nama || '').trim().toLowerCase(), L = (this.state.kes || []).map(k => k._c || k).filter(k => k.plan && (k.aligner || k.plan.st === 'stl') && !(k.tamat && k.tamat.kod)), P = q ? L.filter(k => k.p.toLowerCase() === q) : []; return (P.length ? P : L).map(k => k.kod + ' · ' + k.p); }
+    /** Kes aligner yang set-nya dah dihantar kepada Dr: untuk minta tray ganti. */
+    alnTray(nama) { const q = String(nama || '').trim().toLowerCase(), L = (this.state.kes || []).map(k => k._c || k).filter(k => k.aligner && k.plan && k.aln && k.aln.sampai), P = q ? L.filter(k => k.p.toLowerCase() === q) : []; return (P.length ? P : L).map(k => ({ kod: k.kod, p: k.p, U: Math.min(k.aln.sampai, Number(k.plan.U) || 0), L: Math.min(k.aln.sampai, Number(k.plan.L) || 0) })); }
+    /** Percuma kalau tray dari batch terakhir dan dilaporkan dalam 3 hari selepas terima. */
+    trayPercuma(ref, tr) { const k = (this.state.kes || []).map(x => x._c || x).find(x => x.kod === String(ref || '').split(' ')[0]); if (!k || !k.tTerima || k.st !== 'received') return false; const d = (new Date(new Date(Date.now() + 288e5).toISOString().slice(0, 10)) - new Date(String(k.tTerima).slice(0, 10))) / 864e5; return d <= 3 && tr.every(t => Number(t.slice(1)) >= (Number(k.setDari) || 1)); }
+    /** Dari Patient tracking: terus ke pilih tray. Tiada model atau scan diperlukan. */
+    tray(k) { const f = this.kosong(); Object.assign(f, { asal: k.dal === false ? 'luar' : 'prosmile', klinik: k.dal === false ? k.klinik : '', pN: k.p, pI: k.i || '', step: 3, max: 3, sub: 'cloud', dept: 'Ortho' }); f.or = Object.assign({}, f.or, { kat: 'Aligner', svc: 'Replace tray', ref: k.kod + ' · ' + k.p }); this.setState({ tab: 'hantar', buka: '', f }); this.say('Tap the trays to make again'); }
     /** Dari Patient tracking: buka borang Refinement yang dah siap diisi pesakit dan kes asal. */
     refine(k) { const f = this.kosong(); Object.assign(f, { asal: k.dal === false ? 'luar' : 'prosmile', klinik: k.dal === false ? k.klinik : '', pN: k.p, pI: k.i || '', step: 2, max: 2, dept: 'Ortho' }); f.or = Object.assign({}, f.or, { svc: 'Refinement', ref: k.kod + ' · ' + k.p }); this.setState({ tab: 'hantar', buka: '', f }); this.say('Refinement form opened. Choose how you send the new scan.'); }
     // ---------- Planner phone: ingatan sahaja. Kerja dibuat di Pusat Lab › Aligner › Planning (js/pusatlab/plan.js) ----------

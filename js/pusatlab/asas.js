@@ -4,7 +4,7 @@ const PLB = {d: null, sisi: 'lab', menu: 'in', pil: {}, pilih: '', tanda: {}, V:
 PLB.say = m => { const t = document.getElementById('plT'); t.textContent = m; clearTimeout(PLB._t); PLB._t = setTimeout(() => { t.textContent = ''; }, 3200); };
 const plAl = k => !!k.aligner || !!k.plan || /aligner|refinement/i.test(k.sum || '');
 const plLuar = k => /cocr|zirconia|e\.?max|pfm|pfz|ceramic/i.test(k.sum || '');   // kerja partner lab
-const PL_LKH = {Fixed: ['Design', 'Print / mill', 'Finishing'], Removable: ['Setup', 'Processing', 'Finishing'], Ortho: ['Model', 'Forming', 'Trim & polish'], Luar: ['STL sent', 'Partner making', 'Back at lab']};
+const PL_LKH = {Fixed: ['Design', 'Print / mill', 'Finishing'], Removable: ['Setup', 'Processing', 'Finishing'], Ortho: ['Model', 'Forming', 'Trim & polish'], Others: ['Design', 'Print', 'Finishing'], Luar: ['STL sent', 'Partner making', 'Back at lab']};
 const PL_ALS = ['Download STL', 'Print model', 'Thermoform', 'Trim', 'Polish'];
 PLB.kes = f => PLB.d.kes.filter(k => plAl(k) === (PLB.sisi === 'al') && f(k));
 /** Sidebar ikut bahagian. [bahagian, [[menu, nama, nombor merah, sisi]]]. Tiada suis: setiap benda ada tempat sendiri. */

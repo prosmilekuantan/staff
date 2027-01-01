@@ -111,7 +111,7 @@ const nav = Object.keys(T).map(k => ({ label: T[k], icon: icon[k], badge: badge[
 const B = (n, go, gaya, fl) => ({ n, go, fl: fl || '1', bg: gaya === 'gold' ? '#d4af37' : gaya === 'red' ? '#fee2e2' : '#fff', fg: gaya === 'red' ? '#991b1b' : '#111', bd: gaya ? '0' : '1px solid #ddd' });
 const row = o => Object.assign({ a: '', b: '', c: '', tag: '', tbg: '#f2f2f2', tfg: '#444', fotoOn: false, foto: [], inOn: false, inV: '', inSet: () => {}, inPh: '', btn: [] }, o);
 const pill = (id, n) => { const on = (s.pp || '') === id; return { n, bg: on ? '#111' : '#fff', fg: on ? '#d4af37' : '#111', bd: on ? '#111' : '#ddd', go: () => set({ pp: id }) }; };
-const PSTG = { Fixed: 3, Removable: 3, Ortho: 3 };
+const PSTG = { Fixed: 3, Removable: 3, Ortho: 3, Others: 3 };
 let rows = [], pills = [];
 if (tab === 'qc') rows = QC.map(k => row({ a: k.kod + ' · ' + k.p, b: k.dr + ' · ' + k.klinik + ' · due ' + k.due, c: k.dept + ' · ' + k.sum + (k.team ? ' · by ' + ['D', 'P', 'F'].map(r => k.team[r]).filter(Boolean).join(', ') : ''), tag: 'Waiting QC', tbg: '#e0e7ff', tfg: '#3730a3',
   fotoOn: true, foto: k.aligner ? ['Sets', 'Fit on model', 'Packing'] : ['Finished', 'Shade', 'Fit on model'],

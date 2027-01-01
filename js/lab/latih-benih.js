@@ -13,7 +13,7 @@ function benih() {
   X('L1032', 'Patient M', 'Dr Hana', 'Klinik Sinar', 'Removable', 'Denture · Acrylic 3D Print · 6 teeth', 'in', 480, 1, {sub: 'model', file: false, urg: true, pct: 70});
   X('L1012', 'Patient D', 'Dr Bobby', 'PROSmile', 'Fixed', 'Fabricate · Crown 36 · Zirconia · A2', 'prod', 250, 4);
   X('L1019', 'Patient L', 'Dr Yasrin', 'PROSmile', 'Fixed', 'Veneer 11, 21 · 3D Printed · A1', 'prod', 360, 2, {sg: 3, foto: true});
-  X('L1020', 'Patient N', 'Dr Lim', 'Klinik Ceria', 'Removable', 'Night guard 2.0 mm · Upper', 'prod', 120, 3, {sg: 0});
+  X('L1020', 'Patient N', 'Dr Lim', 'Klinik Ceria', 'Others', 'Night guard · 2.0 mm · Upper', 'prod', 120, 3, {sg: 0});
   X('L1010', 'Patient A', 'Dr Bobby', 'PROSmile', 'Removable', 'Denture · Acrylic 3D Print · 14 teeth', 'qc', 600, 6);
   X('L1005', 'Patient E', 'Dr Bobby', 'PROSmile', 'Ortho', 'Retainer · Essix · Upper + Lower', 'out', 100, 3);
   X('L1001', 'Patient R', 'Dr Amir', 'Klinik Mesra', 'Fixed', 'Fabricate · Crown 46 · PFM · A3', 'out', 200, 5);
