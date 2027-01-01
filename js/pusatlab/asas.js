@@ -48,3 +48,10 @@ PLB.mula = async function () {
   await PLB.muat(); if (PLB.d && PLB.d.me.owner && !labLatihOn()) labAksesHari();
   setInterval(() => { if (!document.hidden && !document.querySelector('.lbL') && !PLN.n && !STL.sibuk() && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName) && ['set', 'inv', 'klien', 'label'].indexOf(PLB.menu) < 0) PLB.muat(); }, 60000);
 };
+/** Versi baru dah sampai di belakang: muat semula sendiri bila selamat. Tengah upload, menaip, dialog terbuka atau design belum simpan: tunjuk jalur, pengguna tekan sendiri. */
+if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+  const selamat = () => !document.querySelector('.lbL') && !PLN.n && !STL.sibuk() && !Object.keys(LBL.draf).length && !Object.keys(PLB.tanda).length && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName); let dah = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (dah) return; dah = true; if (selamat()) return location.reload();
+    const b = document.createElement('div'); b.id = 'plBaru'; b.innerHTML = '<span><b>New version ready.</b> Finish what you are doing, then refresh.</span><button class="pl-b k">Refresh</button>'; b.querySelector('button').onclick = () => location.reload(); document.body.appendChild(b); });
+  setInterval(() => navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}), 9e5);   // page yang dibiar terbuka: semak setiap 15 minit
+}
