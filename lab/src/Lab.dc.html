@@ -222,7 +222,7 @@ const nJaw = a => a === 'Upper + Lower' ? 2 : a ? 1 : 0;
 const tSort = o => Object.keys(o).map(Number).sort((a, b) => a - b);
 // ---------- pecahan harga ----------
 const LSET = (this.labSet && this.labSet()) || {}, PLAN = Number(LSET.fee) || 350, RINC = LSET.alnRef === undefined ? 1 : Number(LSET.alnRef);
-const MF = Number(LSET.mdlPenuh) || 15, MH = Number(LSET.mdlSeparuh) || 10, mdlLab = (!this.labSet || LSET.mdlPenuh !== undefined) && (F.dept === 'Fixed' || F.dept === 'Removable');   // Fixed dan Removable: model dicaj oleh lab, kalau print sahaja
+const MF = Number(LSET.mdlPenuh) || 15, MH = Number(LSET.mdlSeparuh) || 10, mdlLab = (!this.labSet || LSET.mdlPenuh !== undefined) && (F.dept === 'Fixed' || F.dept === 'Removable' || (!this.labSet || LSET.mdlV >= 3) && (F.dept === 'Ortho' && F.or.svc === 'Retainer' || F.dept === 'Others' && (F.ot || {}).svc === 'Night guard'));   // model dicaj oleh lab, kalau print sahaja
 const pecahan = () => { const R = [];
   if (!mdlLab && ((F.sub === 'cloud' || F.sub === 'stl') && !(F.dept === 'Fixed' && F.fx.svc === 'Design')) && ['Aligner planning', 'Refinement', 'Replace tray'].indexOf(F.dept === 'Ortho' ? F.or.svc : '') < 0 && !(F.dept === 'Others' && (F.ot || {}).svc !== 'Night guard')) R.push(['Printed model (scan digital)', 20]);
   if (F.asal === 'luar' && F.pulang === 'Courier' && F.dept) R.push(['Return courier (actual cost)', 0]);
@@ -464,7 +464,7 @@ const PL = [['Fixed (per unit)', [['3D Printed crown / veneer / onlay / bridge',
   ['Removable', [['Acrylic 3D print: base + tooth', '60 + 15'], ['Acrylic conventional: base + tooth', '50 + 12'], ['Flexible 3D print: base + tooth', '60 + 15'], ['Design 1–6 / 7+ teeth', '80 / 150'], ['CoCr framework / setup / flasking', '250 / 12 / 100'], ['Clasp', 25], ['Special tray / bite rim', '30 / 20']]],
   ['Repair', [['Add tooth / reattach', '12 / 10'], ['Add clasp / mesh', '25 / 25'], ['Reline / rebase', '50 / 100']]],
   ['Ortho', [['Essix standard / custom tooth', '50 / 80'], ['Hawley standard (per jaw)', 100], ['Hawley add-on / component', 25], ['Aligner treatment plan (1 refinement included)', PLAN], ['Aligner production 10 sets (per jaw)', 500], ['Extra refinement plan', PLAN], ['Replace aligner tray (each)', 80]]],
-  ['Others', [['Night guard 2.0 / 3.0 mm', '120 / 150'], ['3D printed model full / half arch (per jaw)', MF + ' / ' + MH], ['Model for retainer or night guard from a scan', 20], ['Urgent', '+30%']]]];
+  ['Others', [['Night guard 2.0 / 3.0 mm', '120 / 150'], ['3D printed model full / half arch (per jaw)', MF + ' / ' + MH], ['Urgent', '+30%']]]];
 const plRows = []; PL.forEach(g => { plRows.push({ k: g[0], v: '', fs: '13px', fw: 900, c: '#b45309' }); g[1].forEach(r => plRows.push({ k: r[0], v: 'RM ' + r[1], fs: '13px', fw: 600, c: '#111' })); });
 const pcRows = PR.concat(mdlLab && PR.length ? [['3D model, only if the lab prints one', 0, false, 'RM ' + (F.dept === 'Fixed' ? MH : MF) + ' per jaw']] : []).map(r => ({ k: r[0], v: r[2] ? 'Not available' : r[3] ? r[3] : r[1] ? 'RM ' + r[1].toFixed(2) : 'quote', fs: '13px', fw: 600, c: r[2] ? '#b91c1c' : '#111' })).concat([{ k: 'Estimated total', v: 'RM ' + jum.toFixed(2), fs: '14px', fw: 900, c: '#111' }]);
 return {

@@ -10,7 +10,7 @@ const labKeDr = c => Object.assign({}, c, { sum: (c.dept ? c.dept + ' · ' : '')
 function labDariDr(x) {
   const F = x.f || {}, dept = F.dept || String(x.sum || '').split(' · ')[0];
   return { kodSementara: x.kod, p: x.p, i: x.i, dept, sum: String(x.sum || '').split(' · ').slice(1).join(' · '), rm: x.rm, due: labTkhP(x.due), dueISO: x.due, urg: !!x.urg, pct: x.pct || 0,
-    sub: F.sub === 'model' && !(dept === 'Ortho' && F.or && F.or.svc === 'Replace tray') ? 'model' : 'cloud', file: F.sub !== 'model' || dept === 'Ortho' && F.or && F.or.svc === 'Replace tray', redo: F.redo || '', f: Object.assign({}, F, { mdl: (LAB.set || {}).mdlPenuh !== undefined ? 1 : undefined }, F.or ? { or: Object.assign({}, F.or, { foto: undefined, fid: undefined }) } : {}),
+    sub: F.sub === 'model' && !(dept === 'Ortho' && F.or && F.or.svc === 'Replace tray') ? 'model' : 'cloud', file: F.sub !== 'model' || dept === 'Ortho' && F.or && F.or.svc === 'Replace tray', redo: F.redo || '', f: Object.assign({}, F, { mdl: (LAB.set || {}).mdlV >= 3 ? 2 : (LAB.set || {}).mdlPenuh !== undefined ? 1 : undefined }, F.or ? { or: Object.assign({}, F.or, { foto: undefined, fid: undefined }) } : {}),
     foto: F.dept === 'Ortho' && F.or ? FOTO.susun.filter(s => (F.or.foto || {})[s]).filter(s => F.or.foto[s].t).map(s => ({ s: s, t: F.or.foto[s].t, k: F.or.foto[s].k })) : undefined,
     aligner: false };
 }

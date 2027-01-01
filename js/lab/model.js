@@ -1,18 +1,22 @@
-// Lab · model 3D untuk Fixed dan Removable: lab tanda kalau print, baru dicaj. Server: Model.gs (Pusat BDL).
+// Lab · model 3D untuk Fixed, Removable, retainer dan night guard: lab tanda kalau print, baru dicaj. Server: Model.gs (Pusat BDL).
 // Soalan yang sama dipakai dalam Production dan semasa Issue invoice (inv-satu.js).
 const MDL = {
   harga: (penuh, s) => Number(penuh ? s.mdlPenuh : s.mdlSeparuh),
   asas: k => (Number(k.rm) || 0) - (Number((k.model || {}).rm) || 0),
   /** Boleh ditanda? Belum paste Model.gs, dah ada invois, atau borang lama (RM20 dah termasuk) = tak keluar. */
-  boleh: (k, s) => !!s && s.mdlPenuh !== undefined && ['Fixed', 'Removable'].indexOf(k.dept) >= 0 && !k.inv && !(k.sub === 'cloud' && k.f && k.f.dept && !k.f.mdl),
+  boleh(k, s) {
+    if (!s || s.mdlPenuh === undefined || k.inv || k.aligner || k.plan) return false; const asal = k.dept === 'Fixed' || k.dept === 'Removable';
+    if (!asal && !(s.mdlV >= 3 && (k.dept === 'Ortho' && /^Retainer/.test(k.sum || '') || k.dept === 'Others' && /^Night guard/.test(k.sum || '')))) return false;
+    return !(k.sub === 'cloud' && k.f && k.f.dept && !(Number(k.f.mdl) >= (asal ? 1 : 2)));
+  },
   kata: k => !k.model ? 'Not marked yet' : k.model.n ? k.model.teks.replace('3D model ', '') + ' · RM' + k.model.rm : 'No model printed',
   /** Teka rahang dari borang Dr supaya kurang satu klik. Boleh ditukar. */
   rahang(k) {
-    const f = k.f || {}, x = k.dept === 'Fixed' ? f.fx : f.rm, a = (x || {}).arch, g = Object.keys((x || {}).teeth || {}).map(Number), U = a === 'Upper' || a === 'Upper + Lower' || !a && g.some(n => n < 30), L = a === 'Lower' || a === 'Upper + Lower' || !a && g.some(n => n > 30);
+    const f = k.f || {}, x = {Fixed: f.fx, Removable: f.rm, Ortho: f.or, Others: f.ot}[k.dept], a = (x || {}).arch, g = Object.keys((x || {}).teeth || {}).map(Number), U = a === 'Upper' || a === 'Upper + Lower' || !a && g.some(n => n < 30), L = a === 'Lower' || a === 'Upper + Lower' || !a && g.some(n => n > 30);
     return (U ? 'U' : '') + (L ? 'L' : '');
   },
   /** Jawapan sekarang. ya: null = belum jawab. */
-  mula: k => k.model ? {ya: !!k.model.n, penuh: k.model.penuh === undefined ? k.dept === 'Removable' : k.model.penuh, r: k.model.r || (k.model.n ? MDL.rahang(k) : '') || MDL.rahang(k)} : {ya: null, penuh: k.dept === 'Removable', r: MDL.rahang(k)},
+  mula: k => k.model ? {ya: !!k.model.n, penuh: k.model.penuh === undefined ? k.dept !== 'Fixed' : k.model.penuh, r: k.model.r || (k.model.n ? MDL.rahang(k) : '') || MDL.rahang(k)} : {ya: null, penuh: k.dept !== 'Fixed', r: MDL.rahang(k)},
   siap: m => m.ya === false || m.ya === true && !!m.r,
   rm: (m, s) => m.ya && m.r ? m.r.length * MDL.harga(m.penuh, s) : 0,
   html(m, s, id) {

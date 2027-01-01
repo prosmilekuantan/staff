@@ -1133,10 +1133,10 @@ function stlNaikB_(me, kod, o, b64) {
   ganti.forEach(stlTrash_); return hasil;
 }
 
-// PUSAT LAB · 17. Model 3D untuk kes Fixed dan Removable: lab tanda kalau print, baru dicaj. Fail baru, letak PALING BAWAH dalam project.
+// PUSAT LAB · 17. Model 3D untuk kes Fixed, Removable, retainer dan night guard: lab tanda kalau print, baru dicaj. Fail baru, letak PALING BAWAH dalam project.
 // Kadang crown diprint terus tanpa model, jadi borang Dr tak caj model. Siapa dalam lab pun boleh tanda, sebelum invois keluar.
 // Harga ditukar di Pusat Lab > Settings > Numbers.
-ASAL.mdlPenuh = 15; ASAL.mdlSeparuh = 10; ASAL.mdlV = 2;   // RM setiap rahang: full arch (Removable), half arch (Fixed)
+ASAL.mdlPenuh = 15; ASAL.mdlSeparuh = 10; ASAL.mdlV = 3;   // RM setiap rahang: full arch, half arch
 KUNCI_SERVER_.push('model', 'sum', 'rm');   // app tak boleh ubah terus
 API.kesModel = kesModel_;
 API.labSetSimpan = (me, o) => {
@@ -1144,17 +1144,21 @@ API.labSetSimpan = (me, o) => {
   return labSetSimpan_(me, o);
 };
 
+/** Kes yang ditanya soal model. Aligner, ganti tray dan pesanan model 3D tak termasuk. */
+const mdlKes_ = k => !k.aligner && !k.plan && (k.dept === 'Fixed' || k.dept === 'Removable' || k.dept === 'Ortho' && /^Retainer/.test(k.sum || '') || k.dept === 'Others' && /^Night guard/.test(k.sum || ''));
+/** Borang lama: RM20 dah termasuk dalam harga. f.mdl 1 = Fixed dan Removable sahaja, 2 = semua. */
+const mdlLama_ = k => k.sub === 'cloud' && k.f && k.f.dept && !(Number(k.f.mdl) >= (k.dept === 'Fixed' || k.dept === 'Removable' ? 1 : 2));
 /** o = {r: '' (tiada model) | 'U' | 'L' | 'UL', penuh: full arch?, rm: lab fee kalau kes belum ada harga}. Boleh ditukar sehingga invois keluar. */
 function kesModel_(me, kod, o) {
   perlu_(me.lab, 'Model'); o = typeof o === 'object' && o ? o : {r: ['', 'U', 'UL'][Number(o)]}; const J = {'': 0, U: 1, L: 1, UL: 2}, n = J[o.r]; if (n === undefined) throw new Error('Choose upper, lower or both');
   kunci_(() => {
     const r = kesCari_(kod); if (!r) throw new Error('Case ' + kod + ' not found'); const k = r.d, lama = k.model || {}, s = set_();
     if (k.inv) throw new Error('Invoice ' + k.inv.no + ' is already issued'); if (k.aligner || k.plan) throw new Error('Not for aligner cases');
-    const ada = ['Fixed', 'Removable'].indexOf(k.dept) >= 0; if (n && !ada) throw new Error('Only for Fixed and Removable cases');
-    if (n && k.sub === 'cloud' && k.f && k.f.dept && !k.f.mdl) throw new Error('This older case already includes RM20 for the model');
+    const ada = mdlKes_(k); if (n && !ada) throw new Error('Only for Fixed, Removable, retainer and night guard cases');
+    if (n && mdlLama_(k)) throw new Error('This older case already includes RM20 for the model');
     let asas = rm_((Number(k.rm) || 0) - (Number(lama.rm) || 0)); if (!(asas > 0) && Number(o.rm) > 0) { asas = rm_(o.rm); log_(me, 'Harga', kod + ': RM 0 → RM ' + asas); }
     if (n && !(asas > 0) && !k.redo) throw new Error('This case has no price yet. Fill in the lab fee first');
-    const penuh = o.penuh === undefined ? k.dept === 'Removable' : !!o.penuh, rm = rm_(n * Number(penuh ? s.mdlPenuh : s.mdlSeparuh)), teks = n ? '3D model ' + (penuh ? 'full' : 'half') + ' arch ' + {U: 'upper', L: 'lower', UL: 'upper + lower'}[o.r] : '';
+    const penuh = o.penuh === undefined ? k.dept !== 'Fixed' : !!o.penuh, rm = rm_(n * Number(penuh ? s.mdlPenuh : s.mdlSeparuh)), teks = n ? '3D model ' + (penuh ? 'full' : 'half') + ' arch ' + {U: 'upper', L: 'lower', UL: 'upper + lower'}[o.r] : '';
     let sum = String(k.sum || ''); if (lama.teks && sum.slice(-(lama.teks.length + 3)) === ' · ' + lama.teks) sum = sum.slice(0, -(lama.teks.length + 3));
     k.sum = sum + (teks ? ' · ' + teks : ''); k.rm = rm_(asas + rm); if (ada) k.model = {n: n, r: o.r, penuh: penuh, rm: rm, teks: teks, oleh: me.nama, t: kini_()};
     kesLetak_(k, r); if (ada) log_(me, 'Model 3D', kod + ' · ' + (teks ? teks + ' · RM ' + rm : 'No model'));
