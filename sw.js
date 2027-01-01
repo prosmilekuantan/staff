@@ -1,5 +1,5 @@
 // PROSmile Staf: simpan fail app supaya buka laju. Tukar versi setiap kali fail app dikemas kini.
-const V = 'staf-v181';
+const V = 'staf-v182';
 const FILES = ['./', 'index.html', 'cs.html', 'icon-192.png', 'css/app.css',
   'js/config.js', 'js/api.js', 'js/laju.js', 'js/lock.js', 'js/home.js', 'js/pasang.js', 'js/cs-bridge.js', 'cs/style.css', 'cs/core.js',
   'cs/dashboard.js', 'cs/leads.js', 'cs/fta.js', 'cs/reminder.js', 'cs/queue.js', 'cs/settings.js', 'cs/start.js',
@@ -47,8 +47,8 @@ self.addEventListener('fetch', e => {
 });
 
 // ---------- Push notification (enjin: Pusat Lab › Noti.gs). a = app, k = jenis ----------
-const NOTI_APP = {staf: ['PROSmile Staf', 'icon-192.png', 'staf.html'], dr: ['PROSmile Dr', 'icon-dr-192.png', 'dr/dr.html?app=1'], owner: ['PROSmile Owner', 'icon-owner-192.png', 'owner/owner.html?app=1'], admin: ['PROSmile Admin', 'icon-mgr-192.png', 'admin/mgr.html?app=1'],
-  bdl: ['BDL Lab', 'icon-lab-192.png', 'bdl/lab.html?app=1'], bdldr: ['BDL Dr', 'icon-bdldr-192.png', 'bdldr/lab.html?app=1&tab=status'], plan: ['BDL Planner', 'icon-planner-192.png', 'plan/planner.html?app=1']};
+const NOTI_APP = {staf: ['PROSmile Staf', 'icon-192.png', 'staf.html'], dr: ['PROSmile Dr', 'icon-dr-192.png', 'dr/dr.html?app=1'], owner: ['PROSmile Owner', 'icon-owner-192.png', 'owner/owner.html?app=1'], admin: ['Pusat Admin', 'icon-mgr-192.png', 'admin/mgr.html?app=1'],
+  bdl: ['Pusat Lab', 'icon-lab-192.png', 'bdl/lab.html?app=1'], bdldr: ['BDL Dr', 'icon-bdldr-192.png', 'bdldr/lab.html?app=1&tab=status'], plan: ['BDL Planner', 'icon-planner-192.png', 'plan/planner.html?app=1']};
 self.addEventListener('push', e => {
   let m = {}; try { m = e.data.json(); } catch (x) {} const a = NOTI_APP[m.a] || NOTI_APP.staf, u = p => new URL(p, self.registration.scope).href;
   e.waitUntil(self.registration.showNotification(m.t || a[0], {body: (m.b ? m.b + '\n' : '') + a[0], icon: u(a[1]), tag: (m.a || 'staf') + '-' + (m.k || '') + '-' + (m.b || ''), data: {u: u(a[2])}}));
