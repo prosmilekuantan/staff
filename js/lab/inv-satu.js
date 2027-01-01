@@ -4,6 +4,10 @@
 /** Jana invois untuk satu kes. k = {kod, p, sum, rm, dal}. Pulang {inv, sedia} atau null (batal). */
 LabInv.jana = async function (k) {
   const o = {kod: k.kod};
+  if (typeof MDL !== 'undefined') {   // Fixed / Removable: pastikan model ditanda dulu supaya tak tertinggal caj
+    const pl = typeof PLB !== 'undefined' && PLB.d, s = pl ? PLB.d.set : LAB.set, p = k.sub !== undefined ? k : pl ? PLB.d.kes.find(x => x.kod === k.kod) : null;
+    if (p && !p.model && !p.redo && MDL.boleh(p, s)) { const d = await MDL.tanya(p, s, 'Not marked yet. Choose before the invoice goes out.'); if (!d) return null; if (pl) PLB.terima(d); }
+  }
   if (!k.dal) { const a = await labTanya('Courier cost', k.p + ' · one courier cost for the whole shipment. Enter 0 if none.', [{k: 'kurier', l: 'Courier (RM)', t: 'number', ph: '0.00'}], 'Issue invoice'); if (!a) return null; o.kurier = a.kurier; }
   for (;;) {
     try { return await labApi('invJana', o); }
