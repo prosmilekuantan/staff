@@ -7,6 +7,7 @@ async function next() {
   if (!s) return showLogin();
   if (!Lock.isOpen()) return show('scrLock');
   if (!Lock.has() && !localStorage.getItem('psLockAsked') && await Lock.supported()) return show('scrSetup');
+  if (!window.PS_DIR && !sessionStorage.getItem('psReturn')) sessionStorage.setItem('psLihat', 'staf');   // dibuka dari ikon PROSmile Staf
   // Menu utama sekarang = window staf (staf.html). CS / Stock buka dari situ.
   let back = sessionStorage.getItem('psReturn') || window.PS_HOME || 'staf.html';   // V64: folder app → balik ke launcher app tu
   sessionStorage.removeItem('psReturn');

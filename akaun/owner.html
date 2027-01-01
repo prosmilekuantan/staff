@@ -26,7 +26,7 @@ a,button{display:block;width:100%;margin-top:12px;min-height:50px;border:0;borde
 (function () {
   const app = /[?&]app=1/.test(location.search) || matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   let s = null; try { s = JSON.parse(localStorage.getItem('psSess') || 'null'); } catch (e) {}
-  try { localStorage.setItem('psApp', 'owner'); } catch (e) {}
+  try { localStorage.setItem('psApp', 'owner'); sessionStorage.removeItem('psLihat'); } catch (e) {}
   if (app && s) try { const i = JSON.parse(localStorage.getItem('psInfo') || '{}'); if (/^owner$/i.test(String((i.me || {}).peranan || ''))) { localStorage.setItem('psWin', 'owner'); localStorage.setItem('psV2', '1'); } } catch (e) {}   // owner sahaja
   if (!app && !window.PS_DIR) { location.replace('owner/owner.html' + location.hash); return; }   // V64: install dari folder app sendiri
   if (app) { location.replace(s ? 'staf.html#utama' : 'index.html'); return; }

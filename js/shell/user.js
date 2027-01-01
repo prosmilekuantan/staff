@@ -21,6 +21,7 @@ PS.real = function () {
 PS.win = function () {
   const r = PS.real(), v = localStorage.getItem('psWin');
   // Satu app, satu window: app Dr sentiasa Dr, app Owner sentiasa Owner. Tak ikut app lain dalam phone yang sama.
+  if (r === 'owner' && !window.PS_DIR && PS.page === 'staf' && sessionStorage.getItem('psLihat') === 'staf') return 'staf';   // V181: app PROSmile Staf sentiasa rupa Staf, walaupun owner yang buka
   if (r === 'owner' && !(typeof psLatihOn === 'function' && psLatihOn())) return {dr: 'dr', bdldr: 'dr', admin: 'manager', akaun: 'manager'}[window.PS_DIR] || 'owner';
   if (r === 'manager' && (window.PS_DIR === 'admin' || window.PS_DIR === 'akaun')) return 'manager';
   if (r === 'manager' && v === 'staf') return 'staf';   // V62: PROSmile Admin · Ruby tukar ke window Staff sendiri

@@ -87,15 +87,22 @@ PS.tabKini = function (T, w) {
   if (w === 'owner' && here !== 'staf.html') return [T[T.length - 1], ''];   // page lain (Employee, Setting…) dibuka dari Lagi
   return [T[0], here === 'staf.html' || here === 'staf.html#utama' ? 'Hari ini' : ''];
 };
+// V181: pusat guna nama dan menu sendiri, bukan nama app orang yang buka.
+PS.PUSAT = {
+  cs: x => ['Pusat CS', [['Daily Dashboard', 'cs.html#dashboard'], ['Leads', 'cs.html#leads'], ['FTA', 'cs.html#fta']].concat(x.sid.quotation ? [['Quotation', 'cs.html#quote']] : [], /owner|manager/i.test(x.role.cs || '') ? [['Queue manager', 'cs.html#queue'], ['Settings', 'cs.html#settings']] : [])],
+  stock: x => ['Pusat Stok', [['Inventory', 'stock.html#inv']].concat(x.stock.buy || PS.real() === 'owner' ? [['Buying List', 'stock.html#buy']] : [], x.stock.set || PS.real() === 'owner' ? [['Setting', 'stock.html#set']] : [])]
+};
 PS.bawah = function (x, u) {
-  const E = PS.esc, w = PS.win(), T = PS.TAB(w, x), k = PS.tabKini(T, w), t = k[0];
+  const E = PS.esc, w = PS.win(), T = PS.TAB(w, x), k = PS.tabKini(T, w), t = k[0], pusat = PS.PUSAT[PS.page] && PS.PUSAT[PS.page](x),
+    sendiri = pusat && PS.real() === 'owner' && !window.PS_DIR;   // owner buka pusat terus dari senarai app: tiada menu bawah app Owner
   document.body.classList.add('v2');
   let nav = document.getElementById('psBot');
   if (!nav) { document.body.insertAdjacentHTML('beforeend', '<nav id="psBot" class="ps-bot" aria-label="Menu utama"></nav>'); nav = document.getElementById('psBot'); }
+  nav.hidden = sendiri; document.body.classList.toggle('v2p', !!sendiri);
   nav.innerHTML = T.map(z => '<a href="' + E(PS.url(z[3][0][1])) + '"' + (z === t ? ' class="on" aria-current="page"' : '') + '><span>' + PS.svg(z[2], 20) + '</span>' + E(z[1]) + (PS.lencana && PS.lencana[z[0]] ? '<i class="rg-lc">' + PS.lencana[z[0]] + '</i>' : '') + '</a>').join('');
   // Kepala: tengah = PROSmile Staff / Dr · kanan = Peti masuk, SOP, profil
   const inbox = (x.me.unread || 0) + (x.chatB || 0) + (x.chatT || 0), cs = x.contoh || !!x.sid.marketing && w === 'staf' && /cs|kaunter/i.test(x.me.bahagian || '');
-  document.getElementById('psHd').innerHTML = '<div class="v2t"><small>PROSMILE</small><b>' + (w === 'dr' ? (PS.labPg() ? 'Lab' : 'Dr') : w === 'owner' ? 'Owner' : w === 'manager' ? 'Admin' : 'Staff') + '</b></div><div class="v2b">' +
+  document.getElementById('psHd').innerHTML = '<div class="v2t"><small>PROSMILE</small><b>' + (pusat ? pusat[0] : {admin: 'Pusat Admin', akaun: 'Pusat Accounting'}[window.PS_DIR] || (w === 'dr' ? (PS.labPg() ? 'Lab' : 'Dr') : w === 'owner' ? 'Owner' : w === 'manager' ? 'Admin' : 'Staff')) + '</b></div><div class="v2b">' +
     (PS.real() === 'manager' && !window.PS_DIR ? '<button type="button" class="v2i gold v2sw" id="psMgrSw" aria-label="Tukar window">⇄ ' + (w === 'manager' ? 'Staff' : 'Admin') + '</button>' : '') +
     (/^bdl/.test(window.PS_DIR || '') ? '<a href="lab.html" class="v2i gold v2sw" aria-label="Balik ke Lab">‹ Lab</a>' : '') +   // V161: butang ⇄ Lab dibuang. Dalam app BDL sahaja: balik ke Lab dari Chat / Stock
     (cs ? '<a href="' + E(PS.base + 'marketing.html#lapor') + '" class="v2i gold" aria-label="Live &amp; review">' + PS.svg('M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10', 18) + '</a>' : '') +
@@ -114,7 +121,8 @@ PS.bawah = function (x, u) {
   };
   // Pills: sub-menu tab yang dibuka
   const pl = document.getElementById('psPl');
-  pl.innerHTML = t[3].length < 2 ? '' : t[3].map(z => '<a href="' + E(PS.url(z[1])) + '"' + (z[0] === k[1] ? ' class="on" aria-current="page"' : '') + '><span>' + E(z[0]) + '</span></a>').join('');
+  const P = pusat ? pusat[1] : t[3], kini = pusat ? PS.at()[1] : k[1];
+  pl.innerHTML = P.length < 2 ? '' : P.map(z => '<a href="' + E(PS.url(z[1])) + '"' + (z[0] === kini ? ' class="on" aria-current="page"' : '') + '><span>' + E(z[0]) + '</span></a>').join('');
 };
 (function () {
   const s = document.createElement('style');
@@ -125,7 +133,7 @@ PS.bawah = function (x, u) {
     'body.v2 .v2i svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}body.v2 .v2i.v2sw{width:auto;padding:0 9px;font-size:11px}body.v2 .v2i.gold{background:#d4af37;color:#111;border-color:#d4af37}body.v2 .v2i i{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;border-radius:99px;background:#dc2626;color:#fff;font-size:10px;font-style:normal;font-weight:900;line-height:17px;text-align:center;padding:0 3px}' +
     'body.v2 #psAva{width:40px;height:40px;border:0;background:none;padding:0;cursor:pointer}body.v2 #psAva>*{width:36px;height:36px;border-radius:99px;border:2px solid #d4af37;display:flex;align-items:center;justify-content:center;background:#d4af37;color:#111;font-weight:900;object-fit:cover}' +
     'body.v2 .ps-pl:not(:empty){display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;background:#fff;border-bottom:1px solid #e4e4e7;padding:8px 12px;position:sticky;top:58px;z-index:35;scrollbar-width:none}body.v2 .ps-pl a{flex:none;text-decoration:none}body.v2 .ps-pl span{display:block;border:1px solid #d4d4d8;border-radius:99px;padding:7px 13px;font-size:13px;font-weight:800;color:#111;background:#fff;white-space:nowrap}body.v2 .ps-pl a.on span{background:#111;color:#fff;border-color:#111}' +
-    '.ps-bot{display:none}body.v2 .ps-bot{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);position:fixed;left:0;right:0;bottom:0;z-index:45;background:#fff;border-top:1px solid #e5e5e5;padding:6px 4px calc(10px + env(safe-area-inset-bottom));font-family:Inter,system-ui,sans-serif}' +
+    '.ps-bot{display:none}body.ps.v2.v2p{padding-bottom:0}body.v2 .ps-bot[hidden]{display:none!important}body.v2 .ps-bot{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);position:fixed;left:0;right:0;bottom:0;z-index:45;background:#fff;border-top:1px solid #e5e5e5;padding:6px 4px calc(10px + env(safe-area-inset-bottom));font-family:Inter,system-ui,sans-serif}' +
     'body.v2 .ps-bot a{display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:#6b6b6b;font-size:11px;font-weight:800;padding:4px 0;-webkit-tap-highlight-color:transparent}body.v2 .ps-bot a span{width:52px;height:30px;border-radius:99px;display:flex;align-items:center;justify-content:center}' +
     'body.v2 .ps-bot svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}body.v2 .ps-bot a.on{color:#111}body.v2 .ps-bot a.on span{background:#111;color:#d4af37}' +
     'body.v2 .v2r{display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 4px;border-top:1px solid #eee;text-decoration:none;color:#111;font-weight:800}body.v2 .v2r i{font-style:normal;background:#dc2626;color:#fff;border-radius:99px;padding:1px 8px;font-size:12px}' +

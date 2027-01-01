@@ -78,6 +78,8 @@ for folder, (launcher, man, ik, jenama) in APPS.items():
             t = t.replace('content="PROSmile Staf"', 'content="%s"' % nama)
             if folder in ('plan', 'bdl', 'bdldr'):
                 t = t.replace('Klinik Pergigian PROSmile Kuantan', 'Bobby Dental Lab')
+        if p == 'staf.html':  # nama dalam senarai app terbuka di phone
+            t = t.replace('<title>PROSmile Staf</title>', '<title>%s</title>' % re.sub(r'<[^>]+>', '', jenama))
         if p == 'lab.html' and folder == 'bdldr':
             t = t.replace('Pusat Lab', 'BDL Dr').replace('icon-lab-192', 'icon-bdldr-192').replace('apple-touch-icon-lab', 'apple-touch-icon-bdldr').replace('Put the Lab app', 'Put this app')
         if p == 'marketing.html' and folder == 'mkt':  # terus rupa Marketing, tiada kilasan header Owner

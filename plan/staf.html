@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="ms"><head><script>window.PS_DIR="plan";window.PS_HOME="planner.html?app=1";</script><script src="../js/pasang.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>PROSmile Staf</title>
+<title>BDL Planner</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111111">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <script src="../js/config.js"></script><script src="../js/api.js"></script><script src="../js/laju.js"></script><script src="../js/giliran.js"></script><script src="../js/lock.js"></script>
-<script>// Belum login / app terkunci → ke skrin login dulu, kemudian balik ke sini.
+<script>if (/[?&]lihat=staf/.test(location.search)) sessionStorage.setItem('psLihat', 'staf');
+// Belum login / app terkunci → ke skrin login dulu, kemudian balik ke sini.
 // Sesi lama (sebelum ada Pusat): login semula sekali supaya Arahan Dr / Employee keluar
 if (Sess.get() && (!Sess.get().sids.staf || (APP_CONFIG.API.pusat && Sess.get().pusat !== APP_CONFIG.API.pusat))) Sess.clear();
 if (!Sess.get() || !Lock.isOpen()) { sessionStorage.setItem('psReturn', 'staf.html' + location.hash); location.replace('./'); }
