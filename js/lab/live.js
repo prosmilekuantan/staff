@@ -104,6 +104,7 @@ function labLive(Base, jenis) {
     naikFoto(L, ubah) { FOTO.banyak(L, ubah, m => this.say(m)); }
     ubahFoto(slot, v, semua, aksi) { FOTO.ubah(slot, v, semua, aksi); }
     lihatFoto(k) { FOTO.galeri(k); }
+    syaratAln(luar, jadi) { ALN.syarat(this.labSet(), luar, jadi); }
     bukaPlan(k) { PLANV.buka(k); }
     bukaIpr(k) { IPR.buka(k, {simpan: async (P, D) => { this._terima(await labApi('iprDr', k.kod, D && {v: D.v, p: D.p, asal: P.t})); this.say(D ? 'IPR visits saved' : 'Back to the planner\'s visits'); }}); }
     /** Klinik luar: lepas approve, siapa buat aligner. */
