@@ -94,3 +94,14 @@ label.photo{width:96px}
   .top .muted-w,.top .pill-soft,.top .sep{display:none}
 }
 .tutup{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:#fff6da;border-radius:12px;padding:12px 16px;margin-bottom:12px;line-height:1.45}.tutup>span{flex:1 1 220px}.tutup.buka{background:#fff}
+/* Setting: panel edit di kanan */
+.epanel{flex:0 0 430px;position:sticky;top:118px;max-height:calc(100vh - 134px);overflow:auto;border-color:#c9a227}
+.ephd{position:sticky;top:0;z-index:2;background:#fff9df;border-bottom:1px solid #ead98b;display:flex;align-items:center;gap:10px;padding:12px 16px;font-size:16px}.ephd>b{flex:1}
+.epb{padding:14px 16px;display:flex;flex-direction:column;gap:10px}.epb+.epb{border-top:8px solid #F4F6F8}.ept{font-size:15px}
+.srow{border:1px solid #E5E7EB;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}.srow.fav{border-color:#F59E0B;background:#FFFBEB}.srow.off{background:#F3F4F6}.srow.form{gap:10px;background:#fff9df;border-color:#ead98b}
+.sl1{display:flex;align-items:center;gap:8px}.sl1>b{flex:1;min-width:0;overflow-wrap:anywhere}.starb{border:0;background:none;font-size:22px;line-height:1;color:#C2410C;padding:4px}.hrg{font-weight:700;white-space:nowrap}.hrg small{font-weight:400;color:#4B5563}
+.sl2{display:flex;align-items:center;gap:14px;font-size:13px;flex-wrap:wrap}.tickm{display:inline-flex;align-items:center;gap:7px;font-size:13px;cursor:pointer}.tickm input{width:18px;height:18px;margin:0}
+.selx{width:100%;min-width:0;padding:9px 8px;border:1px solid #D1D5DB;border-radius:8px;background:#fff;font-weight:600;text-overflow:ellipsis}.selb{border:1px solid #FCA5A5;background:#FEF2F2;color:#991B1B;border-radius:8px;padding:9px 10px;text-align:left;font-weight:600;font-size:13px}
+.rad{font-size:20px;color:#C2410C;width:24px;text-align:center}.jimat{padding:9px 16px}
+@media (max-width:1060px){.epanel{position:fixed;right:0;top:0;bottom:0;width:min(430px,100%);max-height:none;border-radius:0;z-index:50;box-shadow:-8px 0 30px rgba(0,0,0,.25)}}
+#view>.bar{margin-bottom:10px}#view>.info{margin-bottom:12px}body .dlg{left:0!important;z-index:60}

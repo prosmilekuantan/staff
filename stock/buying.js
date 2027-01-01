@@ -8,7 +8,7 @@ function renderBuying() {
   const pend = buyLoc().filter(b => b.Status === 'Pending');
   let h = beliBar() + '<div class="bar">' + sortBar();
   if (can('checkout')) h += '<span style="margin-left:auto"></span><span class="badge b-y">' + pend.filter(b => b.Qty === '').length + ' tiada quantity</span>' +
-    '<span class="badge b-r">' + pend.filter(b => !favOf(b.ItemID)).length + ' belum ada seller</span>';
+    '<span class="badge b-r">' + pend.filter(b => !sellerOf(b)).length + ' belum ada seller</span>';
   h += '</div><div class="bar">' + subs.map(s => '<button class="chip ' + (S.sub === s[0] ? 'on' : '') + '" onclick="S.sub=\'' + s[0] + '\';render()">' + esc(s[1]) + '</button>').join('') + '</div>';
   if (S.sub === 'list') return h + buyList(pend);
   if (S.sub === 'co') return h + buyCheckout(pend);
@@ -32,18 +32,18 @@ function tutupBeli(t) {
 
 // ---------- 1. Senarai & Seller ----------
 function buyList(pend) {
-  const cols = 'grid-template-columns:36px minmax(200px,2fr) 130px 150px minmax(160px,1.3fr) 40px';
+  const cols = 'grid-template-columns:36px minmax(200px,2fr) 110px 140px minmax(190px,1.3fr) 40px';
   if (!S.sel || !pend.some(b => b.ItemID === S.sel)) S.sel = pend[0] ? pend[0].ItemID : null;
   Object.keys(S.bsel).forEach(k => { if (!pend.some(b => b.ID === k)) delete S.bsel[k]; });
   const nSel = Object.keys(S.bsel).filter(k => S.bsel[k]).length, all = pend.length && nSel === pend.length;
-  let h = '<div class="cols"><div class="main card tbl scroll">' +
+  let h = cadangKad(pend) + '<div class="cols"><div class="main card tbl scroll">' +
     (nSel ? '<div class="pad bar" style="border:2px solid #111111;border-radius:12px 12px 0 0;background:#fff9df"><b>' + nSel + ' item dipilih</b>' +
       '<button class="link muted" onclick="S.bsel={};render()">Batal pilih</button>' +
       '<button class="btn danger" style="margin-left:auto" onclick="dropSelected()">Keluarkan ' + nSel + ' item</button></div>' : '') +
-    '<div class="hd" style="' + cols + '"><input type="checkbox" aria-label="Pilih semua" ' + (all ? 'checked' : '') + ' onchange="selAll(this.checked)" style="width:20px;height:20px"><div>ITEM</div><div>KATEGORI</div><div>QUANTITY BELI</div><div>SELLER DIPILIH</div><div></div></div>';
+    '<div class="hd" style="' + cols + '"><input type="checkbox" aria-label="Pilih semua" ' + (all ? 'checked' : '') + ' onchange="selAll(this.checked)" style="width:20px;height:20px"><div>ITEM</div><div>KATEGORI</div><div>QUANTITY BELI</div><div>SELLER BULAN NI</div><div></div></div>';
   S._pend = pend;
   sorted(pend, x => x.ItemID).forEach(b => {
-    const it = item(b.ItemID), f = favOf(b.ItemID), q = b.Qty === '' ? null : Number(b.Qty);
+    const it = item(b.ItemID), q = b.Qty === '' ? null : Number(b.Qty);
     h += '<div class="rw ' + (S.sel === b.ItemID || S.bsel[b.ID] ? 'sel' : '') + '" style="' + cols + '">' +
       '<input type="checkbox" aria-label="Pilih" ' + (S.bsel[b.ID] ? 'checked' : '') + ' onchange="S.bsel[\'' + b.ID + '\']=this.checked;render()" style="width:20px;height:20px">' +
       '<span class="nm">' + thumb(it) + '<button class="link" onclick="S.sel=\'' + b.ItemID + '\';render()">' + esc(it.Nama) + (b.Nota ? '<span class="note">' + esc(b.Nota) + '</span>' : '') + tagOf(b) + '</button></span>' +
@@ -51,22 +51,21 @@ function buyList(pend) {
       '<div class="qty"><button class="sq" onclick="act(\'setBuyQty\',\'' + b.ID + '\',' + Math.max(0, (q || 1) - 1) + ')">−</button>' +
       '<b style="color:' + (q == null ? '#B45309' : '#111827') + '">' + (q == null ? '?' : q) + '</b>' +
       '<button class="sq" onclick="act(\'setBuyQty\',\'' + b.ID + '\',' + ((q || 0) + 1) + ')">+</button><span class="small muted">' + u(it) + '</span></div>' +
-      '<button class="seller" style="padding:8px 10px;' + (f ? '' : 'color:#991B1B;border-color:#FCA5A5;background:#FEF2F2') + '" onclick="S.sel=\'' + b.ItemID + '\';render()">' + (f ? '★ ' + esc(f.Nama) : 'Belum ada seller') + '</button>' +
+      pilihSeller(b) +
       '<button class="sq" title="Keluarkan" onclick="if(confirm(\'Keluarkan dari Buying List?\'))act(\'dropBuy\',\'' + b.ID + '\')">✕</button></div>';
   });
   if (!pend.length) h += '<div class="pad muted">Tiada item pending bulan ni.</div>';
   h += '</div><div class="side card pad">';
   if (S.sel) {
-    const it = item(S.sel), l = sellersOf(S.sel), b = buyOf(S.sel);
+    const it = item(S.sel), l = susunSeller(sellersOf(S.sel)), b = pend.find(x => x.ItemID === S.sel), f = sellerOf(b);
     h += '<div class="small muted"><b>PILIH SELLER UNTUK BULAN NI</b></div><div style="font-size:18px;font-weight:700">' + esc(it.Nama) + '</div>' +
-      '<div class="muted">' + esc(it.Kategori) + ' · Quantity: <b>' + (b && b.Qty !== '' ? esc(b.Qty) : '?') + u(it) + '</b></div>';
-    if (!l.length) h += '<div class="badge b-r" style="border-radius:8px">Belum ada seller. Tambah di Setting.</div>';
+      '<div class="muted">' + esc(it.Kategori) + ' · Quantity: <b>' + (b.Qty !== '' ? esc(b.Qty) : '?') + u(it) + '</b></div>';
+    if (!l.length) h += '<div class="badge b-r" style="border-radius:8px">Belum ada seller.</div>';
     l.forEach(s => {
-      h += '<button class="seller ' + (s.Fav === true ? 'fav' : '') + '" onclick="act(\'setFavSeller\',\'' + S.sel + '\',\'' + s.ID + '\')">' +
-        '<span class="star">' + (s.Fav === true ? '★' : '☆') + '</span><span style="flex:1"><b>' + esc(s.Nama) + '</b><br><span class="small muted">' + (s.Fav === true ? 'Favourite' : 'Tekan untuk jadikan favourite') +
-        (priceTag(s) ? ' · ' + priceTag(s) : '') + (s.Option ? ' · <b>Option: ' + esc(s.Option) + '</b>' : '') + (s.Link ? ' · <a href="' + esc(s.Link) + '" target="_blank" onclick="event.stopPropagation()">Link</a>' : '') + '</span></span></button>';
+      h += '<div role="button" tabindex="0" class="seller ' + (s === f ? 'fav' : '') + '" style="cursor:pointer" onclick="beliDari(\'' + b.ID + '\',\'' + s.ID + '\')">' +
+        '<span class="rad">' + (s === f ? '●' : '○') + '</span><span style="flex:1"><b>' + (s.Fav === true ? '★ ' : '') + esc(s.Nama) + '</b><br><span class="small muted">' + [priceTag(s) || 'Tiada harga', s.Option ? '<b>Option: ' + esc(s.Option) + '</b>' : '', esc(s.Nota || ''), s.Link ? '<a href="' + esc(s.Link) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Link</a>' : ''].filter(String).join(' · ') + '</span></span></div>';
     });
-    if (can('editItem')) h += '<button class="link" style="color:#111111" onclick="S.tab=\'set\';S.editId=\'' + S.sel + '\';render()">Urus seller di Setting →</button>';
+    if (can('editItem')) h += '<button class="link" style="color:#111111" onclick="S.tab=\'set\';bukaEdit(\'' + S.sel + '\')">Tambah atau edit seller di Setting →</button>';
   }
   return h + '</div></div>';
 }
@@ -81,7 +80,7 @@ function dropSelected() {
 // ---------- 2. Checkout ikut Kedai ----------
 function buyCheckout(pend) {
   const groups = {}, order = [];
-  pend.forEach(b => { const f = favOf(b.ItemID), k = f ? f.Nama : '__none'; if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(b); });
+  pend.forEach(b => { const f = sellerOf(b), k = f ? f.Nama : '__none'; if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(b); });
   order.sort((a, b) => a === '__none' ? 1 : b === '__none' ? -1 : a < b ? -1 : 1);
   Object.keys(S.picked).forEach(k => { if (!groups[k]) delete S.picked[k]; });
   const picked = order.filter(k => S.picked[k]);
@@ -93,14 +92,14 @@ function buyCheckout(pend) {
       (none ? '' : '<button class="tick ' + (on ? 'on' : '') + '" onclick="togglePick(' + idx + ')">' + (on ? '✓' : '') + '</button>') +
       '<b style="flex:1;font-size:16px">' + (none ? 'Belum ada seller' : esc(k)) + '</b><span class="badge" style="background:#F3F4F6">' + groups[k].length + ' item</span></div>';
     groups[k].forEach(b => {
-      const it = item(b.ItemID), f = favOf(b.ItemID);
+      const it = item(b.ItemID), f = sellerOf(b);
       h += '<div class="line" style="align-items:center"><span style="flex:1">' + esc(it.Nama) + ' <b>× ' + (b.Qty === '' ? '?' : esc(b.Qty)) + u(it) + '</b>' + tagOf(b) +
         (f && (f.Option || f.Link) ? '<br><span class="opt">' + (f.Option ? 'Option: <b>' + esc(f.Option) + '</b>' : '') + (f.Link ? (f.Option ? ' · ' : '') + '<a target="_blank" href="' + esc(f.Link) + '">Link item</a>' : '') + '</span>' : '') +
         (f && priceTag(f) ? '<br><span class="small muted">Lepas: ' + priceTag(f) + '</span>' : '') + '</span>' +
         (none ? '' : '<input inputmode="decimal" placeholder="RM/unit" aria-label="Harga seunit" value="' + esc(S.prices[b.ID] || '') + '" oninput="S.prices[\'' + b.ID + '\']=this.value" style="width:84px;padding:6px;border:1px solid #D1D5DB;border-radius:6px">') + '</div>';
     });
     if (none) h += '<span class="small red">Tambah seller di Setting dulu.</span>';
-    else { const f = favOf(groups[k][0].ItemID); h += f && f.Link ? '<a class="btn out" style="display:flex;align-items:center;justify-content:center;text-decoration:none" target="_blank" href="' + esc(f.Link) + '">Buka kedai di Shopee</a>' : ''; }
+    else { const f = sellerOf(groups[k][0]); h += f && f.Link ? '<a class="btn out" style="display:flex;align-items:center;justify-content:center;text-decoration:none" target="_blank" href="' + esc(f.Link) + '">Buka kedai di Shopee</a>' : ''; }
     h += '</div>';
   });
   if (!order.length) h += '<div class="card pad muted">Semua item bulan ni dah dibayar.</div>';
@@ -223,7 +222,7 @@ function receiveList(list, msg) {
 // Seller cancel: item masuk semula 1. Senarai, checkout ditanda refund belum masuk
 function cancelDlg(id) {
   const b = S.data.buy.find(r => r.ID === id), it = item(b.ItemID), co = S.data.checkouts.find(c => c.ID === b.CheckoutID);
-  const kedai = b.Kedai || (co && Number(co.BilKedai) === 1 ? co.Kedai : (favOf(b.ItemID) || {}).Nama || '');
+  const kedai = b.Kedai || (co && Number(co.BilKedai) === 1 ? co.Kedai : (sellerOf(b) || {}).Nama || '');
   dlg('<b style="font-size:16px">Seller cancel?</b><div class="small muted">' + esc(it.Nama) + ' × ' + esc(b.Qty) + u(it) + (kedai ? ' dari <b>' + esc(kedai) + '</b>' : '') +
     '.<br>Item akan masuk semula ke Buying List dengan quantity sama.</div>' +
     '<label class="f">Order ID Shopee (jika ada)<input id="cxOrder" placeholder="cth. 2412150ABCDE"></label>' +

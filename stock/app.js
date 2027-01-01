@@ -1,7 +1,7 @@
 // ===== App — state, panggil server, navigasi =====
 const S = { me: null, perms: {}, data: null, loc: 'Surgery', tab: 'inv', sub: 'list', sort: 'cat', sel: null,
   picked: {}, pay: {}, prices: {}, isel: {}, bsel: {}, rsel: {}, q: '', lowOnly: false, editId: null, ieditId: null,
-  photo: {}, rakEdit: null };
+  photo: {}, rakEdit: null, sform: null, matiBuka: false };
 
 function api(fn) {
   const args = [].slice.call(arguments, 1);
@@ -35,7 +35,7 @@ function locSelect(id, cur) { if (cur === 'Semua') cur = myLocs()[0]; return '<s
 function itemsLoc() { return S.data.items.filter(dlmLoc); }
 function item(id) { return S.data.items.find(i => i.ID === id) || { Nama: '(item dipadam)', Kategori: '', Unit: '', Lokasi: S.loc }; }
 function buyLoc() { return S.data.buy.filter(b => dlmLoc(item(b.ItemID))); }
-function sellersOf(id) { return S.data.sellers.filter(s => s.ItemID === id); }
+function sellersOf(id) { return S.data.sellers.filter(s => s.ItemID === id && s.Mati !== true); }   // seller 'tak boleh beli' tak keluar di mana-mana
 function favOf(id) { const l = sellersOf(id); return l.find(s => s.Fav === true) || l[0]; }
 function buyOf(id) {
   const l = S.data.buy.filter(b => b.ItemID === id);
@@ -50,7 +50,7 @@ function sorted(list, getItem) {
   const key = { item: x => item(getItem(x)).Nama.toLowerCase(),
     rak: x => { const it = item(getItem(x)); return (it.Rak ? '0' + pad(it.Rak) : '1') + '|' + it.Nama.toLowerCase(); },
     cat: x => item(getItem(x)).Kategori + '|' + item(getItem(x)).Nama.toLowerCase(),
-    seller: x => { const f = favOf(getItem(x)); return (f ? f.Nama : '~') + '|' + item(getItem(x)).Nama.toLowerCase(); } }[S.sort];
+    seller: x => { const f = x.ItemID ? sellerOf(x) : favOf(getItem(x)); return (f ? f.Nama : '~') + '|' + item(getItem(x)).Nama.toLowerCase(); } }[S.sort];
   return list.slice().sort((a, b) => key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0);
 }
 function sortBar(withRak) {
