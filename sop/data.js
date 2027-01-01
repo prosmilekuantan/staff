@@ -6,6 +6,7 @@
 
 // 1) PANDUAN PENGGUNA BARU — cara guna app PROSmile Staf
 const PANDUAN = [
+  { tajuk: 'Tambah Dr baru (owner)', ringkas: 'Google Cloud, Employee, mesej WhatsApp untuk Dr, padankan gaji, dan tutup akaun bila Dr berhenti. Laptop.', masa: '2 minit baca', video: '', pdf: 'SOP-Tambah-Dr.pdf' },
   { tajuk: 'Hidupkan noti di phone', ringkas: 'Untuk semua staf. Hidupkan 4 suis, tekan Allow, hantar noti ujian. Termasuk apa nak buat kalau noti tak keluar.', masa: '1 minit baca', video: '', pdf: 'SOP-Hidupkan-Noti.pdf' },
   { tajuk: 'App mana untuk siapa, kunci, noti dan buang data · V172', ringkas: 'App sendiri (PROSmile Owner, Dr, Staf, BDL Dr, Planner) dan enam Pusat. Setting kunci dan notification.', masa: '1 minit baca', video: '', pdf: 'SOP-App-Mana.pdf' },
   { tajuk: 'Stock', ringkas: 'Kira stok, request barang, terima barang, seller cancel, gambar item dan rak.', masa: '1 minit', video: 'SOP-Stock-Staf.mp4', pdf: 'SOP-Stock-Staf.pdf' },

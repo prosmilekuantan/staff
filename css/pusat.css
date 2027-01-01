@@ -39,3 +39,4 @@
 .hsl.em>button{display:flex;flex-wrap:wrap;align-items:center;gap:4px 11px;padding:11px 13px}.hsl.em .nm{flex:1;min-width:0}.hsl.em .rm{flex-basis:100%;padding-left:49px}
 .ps a:focus-visible,.ps button:focus-visible,.ps input:focus-visible,.ps select:focus-visible,.ps textarea:focus-visible{outline:3px solid #d4af37;outline-offset:2px}
 @media(max-width:820px){.kiri,.kanan{flex:1 1 100%;max-width:none}.card.bt{padding:15px 14px}.pnl{position:static;width:auto;box-shadow:none;background:none;padding:14px 12px 40px}.btl{order:0}.smp{top:4px}}
+@media(min-width:821px){body.v2 .pnl{z-index:40}}

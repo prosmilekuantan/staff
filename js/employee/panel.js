@@ -54,7 +54,7 @@ function pnlPasang() {
     if (EM.emp[em]) return toast('Email ni dah ada', true);
     const mod = {}; MD.forEach(m => { mod[m.k] = {on: false, role: '', lokasi: [], rak: false, doktor: ''}; });
     EM.emp[em] = {email: em, nama: n, win: w, bahagian: w === 'dr' ? '' : $('nwB').value, status: '', aktif: true, mod: mod};
-    if (w === 'dr') Object.assign(mod.bayaran, biasa(EM.emp[em], 'bayaran'), {on: true});
-    DO.buka(em, w === 'dr' ? 'bayaran' : '');
+    if (w === 'dr') { const g = biasa(EM.emp[em], 'bayaran'); if (g.doktor) Object.assign(mod.bayaran, g, {on: true}); }   // Dr baru: kiraan gaji guna Accounting › Setting › Senarai Dr, tak perlu senarai lama
+    DO.buka(em, '');
   };
 }
