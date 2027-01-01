@@ -1,4 +1,6 @@
 // Pusat Lab · Case in, Planning, Production, Shipment.
+/** Aligner klinik luar: bayar dulu, baru ship. */
+const plTahan = k => !!k.aligner && k.dal === false && (k.inv || {}).st !== 'bayar';
 const plKe = k => k.sum + (k.urg ? '' : '');
 PLB.V.in = function (I) {
   const L = PLB.d.kes.filter(k => k.st === 'in'); PLB.pil.in = PLB.pil.in || 'tunggu';
@@ -40,8 +42,8 @@ PLB.aligner = function (I) {
 };
 PLB.V.ship = function (I) {
   const O = PLB.d.kes.filter(k => k.st === 'out'), S = PLB.d.kes.filter(k => k.st === 'shipped'); PLB.pil.ship = PLB.pil.ship || 'out'; const L = PLB.pil.ship === 'out' ? O : S;
-  I.innerHTML = PLB.pills('ship', [['out', 'Ready to pack · ' + O.length], ['jalan', 'On the way · ' + S.length]]) + (L.map(k => '<div class="pl-r"><div><b>' + labE(k.kod + ' · ' + k.p) + '</b><small>' + labE(k.dr + ' · ' + k.klinik) + '</small>' + labE(k.aligner ? 'Aligner batch ' + k.batch : k.sum) + (k.st === 'shipped' ? '<small>' + labE(k.cara || '') + ' · Dr confirms receipt</small>' : '') + '</div><div class="pl-s">' + (k.st === 'out' ? '<button class="g" data-ds="' + labE(k.kod) + '">Packed, dispatch</button>' : '') +
-    (k.inv ? '<button class="ok" data-iv="' + labE(k.inv.no) + '">✓ ' + labE(k.inv.no) + '</button>' : k.dal || k.st === 'shipped' ? '<button class="n" data-ij="' + labE(k.kod) + '">Issue invoice</button>' : '<button disabled>Invoice after dispatch</button>') + '</div></div>').join('') || '<div class="li-e">Nothing here.</div>');
+  I.innerHTML = PLB.pills('ship', [['out', 'Ready to pack · ' + O.length], ['jalan', 'On the way · ' + S.length]]) + (L.map(k => '<div class="pl-r"><div><b>' + labE(k.kod + ' · ' + k.p) + '</b><small>' + labE(k.dr + ' · ' + k.klinik) + '</small>' + labE(k.aligner ? 'Aligner batch ' + k.batch : k.sum) + (k.st === 'shipped' ? '<small>' + labE(k.cara || '') + ' · Dr confirms receipt</small>' : '') + '</div><div class="pl-s">' + (k.st === 'out' ? (plTahan(k) ? '<button disabled>' + (k.inv ? 'Waiting for payment' : 'Payment first, then ship') + '</button>' : '<button class="g" data-ds="' + labE(k.kod) + '">Packed, dispatch</button>') : '') +
+    (k.inv ? '<button class="ok" data-iv="' + labE(k.inv.no) + '">✓ ' + labE(k.inv.no) + (plTahan(k) ? ' · unpaid' : '') + '</button>' : k.dal || k.aligner || k.st === 'shipped' ? '<button class="n" data-ij="' + labE(k.kod) + '">Issue invoice</button>' : '<button disabled>Invoice after dispatch</button>') + '</div></div>').join('') || '<div class="li-e">Nothing here.</div>');
   const K = kod => PLB.d.kes.find(k => k.kod === kod); PLB.pilOn('ship');
   PLB.on('[data-ds]', async b => { const k = K(b.dataset.ds);
     if (k.dal) { if (!confirm(k.kod + ': label printed, proof photo taken, and in the PROSmile box?')) return; if (await PLB.simpan(k, {st: 'shipped', cara: 'PROSmile box'}, k.kod + ' dispatched')) PLB.tawar(k.kod); return; }

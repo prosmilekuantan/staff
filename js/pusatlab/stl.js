@@ -4,7 +4,7 @@ const STL = {
   mb: n => n >= 1048576 ? (n / 1048576).toFixed(n > 1e8 ? 0 : 1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB',
   b64: b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => no(new Error('Cannot read the file')); r.readAsDataURL(b); }),
   /** Batch yang sedang disediakan: sama kira dengan server (Stl.gs). */
-  batch: k => !k.batch ? 1 : ['shipped', 'received'].indexOf(k.st) >= 0 ? k.batch + 1 : k.batch,
+  batch: k => k.plan && k.plan.buat === 'dr' && !k.batch ? 'dr' : !k.batch ? 1 : ['shipped', 'received'].indexOf(k.st) >= 0 ? k.batch + 1 : k.batch,
   jum: L => L.reduce((a, f) => a + (Number(f.b) || 0), 0),
   sibuk: () => Object.values(STL.kerja).some(o => Object.values(o).some(x => x.st !== 'gagal')),
   siap(kod, r) { const k = PLB.d.kes.find(x => x.kod === kod); if (k) { k.stl = Object.assign({}, k.stl, {[r.b]: r.L}); if (!r.L.length) delete k.stl[r.b]; } },
@@ -33,7 +33,7 @@ const STL = {
   async ambil(k, b, kata) {
     const L = (k.stl || {})[b] || [], H = []; let i = 0, siap = 0; if (!L.length) return;
     await Promise.all([0, 1, 2].map(async () => { while (i < L.length) { const j = i++, f = L[j], s = await labApi('stlAmbil', k.kod, f.i); let d; if (labLatihOn()) d = new TextEncoder().encode('Practice file: ' + f.n); else { const r = Uint8Array.from(atob(s), c => c.charCodeAt(0)); d = f.z ? new Uint8Array(await new Response(new Blob([r]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()) : r; } H[j] = {n: f.n, d: d}; kata('Downloading ' + (++siap) + ' of ' + L.length); } }));
-    const satu = H.length === 1, a = document.createElement('a'); a.href = URL.createObjectURL(satu ? new Blob([H[0].d]) : STL.zip(H)); a.download = satu ? H[0].n : k.kod + ' ' + k.p.replace(/[^\w \-@.]/g, '') + ' batch ' + b + '.zip'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    const satu = H.length === 1, a = document.createElement('a'); a.href = URL.createObjectURL(satu ? new Blob([H[0].d]) : STL.zip(H)); a.download = satu ? H[0].n : k.kod + ' ' + k.p.replace(/[^\w \-@.]/g, '') + (b === 'dr' ? ' STL' : ' batch ' + b) + '.zip'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   }
 };
 window.addEventListener('beforeunload', e => { if (STL.sibuk()) { e.preventDefault(); e.returnValue = ''; } });

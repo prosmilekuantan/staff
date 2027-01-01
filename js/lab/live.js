@@ -40,7 +40,7 @@ function labLive(Base, jenis) {
     async semakKlinik(n) { try { const r = await labApi('klienPilih', n); (LAB.stK = LAB.stK || {})[n.trim().toLowerCase()] = r.status; this.setState({}); } catch (e) {} }
     masaSt(k, j) { const c = k._c || k, N = [['in'], ['prod'], ['qc', 'out'], ['shipped'], ['received']][j] || [], x = (c.jejak || []).filter(y => N.indexOf(y[0]) >= 0).pop(); return x ? labTk(x[1]) + ', ' + String(x[1]).slice(11, 16) : ''; }
     /** Kes aligner Dr ni yang boleh dihantar refinement. Nama pesakit dalam borang didahulukan. */
-    alnRef(nama) { const q = String(nama || '').trim().toLowerCase(), L = (this.state.kes || []).map(k => k._c || k).filter(k => k.plan && k.aligner && !(k.tamat && k.tamat.kod)), P = q ? L.filter(k => k.p.toLowerCase() === q) : []; return (P.length ? P : L).map(k => k.kod + ' · ' + k.p); }
+    alnRef(nama) { const q = String(nama || '').trim().toLowerCase(), L = (this.state.kes || []).map(k => k._c || k).filter(k => k.plan && (k.aligner || k.plan.st === 'stl') && !(k.tamat && k.tamat.kod)), P = q ? L.filter(k => k.p.toLowerCase() === q) : []; return (P.length ? P : L).map(k => k.kod + ' · ' + k.p); }
     /** Dari Patient tracking: buka borang Refinement yang dah siap diisi pesakit dan kes asal. */
     refine(k) { const f = this.kosong(); Object.assign(f, { asal: k.dal === false ? 'luar' : 'prosmile', klinik: k.dal === false ? k.klinik : '', pN: k.p, pI: k.i || '', step: 2, max: 2, dept: 'Ortho' }); f.or = Object.assign({}, f.or, { svc: 'Refinement', ref: k.kod + ' · ' + k.p }); this.setState({ tab: 'hantar', buka: '', f }); this.say('Refinement form opened. Choose how you send the new scan.'); }
     // ---------- Planner phone: ingatan sahaja. Kerja dibuat di Pusat Lab › Aligner › Planning (js/pusatlab/plan.js) ----------
@@ -64,7 +64,7 @@ function labLive(Base, jenis) {
           if (!a) (P.baru = P.baru || []).push(labDariDr(x));
           else {
             if (a.st !== 4 && x.st === 4) (P.terima = P.terima || []).push(x.kod);
-            if (a.plan && x.plan && a.plan.st === 'review' && x.plan.st !== 'review') (P.plan = P.plan || []).push(x.plan.st === 'approved' ? { kod: x.kod, ok: true } : { kod: x.kod, komen: x.plan.komen || '' });
+            if (a.plan && x.plan && a.plan.st === 'review' && x.plan.st !== 'review') (P.plan = P.plan || []).push(x.plan.st === 'approved' ? { kod: x.kod, ok: true, buat: x.plan.buat || '' } : { kod: x.kod, komen: x.plan.komen || '' });
             if (x.bintang && x.bintang !== a.bintang) (P.rate = P.rate || []).push({ kod: x.kod, n: x.bintang, nota: x.ulasan || '' });
           }
         });
@@ -78,7 +78,7 @@ function labLive(Base, jenis) {
     async _muat() { try { this._terima(await labApi('labMuat')); } catch (e) { this.say('Cannot load: ' + e.message); } }
     async _hantar(P) {
       this._q = (this._q || Promise.resolve()).then(async () => {
-        try { const d = await labApi('labSimpan', P); this._terima(d); (d.notis || []).forEach(labKaunter); (d.kodBaru || []).forEach(k => { if (k.lama && k.lama !== k.kod) this.say('Saved as ' + k.kod); }); if (jenis === 'dr' && typeof DV !== 'undefined') { if (P.baru) DV.lepasSubmit(this, (d.kodBaru || []).map(k => k.kod)); else DV.muat(this); } }
+        try { const d = await labApi('labSimpan', P); this._terima(d); (d.notis || []).forEach(labKaunter); (d.kodBaru || []).forEach(k => { if (k.lama && k.lama !== k.kod) this.say('Saved as ' + k.kod); }); if (jenis === 'dr' && P.baru) { const y = (d.kes || []).find(k => (d.kodBaru || []).some(b => b.kod === k.kod) && k.plan && k.plan.st === 'pay' && k.inv); if (y) labBayarPlan(this, y); } if (jenis === 'dr' && typeof DV !== 'undefined') { if (P.baru) DV.lepasSubmit(this, (d.kodBaru || []).map(k => k.kod)); else DV.muat(this); } }
         catch (e) { this.say('Not saved: ' + e.message); this._muat(); }
       });
     }
@@ -105,6 +105,12 @@ function labLive(Base, jenis) {
     ubahFoto(slot, v, semua, aksi) { FOTO.ubah(slot, v, semua, aksi); }
     lihatFoto(k) { FOTO.galeri(k); }
     bukaPlan(k) { PLANV.buka(k); }
+    /** Klinik luar: lepas approve, siapa buat aligner. */
+    siapaBuat(k, jadi) {
+      const d = labLapis('<h2>Who makes the aligners?</h2><p>' + labE(k.kod + ' · ' + k.p) + '</p><div class="lbB" style="flex-direction:column"><button class="g" data-l style="flex:none;min-height:64px">Bobby Dental Lab makes them<br><small style="font-weight:500">We ship each batch after it is paid</small></button><button data-d style="flex:none;min-height:64px">I make them myself<br><small style="font-weight:500">You get the STL files. No tray fee</small></button><button data-x style="flex:none;border:0">Back</button></div>');
+      d.querySelector('[data-l]').onclick = () => { d.tutup(); jadi(''); }; d.querySelector('[data-d]').onclick = () => { d.tutup(); jadi('dr'); }; d.querySelector('[data-x]').onclick = d.tutup;
+    }
+    async ambilStl(k) { try { await STL.ambil(k._c || k, 'dr', m => this.say(m)); this.say('Downloaded. Open the ZIP in Downloads'); } catch (e) { this.say(e.message); } }
     bukaChat(kod) { if (LAB.me && LAB.me.luar) { window.open('https://wa.me/601120510944?text=' + encodeURIComponent(labNama() + (kod ? ' · ' + kod : '') + ': '), '_blank'); return; } if (LAB.latih) return this.setState({ chat: kod, msgs: [] }); location.href = 'staf.html#chat'; }
     labSet() { return LAB.set || {}; }
     jualBulan() {

@@ -29,10 +29,10 @@ const st = k => { const p = k.plan, U2 = 'U ' + (p.U || 0) + ' · L ' + (p.L || 
     if (p.st === 'new') return ['buat', 2, p.ref ? 'Refinement' : 'New case', M, (p.ref ? 'Refinement of ' + p.ref + ' · ' : '') + had];
     if (p.st === 'doing') return p.rev ? ['buat', 0, 'Dr asked for changes', M, '"' + p.komen + '"'] : ['buat', 4, 'Planning', K, had];
     if (p.st === 'review') return ['tunggu', 5, 'Dr is reviewing', U, U2 + ' · sent ' + hari(p.hantar) + ' day(s) ago'];
-    return ['buat', 3, 'Dr approved', M, U2 + ' · upload the STL, then send batch 1']; }
+    return ['buat', 3, 'Dr approved', M, U2 + (p.buat === 'dr' ? ' · the doctor makes them, send the STL' : ' · upload the STL, then send batch 1')]; }
   if (k.tamat || !k.aligner) return null; if (!keluar) return ['lab', 6, 'Batch ' + b, U, ({ prod: 'In production', qc: 'Waiting for QC', out: 'Ready to pack' })[k.st] || k.st];
   if ((a.dibuat || 0) >= (a.r1 || 0)) return null; return k.minta || a.st === 'batch' ? ['buat', 3, 'Next batch', M, k.minta ? (k.minta.oleh || 'Dr') + ' asked for batch ' + (b + 1) : 'Batch ' + (b + 1) + ' is due'] : ['lab', 7, 'Batch ' + b + ' sent', G, 'Batch ' + (b + 1) + ' is not due yet']; };
-const A = s.kes.filter(k => k.plan).map(k => ({ k, s: st(k) })).filter(x => x.s).sort((a, b) => a.s[1] - b.s[1]), T = { buat: 'To do', tunggu: 'Waiting', lab: 'In production' };
+const A = s.kes.filter(k => k.plan).map(k => ({ k, s: st(k) })).filter(x => x.s).sort((a, b) => a.s[1] - b.s[1]), T = { buat: 'To do', tunggu: 'Waiting', lab: 'Sent' };
 const icon = { buat: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01', tunggu: 'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', lab: 'M3 7l9-4 9 4v10l-9 4-9-4V7zM3 7l9 4 9-4M12 11v10' };
 const nav = Object.keys(T).map(t => { const n = t === 'buat' ? A.filter(x => x.s[0] === t).length : 0, on = t === tab; return { label: T[t], icon: icon[t], badge: n ? String(n) : '', bg: on ? '#111' : 'transparent', fg: on ? '#111' : '#6b6b6b', ic: on ? '#d4af37' : '#6b6b6b', go: () => set({ tab: t }) }; });
 const B = (n, go) => ({ n, go, fl: '1', bg: '#fff', fg: '#111', bd: '1px solid #ccc' });
