@@ -1094,6 +1094,27 @@ function fotoPusing_(me, kod, id, drj) {
   return {id: id, r: drj};
 }
 
+// PUSAT LAB · 15. Design label aligner (ziplock dan kotak). Fail baru, letak PALING BAWAH dalam project.
+// Design disimpan dalam Script properties, satu untuk setiap label, supaya semua PC lab print design yang sama.
+// Setting printer (pusing, anjak mm) kekal dalam PC masing-masing, bukan di sini.
+API.labelMuat = labelMuat_; API.labelSimpan = labelSimpan_;
+const LABEL_JENIS_ = ['zip', 'box'];
+
+function labelMuat_(me) {
+  perlu_(me.lab, 'Labels'); const p = PropertiesService.getScriptProperties(), o = {};
+  LABEL_JENIS_.forEach(j => { try { o[j] = JSON.parse(p.getProperty('LABEL_' + j) || 'null'); } catch (e) { o[j] = null; } }); return o;
+}
+/** d = {w, h, e: [elemen]} dalam mm. null = balik ke design asal. Owner sahaja. */
+function labelSimpan_(me, j, d) {
+  perlu_(me.owner, 'Edit label'); if (LABEL_JENIS_.indexOf(j) < 0) throw new Error('Label not found'); let t = '';
+  if (d) {
+    if (!(d.w >= 20 && d.w <= 110 && d.h >= 15 && d.h <= 200)) throw new Error('Label size: 20 to 110 mm wide, 15 to 200 mm high');
+    if (!Array.isArray(d.e) || !d.e.length || d.e.length > 40) throw new Error('A label holds 1 to 40 items');
+    t = JSON.stringify({w: d.w, h: d.h, e: d.e, oleh: me.nama, t: kini_()}); if (t.length > 8500) throw new Error('This design is too long. Shorten the text');
+  }
+  PropertiesService.getScriptProperties().setProperty('LABEL_' + j, t); log_(me, 'Label', j + (d ? ' design saved' : ' back to original')); return labelMuat_(me);
+}
+
 // Practice mode Lab · data contoh + watak. Disambung selepas kod server oleh build_latih_lab.py.
 const KUNCI_DB = 'psPusatLabDB', ORANG = {owner: ['bobby@latih', 'Dr Bobby', 'owner', 'Ya'], ruby: ['ruby@latih', 'Ruby', 'manager', 'Ya'], staf: ['daus@latih', 'Daus', 'staf', 'Ya'], drlain: ['yasrin@latih', 'Dr Yasrin', 'dr', ''], drluar: ['amir@latih'], cs: ['wana@latih', 'Wana', 'staf', '']};
 function benih() {
@@ -1138,9 +1159,9 @@ function benihDenture(X, me, h) {
   const t = n => h(-n).slice(0, 10), id = dentSimpan_(me, {kes: ['L1033', 'L1034'], harga: 1200, visit: [{t: t(-13), stage: '1st impression', item: []}, {t: t(0), stage: '2nd impression', item: ['L1033', 'L1034']}, {t: '', stage: 'Try-in', item: []}, {t: '', stage: 'Issue', item: []}]}).id;
   dentHantar_(me, id, dentCari_(id).d.visit[0].id); const r = dentCari_(id); dentBayar_(me, id, r.d.visit[0].id, {rm: 100, cara: 'QR'}); const b = dentCari_(id); b.d.bayar[0].t = h(13); b.d.bayar[0].oleh = 'Wana'; dentLetak_(b.d, b);
 }
-function simpanDB() { try { localStorage.setItem(KUNCI_DB, JSON.stringify({v: 5, tab: TIRUAN.tab})); } catch (e) {}
+function simpanDB() { try { localStorage.setItem(KUNCI_DB, JSON.stringify({v: 5, tab: TIRUAN.tab, label: {LABEL_zip: TIRUAN.prop.LABEL_zip || '', LABEL_box: TIRUAN.prop.LABEL_box || ''}})); } catch (e) {}
   try { const F = {}; Object.keys(TIRUAN.fail).slice(-40).forEach(k => { const b = TIRUAN.fail[k]; F[k] = [b.b, b.t, b.n]; }); localStorage.setItem(KUNCI_DB + 'F', JSON.stringify(F)); } catch (e) {} }   // gambar latihan
-function muatDB() { try { const z = JSON.parse(localStorage.getItem(KUNCI_DB) || 'null'); if (z && z.v === 5) { TIRUAN.tab = z.tab; const F = JSON.parse(localStorage.getItem(KUNCI_DB + 'F') || '{}'); Object.keys(F).forEach(k => { TIRUAN.fail[k] = Utilities.newBlob(F[k][0], F[k][1], F[k][2]); }); return; } } catch (e) {} benih(); }
+function muatDB() { try { const z = JSON.parse(localStorage.getItem(KUNCI_DB) || 'null'); if (z && z.v === 5) { TIRUAN.tab = z.tab; Object.assign(TIRUAN.prop, z.label || {}); const F = JSON.parse(localStorage.getItem(KUNCI_DB + 'F') || '{}'); Object.keys(F).forEach(k => { TIRUAN.fail[k] = Utilities.newBlob(F[k][0], F[k][1], F[k][2]); }); return; } } catch (e) {} benih(); }
 muatDB();
 return {
   call(watak, fn, args) { MEMO_ = {}; muatDB(); if (!orang_('wana@latih')) letak_('Akses', {Email: 'wana@latih', Nama: 'Wana', Window: 'staf', Lab: '', Aktif: 'Ya'}); const me = bentukSaya_(orang_((ORANG[watak] || ORANG.owner)[0])), r = API[fn].apply(null, [me].concat(JSON.parse(JSON.stringify(args || [])))); simpanDB(); return JSON.parse(JSON.stringify(r === undefined ? null : r)); },
