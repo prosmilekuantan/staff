@@ -31,14 +31,22 @@ PLB.lukis = function () {
 PLB.on = (s, f, akar) => (akar || document.getElementById('pl')).querySelectorAll(s).forEach(b => b.onclick = () => f(b));
 PLB.pills = (k, L) => '<div class="pl-p">' + L.map(x => '<button data-pil="' + x[0] + '"' + (PLB.pil[k] === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>').join('') + '</div>';
 PLB.pilOn = k => PLB.on('[data-pil]', b => { PLB.pil[k] = b.dataset.pil; PLB.pilih = ''; PLB.lukis(); });
-PLB.terima = d => { PLB.d = d; PLB.lukis(); };
+/* Simpan ikut giliran. PLB.asli = jawapan terakhir server, PLB.tunggu = perubahan yang belum sampai server.
+   Jawapan lambat dari tekanan sebelum ni tak boleh undurkan skrin. */
+PLB.tunggu = []; PLB.tulis = 0; PLB.q = Promise.resolve();
+PLB.letak = d => { PLB.asli = d; PLB.d = PLB.tunggu.length ? Object.assign({}, d, {kes: d.kes.map(k => PLB.tunggu.reduce((a, p) => p.kod === k.kod ? Object.assign({}, a, p.o) : a, k))}) : d; };
+PLB.terima = d => { PLB.letak(d); PLB.lukis(); };
 /** Bilangan invois yang perlu tindakan (nombor merah di menu). */
 PLB.segar = async () => { try { const u = LI.lubang(LI.d && PLB.menu === 'inv' ? LI.d : await labApi('invSenarai')); PLB.nInv = u.belum.length + u.lewat.length + u.slip.length; const b = document.querySelector('[data-m="inv"]'); if (b) { const e = b.querySelector('em'); if (e) e.remove(); if (PLB.nInv) b.insertAdjacentHTML('beforeend', '<em>' + PLB.nInv + '</em>'); } } catch (e) {} };
-PLB.muat = async function () { try { PLB.terima(await labApi('labMuat')); PLB.segar(); } catch (e) { PLB.gagal(e.message); } };
+PLB.muat = async function () { try { await PLB.q; const w = PLB.tulis, d = await labApi('labMuat'); if (w !== PLB.tulis) return; PLB.terima(d); PLB.segar(); } catch (e) { PLB.gagal(e.message); } };
 /** Simpan perubahan satu kes. Skrin bertukar terus, server disahkan di belakang. */
 PLB.simpan = async function (k, o, kata) {
-  const n = Object.assign({}, k, o); PLB.d.kes = PLB.d.kes.map(x => x.kod === k.kod ? n : x); PLB.lukis(); if (kata) PLB.say(kata);
-  try { const d = await labApi('labSimpan', {kes: [n]}); PLB.terima(d); (d.notis || []).forEach(labKaunter); if (o.st) PLB.segar(); return true; } catch (e) { PLB.say('Not saved: ' + e.message); await PLB.muat(); return false; }
+  const p = {kod: k.kod, o: o}, buang = () => { PLB.tunggu = PLB.tunggu.filter(x => x !== p); }; PLB.tunggu.push(p); PLB.tulis++; PLB.d.kes = PLB.d.kes.map(x => x.kod === k.kod ? Object.assign({}, x, o) : x); PLB.lukis(); if (kata) PLB.say(kata);
+  const r = PLB.q.then(async () => {
+    if (p.batal) return false;
+    try { const d = await labApi('labSimpan', {kes: [Object.assign({}, PLB.asli.kes.find(x => x.kod === k.kod) || k, o)]}); buang(); PLB.terima(d); (d.notis || []).forEach(labKaunter); return true; }
+    catch (e) { buang(); PLB.tunggu = PLB.tunggu.filter(x => x.kod !== k.kod || !(x.batal = true)); PLB.say('Not saved: ' + e.message); return false; }   // langkah seterusnya untuk kes ni dibatalkan
+  }); PLB.q = r; const ok = await r; if (!ok) await PLB.muat(); else if (o.st) PLB.segar(); return ok;
 };
 PLB.gagal = m => { document.getElementById('pl').innerHTML = '<div class="pl-c" style="max-width:460px;margin:60px auto"><h3>Pusat Lab</h3><p>' + labE(m) + '</p><div class="pl-x"><button class="pl-b" onclick="labLoginSemula()">Log in again</button><button class="pl-b k" onclick="localStorage.setItem(\'psLabLatih\',\'1\');location.reload()">Try Practice mode</button></div></div>'; };
 PLB.mula = async function () {

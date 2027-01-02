@@ -21,7 +21,7 @@ const PLN = {
   /** Simpan medan tanpa lukis semula, supaya klik seterusnya tak hilang. */
   diam(kod, o) {
     const k = PLN.kes(kod); if (k.plan.st === 'new') o = Object.assign({st: 'doing'}, o); k.plan = Object.assign({}, k.plan, o); PLN.n++; const s = document.querySelector('[data-smp]'); if (s) s.textContent = 'Saving…';
-    PLN.q = PLN.q.then(async () => { try { const d = await labApi('labSimpan', {kes: [PLN.kes(kod)]}); if (!--PLN.n) PLB.d = d; const t = document.querySelector('[data-smp]'); if (t && !PLN.n) t.textContent = '✓ Saved'; } catch (e) { PLN.n--; PLB.say('Not saved: ' + e.message); } }); return PLN.q;
+    PLN.q = PLN.q.then(async () => { try { const d = await labApi('labSimpan', {kes: [PLN.kes(kod)]}); if (!--PLN.n) PLB.letak(d); const t = document.querySelector('[data-smp]'); if (t && !PLN.n) t.textContent = '✓ Saved'; } catch (e) { PLN.n--; PLB.say('Not saved: ' + e.message); } }); return PLN.q;
   },
   async tukar(kod, o, kata) { await PLN.q; const k = PLN.kes(kod); return PLB.simpan(k, {plan: Object.assign({}, k.plan, o)}, kata); },
   /** Video atau PDF lain dalam plan. */

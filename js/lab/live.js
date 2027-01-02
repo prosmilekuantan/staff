@@ -81,10 +81,12 @@ function labLive(Base, jenis) {
       }
       if (Object.keys(P).length) this._hantar(P);
     }
-    async _muat() { try { this._terima(await labApi('labMuat')); } catch (e) { this.say('Cannot load: ' + e.message); } }
+    async _muat() { try { await this._q; const w = this._w, d = await labApi('labMuat'); if (w === this._w) this._terima(d); } catch (e) { this.say('Cannot load: ' + e.message); } }
+    /* Ikut giliran. Ada lagi yang menunggu = jangan lukis jawapan lama, nanti skrin undur. */
     async _hantar(P) {
+      this._n = (this._n || 0) + 1; this._w = (this._w || 0) + 1;
       this._q = (this._q || Promise.resolve()).then(async () => {
-        try { const d = await labApi('labSimpan', P); this._terima(d); (d.notis || []).forEach(labKaunter); (d.kodBaru || []).forEach(k => { if (k.lama && k.lama !== k.kod) this.say('Saved as ' + k.kod); }); if (jenis === 'dr' && P.baru) { const y = (d.kes || []).find(k => (d.kodBaru || []).some(b => b.kod === k.kod) && k.plan && k.plan.st === 'pay' && k.inv); if (y) labBayarPlan(this, y); } if (jenis === 'dr' && typeof DV !== 'undefined') { if (P.baru) DV.lepasSubmit(this, (d.kodBaru || []).map(k => k.kod)); else DV.muat(this); } }
+        try { let d; try { d = await labApi('labSimpan', P); } finally { this._n--; } if (!this._n) this._terima(d); (d.notis || []).forEach(labKaunter); (d.kodBaru || []).forEach(k => { if (k.lama && k.lama !== k.kod) this.say('Saved as ' + k.kod); }); if (jenis === 'dr' && P.baru) { const y = (d.kes || []).find(k => (d.kodBaru || []).some(b => b.kod === k.kod) && k.plan && k.plan.st === 'pay' && k.inv); if (y) labBayarPlan(this, y); } if (jenis === 'dr' && typeof DV !== 'undefined') { if (P.baru) DV.lepasSubmit(this, (d.kodBaru || []).map(k => k.kod)); else DV.muat(this); } }
         catch (e) { this.say('Not saved: ' + e.message); this._muat(); }
       });
     }

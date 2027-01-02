@@ -23,7 +23,7 @@ PLB.V.prod = function (I) {
       (k.st === 'qc' ? (me.owner ? '<button class="g" data-qc="' + labE(k.kod) + '">Pass QC</button>' : '<button disabled>Waiting owner QC</button>') : '<button class="' + (n >= S.length ? 'g' : '') + '" data-hq="' + labE(k.kod) + '">Send to QC</button>') + '</div>' + (MDL.boleh(k, PLB.d.set) ? '<div class="pl-s pl-md"><span>3D model printed?</span><button data-md="' + labE(k.kod) + '|0" class="' + (k.model && !k.model.n ? 'ok' : '') + '">' + (k.model && !k.model.n ? '✓ ' : '') + 'No</button><button data-md="' + labE(k.kod) + '|1" class="' + (k.model && k.model.n ? 'ok' : '') + '">' + (k.model && k.model.n ? '✓ ' + labE(MDL.kata(k)) : 'Yes, choose size') + '</button></div>' : '') + '</div>'; }).join('') || '<div class="li-e">No case here.</div>');
   const K = kod => PLB.d.kes.find(k => k.kod === kod); PLB.pilOn('prod');
   PLB.on('[data-sg]', b => { const [kod, i] = b.dataset.sg.split('|'), k = K(kod), n = Number(k.sg) || 0; if (k.st === 'qc') return PLB.say('Already with owner for QC'); PLB.simpan(k, {sg: +i < n ? +i : +i + 1}); });
-  PLB.on('[data-md]', async b => { const [kod, n] = b.dataset.md.split('|'); b.disabled = true; try { const d = +n ? await MDL.tanya(K(kod), PLB.d.set) : await MDL.simpan(K(kod), {ya: false, penuh: false, r: ''}, PLB.d.set); b.disabled = false; if (!d) return; PLB.terima(d); const y = scrollY; PLB.lukis(); scrollTo(0, y); PLB.say((K(kod).model || {}).n ? 'Model added to the lab fee' : 'No model charged'); } catch (e) { PLB.say(e.message); b.disabled = false; } });
+  PLB.on('[data-md]', async b => { const [kod, n] = b.dataset.md.split('|'); b.disabled = true; try { await PLB.q; const d = +n ? await MDL.tanya(K(kod), PLB.d.set) : await MDL.simpan(K(kod), {ya: false, penuh: false, r: ''}, PLB.d.set); b.disabled = false; if (!d) return; PLB.terima(d); const y = scrollY; PLB.lukis(); scrollTo(0, y); PLB.say((K(kod).model || {}).n ? 'Model added to the lab fee' : 'No model charged'); } catch (e) { PLB.say(e.message); b.disabled = false; } });
   PLB.on('[data-hq]', b => { const k = K(b.dataset.hq); if ((Number(k.sg) || 0) < 3) return PLB.say('Finish the stages first'); PLB.simpan(k, {st: 'qc'}, k.kod + ' sent to QC'); });
   PLB.on('[data-qc]', b => PLB.simpan(K(b.dataset.qc), {st: 'out', chk: []}, 'QC passed. It is in Shipment now.'));
 };
@@ -49,7 +49,7 @@ PLB.V.ship = function (I) {
   const K = kod => PLB.d.kes.find(k => k.kod === kod); PLB.pilOn('ship');
   PLB.on('[data-ds]', async b => { const k = K(b.dataset.ds);
     if (k.dal) { if (!confirm(k.kod + ': label printed, proof photo taken, and in the PROSmile box?')) return; if (await PLB.simpan(k, {st: 'shipped', cara: 'PROSmile box'}, k.kod + ' dispatched')) PLB.tawar(k.kod); return; }
-    const a = await PLB.hantarLuar(k); if (!a) return; const H = a.kod.map(K), cara = a.cara + (a.trk ? ' · ' + a.trk : '');
+    const a = await PLB.hantarLuar(k); if (!a) return; await PLB.q; const H = a.kod.map(K), cara = a.cara + (a.trk ? ' · ' + a.trk : '');
     try { PLB.terima(await labApi('labSimpan', {kes: H.map(x => Object.assign({}, x, {st: 'shipped', cara: cara})), shp: [{id: 'baru', klinik: k.klinik, dr: k.dr, kes: a.kod, cara: a.cara + (a.trk ? ' ' + a.trk : ''), kurier: '', st: 'ready'}]})); PLB.segar(); PLB.tawar(k.kod); } catch (e) { PLB.say(e.message); } });
   PLB.on('[data-ij]', b => PLB.janaKes(K(b.dataset.ij))); PLB.on('[data-iv]', async b => { try { LI.d = await labApi('invSenarai'); LI.akar = document.createElement('div'); LI.bukaNo(b.dataset.iv); } catch (e) { PLB.say(e.message); } });
 };
