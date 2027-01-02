@@ -445,16 +445,34 @@ function labFoto_(me, kod) {
 }
 
 const e_ = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
-function invHtml_(v, s) {
-  const c = s.syarikat || {}, m = n => 'RM ' + rm_(n).toFixed(2), td = 'style="padding:9px 6px;border-bottom:1px solid #ddd"';
-  const rows = v.baris.map(b => '<tr><td ' + td + '>' + e_(b.kod || '-') + '</td><td ' + td + '><b>' + e_(b.p) + '</b><br>' + e_(b.sum) + '</td><td ' + td + ' align="right">' + m(b.rm) + '</td></tr>').join('') + (v.kurier ? '<tr><td ' + td + '></td><td ' + td + '>Courier</td><td ' + td + ' align="right">' + m(v.kurier) + '</td></tr>' : '');
-  return '<html><body style="font-family:Arial,sans-serif;font-size:12px;color:#111"><table width="100%"><tr><td><div style="font-size:20px;font-weight:bold">' + e_(c.n || 'Bobby Dental Lab') + '</div>' + (c.reg ? e_(c.reg) + '<br>' : '') + e_(c.a).replace(/\n/g, '<br>') + (c.tel ? '<br>' + e_(c.tel) : '') + '</td><td align="right" valign="top"><div style="font-size:20px;font-weight:bold">INVOICE</div><b>' + e_(v.no) + '</b><br>' + e_(v.t) + '</td></tr></table><hr>' +
-    '<p>Bill to: <b>' + e_(v.dal ? 'PROSmile Kuantan' : v.klinik) + '</b><br>Doctor: ' + e_(v.dr) + '</p><table width="100%" cellspacing="0"><tr><th align="left" ' + td + '>Case</th><th align="left" ' + td + '>Patient and work</th><th align="right" ' + td + '>Amount</th></tr>' + rows + '<tr><td></td><td align="right" style="padding:12px 6px"><b>Total</b></td><td align="right" style="padding:12px 6px;font-size:15px"><b>' + m(v.jum) + '</b></td></tr></table>' +
-    (v.st === 'bayar' ? '<p><b>PAID</b> ' + e_((v.byr || {}).t) + '</p>' : v.dal ? '<p>Internal invoice. Payment by transfer from clinic account to lab account.</p>' : '<p>Payment within ' + Number(s.terms) + ' days. Please write ' + e_(v.no) + ' in the transfer reference.' + (c.bank ? '<br><b>' + e_(c.bank).replace(/\n/g, '<br>') + '</b>' : '') + '</p>') + '</body></html>';
+/** Logo: staff/bdl-logo.jpg di GitHub. Nak tukar logo, ganti fail tu sahaja. Tak dapat ambil = invois keluar tanpa logo. */
+function invLogo_() {
+  const c = CacheService.getScriptCache(), ada = c.get('logoInv'); if (ada) return ada;
+  try { const r = UrlFetchApp.fetch('https://prosmilekuantan.github.io/staff/bdl-logo.jpg', {muteHttpExceptions: true}); if (r.getResponseCode() !== 200) return ''; const d = 'data:image/jpeg;base64,' + Utilities.base64Encode(r.getContent()); try { c.put('logoInv', d, 21600); } catch (x) {} return d; } catch (e) { return ''; }
+}
+/** "Others · Night guard · 2.0 mm · Upper" → baris 1 jabatan, baris 2 kerja, baris seterusnya model 3D. */
+function invBaris_(sum) {
+  const P = String(sum || '').split(' · ').filter(x => x && !/^No (photos|custom)$/.test(x)), M = P.filter(x => /^3D model /.test(x)), K = P.filter(x => !/^3D model /.test(x)), ada = ['Fixed', 'Removable', 'Ortho', 'Others'].indexOf(K[0]) >= 0;
+  return {dept: ada ? K[0] : '', kerja: K.slice(ada ? 1 : 0).join(', '), model: M[0] || ''};
+}
+const invTk_ = t => { const p = String(t || '').slice(0, 10).split('-'); return p.length === 3 ? Number(p[2]) + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][p[1] - 1] + ' ' + p[0] : t; };
+/** mdl = {kod: harga model}, supaya harga model keluar sebaris dengan model. */
+function invHtml_(v, s, logo, mdl) {
+  const c = s.syarikat || {}, m = n => 'RM ' + rm_(n).toFixed(2), G = 'border-bottom:1px solid #ddd', td = x => '<td valign="top" style="padding:' + x, h = (t, a) => '<th align="' + a + '" style="padding:8px 6px;border-bottom:2px solid #111">' + t + '</th>';
+  const rows = v.baris.map(b => {
+    const x = invBaris_(b.sum), hm = x.model && mdl && Number(mdl[b.kod]) > 0 && Number(mdl[b.kod]) < b.rm ? Number(mdl[b.kod]) : 0, L = [];
+    if (x.dept) L.push([e_(x.dept), '']); if (x.kerja) L.push([e_(x.kerja), m(b.rm - hm)]); if (x.model) L.push([e_(x.model), hm ? m(hm) : '']); if (!x.kerja && L.length) L[0][1] = m(b.rm - hm);
+    L.unshift(['<b>' + e_(b.p) + '</b>', L.length ? '' : m(b.rm)]);
+    return L.map((y, i) => { const p = (i ? '2px' : '10px') + ' 6px ' + (i === L.length - 1 ? '10px;' + G : '2px') + '"'; return '<tr>' + td(p) + '>' + (i ? '&nbsp;' : e_(b.kod || '-')) + '</td>' + td(p) + '>' + y[0] + '</td>' + td(p) + ' align="right">' + (y[1] || '&nbsp;') + '</td></tr>'; }).join('');
+  }).join('') + (v.kurier ? '<tr>' + td('10px 6px;' + G + '"') + '>&nbsp;</td>' + td('10px 6px;' + G + '"') + '>Shipping</td>' + td('10px 6px;' + G + '"') + ' align="right">' + m(v.kurier) + '</td></tr>' : '');
+  return '<html><body style="font-family:Arial,sans-serif;font-size:12px;line-height:1.45;color:#111"><table width="100%"><tr><td valign="top">' + (logo ? '<img src="' + logo + '" width="200"><br>' : '') + '<b style="font-size:' + (logo ? 13 : 20) + 'px">' + e_(c.n || 'Bobby Dental Lab') + '</b>' + (c.reg ? '<br>' + e_(c.reg) : '') + (c.a ? '<br>' + e_(c.a).replace(/\n/g, '<br>') : '') + (c.tel ? '<br>' + e_(c.tel) : '') + '</td><td align="right" valign="top"><div style="font-size:22px;font-weight:bold">INVOICE</div><b style="font-size:14px">' + e_(v.no) + '</b><br>' + e_(invTk_(v.t)) + '</td></tr></table><hr>' +
+    '<p>Bill to: <b>' + e_(v.dal ? 'PROSmile Kuantan' : v.klinik) + '</b><br>Doctor: ' + e_(v.dr) + '</p><table width="100%" cellspacing="0"><tr>' + h('Case', 'left') + h('Patient and work', 'left') + h('Amount', 'right') + '</tr>' + rows + '<tr><td></td><td align="right" style="padding:12px 6px"><b>Total</b></td><td align="right" style="padding:12px 6px;font-size:15px"><b>' + m(v.jum) + '</b></td></tr></table>' +
+    (v.st === 'bayar' ? '<p><b>PAID</b> ' + e_(invTk_((v.byr || {}).t)) + '</p>' : v.dal ? '<p>Internal invoice. Payment by transfer from clinic account to lab account.</p>' : '<p>Payment within ' + Number(s.terms) + ' days.<br>Please write <b>' + e_(v.no) + '</b> in the transfer reference.</p>' + (c.bank ? '<p>Pay to:<br><b>' + e_(c.bank).replace(/\n/g, '<br>') + '</b></p>' : '')) + '</body></html>';
 }
 function invPdf_(me, no) {
   const r = invCari_(no); if (!r || !(me.lab || r.d.email === me.email)) throw new Error('Invois tak dijumpai');
-  return Utilities.base64Encode(Utilities.newBlob(invHtml_(r.d, set_()), 'text/html', no + '.html').getAs('application/pdf').getBytes());
+  const mdl = {}; r.d.baris.forEach(b => { const k = b.kod && /3D model /.test(b.sum) && kesCari_(b.kod); if (k && k.d.model && b.sum.indexOf(k.d.model.teks) >= 0) mdl[b.kod] = k.d.model.rm; });
+  return Utilities.base64Encode(Utilities.newBlob(invHtml_(r.d, set_(), invLogo_(), mdl), 'text/html', no + '.html').getAs('application/pdf').getBytes());
 }
 
 // PUSAT LAB · 7. Klien: senarai klinik luar + Dr luar, had hutang, tutup klinik, tutup lab sementara.
