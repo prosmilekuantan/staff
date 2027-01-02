@@ -121,6 +121,12 @@ PS.bawah = function (x, u) {
   };
   // Pills: sub-menu tab yang dibuka
   const pl = document.getElementById('psPl');
+  // V202: Pusat CS dan Pusat Stok: menu sendiri di kiri (melintang) atau di atas (tegak), sama macam Pusat Lab
+  const sisi = pusat && /^(pcs|pstok)$/.test(window.PS_DIR || '') && PS.tablet(); document.body.classList.toggle('ak-lp', sisi || (document.body.classList.contains('ak-lp') && !pusat)); let sd = document.getElementById('akSide');
+  if (sisi) {
+    if (!sd) { document.body.insertAdjacentHTML('afterbegin', '<aside id="akSide" class="ak-side"></aside>'); sd = document.getElementById('akSide'); }
+    sd.innerHTML = '<div class="ak-lg"><small>PROSMILE KLINIK</small><b>' + E(pusat[0]) + '</b></div><nav style="margin-top:14px">' + pusat[1].map((z, n) => '<a class="ak-m' + (z[0] === PS.at()[1] ? ' on' : '') + '" href="' + E(PS.url(z[1])) + '"><span>' + (n + 1) + '</span><b>' + E(z[0]) + '</b></a>').join('') + (PS.real() === 'owner' ? '<a class="ak-m" href="buang.html#' + PS.page + '"><span>×</span><b>Buang data</b></a>' : '') + '</nav>';
+  } else if (sd && pusat) sd.remove();
   const P = pusat ? pusat[1] : t[3], kini = pusat ? PS.at()[1] : k[1];
   pl.innerHTML = P.length < 2 ? '' : P.map(z => '<a href="' + E(PS.url(z[1])) + '"' + (z[0] === kini ? ' class="on" aria-current="page"' : '') + '><span>' + E(z[0]) + '</span></a>').join('');
 };
@@ -142,9 +148,10 @@ PS.bawah = function (x, u) {
 })();
 
 // V91: Accounting penuh hanya di laptop. Phone (owner & Ruby) = Ringkasan sahaja (staf.html#akaunr).
-// V201: tablet melintang = macam laptop. Phone yang tekan butang Laptop dalam apps.html (psLebar) pun sama.
-PS.tablet = () => Math.min(screen.width, screen.height) >= 600;
+// V202: tablet (tegak atau melintang) = macam laptop. Phone yang tekan butang Laptop dalam apps.html (psLebar) pun sama.
+PS.tablet = () => Math.min(screen.width, screen.height) >= 600 && innerWidth >= 600;   // innerWidth: bingkai phone dalam apps.html kekal versi phone
 PS.lebarPaksa = () => { try { return !!sessionStorage.getItem('psLebar'); } catch (e) { return false; } };
-PS.akHp = () => ['owner', 'manager'].indexOf(PS.win()) >= 0 && (window.matchMedia('(max-width: 899px)').matches || (/Android|iPhone|iPod/.test(navigator.userAgent) && !PS.tablet() && !PS.lebarPaksa()));
-PS.kadLaptop = nama => PS.tablet() && /Android|iPad|Macintosh/.test(navigator.userAgent) && innerHeight > innerWidth ? '<div class="view" data-sempit><div class="card bt"><h2>Pusing tab melintang</h2><div>' + nama + ' perlukan skrin lebar.</div></div></div>' : '<div class="view" data-sempit><div class="card bt"><h2>' + nama + ': buka di laptop</h2><div>Upload CSV, tutup hari dan semakan penuh dibuat di laptop.</div><div>Di phone, tengok status sahaja.</div>' +
+PS.akHp = () => ['owner', 'manager'].indexOf(PS.win()) >= 0 && !PS.lebar1();
+PS.lebar1 = () => PS.tablet() || (innerWidth >= 900 && (PS.lebarPaksa() || !/Android|iPhone|iPod/.test(navigator.userAgent)));
+PS.kadLaptop = nama => '<div class="view" data-sempit><div class="card bt"><h2>' + nama + ': buka di laptop</h2><div>Upload CSV, tutup hari dan semakan penuh dibuat di laptop.</div><div>Di phone, tengok status sahaja.</div>' +
   '<a class="btn gold" style="display:block;text-align:center;margin-top:10px" href="' + (typeof PS.url === 'function' ? PS.url('staf.html#akaunr') : 'staf.html#akaunr') + '">Buka Ringkasan accounting</a></div></div>';

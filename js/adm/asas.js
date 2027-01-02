@@ -7,16 +7,16 @@ const AV2 = {};
 const admBoleh = () => PS.win() === 'owner' || PS.win() === 'manager' || PS.real() === 'manager';
 const admApa = () => { const p = laluan()[0]; return ADM.some(m => m[3] === p) ? p : 'hari'; };
 function admNav() { return ['adm', (ADM.find(m => m[3] === admApa()) || [])[1] || '']; }
-function admMula() { window.addEventListener('hashchange', admLaluan); window.addEventListener('resize', () => { admSisi(); if (document.querySelector('[data-sempit]') && window.innerWidth >= 900) admLaluan(); }); admLaluan(); }
+function admMula() { window.addEventListener('hashchange', admLaluan); window.addEventListener('resize', () => { admSisi(); if (document.querySelector('[data-sempit]') && PS.lebar1()) admLaluan(); }); admLaluan(); }
 async function admLaluan() {
   window.scrollTo(0, 0); admSisi();
   if (!admBoleh()) return page('<div class="view"><div class="card"><b>Admin untuk owner & Manager sahaja.</b></div></div>');
-  if (window.innerWidth < 900) return page(PS.kadLaptop('Admin'));
+  if (!PS.lebar1()) return page(PS.kadLaptop('Admin'));
   page('<div class="view"><div class="empty">Memuatkan…</div></div>');
   try { await AV2[admApa()](); } catch (e) { page('<div class="view"><div class="card"><b>Tak dapat dibuka</b><div class="muted">' + esc(/Fungsi tiada|tidak dikenali|Unknown/i.test(e.message) ? 'Server Pusat belum v70. Paste fail Apps Script baru dan deploy New version.' : e.message) + '</div></div></div>'); }
 }
 function admSisi() {
-  const lp = window.innerWidth >= 900; document.body.classList.toggle('ak-lp', lp); let s = $('akSide'); if (!lp) { if (s) s.remove(); return; }
+  const lp = PS.lebar1(); document.body.classList.toggle('ak-lp', lp); let s = $('akSide'); if (!lp) { if (s) s.remove(); return; }
   if (!s) { document.body.insertAdjacentHTML('afterbegin', '<aside id="akSide" class="ak-side"></aside>'); s = $('akSide'); }
   const k = admApa();
   s.innerHTML = '<div class="ak-lg"><small>PROSMILE</small><b>Pusat Admin</b></div><nav>' + ADM.map(m => '<a class="ak-m' + (k === m[3] ? ' on' : '') + '" href="#' + m[3] + '"><span>' + m[0] + '</span><b>' + esc(m[1]) + '</b><small>' + esc(m[2]) + '</small></a>').join('') +

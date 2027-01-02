@@ -17,10 +17,10 @@ async function next() {
   if (back.indexOf('marketing.html') === 0 && !s.sids.marketing) back = 'staf.html';
   if (back.indexOf('cogs.html') === 0 && !s.sids.cogs) back = 'staf.html';
   if (back.indexOf('quotation.html') === 0 && !s.sids.quotation) back = 'staf.html';
-  if (!s.sids.staf) back = 'lab.html';   // akaun Lab sahaja (Dr klinik luar)
+  if (!s.sids.staf && back.indexOf('apps.html') < 0) back = 'lab.html';   // akaun Lab sahaja (Dr klinik luar)
   if (/^(arahan|employee|gaji|adm|klinik|ledger|akaun)\.html/.test(back) && !s.sids.pusat) back = 'staf.html';
   // Skrin mula: apa app ni boleh buat (sekali sahaja setiap app)
-  if (!localStorage.getItem('psKenal_' + (window.PS_DIR || 'staf')) && !localStorage.getItem('psQr') && String(s.role || '').toUpperCase() !== 'PC' && back.indexOf('app.html') !== 0) { sessionStorage.setItem('psReturn', back); back = 'app.html#mula'; }
+  if (!localStorage.getItem('psKenal_' + (window.PS_DIR || 'staf')) && !localStorage.getItem('psQr') && String(s.role || '').toUpperCase() !== 'PC' && back.indexOf('app.html') !== 0 && back.indexOf('apps.html') < 0) { sessionStorage.setItem('psReturn', back); back = 'app.html#mula'; }
   location.replace(back);
 }
 
@@ -69,7 +69,7 @@ async function onGoogle(resp) {
   localStorage.removeItem('psInfo'); localStorage.removeItem('psWin'); // sidebar ikut akses terbaru
   Sess.set({sids: sids, roles: roles, email: cs.u.email, name: cs.u.name, role: cs.u.role, picture: cs.u.picture || '', pusat: APP_CONFIG.API.pusat});
   localStorage.removeItem('psLoggedOut');
-  sessionStorage.setItem('psOpenAt', Date.now()); // baru login: tak perlu kunci lagi
+  localStorage.setItem('psOpenAt', Date.now()); // baru login: tak perlu kunci lagi
   $('loginMsg').textContent = '';
   next();
 }
@@ -85,6 +85,7 @@ $('unlockBtn').onclick = async () => {
   try { await Lock.unlock(); next(); }
   catch (e) { $('lockMsg').textContent = e.name === 'NotAllowedError' ? 'Dibatalkan. Tekan Buka kunci untuk cuba lagi.' : e.message; }
 };
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Sess.get() && $('scrLock').classList.contains('on') && Lock.isOpen()) next(); });   // dah dibuka dalam tab lain
 function onRelock() { show('scrLock'); $('lockMsg').textContent = 'Dikunci kerana app ditinggalkan. Tukar masa di Setting app.'; }
 
 // ---------- Install + mula ----------

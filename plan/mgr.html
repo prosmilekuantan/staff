@@ -29,7 +29,7 @@ a,button{display:block;width:100%;margin-top:12px;min-height:50px;border:0;borde
   try { localStorage.setItem('psApp', 'mgr'); } catch (e) {}
   if (app && s) try { localStorage.setItem('psWin', 'manager'); } catch (e) {}   // V62: buka terus window Admin
   if (!app && !window.PS_DIR) { location.replace('admin/mgr.html' + location.hash); return; }   // V64: install dari folder app sendiri
-  if (app) { const lp = innerWidth >= 900 && (Math.min(screen.width, screen.height) >= 600 || !/Mobi|Android/i.test(navigator.userAgent)); if (!s && lp) sessionStorage.setItem('psReturn', 'adm.html#hari'); location.replace(s ? (lp ? 'adm.html#hari' : 'staf.html#utama') : 'index.html'); return; }   // V102: laptop terus ke Admin (Accounting: klik kanan ikon › Accounting)
+  if (app) { const lp = innerWidth >= 600 && Math.min(screen.width, screen.height) >= 600; if (!s && lp) sessionStorage.setItem('psReturn', 'adm.html#hari'); location.replace(s ? (lp ? 'adm.html#hari' : 'staf.html#utama') : 'index.html'); return; }   // V102: laptop terus ke Admin (Accounting: klik kanan ikon › Accounting)
   if (/iPhone|iPad/.test(navigator.userAgent)) document.getElementById('ios').hidden = false;
   let ev = null; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; document.getElementById('ins').hidden = false; });
   document.getElementById('ins').onclick = async () => { if (!ev) return; ev.prompt(); await ev.userChoice; ev = null; document.getElementById('ins').hidden = true; document.getElementById('m').textContent = 'Siap. Buka ikon Pusat Admin di home screen.'; };

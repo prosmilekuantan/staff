@@ -59,7 +59,7 @@ PS.logout = async function () {
     if (n) { await Promise.race([apiPost('lab', {action: 'notiSimpan', args: [n.toJSON(), {}, ''], sid: s.sids.lab}), new Promise(ok => setTimeout(ok, 4000))]).catch(() => {}); await n.unsubscribe(); }
   } catch (e) {}
   if (s) await Promise.all(Object.keys(s.sids).map(m => apiPost(m, {action: 'logout', sid: s.sids[m]}).catch(() => {})));
-  Sess.clear(); ['psInfo', 'psWin', 'psNoti', 'psLatih', 'psLatihDB'].forEach(k => localStorage.removeItem(k));
+  Sess.clear(); ['psInfo', 'psWin', 'psNoti', 'psLatih', 'psLatihDB', 'psOpenAt'].forEach(k => localStorage.removeItem(k));
   sessionStorage.removeItem('psPt'); sessionStorage.removeItem('psNoti');
   localStorage.setItem('psLoggedOut', '1'); location.replace(PS.base || './');
 };

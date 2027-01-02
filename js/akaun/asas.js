@@ -36,7 +36,7 @@ const AK_MENU = [['1', 'Daily sale', 'duit masuk', 'sale'], ['2', 'Pending terim
   ['4', 'Gaji', 'Dr · staf', 'gaji', [['gaji', 'Tutup bulan'], ['gajidr', 'Gaji Dr harian'], ['bb', 'Braces patient (BB)']]], ['5', 'Ledger bulanan', 'laporan', 'ledger'], ['6', 'Laporan tahunan', 'arkib', 'tahun'], ['7', 'Analisa', 'graf · banding', 'analisa'], ['8', 'Kalendar', 'status · FYE', 'kalendar'], ['9', 'Setting', 'kadar · Dr', 'setting']];
 const AK_LAB = [['1', 'Billing', 'invois luar & BDL'], ['2', 'Pending terima', 'klien belum bayar'], ['3', 'Expenses', 'bahan, courier'], ['4', 'Gaji lab', 'komisen'], ['5', 'Ledger bulanan', '0244'], ['6', 'Laporan tahunan', 'arkib'], ['7', 'Setting', 'harga · terma']];
 function akSisi() {
-  const lp = akUrus() && !(PS.akHp && PS.akHp()) && window.innerWidth >= 900;
+  const lp = akUrus() && !PS.akHp();
   document.body.classList.toggle('ak-lp', lp); document.body.classList.toggle('ak-lab', lp && AK_BIZ() === 'lab'); let s = $('akSide'); if (!lp) { if (s) s.remove(); return; }
   if (!s) { document.body.insertAdjacentHTML('afterbegin', '<aside id="akSide" class="ak-side"></aside>'); s = $('akSide'); }
   const biz = AK_BIZ(), h = location.hash.slice(1), k = h.split('/')[0] || 'sale';

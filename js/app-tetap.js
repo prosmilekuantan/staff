@@ -32,7 +32,7 @@
       kadNoti() + '<section class="at-k"><h2>' + t('Apa app ni boleh buat', 'What this app does') + '</h2><p>' + E(A.siapa) + '</p>' + LL + '</section></main>';
     $.querySelector('.at-h button').onclick = () => { if (history.length > 1 && document.referrer.indexOf(location.origin) === 0) history.back(); else location.replace(A.url); };
     const l = $.querySelector('[data-l]'); if (l) l.onchange = async () => {
-      try { if (l.checked) { await Lock.setup(s.email); localStorage.setItem('psLockAsked', '1'); } else { await Lock.unlock(); Lock.remove(); sessionStorage.setItem('psOpenAt', Date.now()); } } catch (e) {}   // buang kunci pun perlu cap jari
+      try { if (l.checked) { await Lock.setup(s.email); localStorage.setItem('psLockAsked', '1'); } else { await Lock.unlock(); Lock.remove(); localStorage.setItem('psOpenAt', Date.now()); } } catch (e) {}   // buang kunci pun perlu cap jari
       lukis();
     };
     const m2 = $.querySelector('[data-m]'); if (m2) m2.onchange = () => { localStorage.setItem('psLockMin', m2.value); };

@@ -11,13 +11,13 @@ const Lock = {
     try { return !!(window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); }
     catch (e) { return false; }
   },
-  // Sudah dibuka dalam sesi app ini & belum tinggal lama?
+  // V202: dibuka sekali = terbuka untuk semua tab dan semua pusat dalam peranti ni, sampai ditinggalkan lebih lama daripada pilihan.
   isOpen() {
     if (!this.has()) return true;
-    const t = Number(sessionStorage.getItem('psOpenAt') || 0);
+    const t = Number(localStorage.getItem('psOpenAt') || 0);
     return t && Date.now() - t < RELOCK_MS();
   },
-  touch() { if (sessionStorage.getItem('psOpenAt')) sessionStorage.setItem('psOpenAt', Date.now()); },
+  touch() { if (this.isOpen() && localStorage.getItem('psOpenAt')) localStorage.setItem('psOpenAt', Date.now()); },
   async setup(email) {
     const c = await navigator.credentials.create({publicKey: {
       challenge: this.rnd(32), rp: {name: 'PROSmile Staf'},
@@ -27,7 +27,7 @@ const Lock = {
       timeout: 60000
     }});
     localStorage.setItem('psCred', this.b64u(c.rawId));
-    sessionStorage.setItem('psOpenAt', Date.now());
+    localStorage.setItem('psOpenAt', Date.now());
   },
   async unlock() {
     const a = await navigator.credentials.get({publicKey: {
@@ -36,9 +36,9 @@ const Lock = {
       userVerification: 'required', timeout: 60000
     }});
     if (!(new Uint8Array(a.response.authenticatorData)[32] & 0x04)) throw new Error('Tidak disahkan');
-    sessionStorage.setItem('psOpenAt', Date.now());
+    localStorage.setItem('psOpenAt', Date.now());
   },
-  remove() { localStorage.removeItem('psCred'); sessionStorage.removeItem('psOpenAt'); }
+  remove() { localStorage.removeItem('psCred'); localStorage.removeItem('psOpenAt'); }
 };
 // Kira masa: selagi app dibuka dan digunakan, kunci tak datang.
 setInterval(() => { if (document.visibilityState === 'visible') Lock.touch(); }, 15000);

@@ -1,0 +1,11 @@
+/* Menu pusat (Accounting, Admin, CS, Stok). Melintang: sidebar kiri. Tegak: menu di atas, macam Pusat Lab. */
+body.ak-lp #psBot,body.ak-lp #psPl,body.ak-lp #psSide{display:none!important}body.ak-lp{padding-left:250px!important;padding-bottom:0!important}body.ak-lp .ps-top{left:250px!important}body.ak-lp .v2t{visibility:hidden}
+.ak-side{position:fixed;left:0;top:0;bottom:0;width:250px;background:#111;color:#ddd;z-index:60;display:flex;flex-direction:column;padding:18px 12px;box-sizing:border-box;overflow-y:auto}
+.ak-lg small{display:block;color:#d4af37;font-size:11px;font-weight:900;letter-spacing:.1em}.ak-lg b{font-size:21px;color:#fff}
+.ak-sw{display:flex;background:#222;border-radius:12px;padding:3px;margin:14px 0}.ak-sw button{flex:1;border:0;background:transparent;color:#aaa;font-weight:900;padding:8px;border-radius:9px;cursor:pointer}.ak-sw button.on{background:#d4af37;color:#111}
+.ak-side nav{display:flex;flex-direction:column;gap:3px;flex:1}.ak-m{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:6px;padding:10px;border-radius:12px;color:#ddd;text-decoration:none;cursor:pointer}.ak-m span{width:22px;height:22px;border-radius:99px;background:#333;color:#aaa;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center}.ak-m b{font-size:14px}.ak-m small{font-size:10.5px;color:#888}
+.ak-m.on{background:#d4af37;color:#111}.ak-m.on span{background:#111;color:#d4af37}.ak-m.on small{color:#111}.ak-s{display:block;padding:7px 10px 7px 44px;border-radius:9px;color:#bbb;text-decoration:none;font-size:13px;font-weight:700}.ak-s.on{background:#d4af37;color:#111}
+.ak-ft{font-size:11px;color:#777;padding:8px}
+@media(max-width:899px){body.ak-lp{padding-left:0!important;position:relative}body.ak-lp .ps-top{position:absolute!important;left:auto!important;right:0;top:4px!important;width:auto;background:none!important;z-index:61!important}
+.ak-side{position:static;width:auto;padding:16px 14px 14px;overflow:visible}.ak-sw{max-width:280px;margin:12px 0}.ak-lg+nav{margin-top:12px}.ak-side nav{flex-flow:row wrap;gap:4px}.ak-m{display:flex;min-height:42px;padding:0 13px;box-sizing:border-box}.ak-m span,.ak-m small,.ak-ft{display:none}
+.ak-s{display:flex;align-items:center;min-height:42px;box-sizing:border-box;padding:0 13px;background:#242424}.ak-s.on{background:#d4af37}}
