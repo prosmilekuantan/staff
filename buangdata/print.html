@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><script>window.PS_DIR="buangdata";window.PS_HOME="buang.html?app=1";</script><script src="../js/pasang.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BDL Print Station</title>
+<link rel="icon" href="../icon-lab-192.png">
+<style>
+body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#f4f4f4;color:#111}
+.top{background:#111;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
+.top b{font-size:18px}.top small{color:#d4af37;font-weight:800;letter-spacing:.1em}
+.wrap{max-width:760px;margin:18px auto;padding:0 14px}
+.card{background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.st{font-weight:800}.ok{color:#166534}.err{color:#b91c1c}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #eee;font-size:14px}
+button{min-height:38px;padding:0 14px;border:0;border-radius:10px;background:#111;color:#d4af37;font-weight:800;cursor:pointer}
+</style>
+<script src="../js/config.js"></script><script src="../js/api.js"></script><script src="../js/lock.js"></script><script src="../js/lab/api-lab.js"></script><script src="../js/qrgen.js"></script><script src="../js/lab/label-lukis.js"></script>
+<script>
+if (!Sess.get() || !Lock.isOpen()) { sessionStorage.setItem('psReturn', 'print.html'); location.replace('./'); }
+function onRelock() { sessionStorage.setItem('psReturn', 'print.html'); location.replace('./'); }
+</script>
+</head><body>
+<div class="top"><div><small>BDL</small><br><b>Print Station</b></div><div id="jam" style="font-size:13px;color:#ccc"></div></div>
+<div class="wrap">
+  <div class="card"><div class="st" id="st">Starting…</div>
+    <div style="font-size:13px;color:#555;margin-top:6px;line-height:1.5">Leave this tab open on the lab PC (XP-80 receipt printer, 80 mm).<br>When a staff taps <b>Accept job</b>, the job ticket prints here by itself.<br>Labels are printed from <b>Pusat Lab › Labels</b>.<br>Want to change the ticket? The owner edits it in <b>Pusat Lab › Labels › Job ticket</b>. <a href="pusat-lab.html#tiket" target="_blank" rel="noopener">Go to Job ticket</a><br>No print dialog? Start Chrome with <code>--kiosk-printing</code> and set the XP-80 as the default printer.</div>
+    <div style="margin-top:10px;display:flex;gap:8px"><button id="cuba">Print test ticket</button><button id="kini" style="background:#eee;color:#111">Check now</button></div></div>
+  <div class="card"><b>Recent tickets</b><div id="senarai"></div></div>
+</div>
+<script>
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+let sibuk = false, dah = JSON.parse(localStorage.getItem('psPrintDah') || '[]'), terkini = [];
+/** Design tiket dari Pusat Lab › Labels › Job ticket. Dibaca semula sebelum print, jadi design baru terus dipakai. */
+const muatDesign = () => LBL.baca((f, ...a) => psApi(labMod(), f, a)).catch(() => {});
+const cetak = k => LBL.cetak('tix', [LBL.isi(k)]);
+function senarai() { document.getElementById('senarai').innerHTML = terkini.length ? terkini.map(k => '<div class="row"><span><b>' + esc(k.kod) + '</b> · ' + esc(k.p) + ' · ' + esc(k.dept) + '</span><button data-k="' + esc(k.kod) + '">Reprint</button></div>').join('') : '<div style="font-size:13px;color:#777;padding:8px 0">No tickets yet.</div>';
+  document.querySelectorAll('[data-k]').forEach(b => b.onclick = async () => { await muatDesign(); cetak(terkini.find(k => k.kod === b.dataset.k)); }); }
+async function semak() {
+  if (sibuk) return; sibuk = true; const st = document.getElementById('st');
+  try {
+    const d = await psApi(labMod(), 'labMuat', []);
+    if (!d.me.lab) { st.innerHTML = '<span class="err">This account is not lab staff / owner. Log in with a lab account.</span>'; return; }
+    terkini = d.kes.filter(k => k.st !== 'in' && k.st !== 'plan' && k.team).slice(0, 15);
+    const Q = d.kes.filter(k => k.tiket === 'queue' && dah.indexOf(k.kod) < 0); if (Q.length) await muatDesign();
+    for (const k of Q) { await cetak(k); dah.push(k.kod); localStorage.setItem('psPrintDah', JSON.stringify(dah.slice(-300))); try { await psApi(labMod(), 'labSimpan', [{ kes: [Object.assign({}, k, { tiket: 'printed' })] }]); } catch (e) {} }
+    st.innerHTML = '<span class="ok">● Running</span> · last check ' + new Date().toLocaleTimeString('en-MY') + (Q.length ? ' · printed ' + Q.length : '');
+    senarai();
+  } catch (e) { st.innerHTML = '<span class="err">Cannot reach the server: ' + esc(e.message) + '</span> · retrying'; }
+  finally { sibuk = false; }
+}
+document.getElementById('cuba').onclick = async () => { await muatDesign(); cetak({ kod: 'L0000', p: 'Test Patient', i: '1234', dr: 'Dr Test', klinik: 'PROSmile', dept: 'Fixed', sum: 'Crown 36 · Zirconia · A2', due: 'today', urg: true, team: { D: 'Daus' } }); };
+document.getElementById('kini').onclick = semak;
+setInterval(() => { document.getElementById('jam').textContent = new Date().toLocaleString('en-MY'); }, 1000);
+semak(); setInterval(semak, 20000);
+</script>
+</body></html>

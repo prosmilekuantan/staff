@@ -24,6 +24,11 @@ APPS = {  # folder: (launcher di root, manifest asal, ikon, nama di skrin login)
     'admin': ('mgr.html', 'manifest-mgr.json', 'mgr', 'Pusat <span>Admin</span>'),
     'akaun': ('akn.html', 'manifest-akn.json', 'akn', 'Pusat <span>Accounting</span>'),   # V105: Accounting install sendiri
     'bdl': ('lab.html', 'manifest-lab.json', 'lab', 'Pusat <span>Lab</span>'),   # Pusat Lab: owner lab + staf lab
+    # V201: pusat tanpa launcher. Folder sendiri supaya logo, skrin kunci dan skop bukan PROSmile Staf.
+    'pcs': ('cs.html', 'manifest-cs.json', 'cs', 'Pusat <span>CS</span>'),
+    'pstok': ('stock.html', 'manifest-stok.json', 'stok', 'Pusat <span>Stok</span>'),
+    'pekerja': ('employee.html', 'manifest-emp.json', 'emp', 'Employee'),
+    'buangdata': ('buang.html', 'manifest-buang.json', 'buang', 'Buang <span>data</span>'),
     'bdldr': ('lab.html', 'manifest-bdldr.json', 'bdldr', 'BDL <span>Dr</span>'),   # BDL Dr: semua Dr (PROSmile + luar) hantar kes
 }
 PAGES = sorted(f for f in os.listdir(ROOT) if f.endswith('.html'))
@@ -51,7 +56,7 @@ def ubah(html, folder, launcher):
 
 def manifest(asal, launcher):
     m = json.load(open(os.path.join(ROOT, asal)))
-    m['id'] = './'
+    m['id'] = m['id'] if m['id'].startswith('/staff/') else './'   # app lama kekal './' (jangan tukar: app yang dah di-install ikut id ni)
     m['start_url'] = './' + launcher + '?app=1'
     m['scope'] = './'
     for i in m.get('icons', []):

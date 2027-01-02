@@ -36,7 +36,7 @@ const AK_MENU = [['1', 'Daily sale', 'duit masuk', 'sale'], ['2', 'Pending terim
   ['4', 'Gaji', 'Dr · staf', 'gaji', [['gaji', 'Tutup bulan'], ['gajidr', 'Gaji Dr harian'], ['bb', 'Braces patient (BB)']]], ['5', 'Ledger bulanan', 'laporan', 'ledger'], ['6', 'Laporan tahunan', 'arkib', 'tahun'], ['7', 'Analisa', 'graf · banding', 'analisa'], ['8', 'Kalendar', 'status · FYE', 'kalendar'], ['9', 'Setting', 'kadar · Dr', 'setting']];
 const AK_LAB = [['1', 'Billing', 'invois luar & BDL'], ['2', 'Pending terima', 'klien belum bayar'], ['3', 'Expenses', 'bahan, courier'], ['4', 'Gaji lab', 'komisen'], ['5', 'Ledger bulanan', '0244'], ['6', 'Laporan tahunan', 'arkib'], ['7', 'Setting', 'harga · terma']];
 function akSisi() {
-  const lp = akUrus() && !(PS.akHp && PS.akHp()) && window.innerWidth >= 1000;
+  const lp = akUrus() && !(PS.akHp && PS.akHp()) && window.innerWidth >= 900;
   document.body.classList.toggle('ak-lp', lp); document.body.classList.toggle('ak-lab', lp && AK_BIZ() === 'lab'); let s = $('akSide'); if (!lp) { if (s) s.remove(); return; }
   if (!s) { document.body.insertAdjacentHTML('afterbegin', '<aside id="akSide" class="ak-side"></aside>'); s = $('akSide'); }
   const biz = AK_BIZ(), h = location.hash.slice(1), k = h.split('/')[0] || 'sale';
@@ -49,4 +49,4 @@ function akSisi() {
   s.querySelectorAll('[data-lab]').forEach(b => b.onclick = () => akLab(b.dataset.lab));
 }
 function akLab(n) { LB.menu = n; if (lbAda() && (n === 'Billing' || n === 'Pending terima')) return lbHalaman(n); page('<div class="view gj ds"><section class="card ds-s ds-bdl"><small class="muted"><b>BOBBY DENTAL LAB · AKAUN 0244</b></small><h1 class="h1">' + esc(n) + '</h1><div>Menu Lab dah ada. Isi setiap page akan disalin dari Klinik bila Klinik dah final, dengan susunan yang sama: upload di atas, senarai di bawah, langkah pada setiap row.</div></section></div>'); }
-window.addEventListener('hashchange', () => akSisi()); window.addEventListener('resize', () => akSisi());
+window.addEventListener('hashchange', () => akSisi()); window.addEventListener('resize', () => { akSisi(); if (document.querySelector('[data-sempit]') && !PS.akHp()) akLaluan(); });

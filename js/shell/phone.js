@@ -93,8 +93,8 @@ PS.PUSAT = {
   stock: x => ['Pusat Stok', [['Inventory', 'stock.html#inv']].concat(x.stock.buy || PS.real() === 'owner' ? [['Buying List', 'stock.html#buy']] : [], x.stock.bought || PS.real() === 'owner' ? [['Bought List', 'stock.html#bought']] : [], x.stock.rcv || PS.real() === 'owner' ? [['Receival', 'stock.html#rcv']] : [], x.stock.set || PS.real() === 'owner' ? [['Setting', 'stock.html#set']] : [])]
 };
 PS.bawah = function (x, u) {
-  const E = PS.esc, w = PS.win(), T = PS.TAB(w, x), k = PS.tabKini(T, w), t = k[0], pusat = PS.PUSAT[PS.page] && PS.PUSAT[PS.page](x),
-    sendiri = pusat && PS.real() === 'owner' && !window.PS_DIR;   // owner buka pusat terus dari senarai app: tiada menu bawah app Owner
+  const E = PS.esc, w = /^(admin|akaun)$/.test(window.PS_DIR || '') ? 'manager' : PS.win(), T = PS.TAB(w, x), k = PS.tabKini(T, w), t = k[0], pusat = window.PS_DIR === 'pekerja' ? ['Employee', []] : PS.PUSAT[PS.page] && PS.PUSAT[PS.page](x),
+    sendiri = pusat && (PS.real() === 'owner' && !window.PS_DIR || /^(pcs|pstok|pekerja)$/.test(window.PS_DIR || ''));   // owner buka pusat terus dari senarai app: tiada menu bawah app Owner
   document.body.classList.add('v2');
   let nav = document.getElementById('psBot');
   if (!nav) { document.body.insertAdjacentHTML('beforeend', '<nav id="psBot" class="ps-bot" aria-label="Menu utama"></nav>'); nav = document.getElementById('psBot'); }
@@ -142,6 +142,9 @@ PS.bawah = function (x, u) {
 })();
 
 // V91: Accounting penuh hanya di laptop. Phone (owner & Ruby) = Ringkasan sahaja (staf.html#akaunr).
-PS.akHp = () => ['owner', 'manager'].indexOf(PS.win()) >= 0 && (window.matchMedia('(max-width: 899px)').matches || /Android|iPhone|iPod/.test(navigator.userAgent));
-PS.kadLaptop = nama => '<div class="view"><div class="card bt"><h2>' + nama + ': buka di laptop</h2><div>Upload CSV, tutup hari dan semakan penuh dibuat di laptop.</div><div>Di phone, tengok status sahaja.</div>' +
+// V201: tablet melintang = macam laptop. Phone yang tekan butang Laptop dalam apps.html (psLebar) pun sama.
+PS.tablet = () => Math.min(screen.width, screen.height) >= 600;
+PS.lebarPaksa = () => { try { return !!sessionStorage.getItem('psLebar'); } catch (e) { return false; } };
+PS.akHp = () => ['owner', 'manager'].indexOf(PS.win()) >= 0 && (window.matchMedia('(max-width: 899px)').matches || (/Android|iPhone|iPod/.test(navigator.userAgent) && !PS.tablet() && !PS.lebarPaksa()));
+PS.kadLaptop = nama => PS.tablet() && /Android|iPad|Macintosh/.test(navigator.userAgent) && innerHeight > innerWidth ? '<div class="view" data-sempit><div class="card bt"><h2>Pusing tab melintang</h2><div>' + nama + ' perlukan skrin lebar.</div></div></div>' : '<div class="view" data-sempit><div class="card bt"><h2>' + nama + ': buka di laptop</h2><div>Upload CSV, tutup hari dan semakan penuh dibuat di laptop.</div><div>Di phone, tengok status sahaja.</div>' +
   '<a class="btn gold" style="display:block;text-align:center;margin-top:10px" href="' + (typeof PS.url === 'function' ? PS.url('staf.html#akaunr') : 'staf.html#akaunr') + '">Buka Ringkasan accounting</a></div></div>';

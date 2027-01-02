@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><script>window.PS_DIR="pstok";window.PS_HOME="stock.html?app=1";</script><script src="../js/pasang.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BDL Planner</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="../apple-touch-icon-planner.png">
+<link rel="icon" href="../icon-planner-192.png">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BDL Planner">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap">
+<style>
+html,body{margin:0;background:#f4f4f4}body{font-family:Inter,system-ui,-apple-system,sans-serif;color:#111}
+button,input,select,textarea{font-family:inherit}button{cursor:pointer}
+#lab{min-height:100vh}
+.lbmsg{max-width:380px;margin:60px 14px;padding:22px;background:#fff;border-radius:18px;text-align:center}
+.lbmsg b{font-size:18px}.lbmsg p{color:#555;font-size:14px;line-height:1.5}
+.lbmsg a,.lbmsg button{display:block;width:100%;margin-top:10px;min-height:46px;line-height:46px;border:0;border-radius:12px;background:#111;color:#d4af37;font:800 15px Inter,system-ui,sans-serif;text-decoration:none;line-height:46px;box-sizing:border-box}
+#ins{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+#ins[hidden]{display:none}
+#ins>div{background:#fff;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:22px 20px 28px;text-align:center}
+#ins img{width:84px;height:84px;border-radius:20px}#ins b{display:block;font-size:19px;margin:10px 0 4px}#ins p{color:#444;font-size:14px;line-height:1.5;margin:6px 0}
+#ins button{display:block;width:100%;margin-top:10px;min-height:48px;border:0;border-radius:12px;font:800 15px Inter,system-ui,sans-serif}
+</style>
+<script>if (!window.PS_DIR && !/[?&]app=1/.test(location.search) && !matchMedia('(display-mode: standalone)').matches && !navigator.standalone) location.replace('plan/planner.html');</script>
+<script src="../js/config.js"></script><script src="../js/api.js"></script><script src="../js/lock.js"></script>
+<script>
+if (localStorage.getItem('psLabLatih') !== '1' && !(typeof psLatihOn === 'function' && psLatihOn())) {
+  if (Sess.get() && (!Sess.get().sids.staf || (APP_CONFIG.API.pusat && Sess.get().pusat !== APP_CONFIG.API.pusat))) Sess.clear();
+  if (!Sess.get() || !Lock.isOpen()) { sessionStorage.setItem('psReturn', 'planner.html' + location.search + location.hash); location.replace('./'); }
+}
+function onRelock() { sessionStorage.setItem('psReturn', 'planner.html' + location.search + location.hash); location.replace('./'); }
+try { localStorage.setItem('psApp', 'planner'); } catch (e) {}
+</script>
+</head>
+<body>
+<div id="lab"><div class="lbmsg"><b>BDL Planner</b><p>Loading…</p></div></div>
+<div id="ins" hidden><div>
+  <img src="../icon-planner-192.png" alt="BDL Planner">
+  <b>Install BDL Planner</b>
+  <p>Put the Planner app on your home screen so it opens in one tap.</p>
+  <p id="insIos" hidden>iPhone: tap the Share button, then <b style="display:inline;font-size:14px">Add to Home Screen</b>.</p>
+  <button id="insGo" style="background:#d4af37" hidden>Install app</button>
+  <button id="insNo" style="background:#eee">Continue in browser</button>
+</div></div>
+<script src="../js/lab/api-lab.js"></script><script src="../js/lab/inv-satu.js"></script><script src="../js/lab/dc.js"></script>
+<script src="../js/lab/planner.js"></script>
+<script>window.LAB_FORCE = 'plan';</script>
+<script src="../js/lab/inv-app.js"></script><script src="../js/lab/foto.js"></script><script src="../js/lab/planview.js"></script><script src="../js/lab/ipr.js"></script><script src="../js/lab/live.js"></script>
+<script>
+(function () {
+  const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const ins = document.getElementById('ins');
+  if (!app && (!localStorage.getItem('psLabInsNo') || /[?&]pasang=1/.test(location.search))) {
+    let ev = null; ins.hidden = false;
+    if (/iPhone|iPad/.test(navigator.userAgent)) document.getElementById('insIos').hidden = false;
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; document.getElementById('insGo').hidden = false; });
+    document.getElementById('insGo').onclick = async () => { if (!ev) return; ev.prompt(); await ev.userChoice; ins.hidden = true; };
+    document.getElementById('insNo').onclick = () => { localStorage.setItem('psLabInsNo', '1'); ins.hidden = true; };
+  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});
+  labMula();
+})();
+</script>
+</body></html>
