@@ -33,7 +33,7 @@ const dlmLoc = it => S.loc === 'Semua' || locOf(it) === S.loc;
 const locBaru = () => S.loc === 'Semua' ? myLocs()[0] : S.loc;   // item baru masa 'Semua': lokasi pertama (boleh tukar dalam edit item)
 function locSelect(id, cur) { if (cur === 'Semua') cur = myLocs()[0]; return '<select id="' + id + '">' + myLocs().map(l => '<option ' + (l === cur ? 'selected' : '') + '>' + l + '</option>').join('') + '</select>'; }
 function itemsLoc() { return S.data.items.filter(dlmLoc); }
-function item(id) { const x = S.data.items.find(i => i.ID === id), z = x ? null : S.data.buy.find(b => b.ItemID === id && b.NamaLain); return x || (z && { Nama: z.NamaLain, Kategori: 'Bukan stok', Unit: '', Lokasi: S.loc === 'Semua' ? '' : S.loc }) || { Nama: '(item dipadam)', Kategori: '', Unit: '', Lokasi: S.loc }; }
+function item(id) { const x = S.data.items.find(i => i.ID === id), z = x ? null : S.data.buy.find(b => b.ItemID === id && b.NamaLain); return x || (z && { ID: id, Nama: z.NamaLain, Kategori: z.Jenis === 'Aset' ? 'Aset' : 'Bukan stok', KatLain: z.KatLain || '', Unit: '', Lokasi: S.loc === 'Semua' ? '' : S.loc }) || { Nama: '(item dipadam)', Kategori: '', Unit: '', Lokasi: S.loc }; }
 function buyLoc() { return S.data.buy.filter(b => dlmLoc(item(b.ItemID))); }
 function sellersOf(id) { return S.data.sellers.filter(s => s.ItemID === id && s.Mati !== true); }   // seller 'tak boleh beli' tak keluar di mana-mana
 function favOf(id) { const a = sellersOf(id), g = a.filter(s => !habis(s)), l = g.length ? g : a; return l.find(s => s.Fav === true) || (g.length ? susunSeller(g)[0] : a[0]); }   // favourite habis stok: terus guna seller seterusnya
@@ -67,19 +67,19 @@ function thumb(it) {
   return it && it.Gambar ? '<img class="th" src="' + img(it.Gambar, 160) + '" alt="" loading="lazy" onclick="event.stopPropagation();zoom(\'' + esc(it.Gambar) + '\')">' : '';
 }
 function zoom(id) { dlg('<img class="big" src="' + img(id, 1000) + '" alt="" onclick="closeDlg()"><button class="btn ghost" onclick="closeDlg()">Tutup</button>'); }
-// Pilih gambar → kecilkan dalam browser (sisi panjang 800px, JPEG ~0.7, sasaran ≤150KB)
-function pickPhoto(inp, key) {
-  const f = inp.files[0]; if (!f) return;
+// Pilih gambar → kecilkan dalam browser (JPEG ~0.7, sasaran ≤ kb), kemudian siap({name, mime, data, preview})
+function pickPhoto(inp, key) { kecilGambar(inp.files[0], 800, 150, o => { S.photo[key] = o; rerender(); }); }
+function kecilGambar(f, sisi, kb, siap) {
+  if (!f) return;
   const url = URL.createObjectURL(f), im = new Image();
   im.onload = () => {
-    const r = Math.min(1, 800 / Math.max(im.naturalWidth, im.naturalHeight));
+    const r = Math.min(1, sisi / Math.max(im.naturalWidth, im.naturalHeight));
     const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * r); c.height = Math.round(im.naturalHeight * r);
     const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
     let q = 0.7, d = c.toDataURL('image/jpeg', q);
-    while (d.length * 0.75 > 150 * 1024 && q > 0.35) { q -= 0.1; d = c.toDataURL('image/jpeg', q); }
+    while (d.length * 0.75 > kb * 1024 && q > 0.35) { q -= 0.1; d = c.toDataURL('image/jpeg', q); }
     URL.revokeObjectURL(url);
-    S.photo[key] = { name: 'item.jpg', mime: 'image/jpeg', data: d.split(',')[1], preview: d };
-    rerender();
+    siap({ name: 'gambar.jpg', mime: 'image/jpeg', data: d.split(',')[1], preview: d });
   };
   im.onerror = () => { URL.revokeObjectURL(url); toast('Gambar tak dapat dibaca. Cuba gambar lain.', true); };
   im.src = url;
@@ -150,7 +150,7 @@ function renderSummary() {
     '<div style="font-size:24px;font-weight:700;color:' + col + '">' + n + '</div><div class="small muted"><b>' + label + '</b></div></button>';
   return '<div class="bar" style="gap:12px">' + card(fresh, 'Request baru hari ni', "go('buy','list')", '#111111') +
     card(low, '⚠️ Perlu restock (belum request)', "go('inv',null,true)", '#B91C1C') +
-    card(wait, '🚚 Dah bayar, menunggu barang', "go('buy','rcv')", '#92400E') +
+    card(wait, '🚚 Dah bayar, menunggu barang', "go('rcv')", '#92400E') +
     card(noSel, 'Dalam Buying List, belum ada seller', "go('buy','list')", '#991B1B') + '</div>';
 }
 
@@ -160,7 +160,9 @@ function render() {
     .map(l => '<button class="' + (S.loc === l ? 'pill-on' : 'muted-w') + '" style="border:0;' + (S.loc === l ? '' : 'background:transparent') + '" onclick="S.loc=\'' + l + '\';S.isel={};S.bsel={};S.rsel={};S.picked={};render()">' + l + '</button>').join('');
   const t = [];
   if (can('view')) t.push(['inv', 'Inventory']);
-  if (can('view') || can('viewBuy') || can('checkout') || can('receive')) t.push(['buy', 'Buying List · ' + buyLoc().filter(b => b.Status === 'Pending').length]);
+  if (can('view') || can('viewBuy') || can('checkout') || can('receive')) t.push(['buy', 'Buying List · ' + buyLoc().filter(b => b.Status === 'Pending' && b.Semak !== 'ada').length]);
+  if (can('checkout')) t.push(['bought', 'Bought List · ' + buyLoc().filter(b => b.Status === 'Pending' && b.Semak === 'ada').length]);
+  if (can('receive') || can('checkout')) t.push(['rcv', 'Receival · ' + buyLoc().filter(b => b.Status === 'Dibayar').length]);
   if (can('editItem')) t.push(['set', 'Setting']);
   if (!t.some(x => x[0] === S.tab)) S.tab = t[0] ? t[0][0] : 'inv';
   document.getElementById('tabs').innerHTML = t.map(x => '<button class="' + (S.tab === x[0] ? 'on' : '') + '" onclick="S.tab=\'' + x[0] + '\';render()">' + x[1] + '</button>').join('');
@@ -170,5 +172,7 @@ function render() {
   const v = document.getElementById('view'), sub = document.getElementById('subtitle');
   if (S.tab === 'inv') { sub.textContent = itemsLoc().length + ' item dalam inventory ' + S.loc; v.innerHTML = renderInventory(); }
   if (S.tab === 'buy') { sub.textContent = 'Buying List ' + S.loc + ' · ' + S.data.month; v.innerHTML = renderBuying(); }
+  if (S.tab === 'bought') { sub.textContent = 'Apa yang betul-betul dibeli'; v.innerHTML = boughtView(); }
+  if (S.tab === 'rcv') { sub.textContent = 'Apa yang betul-betul sampai'; v.innerHTML = receiveView(); }
   if (S.tab === 'set') { sub.textContent = S.me.role === 'Owner' ? 'Owner: akses penuh' : 'Edit item'; v.innerHTML = renderSetting(); }
 }

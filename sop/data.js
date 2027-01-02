@@ -9,8 +9,8 @@ const PANDUAN = [
   { tajuk: 'Tambah Dr baru (owner)', ringkas: 'Google Cloud, Employee, mesej WhatsApp untuk Dr, padankan gaji, dan tutup akaun bila Dr berhenti. Laptop.', masa: '2 minit baca', video: '', pdf: 'SOP-Tambah-Dr.pdf' },
   { tajuk: 'Hidupkan noti di phone', ringkas: 'Untuk semua staf. Hidupkan 4 suis, tekan Allow, hantar noti ujian. Termasuk apa nak buat kalau noti tak keluar.', masa: '1 minit baca', video: '', pdf: 'SOP-Hidupkan-Noti.pdf' },
   { tajuk: 'App mana untuk siapa, kunci, noti dan buang data · V172', ringkas: 'App sendiri (PROSmile Owner, Dr, Staf, BDL Dr, Planner) dan enam Pusat. Setting kunci dan notification.', masa: '1 minit baca', video: '', pdf: 'SOP-App-Mana.pdf' },
-  { tajuk: 'Stock', ringkas: 'Kira stok, request barang, terima barang, seller cancel, gambar item dan rak.', masa: '1 minit', video: 'SOP-Stock-Staf.mp4', pdf: 'SOP-Stock-Staf.pdf' },
-  { tajuk: 'Stock: beli barang, semak stok, seller dan supplier dental (owner) · V196', ringkas: 'Daftar seller dalam Inventory, Buying List sebagai draf: buka link, tanda Ada atau Sold out, daftar seller baru, target voucher, WhatsApp order kepada SA, dan padam seller lama. Laptop.', masa: '2 minit baca', video: '', pdf: 'SOP-Stock-Seller.pdf' },
+  { tajuk: 'Stock', ringkas: 'Stock take satu rak seminggu, minta barang, terima barang dengan gambar.', masa: '2 minit baca', video: '', pdf: 'SOP-Stock-Staf.pdf' },
+  { tajuk: 'Stock: Buying List, Bought List, aset dan seller (owner) · V198', ringkas: 'Available / Sold out, order akhir dan bayaran, voucher, barang sampai kurang, Daftar Aset, supplier dental. Laptop atau tab.', masa: '2 minit baca', video: '', pdf: 'SOP-Stock-Seller.pdf' },
   { tajuk: 'Mula guna app PROSmile Staf', ringkas: 'Install app (Android / iPhone), login dengan Gmail, kunci cap jari dan menu utama.', masa: '1 minit', video: 'mula.html', pdf: 'SOP-Mula-Guna-App.pdf' },
   { tajuk: 'CS Portal (Leads, No Show, reminder)', ringkas: 'Susunan phone baru: Pagi, Petang, Reminder, daftar lead baru, upload report dan checklist tutup hari. Buka di laptop (tak keluar dalam menu phone).', masa: '2.5 minit', video: 'cs.html', pdf: 'SOP-CS-Portal.pdf' },
   { tajuk: 'Quotation (sebut harga)', ringkas: 'Dr buat sebut harga, CS hantar, follow up hari 7, 14, 21 dan rekod jawapan pesakit. Buka di laptop (tak keluar dalam menu phone).', masa: '3 minit baca', video: '', pdf: 'SOP-Quotation.pdf' },
@@ -45,7 +45,7 @@ const PANDUAN = [
 // 2) SOP KLINIK — ikut topik. Setiap topik ada beberapa SOP.
 const SOP = [
   { topik: 'Operasi & Stok', ringkas: 'Urusan stor, stok dan pembelian barang klinik.', senarai: [
-    { tajuk: 'Rekod stok & request barang', ringkas: 'Semua stok direkod dalam app. Request barang melalui Buying List, bukan WhatsApp.', video: 'SOP-Stock-Staf.mp4', pdf: 'SOP-Stock-Staf.pdf' },
+    { tajuk: 'Rekod stok & request barang', ringkas: 'Semua stok direkod dalam app. Request barang melalui Buying List, bukan WhatsApp.', video: '', pdf: 'SOP-Stock-Staf.pdf' },
   ]},
   { topik: 'Kaunter', ringkas: 'Kerja harian staf kaunter.', senarai: [
     { tajuk: 'Rutin CS harian', ringkas: 'Pagi: hantar mesej & reminder. Petang: rekod respon. Termasuk apa nak tekan dalam Kumodent.', video: 'cs.html', pdf: 'SOP-CS-Portal.pdf' },

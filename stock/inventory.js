@@ -1,7 +1,7 @@
 // ===== Inventory — cari, tickbox, stok, alert restock, request =====
 function sugQty(it) { const m = Number(it.Min) || 0, s = Number(it.Stok) || 0; return Math.max(1, m * 2 - s); }
 
-function renderInventory() {
+function stokView() {
   S.isel = S.isel || {}; S.q = S.q || '';
   const q = S.q.trim().toLowerCase();
   const lowN = itemsLoc().filter(isLow).length;
@@ -15,7 +15,7 @@ function renderInventory() {
   let h = '<div class="bar"><input id="invQ" value="' + esc(S.q) + '" oninput="invSearch(this)" placeholder="🔍 Cari nama item, kategori atau kod rak…" style="flex:1 1 260px;padding:10px 12px;border:1px solid #D1D5DB;border-radius:8px">' +
     '<button class="chip ' + (S.lowOnly ? 'on' : '') + '" style="' + (S.lowOnly ? '' : 'border-color:#FCA5A5;color:#991B1B') + '" onclick="S.lowOnly=!S.lowOnly;render()">⚠️ Perlu restock (' + lowN + ')</button>' +
     (own ? '<button class="chip ' + (S.noSel ? 'on' : '') + '" onclick="S.noSel=!S.noSel;S.idd=null;S.sform=null;render()">Belum ada seller (' + tn + ')</button>' : '') +
-    '<button class="chip" onclick="S.tab=\'buy\';render()">📋 View buying list</button></div>';   // V70
+    (bolehSeller() && can('request') ? '<button class="btn" onclick="mintaLain()">+ Minta barang lain</button>' : '') + '</div>' + luputKad();   // V70
   h += '<div class="bar">' + sortBar(true) + '<span class="small muted" style="margin-left:auto">Tekan nombor stok untuk taip jumlah sebenar · ⚠️ = stok sama atau bawah Min</span></div>';
   if (selIds.length) h += selPanel(selIds);
 
@@ -38,7 +38,7 @@ function renderInventory() {
       '<div class="qty">' + (can('use') ? '<button class="sq minus" onclick="act(\'stockMove\',\'' + it.ID + '\',-1)" aria-label="Guna">−</button>' : '') +
       (can('restock') ? '<button class="link ' + (low ? 'red' : '') + '" style="min-width:34px;text-align:center;font-size:15px;text-decoration:underline dotted" onclick="askStock(\'' + it.ID + '\')">' + esc(it.Stok) + '</button>' : '<b class="' + (low ? 'red' : '') + '">' + esc(it.Stok) + '</b>') +
       (can('restock') ? '<button class="sq plus" onclick="act(\'stockMove\',\'' + it.ID + '\',1)" aria-label="Restock">+</button>' : '') + '</div>' +
-      '<span class="muted">' + (it.Min === '' ? '—' : esc(it.Min)) + '</span>' + (own ? invSeller(it) : '') + '<div>' + status + '</div></div>' + (own ? invSellerBuka(it) : '');
+      '<span class="muted">' + (it.Min === '' ? '—' : esc(it.Min)) + '</span>' + (own ? invSeller(it) : '') + '<div>' + status + tinggalHari(it) + '</div></div>' + (own ? invSellerBuka(it) : '');
   });
   if (!list.length) h += '<div class="pad muted">Tiada item padan.</div>';
   h += '</div>';

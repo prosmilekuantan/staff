@@ -41,7 +41,7 @@ PS.setRole = function (mod, role, more) {
   PS.save(i => { i.role[mod] = role; i.at[mod] = Date.now(); if (more) more(i); });
   if (JSON.stringify(PS.info()).replace(/"at":\{[^}]*\}/, '') !== a.replace(/"at":\{[^}]*\}/, '')) PS.draw();
 };
-PS.setStock = b => PS.setRole('stock', b.me.role, i => { const p = b.perms || {}; i.stock = {buy: !!(p.viewBuy || p.checkout || p.receive), set: !!p.editItem}; });
+PS.setStock = b => PS.setRole('stock', b.me.role, i => { const p = b.perms || {}; i.stock = {buy: !!(p.viewBuy || p.checkout || p.receive), bought: !!p.checkout, rcv: !!(p.receive || p.checkout), set: !!p.editItem}; });
 
 /** Peranan modul yang belum diketahui / dah 12 jam → tanya server di belakang tabir. */
 PS.learn = function () {

@@ -1,9 +1,9 @@
 // ===== Seller: panel edit di kanan, harga, seller tak boleh beli, pilihan bulan ni, cadangan jimat shipping (server: Seller.gs) =====
-const bolehSeller = () => S.data.sv >= 2;                                   // Seller.gs dah dipasang di server?
+const bolehSeller = () => S.data.sv >= 3;                                   // Seller.gs dah dipasang di server?
 const mati = s => s.Mati === true;
 const habis = s => !!s.Habis && String(s.Habis).slice(0, 7) === String(S.data.today).slice(0, 7);   // habis stok: bulan depan boleh dipilih semula sendiri
 function matiOf(id) { return S.data.sellers.filter(s => s.ItemID === id && mati(s)); }
-function sellerOf(b) { return b.NamaLain ? { ID: '', ItemID: b.ItemID, Nama: b.Kedai, LastPrice: b.HargaSeunit, Jenis: 'Shopee' } : (b.SellerID && sellersOf(b.ItemID).find(s => s.ID === b.SellerID && !habis(s))) || favOf(b.ItemID); }   // pilihan bulan ni, kalau tiada: favourite
+function sellerOf(b) { return b.NamaLain && b.Kedai ? { ID: '', ItemID: b.ItemID, Nama: b.Kedai, LastPrice: b.HargaSeunit, Jenis: 'Shopee' } : (b.SellerID && sellersOf(b.ItemID).find(s => s.ID === b.SellerID && !habis(s))) || favOf(b.ItemID); }   // pilihan bulan ni, kalau tiada: favourite
 const kunciKedai = n => String(n || '').trim().toLowerCase();
 const hargaOf = s => s && Number(s.LastPrice) > 0 ? Number(s.LastPrice) : 0;
 const rm = n => 'RM ' + Number(n).toFixed(2);
@@ -18,7 +18,7 @@ function semakLink(t) {
   return { ok: true, link: t };
 }
 
-function perluGs() { return bolehSeller() ? '' : '<div class="info" style="background:#fff6da;color:#5c4500">Semak stok, harga, supplier dental dan tickbox keluar lepas fail <b>Seller.gs</b> dipasang di server (sekali sahaja).</div>'; }
+function perluGs() { return bolehSeller() ? '' : '<div class="info" style="background:#fff6da;color:#5c4500">Fungsi baru (Available / Sold out, Bought List, gambar Receival, aset, stock take) keluar lepas fail <b>Seller.gs</b> dipasang di server (sekali sahaja).</div>'; }
 
 // ---------- Panel kanan (Setting › ✎) ----------
 function bukaEdit(id) { S.editId = id; S.sform = null; S.matiBuka = false; delete S.photo.e; render(); const p = document.getElementById('epanel'); if (p) p.scrollTop = 0; }
@@ -45,13 +45,13 @@ function editPanel(it) {
     '<label class="f" style="flex:1 1 110px">Seksyen' + locSelect('eLok', locOf(it)) + '</label>' +
     '<label class="f" style="flex:1 1 80px">Unit<input id="eUnit" list="units" value="' + esc(it.Unit || '') + '"></label>' +
     '<label class="f" style="flex:1 1 80px">Min stok<input id="eMin" inputmode="numeric" value="' + esc(it.Min) + '"></label>' +
-    '<label class="f" style="flex:1 1 90px">Rak' + rakSelect('eRak', locOf(it), it.Rak || '') + '</label>' + photoField('e', it) + minHint(it.ID, 'eMin') + '</div>' +
+    '<label class="f" style="flex:1 1 90px">Rak' + rakSelect('eRak', locOf(it), it.Rak || '') + '</label>' + photoField('e', it) + minHint(it.ID, 'eMin') + '<label class="tickm" style="flex:1 1 100%"><input type="checkbox" id="eLuput" ' + (it.Luput ? 'checked' : '') + '>Ada tarikh luput (staf isi bila barang sampai)</label></div>' +
     '<div class="bar"><button class="btn" onclick="simpanItem(\'' + it.ID + '\')">Simpan item</button>' +
     '<button class="btn danger" style="margin-left:auto" onclick="if(confirm(\'Padam item ni?\'))act(\'deleteItem\',\'' + it.ID + '\').then(tutupEdit)">Padam item</button></div></div></div>';
   return h;
 }
 function simpanItem(id) {
-  act('saveItem', { ID: id, Nama: val('eName'), Kategori: val('eCat'), Unit: val('eUnit'), Min: val('eMin'), Lokasi: val('eLok'), Rak: val('eRak'), Foto: S.photo.e }).then(() => { delete S.photo.e; render(); toast('Item disimpan ✓'); });
+  act('saveItem', { ID: id, Nama: val('eName'), Kategori: val('eCat'), Unit: val('eUnit'), Min: val('eMin'), Lokasi: val('eLok'), Rak: val('eRak'), Luput: document.getElementById('eLuput').checked, Foto: S.photo.e }).then(() => { delete S.photo.e; render(); toast('Item disimpan ✓'); });
 }
 function barisSeller(it, s) {
   const fav = s.Fav === true;
@@ -116,22 +116,21 @@ function tandaMati(id, on) {
 // ---------- Buying List = draf: buka seller, semak stok, tukar seller ----------
 function bukaDd(id) { S.dd = S.dd === id ? null : id; S.sform = null; render(); }
 function pilihSeller(b) {
-  const f = sellerOf(b), on = S.dd === b.ID; if (b.NamaLain) return '<span class="small">' + esc(b.Kedai) + '</span>';
+  const f = sellerOf(b), on = S.dd === b.ID; if (b.NamaLain && b.Kedai) return '<span class="small">' + esc(b.Kedai) + '</span>';
   return '<button class="selb ' + (f ? 'ada' : '') + '" aria-expanded="' + on + '" onclick="bukaDd(\'' + b.ID + '\')"><span>' + (f ? (f.Fav === true ? '★ ' : '') + esc(f.Nama) + (hargaOf(f) ? ' · ' + rm(hargaOf(f)) : '') : 'Belum ada seller') + '</span><i>' + (on ? '▴' : '▾') + '</i></button>';
 }
 function semakSel(b) {
-  const f = sellerOf(b), l = sellersOf(b.ItemID), z = l.filter(habis); if (b.NamaLain || !bolehSeller()) return '<span class="small muted">—</span>';
+  const f = sellerOf(b), z = sellersOf(b.ItemID).filter(habis); if (!bolehSeller()) return '<span class="small muted">—</span>';
+  if (b.Semak === 'ada') return '<button class="badge b-g bt" title="Tekan untuk keluarkan dari Bought List" onclick="act(\'semakBeli\',\'' + b.ID + '\',\'\')">✓ Available</button><span class="small muted" style="display:block;margin-top:2px">Dalam Bought List</span>';
   if (!f) return '<span class="small muted">Daftar seller dulu</span>';
   if (habis(f)) return '<span class="badge b-r">Semua sold out</span>';
-  if (b.Semak === 'ada') return '<button class="badge b-g bt" title="Tekan untuk semak semula" onclick="act(\'semakBeli\',\'' + b.ID + '\',\'\')">✓ Ada stok</button>';
-  if (b.Semak === 'buka') return '<span class="ya"><button class="btn sm" onclick="act(\'semakBeli\',\'' + b.ID + '\',\'ada\')">✓ Ada</button><button class="btn danger sm" onclick="soldOut(\'' + b.ID + '\')">Sold out</button></span>';
-  return '<span class="small muted">Belum semak' + (z.length ? '<br><span class="red">' + esc(z[0].Nama) + ' sold out</span>' : '') + '</span>';
+  return '<span class="ya"><button class="btn sm" onclick="act(\'semakBeli\',\'' + b.ID + '\',\'ada\')">Available</button><button class="btn danger sm" onclick="soldOut(\'' + b.ID + '\')">Sold out</button></span>' + (z.length ? '<span class="small red">' + esc(z[0].Nama) + ' sold out</span>' : '');
 }
 /** Baris yang terbuka di bawah item: semua seller. Tekan seller = pilih + buka Shopee / WhatsApp. */
 function ddBaris(b) {
   if (S.dd !== b.ID) return ''; const it = item(b.ItemID), l = susunSeller(sellersOf(b.ItemID)), f = sellerOf(b), semua = l.length && l.every(habis);
   let h = '<div class="ddx">' + (semua ? '<b class="red">Semua seller sold out. Cari seller baru di Shopee, kemudian daftar di bawah.</b>' : l.length ? '<span class="small muted">Tekan seller untuk pilih dan buka page barang.</span>' : '');
-  l.forEach(s => { const a = url(s, it, b.Qty), dlm = '<span class="st">' + (s.Fav === true ? '★' : '☆') + '</span><span class="nmx"><b>' + esc(s.Nama) + '</b>' + (s.FavLama && s.Fav !== true ? ' <span class="tag y">Pernah favourite</span>' : '') + (habis(s) ? ' <span class="tag r">Sold out ' + tkh(s.Habis) + '</span>' : '') + '<br><span class="small muted">' + jenisTeks(s) + lastBeli(s) + (s.Option ? ' · ' + esc(s.Option) : '') + (s.Nota ? ' · <span style="color:#92400E">' + esc(s.Nota) + '</span>' : '') + '</span></span><b>' + (hargaOf(s) ? rm(hargaOf(s)) : '') + '</b><span class="go">' + (a ? (isSup(s) ? 'WhatsApp ↗' : 'Shopee ↗') : 'Tiada link') + '</span>';
+  l.forEach(s => { const a = url(s, it, b.Qty), dlm = '<span class="st">' + (s.Fav === true ? '★' : '☆') + '</span><span class="nmx"><b>' + esc(s.Nama) + '</b>' + (s.FavLama && s.Fav !== true ? ' <span class="tag y">Pernah favourite</span>' : '') + (habis(s) ? ' <span class="tag r">Sold out ' + tkh(s.Habis) + '</span>' : '') + '<br><span class="small muted">' + jenisTeks(s) + lastBeli(s) + (s.Option ? ' · ' + esc(s.Option) : '') + (s.Nota ? ' · <span style="color:#92400E">' + esc(s.Nota) + '</span>' : '') + '</span></span><b>' + (hargaOf(s) ? rm(hargaOf(s)) : '') + naikHarga(s) + '</b><span class="go">' + (a ? (isSup(s) ? 'WhatsApp ↗' : 'Shopee ↗') : 'Tiada link') + '</span>';
     h += '<a class="ddl ' + (s === f && !habis(s) ? 'on' : '') + (habis(s) ? ' off' : '') + '" ' + (a ? 'href="' + esc(a) + '" target="_blank" rel="noopener"' : 'href="#"') + ' onclick="' + (a ? '' : 'event.preventDefault();') + 'pilihBuka(\'' + b.ID + '\',\'' + s.ID + '\')">' + dlm + '</a>'; });
   return h + (S.sform === 'baru' ? borangSeller(it, null, b.ID) : '<div class="bar" style="gap:16px"><button class="btn out sm" onclick="formS(\'baru\')">+ Daftar seller baru</button><a class="small" target="_blank" rel="noopener" href="' + esc(cariShopee(it)) + '">Cari "' + esc(it.Nama) + '" di Shopee ↗</a></div>') + '</div>';
 }
@@ -156,9 +155,9 @@ function padamKedai() { const L = kedaiSemua().filter(z => S.ksel[z.k]), ids = [
   dlg('<b style="font-size:16px">Padam ' + L.length + ' seller?</b><div>' + L.map(z => esc(z.Nama)).join(', ') + '</div><div class="small muted">Rekod belian lama dan ledger kekal.' + (fav.length ? ' <b class="red">' + fav.map(z => esc(z.Nama)).join(', ') + ' masih favourite.</b>' : '') + '</div><button class="btn danger" onclick="S._pk()">Ya, padam</button><button class="link muted" style="text-align:center" onclick="closeDlg()">Batal</button>'); }
 
 // ---------- Supplier dental dalam Checkout: order ikut WhatsApp, bayar ikut invois ----------
-function supplierKad(idx) { const L = S._groups[S._order[idx]], s = sellerOf(L[0]), B = L.map(b => item(b.ItemID).Nama + (sellerOf(b).Option ? ' (' + sellerOf(b).Option + ')' : '') + ' x ' + b.Qty + ' ' + (item(b.ItemID).Unit || '')); B.order = true; const a = wa(s, B);
+function supplierKad(idx) { const L = S._groups[S._order[idx]], s = sellerOf(L[0]), B = L.map(b => item(b.ItemID).Nama + (sellerOf(b).Option ? ' (' + sellerOf(b).Option + ')' : '') + ' x ' + qb(b) + ' ' + (item(b.ItemID).Unit || '')); B.order = true; const a = wa(s, B);
   return '<div class="vch"><div class="vt" id="jk_' + idx + '">' + teksKedai(idx) + '</div></div><div class="small muted">Supplier dental: bayar ikut invois. Bila invois sampai, upload di Pusat Accounting.</div>' + (a ? '<a class="btn out cb" target="_blank" rel="noopener" href="' + esc(a) + '">WhatsApp order kepada ' + esc(s.SA || 'SA') + ' ↗</a>' : '<span class="small red">Tiada nombor SA.</span>') + '<button class="btn" onclick="orderSup(' + idx + ')">Dah order</button>'; }
-function orderSup(idx) { const k = S._order[idx]; act('orderSupplier', k, S._groups[k].map(b => b.ID)).then(() => toast('Order ' + k + ' direkod ✓ Tunggu di Terima Barang')); }
+function orderSup(idx) { const k = S._order[idx]; act('orderSupplier', k, S._groups[k].map(b => b.ID)).then(() => toast('Order ' + k + ' direkod ✓ Tunggu di Receival')); }
 
 // ---------- Cadangan: kedai paling sikit = shipping paling jimat ----------
 /** Pulangkan {kini, baru, guna:[{b, dari, ke}], beza, kedai} . guna = item yang perlu tukar seller. */
@@ -188,7 +187,7 @@ function gunaCadang() { const c = S._cadang; act('beliDari', c.guna.map(g => ({ 
 
 // ---------- Checkout: jumlah kedai, sasaran voucher, tambah barang ----------
 const hargaBeli = b => Number(S.prices[b.ID]) > 0 ? Number(S.prices[b.ID]) : hargaOf(sellerOf(b));
-function kiraKedai(idx) { const L = S._groups[S._order[idx]]; let t = 0, x = 0; L.forEach(b => { const h = hargaBeli(b); if (h && b.Qty !== '') t += h * Number(b.Qty); else x++; }); return { t: t, x: x }; }
+function kiraKedai(idx) { const L = S._groups[S._order[idx]]; let t = 0, x = 0; L.forEach(b => { const h = hargaBeli(b); if (h && qb(b) !== '') t += h * Number(qb(b)); else x++; }); return { t: t, x: x }; }
 function teksKedai(idx) { const k = S._order[idx], c = kiraKedai(idx), v = Number((S.sasar || {})[k]) || 0, d = v - c.t;
   return '<b>Jumlah ' + rm(c.t) + '</b>' + (c.x ? ' <span class="small muted">(' + c.x + ' item tiada harga)</span>' : '') + (v ? '<br>' + (d > 0.004 ? '<b class="red">Kurang ' + rm(d) + ' untuk voucher</b>' : '<b class="green">✓ Cukup untuk voucher</b>') : ''); }
 function segarKedai(idx) { const e = document.getElementById('jk_' + idx); if (e) e.innerHTML = teksKedai(idx); }
@@ -201,25 +200,19 @@ function tambahDlg(idx) {
   const v = Number((S.sasar || {})[k]) || 0, d = v - kiraKedai(idx).t;
   dlg('<b style="font-size:17px">Tambah barang · ' + esc(k) + '</b>' + (v ? '<div id="tdK">' + teksTambah(d) + '</div>' : '') +
     '<div class="small muted"><b>BARANG STOK YANG KEDAI NI JUAL (paling hampir habis dulu)</b></div>' + (l.length ? l.map((x, i) => '<div class="tln"><span><b>' + esc(x.it.Nama) + '</b><br><span class="small ' + (isLow(x.it) ? 'red' : 'muted') + '">Stok ' + esc(x.it.Stok) + ' / min ' + esc(x.it.Min || '—') + ' · ' + (hargaOf(x.s) ? rm(hargaOf(x.s)) : 'tiada harga') + '</span></span><input id="tq_' + i + '" inputmode="numeric" placeholder="0" aria-label="Quantity ' + esc(x.it.Nama) + '" oninput="kiraTambah(' + d + ')">' + u(x.it) + '</div>').join('') : '<span class="small muted">Tiada rekod barang lain dari kedai ni.</span>') +
-    '<div class="small muted" style="border-top:1px solid #E5E7EB;padding-top:10px"><b>BARANG LAIN</b></div><div class="row-wrap"><label class="f" style="flex:1 1 180px">Nama barang<input id="tbN" list="tbL" placeholder="Pilih dari Inventory atau taip baru" autocomplete="off"></label><label class="f" style="width:76px">RM seunit<input id="tbH" inputmode="decimal" oninput="kiraTambah(' + d + ')"></label><label class="f" style="width:60px">Qty<input id="tbQ" inputmode="numeric" value="1" oninput="kiraTambah(' + d + ')"></label></div><datalist id="tbL">' + lain.map(i => '<option value="' + esc(i.Nama) + '">').join('') + '</datalist><label class="tickm"><input type="checkbox" id="tbS">Bukan stok (barang lain, tak masuk Inventory)</label>' +
+    '<div class="small muted" style="border-top:1px solid #E5E7EB;padding-top:10px"><b>BARANG LAIN</b></div><div class="row-wrap"><label class="f" style="flex:1 1 180px">Nama barang<input id="tbN" list="tbL" placeholder="Pilih dari Inventory atau taip baru" autocomplete="off"></label><label class="f" style="width:76px">RM seunit<input id="tbH" inputmode="decimal" oninput="kiraTambah(' + d + ')"></label><label class="f" style="width:60px">Qty<input id="tbQ" inputmode="numeric" value="1" oninput="kiraTambah(' + d + ')"></label></div><datalist id="tbL">' + lain.map(i => '<option value="' + esc(i.Nama) + '">').join('') + '</datalist>' + jenisPilih('tb') + '' +
     '<button class="btn" onclick="hantarTambah()">Masukkan dalam checkout ni</button><button class="link muted" style="text-align:center" onclick="closeDlg()">Batal</button>');
 }
 const teksTambah = d => d > 0.004 ? '<b class="red">Kurang ' + rm(d) + ' untuk voucher</b>' : '<b class="green">✓ Cukup untuk voucher</b>';
 function kiraTambah(d) { const e = document.getElementById('tdK'); if (!e) return; S._tl.forEach((x, i) => { d -= (Number(val('tq_' + i)) || 0) * hargaOf(x.s); }); d -= (Number(val('tbH')) || 0) * (Number(val('tbQ')) || 0); e.innerHTML = teksTambah(d); }
 function hantarTambah() {
   const k = S._order[S._tidx], L = S._tl.map((x, i) => ({ id: x.it.ID, qty: Number(val('tq_' + i)) || 0 })).filter(x => x.qty > 0), n = val('tbN').trim();
-  if (n) { if (!(Number(val('tbQ')) > 0)) return toast('Isi quantity barang lain.', true); L.push({ lain: document.getElementById('tbS').checked, nama: n, harga: Number(val('tbH')) || '', qty: Number(val('tbQ')) }); }
+  if (n) { if (!(Number(val('tbQ')) > 0)) return toast('Isi quantity barang lain.', true); const J = jenisDari('tb'); L.push({ lain: J.jenis !== 'Stok', jenis: J.jenis, kat: J.kat, nama: n, harga: Number(val('tbH')) || '', qty: Number(val('tbQ')) }); }
   if (!L.length) return toast('Isi quantity sekurang-kurangnya satu barang.', true);
-  closeDlg(); act('tambahVoucher', k, L).then(() => toast(L.length + ' barang ditambah ✓ Masuk sekali dalam Terima Barang'));
+  closeDlg(); act('tambahVoucher', k, L).then(() => toast(L.length + ' barang ditambah ✓ Masuk Bought List'));
 }
 
-// ---------- Inventory: column Seller (owner sahaja). Tekan = tengok / daftar seller terus di situ ----------
-function invSeller(it) {
-  const l = sellersOf(it.ID), f = favOf(it.ID), on = S.idd === it.ID;
-  return '<button class="selb ' + (f ? 'ada' : '') + '" aria-expanded="' + on + '" onclick="S.idd=' + (on ? 'null' : '\'' + it.ID + '\'') + ';S.sform=null;S.sj=\'Shopee\';render()' + (on || f ? '' : ';formS(\'baru\')') + '"><span>' + (f ? (f.Fav === true ? '★ ' : '') + esc(f.Nama) : '+ Daftar seller') + '</span>' + (l.length > 1 ? '<small class="muted">+' + (l.length - 1) + '</small>' : '') + '<i>' + (on ? '▴' : '▾') + '</i></button>';
-}
-function invSellerBuka(it) {
-  if (S.idd !== it.ID) return ''; const l = susunSeller(sellersOf(it.ID)), x = matiOf(it.ID).length;
-  return '<div class="ddx">' + perluGs() + l.map(s => S.sform === s.ID ? borangSeller(it, s) : barisSeller(it, s)).join('') +
-    (S.sform === 'baru' ? borangSeller(it, null) : '<div class="bar" style="gap:16px"><button class="btn out sm" onclick="formS(\'baru\')">+ Daftar seller</button><a class="small" target="_blank" rel="noopener" href="' + esc(cariShopee(it)) + '">Cari "' + esc(it.Nama) + '" di Shopee ↗</a>' + (x ? '<span class="small muted">' + x + ' seller tak boleh beli: urus di Setting › ✎</span>' : '') + '</div>') + '</div>';
-}
+
+// ---------- Inventory: column Seller (owner sahaja), tengok sahaja. Ejas di Setting ----------
+function invSeller(it) { const l = sellersOf(it.ID), f = favOf(it.ID); return '<button class="link small ' + (f ? '' : 'red') + '" style="text-align:left" title="Ejas di Setting" onclick="S.tab=\'set\';S.ssub=\'item\';bukaEdit(\'' + it.ID + '\')">' + (f ? (f.Fav === true ? '★ ' : '') + esc(f.Nama) + (l.length > 1 ? ' <span class="muted">+' + (l.length - 1) + '</span>' : '') : 'Belum ada seller') + '</button>'; }
+function invSellerBuka() { return ''; }

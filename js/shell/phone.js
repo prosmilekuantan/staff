@@ -68,7 +68,7 @@ PS.TAB = function (w, x) {
     ['chat', 'Chat', 'M4 4h16v12H8l-4 4z', [['Chat', 'staf.html#rchat'], ['Chat penuh', 'staf.html#chat']]],
     ['cuti', 'Cuti', 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4', [['Cuti', 'staf.html#rcuti'], ['Mohon cuti / MC', 'staf.html#cuti'], ['Claim RL', 'staf.html#rl']]],
     ['saya', 'Saya', 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', [['Saya', 'staf.html#rsaya'], ['Payslip', 'staf.html#gaji'], ['Advance & claim', 'staf.html#mohon'], ['Fail saya', 'staf.html#failsaya'], ['Surat saya', 'staf.html#suratsaya'], ['Profil', 'staf.html#saya']]]];
-  const st = has('stock') ? ['stock', 'Stock', 'M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8', [['Inventory', 'stock.html#inv']].concat(x.stock && x.stock.buy !== false ? [['Buying List', 'stock.html#buy']] : [])]
+  const st = has('stock') ? ['stock', 'Stock', 'M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8', [['Inventory', 'stock.html#inv']].concat(x.stock && x.stock.buy !== false ? [['Buying List', 'stock.html#buy']] : [], x.stock && x.stock.rcv ? [['Receival', 'stock.html#rcv']] : [])]
     : ['chat', 'Chat', 'M4 4h16v12H8l-4 4z', [['Chat', 'staf.html#chat']]];
   return [
     ['hari', 'Hari ini', 'M12 8v4l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', [['Hari ini', 'staf.html#utama'], ['Pending', 'staf.html#pending']].concat(/kaunter|counter|cs/i.test(x.me.bahagian || '') ? [['Denture', 'klinik.html#denture']] : []).concat(/lab/i.test(x.me.bahagian || '') ? [['Kes lab', 'lab.html']] : [])],
@@ -90,7 +90,7 @@ PS.tabKini = function (T, w) {
 // V181: pusat guna nama dan menu sendiri, bukan nama app orang yang buka.
 PS.PUSAT = {
   cs: x => ['Pusat CS', [['Daily Dashboard', 'cs.html#dashboard'], ['Leads', 'cs.html#leads'], ['FTA', 'cs.html#fta']].concat(x.sid.quotation ? [['Quotation', 'cs.html#quote']] : [], /owner|manager/i.test(x.role.cs || '') ? [['Queue manager', 'cs.html#queue'], ['Settings', 'cs.html#settings']] : [])],
-  stock: x => ['Pusat Stok', [['Inventory', 'stock.html#inv']].concat(x.stock.buy || PS.real() === 'owner' ? [['Buying List', 'stock.html#buy']] : [], x.stock.set || PS.real() === 'owner' ? [['Setting', 'stock.html#set']] : [])]
+  stock: x => ['Pusat Stok', [['Inventory', 'stock.html#inv']].concat(x.stock.buy || PS.real() === 'owner' ? [['Buying List', 'stock.html#buy']] : [], x.stock.bought || PS.real() === 'owner' ? [['Bought List', 'stock.html#bought']] : [], x.stock.rcv || PS.real() === 'owner' ? [['Receival', 'stock.html#rcv']] : [], x.stock.set || PS.real() === 'owner' ? [['Setting', 'stock.html#set']] : [])]
 };
 PS.bawah = function (x, u) {
   const E = PS.esc, w = PS.win(), T = PS.TAB(w, x), k = PS.tabKini(T, w), t = k[0], pusat = PS.PUSAT[PS.page] && PS.PUSAT[PS.page](x),

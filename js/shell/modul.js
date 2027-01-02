@@ -11,7 +11,7 @@
       return () => ['cs', N[page] || N.dashboard];
     },
     stock() {
-      const N = {inv: 'Inventory', buy: 'Buying List', set: 'Setting'}, r0 = render;
+      const N = {inv: 'Inventory', buy: 'Buying List', bought: 'Bought List', rcv: 'Receival', set: 'Setting'}, r0 = render;
       if (N[h()]) S.tab = h();
       render = function () { r0(); setH(S.tab); PS.setStock({me: S.me, perms: S.perms}); PS.draw(); };
       window.addEventListener('hashchange', () => { if (S.me && N[h()]) { S.tab = h(); render(); } });
